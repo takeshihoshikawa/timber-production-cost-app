@@ -1,0 +1,246 @@
+{
+  "format": "timber-production-cost",
+  "version": 3,
+  "calcVersion": "2026-12-16",
+  "business": {},
+  "districts": [
+    {
+      "id": "d-handout",
+      "name": "入力例の団地",
+      "example": false,
+      "area": 10,
+      "species": {
+        "sugi": {
+          "standing": 500,
+          "dbh": null,
+          "height": null,
+          "ratios": null,
+          "prices": null
+        },
+        "hinoki": {
+          "standing": 500,
+          "dbh": null,
+          "height": null,
+          "ratios": null,
+          "prices": null
+        }
+      },
+      "standingTotal": null,
+      "distance": null,
+      "roadLength": null,
+      "field": {},
+      "subsidy": {
+        "thinning": "selective",
+        "age": 10,
+        "thinningEligible": true
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "p-mechanical",
+      "name": "機械造材",
+      "districtId": "d-handout",
+      "crewTypeId": "mechanical",
+      "workers": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "rows": [
+        {
+          "id": "road",
+          "workers": [],
+          "machines": []
+        },
+        {
+          "id": "fell",
+          "workers": [
+            "A",
+            "B"
+          ],
+          "machines": [
+            "chainsaw:1",
+            "chainsaw:2"
+          ]
+        },
+        {
+          "id": "winch",
+          "workers": [
+            "C"
+          ],
+          "machines": [
+            "grapple:1",
+            "winch:1"
+          ]
+        },
+        {
+          "id": "process",
+          "workers": [
+            "C"
+          ],
+          "machines": [
+            "processor-025:1"
+          ]
+        },
+        {
+          "id": "carry",
+          "workers": [
+            "D"
+          ],
+          "machines": [
+            "forwarder-3t:1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p-manual",
+      "name": "手造材",
+      "districtId": "d-handout",
+      "crewTypeId": "manual",
+      "workers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "rows": [
+        {
+          "id": "road",
+          "workers": [],
+          "machines": []
+        },
+        {
+          "id": "fell",
+          "workers": [
+            "A",
+            "B"
+          ],
+          "machines": [
+            "chainsaw:1",
+            "chainsaw:2"
+          ]
+        },
+        {
+          "id": "direct",
+          "workers": [
+            "C"
+          ],
+          "machines": [
+            "grapple:1"
+          ]
+        },
+        {
+          "id": "winch",
+          "workers": [
+            "C"
+          ],
+          "machines": [
+            "grapple:1",
+            "winch:1"
+          ]
+        },
+        {
+          "id": "process",
+          "workers": [
+            "C",
+            "D"
+          ],
+          "machines": [
+            "chainsaw:3",
+            "chainsaw:4"
+          ]
+        },
+        {
+          "id": "carry",
+          "workers": [
+            "E"
+          ],
+          "machines": [
+            "forwarder-3t:1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p-manual-yard-fell",
+      "name": "手造材（木寄せと伐倒を兼務）",
+      "districtId": "d-handout",
+      "crewTypeId": "manual",
+      "workers": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "rows": [
+        {
+          "id": "road",
+          "workers": [],
+          "machines": []
+        },
+        {
+          "id": "fell",
+          "workers": [
+            "A",
+            "B"
+          ],
+          "machines": [
+            "chainsaw:1",
+            "chainsaw:2"
+          ]
+        },
+        {
+          "id": "direct",
+          "workers": [
+            "A"
+          ],
+          "machines": [
+            "grapple:1"
+          ]
+        },
+        {
+          "id": "winch",
+          "workers": [
+            "A"
+          ],
+          "machines": [
+            "grapple:1",
+            "winch:1"
+          ]
+        },
+        {
+          "id": "process",
+          "workers": [
+            "C",
+            "D"
+          ],
+          "machines": [
+            "chainsaw:3",
+            "chainsaw:4"
+          ]
+        },
+        {
+          "id": "carry",
+          "workers": [
+            "E"
+          ],
+          "machines": [
+            "forwarder-3t:1"
+          ]
+        }
+      ]
+    }
+  ],
+  "adjustments": {
+    "k": {}
+  },
+  "selection": {
+    "baseId": "p-mechanical",
+    "planId": "p-manual"
+  }
+}

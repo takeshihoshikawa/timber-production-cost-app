@@ -1,0 +1,168 @@
+// 画面の部品の出力が変わっていないことを確かめる。
+// 部品は状態から HTML の文字列を返す関数なので、決まった状態を渡して、保存した出力と比べる。
+// 出力を意図して変えたときだけ、UPDATE_SNAPSHOTS=1 npm test で保存し直す。
+
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import test from "node:test";
+import { parseBib } from "../scripts/bib.mjs";
+import { treeVolume } from "../src/model/index.js";
+import * as answers from "../web/answers.js";
+import { compute, snapshot } from "../web/compute.js";
+import * as inputs from "../web/inputs.js";
+import * as sources from "../web/sources.js";
+import { blankSaved } from "../web/store.js";
+import { setGuide } from "../web/text.js";
+import { ja } from "../web/text/ja.js";
+
+const dir = new URL("./snapshots/screen/", import.meta.url);
+const refs = parseBib(readFileSync(new URL("../docs/refs.bib", import.meta.url), "utf8"));
+
+const userDistrict = {
+  id: "d-user", name: "急な団地", example: false, area: null,
+  species: {
+    sugi: { standing: 900, dbh: 40, height: 24, ratios: { A: 35, B: 30, C: 20 }, prices: { A: 16000 } },
+    hinoki: { standing: 300, dbh: null, height: null, ratios: { A: 30, B: 30 }, prices: null },
+  },
+  standingTotal: null, distance: 350, roadLength: 120,
+  field: { direction: "mixed", uphillShare: 30, winchShare: 20, soloWinch: { source: "input", daily: 12, evidence: "手元の記録" },
+    forwarderCondition: "mie", forwarderLoad: 3 },
+  subsidy: { thinning: "row", age: 6, thinningEligible: true, roadEligible: true, roadSlope: 20, satellite: true, obstacles: true },
+};
+
+const userPlan = {
+  id: "p-user", name: "機械造材＋作業道", districtId: "d-user", crewTypeId: "mechanical", memo: "作業道を先に開ける",
+  workers: ["A", "B", "C", "D"],
+  rows: [
+    { id: "road", workers: ["D"], machines: ["backhoe:1"] },
+    { id: "fell", workers: ["A", "D"], machines: ["chainsaw:1", "chainsaw:2"] },
+    { id: "winch", workers: ["B"], machines: ["grapple:1", "winch:1"] },
+    { id: "process", workers: ["B", "C"], machines: ["processor-025:1", "chainsaw:3"] },
+    { id: "direct", workers: ["C"], machines: ["grapple:1"] },
+    { id: "carry", workers: ["C"], machines: ["forwarder-5t:1"] },
+    { id: "stack", workers: ["B"], machines: ["grapple:1"] },
+  ],
+};
+
+const brokenPlan = {
+  id: "p-broken", name: "造材なし", districtId: "example", crewTypeId: "manual", workers: ["A", "B"],
+  rows: [{ id: "fell", workers: ["A"], machines: ["chainsaw:1"] }, { id: "carry", workers: ["B"], machines: ["forwarder-3t:1"] }],
+};
+
+const overDistrict = {
+  ...structuredClone(userDistrict), id: "d-over", name: "比率の誤り",
+  species: { sugi: { standing: 100, ratios: { A: 60, B: 50, C: 10 } }, hinoki: { standing: 0 } },
+};
+const overPlan = { ...structuredClone(userPlan), id: "p-over", name: "比率の誤りのシナリオ", districtId: "d-over" };
+
+const richBusiness = {
+  salary: 4000000, workDays: 230, overhead: { method: "rate", rate: 15 }, salesVolume: 5000,
+  management: [{ amount: 8000000 }, { label: "交通費", amount: 600000 }],
+  machines: { "processor-025": { purchasePrice: 20000000, lifeYears: 8 }, "forwarder-5t": { fuelLitersPerDay: 30, fuelPrice: 150 } },
+  owned: { workers: 6, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-5t": 1, backhoe: 1, chainsaw: 4 } },
+  mix: { sugi: 70, hinoki: 30 }, ratios: { sugi: { A: 40, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } },
+  subsidyRate: 60, targetProfit: 3000000,
+};
+
+function savedWith(changes) {
+  return { ...blankSaved(), ...structuredClone(changes) };
+}
+
+function stateOf(saved, extra = {}) {
+  const state = {
+    saved, open: { crew: true }, costView: "stage", openCost: null, before: null, pending: null,
+    refs, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null,
+    treeVolume: (s, tree) => treeVolume(s, tree), ...extra,
+  };
+  state.cur = compute(state.saved, state.saved.selection.planId);
+  state.base = compute(state.saved, state.saved.selection.baseId);
+  return state;
+}
+
+const parts = {
+  districtInput: inputs.districtInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
+  compareHead: answers.compareHead, comparisonTable: answers.comparisonTable,
+  profitChain: answers.profitChain, changedConditions: answers.changedConditions, stageDays: answers.stageDays,
+  costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel, assumptions: answers.assumptions, memo: answers.memo,
+  sourcesPage: sources.sourcesPage, plansOverlay: sources.plansOverlay,
+};
+
+const allOpen = { crew: true, conditions: true, sales: true, subsidy: true, annual: true, assume: true, allSources: true };
+
+const scenarios = {
+  default: () => stateOf(savedWith({})),
+  "compare-hand": () => {
+    const saved = savedWith({ selection: { baseId: "example-mechanical", planId: "example-manual" } });
+    // 直前の入力で、シナリオAの利益が 123,456 円上がり、年間の固定費が 50,000 円下がったとする
+    const now = snapshot(saved);
+    const before = { a: { ...now.a, profit: now.a.profit - 123456, fixed: now.a.fixed + 50000 }, b: now.b };
+    return stateOf(saved, { open: allOpen, costView: "category", openCost: "waiting", before });
+  },
+  // 狭い画面（スマホ）：答えの欄は比べるシナリオと比較表のほかは畳み、見出しの横に要約を出す
+  phone: () => stateOf(savedWith({ selection: { baseId: "example-mechanical", planId: "example-manual" } }), { narrow: true, open: {} }),
+  cable: () => stateOf(savedWith({ selection: { baseId: "example-swing", planId: "example-tower" } }),
+    { open: allOpen, openCost: "stage-setup", query: "架線" }),
+  "user-edits": () => stateOf(savedWith({
+    business: richBusiness, districts: [userDistrict], plans: [userPlan], adjustments: { k: { fell: 0.9, forwarder: 1.2 } },
+    selection: { baseId: "example-mechanical", planId: "p-user" },
+  }), { open: allOpen, openCost: "repairSupplies", importMessage: { error: false, text: "読み込みました。" } }),
+  "user-overhead": () => stateOf(savedWith({
+    business: richBusiness, districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" },
+  }), { open: { ...allOpen, allSources: false }, openCost: "overhead", route: "sources" }),
+  errors: () => stateOf(savedWith({
+    districts: [overDistrict], plans: [brokenPlan, overPlan], selection: { baseId: "p-over", planId: "p-broken" },
+  }), { open: allOpen, importMessage: { error: true, text: "このファイルは設定ファイルではありません。" } }),
+  shortage: () => stateOf(savedWith({
+    business: { owned: { workers: 3, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-3t": 1, backhoe: 1, chainsaw: 1 } } },
+    selection: { baseId: "example-mechanical", planId: "example-manual" },
+  }), { open: allOpen }),
+};
+
+function render(state) {
+  return Object.entries(parts).map(([name, part]) => {
+    let html;
+    try { html = part(state); } catch (error) { html = `THROW ${error.message}`; }
+    return `<!-- ${name} -->\n${html}\n`;
+  }).join("\n");
+}
+
+for (const [name, make] of Object.entries(scenarios)) {
+  test(`画面の部品の出力：${name}`, () => {
+    const html = render(make());
+    const file = new URL(`${name}.html`, dir);
+    if (process.env.UPDATE_SNAPSHOTS === "1" || !existsSync(file)) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(file, html);
+      return;
+    }
+    assert.equal(html, readFileSync(file, "utf8"), `${name} の出力が保存した出力と違います`);
+  });
+}
+
+// 上部の「説明」。隠すと説明の注記だけが消え、ほかの出力は変わらない。
+test("説明を隠すと、説明の注記だけが消える", () => {
+  for (const make of Object.values(scenarios)) {
+    const state = make();
+    setGuide(false);
+    const off = render(state);
+    setGuide(true);
+    const on = render(state);
+    assert.ok(!off.includes("note guide"));
+    assert.equal(on.replace(/<(p|div) class="note guide">[\s\S]*?<\/\1>/g, ""), off);
+  }
+});
+
+test("説明の文（guide.*）は、どれかの場面で出る", () => {
+  const all = Object.values(scenarios).map((make) => render(make())).join("\n");
+  const missing = Object.keys(ja).filter((k) => k.startsWith("guide.") && k !== "guide.label")
+    .filter((k) => !all.includes(ja[k].split("{")[0].slice(0, 20)));
+  assert.deepEqual(missing, []);
+});
+
+test("費用の内訳（工程別）には、シナリオBにしかない工程の行も出る", () => {
+  const state = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));
+  const only = state.base.result.district.rows.map((r) => r.id).filter((id) => !state.cur.result.district.rows.some((r) => r.id === id));
+  assert.ok(only.length > 0, "例の手造材には機械造材にない工程がある前提");
+  const html = answers.costBreakdown(state);
+  for (const id of only) assert.ok(html.includes(`id="cost-stage-${id}"`), `${id} の行がない`);
+});

@@ -1,0 +1,384 @@
+// 左の入力：団地・作業システムの詳細・経営体。
+// 入力欄は data-path で保存データの場所を指す（d: このシナリオの団地、b: 経営体、p: このシナリオ、k: 補正）。
+// 空欄は上の側の値（経営体の値・初期値）を薄い字（placeholder）で出して使う。
+// 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
+
+import {
+  crewTypes, defaultBusiness, defaultMachines, grades, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
+} from "../src/model/index.js";
+import {
+  assetName, commas, crewTypeName, days, dots, esc, fmt, guide, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo, yen,
+} from "./text.js";
+import { isExampleDistrict } from "./store.js";
+
+const get = (object, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), object);
+
+// scale：画面の単位と保存データの単位の比（千円で入れる欄は 1000。保存データと計算は円のまま）。
+export function numberInput(path, value, placeholder, { unit = "", label = "", step = "any", min = 0, width = "", scale = 1 } = {}) {
+  const toScreen = (v) => (typeof v === "number" && scale !== 1 ? Number((v / scale).toFixed(3)) : v);
+  const shown = value === null || value === undefined ? "" : toScreen(value);
+  return `<span class="inline"><input type="number" inputmode="decimal" data-path="${esc(path)}" value="${esc(shown)}"${scale !== 1 ? ` data-scale="${scale}"` : ""}
+    placeholder="${esc(toScreen(placeholder) ?? "")}" step="${step}" min="${min}" aria-label="${esc(label)}" ${width ? `style="width:${width}"` : ""}>${unit ? `<small>${esc(unit)}</small>` : ""}</span>`;
+}
+
+const field = (label, control, note = "") => `<label>${esc(label)}</label><div>${control}${note ? `<div class="note">${note}</div>` : ""}</div>`;
+// 説明の注記を付けた欄（上部の「説明」で隠せる）
+const guideField = (label, control, note) => `<label>${esc(label)}</label><div>${control}${guide(note, "div")}</div>`;
+
+const select = (path, value, options, label) => `<select data-path="${esc(path)}" aria-label="${esc(label)}">${options
+  .map(([v, text]) => `<option value="${esc(v)}" ${String(v) === String(value) ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>`;
+
+const check = (path, value, label) => `<label class="check"><input type="checkbox" data-path="${esc(path)}" data-type="bool" ${value ? "checked" : ""}>${esc(label)}</label>`;
+
+// 選択肢：[値, 文言の表の key の後ろ]
+const options = (prefix, ids) => ids.map((id) => [id, t(`${prefix}.${id}`)]);
+
+export function districtInput(state) {
+  const { cur, saved } = state;
+  if (!cur) return "";
+  const { plan, district } = cur;
+  const d = cur.input?.district;
+  const res = cur.result?.district;
+  const sameDistrict = state.base && state.base.plan.districtId === plan.districtId;
+  const notice = sameDistrict
+    ? `<div class="banner">${t("district.sameDistrict", { name: esc(district.name) })}
+       <button type="button" data-action="only-this">${t("district.onlyThis")}</button></div>` : "";
+  const example = isExampleDistrict(district.id) ? guide(t("district.example", { name: esc(district.name) })) : "";
+
+  const vol = res?.volumes;
+  const summary = d ? t("district.summary", { sugi: fmt(d.species.sugi.standing), hinoki: fmt(d.species.hinoki.standing), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
+  const trees = species.map((s) => {
+    const r = district.species?.[s] ?? {};
+    const tv = res ? res.rows.length && cur.result : null;
+    const sp = speciesName(s);
+    return `<tr><th scope="row">${sp}</th>
+      <td>${numberInput(`d:species.${s}.standing`, r.standing, "0", { label: t("district.standingOf", { species: sp }), width: "5.4rem" })}</td>
+      <td>${numberInput(`d:species.${s}.dbh`, r.dbh, d?.species[s].dbh, { label: t("district.dbhOf", { species: sp }), width: "4.4rem" })}</td>
+      <td>${numberInput(`d:species.${s}.height`, r.height, d?.species[s].height, { label: t("district.heightOf", { species: sp }), width: "4.4rem" })}</td>
+      <td class="r">${tv ? fmt(state.treeVolume(s, d.species[s]), 3) : "—"}</td></tr>`;
+  }).join("");
+  const conditions = `
+    <details class="panel" ${state.open.conditions ? "open" : ""} data-open="conditions">
+      <summary>${t("district.conditions")} <small>${esc(summary)}</small></summary>
+      ${example}
+      ${guide(t("guide.district"))}
+      ${guide(t("district.name", { name: esc(district.name) }))}
+      <table class="trees"><thead><tr><th></th><th>${t("district.col.standing")}</th><th>${t("district.col.dbh")}</th><th>${t("district.col.height")}</th><th class="r">${t("district.col.treeVolume")}</th></tr></thead>
+      <tbody>${trees}</tbody></table>
+      <p class="note">${t("district.treeVolumeNote")}</p>
+      <div class="fields">
+        ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}
+        ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
+        ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
+          district.area === null || district.area === undefined ? t("district.areaBlank", { area: fmt(res?.area, 1) }) : "")}
+      </div>
+    </details>`;
+
+  return `<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
+      <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
+    ${notice}${conditions}${crewInput(state)}${salesInput(state)}${subsidyInput(state)}
+    <div class="panel"><a class="go" href="#system">${t("district.toSystem")}</a>
+      ${guide(t("district.toSystemNote"))}</div>`;
+}
+
+function crewInput(state) {
+  const { plan } = state.cur;
+  const rows = systemRows(plan);
+  const workers = planWorkers(plan);
+  const byId = Object.fromEntries(plan.rows.map((r) => [r.id, r]));
+  // 作業者の列の下に「−」、最後の列の右に「＋」
+  const head = workers.map((w) => `<th class="c">${esc(workerNo(w))}</th>`).join("")
+    + `<th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="${esc(t("crew.addWorker"))}" title="${esc(t("crew.addWorker"))}">${t("crew.addMark")}</button></th>`;
+  const foot = `<tr class="crew-remove"><th></th>${workers.map((w) => `<td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="${esc(w)}"
+    aria-label="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" title="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" ${workers.length <= 1 ? "disabled" : ""}>${t("crew.removeMark")}</button></td>`).join("")}<td></td><td></td></tr>`;
+  const body = rows.map((id) => {
+    const row = byId[id] ?? { workers: [], machines: [] };
+    const cells = workers.map((w) => `<td class="c"><input type="checkbox" data-action="toggle-worker" data-row="${id}" data-worker="${esc(w)}"
+      aria-label="${esc(t("crew.cell", { row: rowName(id), worker: workerNo(w) }))}" ${row.workers.includes(w) ? "checked" : ""}></td>`).join("");
+    return `<tr><th scope="row">${rowName(id)}</th>${cells}<td></td><td class="machines">${dots(row.machines.map(assetName)) || "—"}</td></tr>`;
+  }).join("");
+  const typeName = crewTypeName(plan.crewTypeId);
+  const res = state.cur.result;
+  const owned = res?.district.owned;
+  const crewSize = new Set(plan.rows.flatMap((r) => r.workers)).size;
+  const counts = rows.map((id) => [id, byId[id]?.workers.length ?? 0]).filter(([, n]) => n > 0);
+  const sharedWorkers = workers.filter((w) => plan.rows.filter((r) => r.id !== "road" && r.workers.includes(w)).length > 1).length;
+  const diff = typeDiff(plan);
+  const shortages = res?.annual.shortages ?? [];
+  const rowCounts = dots(counts.map(([id, n]) => t("crew.rowCount", { row: rowName(id), n })));
+  return `<details class="panel" ${(state.open.crew ?? !state.narrow) ? "open" : ""} data-open="crew">
+    <summary>${t("crew.title")} <small>${t("crew.summary", { type: esc(typeName), n: crewSize })}</small></summary>
+    <div class="fields">${guideField(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")),
+      t("crew.typeNote"))}</div>
+    <div class="table-scroll"><table class="crew"><thead><tr><th>${t("col.stage")}</th>${head}<th>${t("col.machines")}</th></tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
+    ${guide(t("crew.orderNote"))}
+    <div class="inline crew-actions"><a href="#system">${t("crew.toMachines")}</a></div>
+    <p class="note">${t("crew.counts", { rows: rowCounts, crew: crewSize, shared: sharedWorkers })}${owned?.mode === "entered" ? t("crew.ownedCount", { owned: fmt(owned.workers), crew: crewSize }) : ""}</p>
+    ${diff.length ? `<p class="note">${t("crew.fromType", { type: esc(typeName), diff: esc(commas(diff)) })}</p>` : ""}
+    ${shortages.length ? `<p class="err">${commas(shortages.map(shortageText))}</p>` : ""}
+  </details>`;
+}
+
+export function shortageText(s) {
+  return s.kind === "workers" ? t("shortage.workers", { needed: s.needed, owned: s.owned })
+    : t("shortage.machines", { machine: machineName(s.type), needed: s.needed, owned: s.owned });
+}
+
+function typeDiff(plan) {
+  const type = crewTypes[plan.crewTypeId];
+  if (!type) return [];
+  const out = [];
+  const list = (items) => dots(items.map(workerNo)) || t("none");
+  for (const id of rowOrder) {
+    const a = type.rows.find((r) => r.id === id) ?? { workers: [], machines: [] };
+    const b = plan.rows.find((r) => r.id === id) ?? { workers: [], machines: [] };
+    if (a.workers.length !== b.workers.length) out.push(t("crew.diff.count", { row: rowName(id), from: a.workers.length, to: b.workers.length }));
+    else if (a.workers.join() !== b.workers.join()) out.push(t("crew.diff.workers", { row: rowName(id), from: list(a.workers), to: list(b.workers) }));
+    if (a.machines.join() !== b.machines.join()) out.push(t("crew.diff.machines", { row: rowName(id), from: list(a.machines.map(assetName)), to: list(b.machines.map(assetName)) }));
+  }
+  return out;
+}
+
+function salesInput(state) {
+  const { district } = state.cur;
+  const d = state.cur.input?.district;
+  const res = state.cur.result?.district;
+  const rows = species.map((s) => {
+    const r = district.species?.[s] ?? {};
+    const total = grades.reduce((sum, g) => sum + ((r.ratios?.[g] ?? null) ?? (d ? d.species[s].ratios[g] * 100 : 0)), 0);
+    const residue = total > 100 + 1e-9 ? `<span class="err" role="alert">${t("sales.over100", { total: fmt(total, 1) })}</span>`
+      : `<small>${t("sales.residue", { share: fmt(100 - total, 1) })}${res ? t("sales.residueVolume", { volume: fmt(res.volumes.perSpecies[s].residue) }) : ""}</small>`;
+    const head = `<tr class="species"><th colspan="3">${speciesName(s)} ${residue}</th></tr>`;
+    return head + grades.map((g) => `<tr><th class="grade" scope="row">${t("grade", { g })}</th>
+      <td>${numberInput(`d:species.${s}.ratios.${g}`, r.ratios?.[g], d ? fmt(d.species[s].ratios[g] * 100) : "", { unit: "%", label: t("sales.ratioOf", { species: speciesName(s), g }), width: "4.2rem" })}</td>
+      <td>${numberInput(`d:species.${s}.prices.${g}`, r.prices?.[g], d ? d.species[s].prices[g] : "", { unit: t("unit.yenPerM3"), label: t("sales.priceOf", { species: speciesName(s), g }), width: "5.8rem" })}</td></tr>`).join("");
+  }).join("");
+  const avg = res && res.volumes.salesVolume > 0 ? res.volumes.sales / res.volumes.salesVolume : null;
+  return `<details class="panel" ${state.open.sales ? "open" : ""} data-open="sales">
+    <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
+    ${guide(t("sales.note"))}
+    <p class="note"><a href="#business/sales">${t("sales.toBusiness")}</a></p>
+    <table class="sales"><thead><tr><th></th><th>${t("sales.col.ratio")}</th><th>${t("sales.col.price")}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${guide(t("sales.ownerNote"))}
+  </details>`;
+}
+
+function subsidyInput(state) {
+  const { district } = state.cur;
+  const s = { ...(state.cur.input?.district.subsidy ?? {}), ...(district.subsidy ?? {}) };
+  const sub = state.cur.result?.district.subsidy;
+  const head = !sub || sub.amount === 0 ? t("subsidy.none") : t("subsidy.amount", { amount: man(sub.amount) });
+  const rateValue = state.cur.input?.business.subsidyRate;
+  const rate = rateValue === null || rateValue === undefined ? t("subsidy.unset") : `${fmt(rateValue * 100)}%`;
+  return `<details class="panel" ${state.open.subsidy ? "open" : ""} data-open="subsidy">
+    <summary>${t("subsidy.title")} <small>${esc(head)}</small></summary>
+    <div class="fields">
+      ${field(t("subsidy.method"), select("d:subsidy.thinning", s.thinning, options("subsidyMethod", subsidyMethods), t("subsidy.method")))}
+      ${guideField(t("subsidy.age"), numberInput("d:subsidy.age", district.subsidy?.age, "", { label: t("subsidy.age"), step: 1, min: 1 }), t("subsidy.ageNote"))}
+      ${field(t("subsidy.satellite"), check("d:subsidy.satellite", s.satellite, t("subsidy.satelliteCheck")))}
+      ${field(t("subsidy.thinning"), check("d:subsidy.thinningEligible", s.thinningEligible, t("subsidy.eligible")))}
+      ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.eligible")))}
+      ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, s.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
+      ${field(t("subsidy.obstacles"), check("d:subsidy.obstacles", s.obstacles, t("subsidy.obstaclesCheck")))}
+    </div>
+    <p class="note">${t("subsidy.ratesNote", { rate })}
+      ${t("subsidy.note")}<a href="#business/subsidy">${t("subsidy.toRates")}</a></p>
+  </details>`;
+}
+
+const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
+
+export function systemInput(state) {
+  const { plan, district } = state.cur;
+  const d = state.cur.input?.district;
+  const f = { ...(d?.field ?? {}) };
+  const raw = district.field ?? {};
+  const res = state.cur.result?.district;
+  const procChoice = processChoice(plan);
+  const carry = plan.rows.find((r) => r.id === "carry");
+  const cable = plan.rows.find((r) => r.id === "cable");
+  const isCable = Boolean(cable);
+  const k = state.saved.adjustments?.k ?? {};
+  const machineOptions = (types) => types.map((type) => [type, machineName(type)]);
+
+  const machineRows = plan.rows.filter((r) => r.machines.length || r.workers.length).map((r) => {
+    let control = dots(r.machines.map(assetName)) || "—";
+    if (r.id === "process") control = select("m:process", procChoice, options("processChoice", processChoices), t("system.processMachine"));
+    if (r.id === "carry") control = select("m:carry", carry.machines[0]?.split(":")[0], machineOptions(["forwarder-3t", "forwarder-5t"]), t("system.carryMachine"));
+    if (r.id === "cable") control = select("m:cable", cable.machines[0]?.split(":")[0], machineOptions(["tower", "swing"]), t("system.cableMachine"));
+    return `<tr><th scope="row">${rowName(r.id)}</th><td>${control}</td><td>${dots(r.workers.map(workerNo)) || "—"}</td></tr>`;
+  }).join("");
+
+  const prod = (res?.rows ?? []).map((r) => {
+    const daily = r.daily && typeof r.daily === "object"
+      ? dots(species.map((s) => `${speciesName(s)} ${fmt(r.daily[s], 1)}`)) : fmt(r.daily, 1);
+    const unit = r.id === "road" ? t("unit.mPerDay") : r.id === "setup" ? "" : t("unit.m3PerDay");
+    const basis = r.id === "setup" ? t("system.setupBasis", { n: r.geometry.lines, hours: fmt(r.geometry.hoursPerLine, 2) }) : `${daily} ${unit}`;
+    return `<tr><th scope="row">${rowName(r.id)}</th><td>${basis}</td><td class="r">${days(r.days)}</td>
+      <td><a href="#sources/${r.id}">${t("system.formulaLink")}</a></td></tr>`;
+  }).join("");
+  const kRows = Object.entries(k).filter(([, v]) => v !== null && v !== undefined && v !== 1)
+    .map(([key, v]) => `<li>${t("system.adjustment", { key: esc(key), value: fmt(v, 2) })}</li>`).join("");
+
+  return `<div class="panel"><a class="go" href="#district">${t("nav.backToDistrict")}</a></div>
+    <div class="panel"><h2>${t("system.districtTitle")}</h2>
+      ${guide(t("system.districtNote", { name: esc(district.name) }))}
+      <div class="fields">
+        ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
+        ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? 0.5) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}
+        ${isCable ? "" : guideField(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }), t("system.winchShareNote"))}
+        ${isCable ? "" : field(t("system.soloWinch"), select("d:field.soloWinch.source", f.soloWinch?.source ?? "saku", options("soloWinch", ["saku", "input"]), t("system.soloWinchLabel")))}
+        ${!isCable && f.soloWinch?.source === "input" ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDailyLabel") })) +
+          field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidenceLabel")}">`) : ""}
+        ${isCable ? "" : field(t("system.forwarderCondition"), select("d:field.forwarderCondition", f.forwarderCondition, options("forwarderConditionChoice", ["nagano", "mie"]), t("system.forwarderCondition")))}
+        ${isCable ? "" : guideField(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote"))}
+        ${field(t("system.fellReach"), numberInput("d:field.fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}
+        ${isCable ? field(t("system.cableDistance"), numberInput("d:field.cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") })) +
+          field(t("system.machineReach"), numberInput("d:field.machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") })) : ""}
+      </div></div>
+    <div class="panel"><h2>${t("system.machinesTitle")}</h2>
+      ${guide(t("system.machinesNote"))}
+      <table><thead><tr><th>${t("col.stage")}</th><th>${t("col.machines")}</th><th>${t("col.workers")}</th></tr></thead><tbody>${machineRows}</tbody></table></div>
+    <div class="panel"><h2>${t("system.productivityTitle")}</h2>
+      <table><thead><tr><th>${t("col.stage")}</th><th>${t("system.col.daily")}</th><th class="r">${t("system.col.days")}</th><th></th></tr></thead><tbody>${prod}</tbody></table>
+      ${kRows ? `<ul class="note">${kRows}</ul>` : `<p class="note">${t("system.noAdjustment")}</p>`}
+    </div>`;
+}
+
+export function businessInput(state) {
+  const raw = state.saved.business ?? {};
+  const b = state.cur?.input?.business;
+  if (!b) return `<div class="panel"><p>${t("business.unavailable")}</p></div>`;
+  const rt = state.cur.result?.district.rates;
+  const machinesRaw = raw.machines ?? {};
+  const owned = state.cur.result?.district.owned ?? null;
+  const types = Object.keys(defaultMachines);
+  const machineTable = types.map((type) => {
+    const m = b.machines[type];
+    const r = machinesRaw[type] ?? {};
+    const def = defaultMachines[type];
+    const cell = (key, value, w = "5.6rem", scale = 1) => `<td>${numberInput(`b:machines.${type}.${key}`, r[key], value, { label: t("business.machineOf", { machine: machineName(type), item: t(`business.machine.${key}`) }), width: w, scale })}</td>`;
+    return `<tr><th scope="row">${machineName(type)}</th>
+      ${cell("purchasePrice", def.purchasePrice, "6rem", 1000)}${cell("purchaseSubsidy", def.purchaseSubsidy, "5.4rem", 1000)}
+      ${cell("lifeYears", def.lifeYears, "3.6rem")}
+      ${cell("repairRate", def.repairRate, "3.8rem")}${cell("ratedHours", def.ratedHours, "4.6rem")}
+      ${cell("fuelPerDay", m.fuelPerDay, "5rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
+      <td class="r">${rt ? fmt(rt.machines[type].daily) : "—"}</td></tr>`;
+  }).join("");
+  const mgmt = b.management;
+  const g = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`) }));
+  const g1000 = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`), scale: 1000 }));
+  const ownedPanel = ownedInput(raw, owned, types, state);
+  const mix = b.mix;
+  const ratioRows = species.map((s) => `<tr><th scope="row">${speciesName(s)}</th>
+    <td>${numberInput(`b:mix.${s}`, raw.mix?.[s], fmt(mix[s] * 100), { unit: "%", label: t("business.mixOf", { species: speciesName(s) }), width: "4rem" })}</td>
+    ${grades.map((gr) => `<td>${numberInput(`b:ratios.${s}.${gr}`, raw.ratios?.[s]?.[gr], fmt(b.ratios[s][gr] * 100), { unit: "%", label: t("sales.ratioOf", { species: speciesName(s), g: gr }), width: "3.8rem" })}
+      ${numberInput(`b:prices.${s}.${gr}`, raw.prices?.[s]?.[gr], b.prices[s][gr], { unit: t("unit.yenShort"), label: t("sales.priceOf", { species: speciesName(s), g: gr }), width: "5.4rem" })}</td>`).join("")}</tr>`).join("");
+  const unset = (value) => (value === null ? t("subsidy.unset") : fmt(value * 100));
+
+  return `<div class="panel"><p class="banner">${t("business.banner")}</p>${guide(t("guide.business"))}</div>
+    <details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
+      <div class="fields">
+        ${g1000("salary", t("unit.thousandYenPerPersonYear"), b.salary)}
+        ${g1000("benefits", t("unit.thousandYenPerPersonYear"), Math.round(b.benefits))}
+        ${g("workDays", t("unit.daysPerYear"), b.workDays)}
+      </div>
+      <p class="note">${t("business.peopleNote", { labor: rt ? fmt(rt.labor) : "—", salary: sen(b.salary), benefits: sen(b.benefits), workDays: fmt(b.workDays) })}
+        ${t("business.peopleDefaults")}<a href="#sources/business">${t("sources.title")}</a></p>
+    </details>
+    <details class="panel" ${(state.open["b-overhead"] ?? !state.narrow) ? "open" : ""} data-open="b-overhead" id="business-overhead"><summary>${t("business.overhead")}</summary>
+      <div class="fields">
+        ${mgmt.map((item, i) => field(managementLabel(item, i), numberInput(`b:management.${i}.amount`, raw.management?.[i]?.amount, item.amount, { unit: t("unit.thousandYenPerYear"), label: managementLabel(item, i), scale: 1000 }))).join("")}
+        ${field(t("business.overheadMethod"), select("b:overhead.method", b.overhead.method, options("overheadMethod", ["daily", "rate"]), t("business.overheadMethod")))}
+        ${b.overhead.method === "rate" ? field(t("business.overheadRate"), numberInput("b:overhead.rate", raw.overhead?.rate, "", { unit: "%", label: t("business.overheadRate") })) : ""}
+      </div>
+      <p class="note">${t("business.overheadNote", { management: rt ? fmt(rt.management) : "—", total: sen(b.managementTotal), workDays: fmt(b.workDays), workers: fmt(owned?.workers) })}</p>
+    </details>
+    <details class="panel" ${(state.open["b-machines"] ?? !state.narrow) ? "open" : ""} data-open="b-machines" id="business-machines"><summary>${t("business.machines")}</summary>
+      <div class="fields">
+        ${g1000("supplies", t("unit.thousandYenPerYear"), b.supplies)}
+        ${g1000("transport", t("unit.thousandYenPerYear"), b.transport)}
+      </div>
+      <p class="note">${t("business.machinesNote", { supplies: rt ? fmt(rt.supplies) : "—", transport: rt ? fmt(rt.transport) : "—" })}</p>
+      <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
+        <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
+        <tbody>${machineTable}</tbody></table></div>
+      <p class="note">${t("business.machinesSource")}</p>
+    </details>
+    ${ownedPanel}
+    <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
+      <div class="table-scroll"><table class="sales"><thead><tr><th></th><th>${t("business.col.mix")}</th>${grades.map((gr) => `<th>${t("business.col.grade", { g: gr })}</th>`).join("")}</tr></thead><tbody>${ratioRows}</tbody></table></div>
+      <div class="fields">
+        ${g("salesVolume", t("unit.m3PerYear"), "")}
+        ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
+        ${g("ownerPayment", t("unit.yenPerM3"), b.ownerPayment)}
+        ${g("delivery", t("unit.yenPerM3"), b.delivery)}
+      </div>
+      <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
+      ${guide(t("guide.delivery"))}
+    </details>
+    <details class="panel" ${(state.open["b-subsidy"] ?? !state.narrow) ? "open" : ""} data-open="b-subsidy" id="business-subsidy"><summary>${t("business.subsidy")}</summary>
+      <div class="fields">
+        ${g("subsidyRate", "%", unset(b.subsidyRate))}
+        ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
+      </div>
+      <p class="note">${t("business.subsidyNote")}</p>
+    </details>`;
+}
+
+// 手持ち（計算仕様 2章）：初めは「シナリオの班に合わせる」。「手持ちを入れる」のときだけ人数と台数の欄を出す。
+// owned は計算が返す手持ち（mode・workers・machines）。
+function ownedInput(raw, owned, types, state) {
+  const mode = raw.owned ? "entered" : "plan";
+  const chooser = field(t("business.ownedMode"), `<select data-action="owned-mode" aria-label="${esc(t("business.ownedMode"))}">${["plan", "entered"]
+    .map((m) => `<option value="${m}" ${m === mode ? "selected" : ""}>${t(`ownedMode.${m}`)}</option>`).join("")}</select>`);
+  const machineList = (machines) => dots(Object.entries(machines ?? {}).filter(([, n]) => n > 0)
+    .map(([type, n]) => t("business.machineCount", { machine: machineName(type), n })));
+  if (mode === "plan") {
+    return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
+      <div class="fields">${chooser}</div>
+      ${owned ? guide(t("business.ownedPlanNote", { workers: fmt(owned.workers), machines: esc(machineList(owned.machines)) || "—" })) : ""}
+    </details>`;
+  }
+  const have = raw.owned ?? {};
+  const rows = types.map((type) => `<tr><th scope="row">${machineName(type)}</th>
+    <td>${numberInput(`b:owned.machines.${type}`, have.machines?.[type], 0, { label: t("business.ownedOf", { machine: machineName(type) }), width: "3.4rem", step: 1 })}</td></tr>`).join("");
+  return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
+    <div class="fields">${chooser}
+      ${field(t("business.workers"), numberInput("b:owned.workers", have.workers, "", { unit: t("unit.personsShort"), label: t("business.workersLabel"), step: 1 }))}</div>
+    <div class="table-scroll"><table class="owned-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.owned")}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${guide(t("business.ownedEnteredNote"))}
+  </details>`;
+}
+
+// 誤りの文に出す入力欄の名前。計算が返す保存データの場所（business.salary など）から、入力欄と同じ名前を作る。
+// 管理費の費目は、利用者が付けた名前を saved から引く。名前を作れない場所はそのまま出す。
+export function fieldLabel(path, saved = {}) {
+  const p = path.split(".");
+  const has = (key) => t(key) !== key;
+  if (p[0] === "business") {
+    if (p[1] === "owned" && p[2] === "workers") return t("business.workersLabel");
+    if (p[1] === "owned" && p[2] === "machines") return t("business.ownedOf", { machine: machineName(p[3]) });
+    if (p[1] === "machines" && p.length === 4) return t("business.machineOf", { machine: machineName(p[2]), item: t(`business.machine.${p[3]}`) });
+    if (p[1] === "management") {
+      const i = Number(p[2]);
+      return managementLabel({ id: defaultBusiness.management[i]?.id ?? null, label: saved.business?.management?.[i]?.label ?? null }, i);
+    }
+    if (p[1] === "overhead") return t("business.overheadRate");
+    if (p[1] === "prices") return t("sales.priceOf", { species: speciesName(p[2]), g: p[3] });
+    if (p[1] === "ratios") return t("field.ratiosOf", { species: speciesName(p[2]) });
+    if (has(`business.${p.slice(1).join(".")}`)) return t(`business.${p.slice(1).join(".")}`);
+  }
+  if (p[0] === "district") {
+    if (p[1] === "species") {
+      const sp = speciesName(p[2]);
+      if (p[3] === "prices") return t("sales.priceOf", { species: sp, g: p[4] });
+      if (p[3] === "ratios") return t("field.ratiosOf", { species: sp });
+      if (has(`district.${p[3]}Of`)) return t(`district.${p[3]}Of`, { species: sp });
+    }
+    if (p[1] === "field" && has(`system.${p[2]}`)) return t(`system.${p[2]}`);
+    if (has(`district.${p[1]}`)) return t(`district.${p[1]}`);
+  }
+  if (p[0] === "adjustments") return t("field.adjustment", { key: p.at(-1) });
+  return path;
+}

@@ -1,0 +1,263 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { calculate, calculateSaved } from "../src/model/index.js";
+import { exampleSaved, inputFromSaved } from "../src/model/input.js";
+import { fellOnePlan, fellOneSaved } from "./fixtures/fell-one.js";
+import { stemVolume } from "../src/model/stem-volume.js";
+
+const near = (actual, expected, label = "") => assert.ok(Math.abs(actual - expected) < 1e-7, `${label} ${actual} ≠ ${expected}`);
+const row = (result, id) => result.district.rows.find((r) => r.id === id);
+
+// 「手持ちを入れる」の例：5人と車両系の機械。
+const entered = () => ({ workers: 5, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-3t": 1, backhoe: 1, chainsaw: 4 } });
+const withOwned = (edit = () => {}) => (s) => { s.business.owned = entered(); edit(s); };
+
+// 車両系のシナリオは伐倒1人の班（test/fixtures/fell-one.js）で確かめる。値は計算仕様 6.1 の (1)・(2) の班のもの。
+function run(edit = () => {}, planId = "example-mechanical") {
+  const saved = fellOneSaved();
+  edit(saved);
+  return calculateSaved(saved, planId);
+}
+
+test("手持ちをシナリオの班に合わせる（初期）：機械を替えても不足は出ず、班1日あたりの管理費は班の人数によらない", () => {
+  const mechanical = run();
+  const a = mechanical.annual;
+  assert.equal(a.owned.mode, "plan");
+  assert.equal(a.owned.workers, 3);
+  assert.deepEqual(a.owned.machines, { chainsaw: 1, grapple: 1, winch: 1, "processor-025": 1, "forwarder-3t": 1 });
+  assert.equal(a.teams, 1);
+  assert.equal(a.unusedWorkers, 0);
+  assert.deepEqual(a.shortages, []);
+  // 造材の機械を 0.45型に替えても不足は出ない
+  const swapped = run((s) => {
+    for (const r of s.plans.find((p) => p.id === "example-mechanical").rows) {
+      if (r.id === "process") r.machines = ["processor-045:1"];
+    }
+  });
+  assert.deepEqual(swapped.errors, []);
+  assert.deepEqual(swapped.annual.shortages, []);
+  assert.equal(swapped.annual.owned.machines["processor-045"], 1);
+  // 班1日あたりの管理費 ＝ 年額 ÷ 勤務日数（3人の班も4人の班も同じ）
+  const manual = run(() => {}, "example-manual");
+  const b = inputFromSaved(exampleSaved(), "example-mechanical").input.business;
+  for (const r of [mechanical, manual]) {
+    near(r.district.rates.management * r.annual.owned.workers, b.managementTotal / b.workDays, "班1日あたりの管理費");
+  }
+  // 架線系の班も、手持ちに合わせるので年間の値が出る
+  const tower = run(() => {}, "example-tower").annual;
+  assert.deepEqual(tower.shortages, []);
+  assert.ok(tower.required.volume > 0);
+});
+
+test("手持ちを入れたときの余り：機械造材では2人が班に入らず、手造材ではプロセッサを使わない（計算仕様 9章）", () => {
+  const mechanical = run(withOwned()).annual;
+  assert.equal(mechanical.owned.mode, "entered");
+  assert.equal(mechanical.unusedWorkers, 2);
+  assert.deepEqual(mechanical.unusedMachines, { chainsaw: 3, backhoe: 1 });
+  const manual = run(withOwned(), "example-manual").annual;
+  assert.equal(manual.unusedWorkers, 1);
+  assert.deepEqual(manual.unusedMachines, { "processor-025": 1, chainsaw: 1, backhoe: 1 });
+  // 使わない人と機械の給与・償却は固定費に残る
+  assert.equal(mechanical.fixed.total, manual.fixed.total);
+});
+
+test("手持ちの不足：割り当てが手持ちを超えたら団地の費用は出し、組める班 0・年間能力 0、必要量は出さない", () => {
+  const result = run(withOwned(), "example-tower");
+  assert.deepEqual(result.errors, []);
+  assert.ok(result.district.costs.total > 0);
+  const a = result.annual;
+  assert.equal(a.teams, 0);
+  assert.equal(a.capacity, 0);
+  assert.equal(a.required, null);
+  assert.equal(a.requiredReason, "shortage");
+  assert.deepEqual(a.shortages, [
+    { kind: "workers", needed: 6, owned: 5 },
+    { kind: "machine", type: "tower", needed: 1, owned: 0 },
+    { kind: "machine", type: "processor-045", needed: 1, owned: 0 },
+  ]);
+  // 作業者を増やしても、手持ちの台数が足りない機械があれば 0 のまま
+  const more = run((s) => { s.business.owned = { workers: 6, machines: { chainsaw: 2, "processor-045": 1 } }; }, "example-tower").annual;
+  assert.deepEqual(more.shortages, [{ kind: "machine", type: "tower", needed: 1, owned: 0 }]);
+});
+
+test("組める班の数は、人と機械の種類ごとに組める数の小さい方", () => {
+  const a = run((s) => {
+    s.business.owned = { workers: 7, machines: { chainsaw: 4, "processor-025": 2, grapple: 2, winch: 2, "forwarder-3t": 2 } };
+  }).annual;
+  assert.equal(a.teams, 2); // 7人 ÷ 3人 ＝ 2、機械はどれも 2組
+  near(a.capacity, 2 * a.perTeam);
+  assert.equal(a.unusedWorkers, 1);
+});
+
+test("林地残材：A＋B＋C の残りは搬出せず、売上と材積に比例する費用だけが減る（計算仕様 3章）", () => {
+  const base = run();
+  // ヒノキの C材を出さない（30・30・0）。ヒノキの林地残材は 20% → 40%
+  const result = run((s) => { s.districts[0].species.hinoki.ratios = { A: 30, B: 30, C: 0 }; });
+  assert.deepEqual(result.errors, []);
+  const v = result.district.volumes;
+  near(v.salesVolume, 800 - 500 * 0.2);
+  near(v.residue, 200 + 500 * 0.2);
+  near(v.perSpecies.hinoki.residue, 200);
+  // 伐倒は立木の全量を扱うので日数は変わらない
+  near(row(result, "fell").days, row(base, "fell").days, "伐倒");
+  near(result.district.money.sales, 10700000 - 500 * 0.2 * 7000);
+  near(result.district.costs.delivery, 700 * 2000);
+});
+
+test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と同じになる", () => {
+  // 手持ち5人。計算を変えてこの値が動いたら、動いた理由を確かめる。
+  const r = run(withOwned((s) => {
+    for (const sp of ["sugi", "hinoki"]) s.districts[0].species[sp].ratios = { A: 32, B: 32, C: 16 };
+    s.business.ratios = { sugi: { A: 32, B: 32, C: 16 }, hinoki: { A: 32, B: 32, C: 16 } };
+    s.business.subsidyRate = 71;
+  }));
+  near(r.district.volumes.salesVolume, 800);
+  near(r.district.hold.days, 38.339376267154975, "拘束日数");
+  near(r.district.costs.total, 6533239.743983133, "費用");
+  near(r.district.money.sales, 11040000, "売上");
+  near(r.annual.required.volume, 2492.6006462521095, "必要量");
+});
+
+test("A／B／C の合計が 100% を超える、または 0 のときは止める", () => {
+  assert.equal(run((s) => { s.districts[0].species.sugi.ratios = { A: 50, B: 40, C: 20 }; }).errors[0].id, "ratioOver100");
+  assert.equal(run((s) => { s.districts[0].species.sugi.ratios = { A: 0, B: 0, C: 0 }; }).errors[0].id, "ratioZero");
+  // 立木材積が 0 の樹種は、合計が 0 でもよい
+  assert.deepEqual(run((s) => { s.districts[0].species.sugi.ratios = { A: 0, B: 0, C: 0 }; s.districts[0].species.sugi.standing = 0; }).errors, []);
+  const business = run((s) => { s.business.ratios = { sugi: { A: 60, B: 40, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } }; });
+  assert.ok(business.errors.some(({ id }) => id === "businessRatioOver100"));
+});
+
+test("空欄は 団地 → 経営体 → 標準値 の順に埋め、出どころを残す", () => {
+  const result = run((s) => { s.districts[0].area = null; s.districts[0].species.sugi.prices = { A: 16000 }; });
+  const filled = Object.fromEntries(result.filled.map(({ path, value, from }) => [path, { value, from }]));
+  assert.deepEqual(filled["district.area"], { value: 10, from: "salesVolume/volumePerHectare" });
+  assert.deepEqual(filled["district.species.sugi.dbh"], { value: 28, from: "default" });
+  assert.deepEqual(filled["district.species.sugi.prices.B"], { value: 12000, from: "business" });
+  assert.equal(filled["district.species.sugi.prices.A"], undefined);
+  // 合計だけを入れたときは経営体の混交比で樹種に分ける
+  const total = run((s) => {
+    s.districts[0].species.sugi.standing = null;
+    s.districts[0].species.hinoki.standing = null;
+    s.districts[0].standingTotal = 1000;
+  });
+  near(total.district.volumes.perSpecies.sugi.standing, 500);
+  // どれかの樹種に入れたら、空欄の樹種は 0
+  const one = run((s) => { s.districts[0].species.hinoki.standing = null; });
+  assert.equal(one.district.volumes.perSpecies.hinoki.standing, 0);
+  // 全部が空欄なら誤り
+  const none = run((s) => { s.districts[0].species.sugi.standing = null; s.districts[0].species.hinoki.standing = null; });
+  assert.equal(none.errors[0].id, "standingMissing");
+});
+
+test("値を出せない入力は止め、理由を id で返す", () => {
+  assert.equal(run((s) => { s.business.workDays = 0; }).errors[0].id, "mustBePositive");
+  assert.equal(run((s) => { s.business.owned = { workers: 0, machines: {} }; }).errors[0].id, "mustBePositive");
+  // チェーンソーの作業は1人1台
+  const broken = run((s) => { s.plans[0].rows.find((r) => r.id === "fell").workers = ["A", "D"]; });
+  assert.deepEqual(broken.errors, [{ id: "chainsawPerWorker", values: { row: "fell" } }]);
+});
+
+test("補正係数 k は式の日生産性に掛ける（計算仕様 5章）", () => {
+  const base = run();
+  const slow = run((s) => { s.adjustments.k.fell = 0.5; });
+  near(row(slow, "fell").days, 2 * row(base, "fell").days);
+  near(row(slow, "process").days, row(base, "process").days);
+  assert.equal(run((s) => { s.adjustments.k.fell = 0; }).errors[0].id, "mustBePositive");
+});
+
+test("観測範囲の外でも計算を止めず、注意を出す（スギ 40 cm は stemv の補正で単木材積を出す）", () => {
+  const result = run((s) => { s.districts[0].species.sugi.dbh = 40; });
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.notes[0], { id: "outOfRange", values: { formula: "fell", species: "sugi", dbh: 40 } });
+  const far = run((s) => { s.districts[0].distance = 400; });
+  assert.ok(far.notes.some(({ values }) => values.formula === "forwarder"));
+  assert.ok(stemVolume("sugi", 40, 21) > 0);
+});
+
+test("同じ機械を兼用すると日数を合算し、機械がボトルネックになりうる（計算仕様 6章）", () => {
+  // 伐倒の A と手造材の B が同じチェーンソー1 を使う
+  const result = run((s) => {
+    const plan = fellOnePlan("manual");
+    plan.rows.find((r) => r.id === "process").workers = ["B"];
+    plan.rows.find((r) => r.id === "process").machines = ["chainsaw:1"];
+    s.plans = [plan];
+  }, "example-manual");
+  const { hold } = result.district;
+  near(hold.machineDays["chainsaw:1"], row(result, "fell").days + row(result, "process").days);
+  assert.deepEqual(hold.bottlenecks.map(({ kind, id }) => [kind, id]), [["machine", "chainsaw:1"]]);
+  near(hold.days, hold.machineDays["chainsaw:1"]);
+});
+
+test("造材の併用：プロセッサと手造材の日生産性を合算し、直取りは手造材の分だけ（計算仕様 4章）", () => {
+  const result = run((s) => {
+    const plan = fellOnePlan("manual");
+    plan.rows.find((r) => r.id === "process").machines = ["processor-025:1", "chainsaw:2"];
+    s.plans = [plan];
+  }, "example-manual");
+  assert.deepEqual(result.errors, []);
+  const process = row(result, "process");
+  assert.equal(process.mode, "mixed");
+  // 並行作業なので、プロセッサだけ（機械造材の例）より早く終わる
+  assert.ok(process.days > 0 && process.days < row(run(), "process").days);
+  assert.deepEqual(process.workers, ["B", "C"]);
+  // 直取りの材積 ＝ Σ 搬出 × (1 − ウインチ) × 手造材の割合
+  assert.ok(row(result, "direct").volume < 800 * 0.9);
+});
+
+test("作業道開設は拘束日数に入れず、年間の日数には数える", () => {
+  const result = run((s) => {
+    s.districts[0].roadLength = 250;
+    s.plans[0].rows.find((r) => r.id === "road").workers = ["C"];
+    s.plans[0].rows.find((r) => r.id === "road").machines = ["backhoe:1"];
+  });
+  assert.deepEqual(result.errors, []);
+  near(result.district.road.days, 10);
+  near(result.district.hold.days, row(run(), "fell").days);
+  near(result.annual.workerUse.C, result.district.hold.days + 10);
+  near(result.annual.machineUse["backhoe:1"], 10);
+  // 開設の延長があるのに担当がなければ誤り
+  assert.equal(run((s) => { s.districts[0].roadLength = 250; }).errors[0].id, "roadNeedsBackhoe");
+});
+
+test("架線系の例のシナリオ（スイングヤーダ）も計算でき、索線数を切り上げる", () => {
+  const result = run(() => {}, "example-swing");
+  assert.deepEqual(result.errors, []);
+  const setup = row(result, "setup");
+  assert.equal(setup.geometry.lines, Math.ceil(10 / (75 * 2 * (10 + 15) / 10000) - 1e-10));
+  assert.equal(result.district.system, "cable");
+});
+
+test("一般管理費を率で配ると、直接費 × 率 になり、年間では回収できる額と管理費の差を出す", () => {
+  const result = run((s) => { s.business.overhead = { method: "rate", rate: 20 }; });
+  const c = result.district.costs;
+  near(c.overhead.amount, c.direct * 0.2);
+  assert.ok(result.annual.overheadRecovery.difference < 0);
+});
+
+test("入力をそのまま calculate に渡しても同じ結果になる", () => {
+  const saved = exampleSaved();
+  const { input, plan } = inputFromSaved(saved, "example-manual");
+  near(calculate(input, plan).district.costs.total, calculateSaved(saved, "example-manual").district.costs.total);
+});
+
+test("年間の売上と利益：必要な年間事業量で働けば利益は目標利益になり、収入から費用を引くと利益になる", () => {
+  for (const planId of ["example-mechanical", "example-manual", "example-tower", "example-swing"]) {
+    const saved = exampleSaved();
+    saved.business.targetProfit = 3000000;
+    const r = calculateSaved(saved, planId);
+    const a = r.annual;
+    const y = a.year.capacity;
+    assert.ok(y, planId);
+    assert.ok(Math.abs(y.revenue - y.sales - y.subsidy) < 1e-6);
+    assert.ok(Math.abs(y.revenue - y.ownerDelivery - y.variable - y.fixed - y.profit) < 1e-6);
+    assert.ok(Math.abs(y.profitRate - y.profit / y.revenue) < 1e-12); // 割合の分母は収入（木材売上＋補助金）
+    // V ＝ 必要な年間事業量なら利益 ＝ 目標利益
+    saved.business.salesVolume = a.required.volume;
+    const s2 = calculateSaved(saved, planId).annual.year.secured;
+    assert.ok(Math.abs(s2.profit - saved.business.targetProfit) < 1e-3, planId);
+  }
+  // 年間の販売材積が空欄なら確保済みの列は出さない
+  const saved = exampleSaved();
+  delete saved.business.salesVolume;
+  assert.equal(calculateSaved(saved, "example-mechanical").annual.year.secured, null);
+});

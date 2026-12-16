@@ -1,0 +1,174 @@
+// 公開版の標準値（費用データと出典、計算仕様 3章）。経営体の設定・例の団地・テンプレート。
+// 画面と同じ単位（比率は %）で持つ。小数への換算は input.js だけで行う。
+
+import { standardHours } from "./coefficients.js";
+
+const county = "shizuoka2025sekkeikijun";
+// 静岡県 設計基準 別表1 の燃料・油脂費は円/時で示されているので、円/日（× 標準実働 6時間）で持つ。
+// 燃料の消費量（L/日）と単価（円/L）を入れたときは、その積を使う（input.js）。
+// 機械の年間稼働日数は持たない。機械は班と一緒に動くとみなし、償却の分母も年間能力も作業者の勤務日数で数える（計算仕様 8章）。
+// 機械の名前は画面の文言の表（web/text/ja.js）に置く。行末のコメントはアプリの機種の区分。
+const countyMachine = (purchasePrice, repairRate, ratedHours, fuelPerHour, extra = {}) => ({
+  purchasePrice, purchaseSubsidy: 0, lifeYears: 6, repairRate, ratedHours,
+  fuelLitersPerDay: null, fuelPrice: null, fuelPerDay: fuelPerHour * standardHours, wearPerM3: 0,
+  source: county, ...extra,
+});
+
+export const defaultMachines = {
+  chainsaw: countyMachine(202000, 85, 3330, 264, { lifeYears: 3, wearPerM3: 20 }), // チェーンソー
+  "processor-025": countyMachine(11700000, 30, 7225, 332.1), // プロセッサ 0.25型
+  "processor-045": countyMachine(18300000, 30, 7225, 628.2), // プロセッサ 0.45型
+  grapple: countyMachine(8500000, 40, 8500, 376.1), // グラップル 0.25型
+  // 3 t・5 t 機の費用は、静岡県の設計例（L4）のフォワーダの値を仮置きしたもの。
+  "forwarder-3t": countyMachine(9200000, 70, 5525, 458.5), // フォワーダ 3 t
+  "forwarder-5t": countyMachine(9200000, 70, 5525, 458.5), // フォワーダ 5 t
+  tower: countyMachine(22000000, 27, 6300, 571.1, { wearPerM3: 86 }), // 中型タワーヤーダ（主索式）
+  swing: countyMachine(15200000, 20, 6800, 229), // スイングヤーダ 0.45型
+  // 取付ウインチは主機の燃料を使う（燃料 0）。修理費算出用の耐用時間は 6年 × 200日 × 6時間。
+  winch: { purchasePrice: 900000, purchaseSubsidy: 0, lifeYears: 6,
+    repairRate: 0, ratedHours: 7200, fuelLitersPerDay: null, fuelPrice: null, fuelPerDay: 0, wearPerM3: 0,
+    source: "rinya2021jirei5" },
+  // バックホウは作者の計算表（Excel）の値（作者の仮定値）。
+  backhoe: { purchasePrice: 8000000, purchaseSubsidy: 0, lifeYears: 6,
+    repairRate: 40, ratedHours: 7200, fuelLitersPerDay: 30, fuelPrice: 120, fuelPerDay: null, wearPerM3: 0,
+    source: "author" },
+};
+
+export const species = ["sugi", "hinoki"];
+export const grades = ["A", "B", "C"];
+
+export const defaultBusiness = {
+  salary: 3610000,
+  benefits: null, // 空欄なら 給与 × benefitsRate（input.js）
+  benefitsRate: 0.21, // 法定の事業主負担の率の合計 21.0%（費用データと出典）
+  workDays: 217,
+  // 管理費は作者の計算表（Excel）の6費目（作者の仮定値）。管理人件費はプランナー1人分。
+  management: [
+    { id: "planner", amount: 10000000 },
+    { id: "travel", amount: 500000 },
+    { id: "office", amount: 100000 },
+    { id: "operations", amount: 100000 },
+    { id: "taxes", amount: 100000 },
+    { id: "facilities", amount: 1000000 },
+  ],
+  overhead: { method: "daily", rate: null },
+  supplies: 500000,
+  transport: 500000,
+  machines: defaultMachines,
+  // 手持ち：null は「シナリオの班に合わせる」。入れるときは { workers, machines: { 種類: 台数 } }。
+  owned: null,
+  mix: { sugi: 50, hinoki: 50 },
+  // A＋B＋C は立木材積に対する割合。残りの 20% は林地残材。
+  ratios: { sugi: { A: 30, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } },
+  prices: { sugi: { A: 15000, B: 12000, C: 7000 }, hinoki: { A: 20000, B: 15000, C: 7000 } },
+  salesVolume: null,
+  volumePerHectare: 80,
+  ownerPayment: 1000,
+  delivery: 2000,
+  // 間伐・作業道で共通の補助率（%、標準経費に対して）。静岡県の林業関係事業補助金交付要綱で事業費の 4/10（林野庁の資料では国 3/10・県 1/10）、
+  // 事業費 ＝ 標準経費 × 査定係数 170/100 なので標準経費の 68%。市町村の上乗せは別（含めない）
+  subsidyRate: 68,
+  targetProfit: 0,
+};
+
+// 団地の条件の標準値（空欄を埋める値）。
+export const defaultTrees = { sugi: { dbh: 28, height: 21 }, hinoki: { dbh: 22.4, height: 21 } };
+
+export const defaultField = {
+  direction: "standard", uphillShare: 50,
+  winchShare: 10,
+  soloWinch: { source: "saku", daily: null, evidence: "" },
+  forwarderCondition: "nagano", forwarderLoad: null,
+  roadSpacing: 40, slope: null, roadGrade: null, shortSegment: false,
+  fellReach: 15, cableDistance: null, machineReach: null, access: null, landing: null,
+};
+
+// 架線の標準値（計算仕様 4章）。機種で変わるので、空欄のときに機種から選ぶ。
+export const cableDefaults = { tower: { cableDistance: 250, machineReach: 30 }, swing: { cableDistance: 75, machineReach: 10 } };
+export const vehicleMachineReach = 25;
+
+export const defaultDistrictConditions = {
+  distance: 200, roadLength: 0,
+};
+
+export const defaultSubsidy = {
+  year: 2025, thinning: "selective", age: null, satellite: false,
+  thinningEligible: false, roadEligible: false, roadSlope: 15, roadNarrow: false, narrowEligible: false, obstacles: true,
+};
+
+// 例の団地（作者の仮定）。
+// 補助金の条件：定性間伐、10齢級（補助対象の8齢級以上から作者が選んだ値）。
+export const exampleDistrict = {
+  id: "example", name: null, example: true, // 名前は画面がつける（例の団地）
+  area: 10,
+  species: {
+    sugi: { standing: 500, dbh: null, height: null, ratios: null, prices: null },
+    hinoki: { standing: 500, dbh: null, height: null, ratios: null, prices: null },
+  },
+  standingTotal: null,
+  distance: null, roadLength: null,
+  field: {}, subsidy: { thinning: "selective", age: 10, thinningEligible: true },
+};
+
+// テンプレート（割り当ての初めの形）。名前は画面の文言の表に置く。行は工程（計算仕様 6章の i）。機械は「種類:番号」の1台ごと。
+// 車両系の木寄せは、木寄せ（直取り、direct）と木寄せ（winch）の2行。ウインチの材積割合は団地の現場条件。
+// 機械造材では、直取りの分をプロセッサが伐倒位置から掴む（造材に含める）ので、直取りの行を置かない。
+export const crewTypes = {
+  // 車両系の2つのテンプレートは伐倒を2人にする。伐倒1人ではどちらのシナリオも伐倒が詰まり、造材の方法を
+  // 変えても工期が変わらないため。伐倒2人ではボトルネックが造材を受け持つ人に移る（計算仕様 6.1 の (5) と (3)）。
+  mechanical: {
+    system: "vehicle",
+    workers: ["A", "B", "C", "D"],
+    rows: [
+      { id: "road", workers: [], machines: [] },
+      { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
+      { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
+      { id: "process", workers: ["C"], machines: ["processor-025:1"] },
+      { id: "carry", workers: ["D"], machines: ["forwarder-3t:1"] },
+    ],
+  },
+  manual: {
+    system: "vehicle",
+    workers: ["A", "B", "C", "D", "E"],
+    rows: [
+      { id: "road", workers: [], machines: [] },
+      { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
+      { id: "direct", workers: ["C"], machines: ["grapple:1"] },
+      { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
+      { id: "process", workers: ["C", "D"], machines: ["chainsaw:3", "chainsaw:4"] },
+      { id: "carry", workers: ["E"], machines: ["forwarder-3t:1"] },
+    ],
+  },
+  tower: {
+    system: "cable",
+    workers: ["A", "B", "C", "D", "E", "F"],
+    rows: [
+      { id: "road", workers: [], machines: [] },
+      { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
+      { id: "cable", workers: ["C", "D", "E"], machines: ["tower:1"] },
+      { id: "setup", workers: ["C", "D"], machines: ["tower:1"] },
+      { id: "process", workers: ["F"], machines: ["processor-045:1"] },
+    ],
+  },
+  swing: {
+    system: "cable",
+    workers: ["A", "B", "C", "D", "E", "F"],
+    rows: [
+      { id: "road", workers: [], machines: [] },
+      { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
+      { id: "cable", workers: ["C", "D"], machines: ["swing:1"] },
+      { id: "setup", workers: ["C", "D", "E"], machines: ["swing:1"] },
+      { id: "process", workers: ["F"], machines: ["processor-045:1"] },
+    ],
+  },
+};
+
+// テンプレートからシナリオを作る。割り当てはテンプレートのまま。
+export function planFromCrewType(crewTypeId, districtId = exampleDistrict.id, id = `example-${crewTypeId}`) {
+  const type = crewTypes[crewTypeId];
+  return {
+    id, name: null, districtId, crewTypeId, // 名前は画面がつける（テンプレートの名前）
+    workers: [...type.workers],
+    rows: type.rows.map((row) => ({ id: row.id, workers: [...row.workers], machines: [...row.machines] })),
+  };
+}

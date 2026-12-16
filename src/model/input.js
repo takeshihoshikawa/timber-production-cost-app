@@ -1,0 +1,319 @@
+// 保存データ（v3）から計算の入力を作る変換と検査（計算仕様 2章）。
+// 画面と同じ単位（比率は %）で受け取り、小数への換算はここだけで行う。
+// 空欄は 団地 → 経営体の設定 → 公開版の標準値 の順で埋め、埋めた値と出どころを filled に残す。
+// 誤りは { id, values } で返し、日本語の文は画面の側に置く。
+
+import { calcVersion, coefficients } from "./coefficients.js";
+import {
+  cableDefaults, crewTypes, defaultBusiness, defaultDistrictConditions, defaultField, defaultSubsidy, defaultTrees,
+  exampleDistrict, grades, planFromCrewType, species, vehicleMachineReach,
+} from "./defaults.js";
+import { sum } from "./math.js";
+
+export const formatName = "timber-production-cost";
+export const formatVersion = 3;
+
+const blank = (value) => value === null || value === undefined || value === "";
+const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
+
+// 公開版の標準値だけで作った保存データ（例の団地と、テンプレートごとの例のシナリオ）。
+export function exampleSaved() {
+  return {
+    format: formatName, version: formatVersion, calcVersion,
+    business: {},
+    districts: [structuredClone(exampleDistrict)],
+    plans: Object.keys(crewTypes).map((id) => planFromCrewType(id)),
+    adjustments: { k: {} },
+    selection: { baseId: null, planId: "example-mechanical" },
+  };
+}
+
+// 保存データの形を確かめる。版が v3 でなければ読まない。
+export function checkSaved(saved) {
+  if (!saved || saved.format !== formatName) return [{ id: "notSavedData", values: {} }];
+  if (saved.version !== formatVersion) return [{ id: "unsupportedVersion", values: { version: saved.version ?? null } }];
+  const errors = [];
+  const districtIds = new Set((saved.districts ?? []).map(({ id }) => id));
+  if (districtIds.size !== (saved.districts ?? []).length) errors.push({ id: "duplicateDistrictId", values: {} });
+  const planIds = new Set((saved.plans ?? []).map(({ id }) => id));
+  if (planIds.size !== (saved.plans ?? []).length) errors.push({ id: "duplicatePlanId", values: {} });
+  for (const plan of saved.plans ?? []) {
+    if (!districtIds.has(plan.districtId)) errors.push({ id: "planDistrictMissing", values: { plan: plan.id, district: plan.districtId } });
+  }
+  return errors;
+}
+
+export function readBusiness(raw = {}) {
+  const errors = [];
+  const filled = [];
+  const pick = (key) => {
+    if (!blank(raw[key])) return raw[key];
+    filled.push({ path: `business.${key}`, value: defaultBusiness[key], from: "default" });
+    return structuredClone(defaultBusiness[key]);
+  };
+  const nonNegative = (path, value) => {
+    if (!isNumber(value) || value < 0) errors.push({ id: "invalidNumber", values: { path } });
+    return value;
+  };
+  const positive = (path, value) => {
+    if (!isNumber(value) || value <= 0) errors.push({ id: "mustBePositive", values: { path } });
+    return value;
+  };
+
+  const salary = nonNegative("business.salary", pick("salary"));
+  // 社会保険は空欄なら 給与 × 法定の事業主負担の率（21.0%）。経営体が入れたらその値。
+  const benefitsGiven = !blank(raw.benefits);
+  const benefits = nonNegative("business.benefits", benefitsGiven ? raw.benefits : salary * defaultBusiness.benefitsRate);
+  if (!benefitsGiven) filled.push({ path: "business.benefits", value: benefits, from: "salary × benefitsRate" });
+  const workDays = positive("business.workDays", pick("workDays"));
+  // 管理費は費目ごと。空欄の費目は標準値の同じ費目の年額を使う。
+  const managementRaw = Array.isArray(raw.management) ? raw.management : [];
+  const managementBase = defaultBusiness.management;
+  const management = Array.from({ length: Math.max(managementRaw.length, managementBase.length) }, (_, i) => {
+    const given = managementRaw[i] ?? {};
+    const base = managementBase[i] ?? { id: null, amount: 0 };
+    if (blank(given.amount)) filled.push({ path: `business.management.${i}`, value: base.amount, from: "default" });
+    const amount = blank(given.amount) ? base.amount : given.amount;
+    // 費目名は、利用者が付けた名前（label）があればそれ、なければ標準値の費目の id。文は画面の側に置く。
+    return { id: base.id ?? null, label: given.label ?? null, amount: nonNegative(`business.management.${i}`, amount) };
+  });
+  const overheadRaw = pick("overhead");
+  const overhead = { method: overheadRaw.method === "rate" ? "rate" : "daily", rate: null };
+  if (overhead.method === "rate") overhead.rate = nonNegative("business.overhead.rate", overheadRaw.rate) / 100;
+  const supplies = nonNegative("business.supplies", pick("supplies"));
+  const transport = nonNegative("business.transport", pick("transport"));
+
+  const machines = {};
+  const rawMachines = raw.machines ?? {};
+  for (const [type, base] of Object.entries(defaultBusiness.machines)) {
+    const given = rawMachines[type] ?? {};
+    const m = {};
+    for (const key of Object.keys(base)) {
+      if (!blank(given[key])) m[key] = given[key];
+      else {
+        m[key] = base[key];
+        if (Object.keys(given).length) filled.push({ path: `business.machines.${type}.${key}`, value: base[key], from: "default" });
+      }
+    }
+    // 燃料の消費量と単価を入れたときはその積、入れていなければ円/日の値（設計基準の円/時 × 6時間）。
+    const fuelPerDay = !blank(given.fuelLitersPerDay) && !blank(given.fuelPrice) ? given.fuelLitersPerDay * given.fuelPrice
+      : !blank(given.fuelPerDay) ? given.fuelPerDay
+        : !blank(base.fuelLitersPerDay) && !blank(base.fuelPrice) ? base.fuelLitersPerDay * base.fuelPrice : base.fuelPerDay;
+    const path = `business.machines.${type}`;
+    nonNegative(`${path}.purchasePrice`, m.purchasePrice);
+    if (!isNumber(m.purchaseSubsidy) || m.purchaseSubsidy < 0 || m.purchaseSubsidy > m.purchasePrice) {
+      errors.push({ id: "invalidNumber", values: { path: `${path}.purchaseSubsidy` } });
+    }
+    positive(`${path}.lifeYears`, m.lifeYears);
+    positive(`${path}.ratedHours`, m.ratedHours);
+    nonNegative(`${path}.repairRate`, m.repairRate);
+    nonNegative(`${path}.fuelPerDay`, fuelPerDay);
+    nonNegative(`${path}.wearPerM3`, m.wearPerM3);
+    machines[type] = {
+      purchasePrice: m.purchasePrice, purchaseSubsidy: m.purchaseSubsidy, lifeYears: m.lifeYears,
+      repairRate: m.repairRate / 100, ratedHours: m.ratedHours,
+      fuelPerDay, wearPerM3: m.wearPerM3, source: m.source,
+    };
+  }
+
+  // 手持ち：書かない（null）なら「シナリオの班に合わせる」で、計算のたびにこのシナリオの班から作る（計算仕様 2章）。
+  // 書いてあれば「手持ちを入れる」。
+  let owned = null;
+  if (!blank(raw.owned)) {
+    owned = { workers: raw.owned.workers, machines: { ...(raw.owned.machines ?? {}) } };
+    if (!Number.isInteger(owned.workers) || owned.workers <= 0) errors.push({ id: "mustBePositive", values: { path: "business.owned.workers" } });
+    for (const [type, count] of Object.entries(owned.machines)) {
+      if (!Object.hasOwn(machines, type)) errors.push({ id: "unknownMachine", values: { type } });
+      if (!Number.isInteger(count) || count < 0) errors.push({ id: "invalidNumber", values: { path: `business.owned.machines.${type}` } });
+    }
+  }
+
+  const mixRaw = pick("mix");
+  const mixTotal = sum(species.map((s) => mixRaw[s] ?? 0));
+  if (Math.abs(mixTotal - 100) > 1e-9) errors.push({ id: "mixNot100", values: { total: mixTotal } });
+  const mix = Object.fromEntries(species.map((s) => [s, (mixRaw[s] ?? 0) / 100]));
+  const ratiosRaw = pick("ratios");
+  const ratios = {};
+  for (const s of species) {
+    // A＋B＋C は 100% 以下。残りは林地残材。
+    const total = sum(grades.map((g) => ratiosRaw[s]?.[g] ?? 0));
+    if (grades.some((g) => !isNumber(ratiosRaw[s]?.[g] ?? 0) || (ratiosRaw[s]?.[g] ?? 0) < 0)) errors.push({ id: "invalidNumber", values: { path: `business.ratios.${s}` } });
+    if (total > 100 + 1e-9) errors.push({ id: "businessRatioOver100", values: { species: s, total } });
+    if (!(total > 0)) errors.push({ id: "businessRatioZero", values: { species: s } });
+    ratios[s] = Object.fromEntries(grades.map((g) => [g, (ratiosRaw[s]?.[g] ?? 0) / 100]));
+  }
+  const prices = pick("prices");
+  for (const s of species) for (const g of grades) nonNegative(`business.prices.${s}.${g}`, prices[s]?.[g]);
+
+  const salesVolume = blank(raw.salesVolume) ? null : nonNegative("business.salesVolume", raw.salesVolume);
+  const volumePerHectare = positive("business.volumePerHectare", pick("volumePerHectare"));
+  const ownerPayment = nonNegative("business.ownerPayment", pick("ownerPayment"));
+  const delivery = nonNegative("business.delivery", pick("delivery"));
+  // 補助率は間伐・作業道で共通の1つ。前の保存データの subsidyRates.thinning は、その値として読む
+  const rateRaw = !blank(raw.subsidyRate) ? raw.subsidyRate
+    : !blank(raw.subsidyRates?.thinning) ? raw.subsidyRates.thinning : defaultBusiness.subsidyRate;
+  const subsidyRate = blank(rateRaw) ? null : rateRaw / 100;
+  const targetProfit = nonNegative("business.targetProfit", pick("targetProfit"));
+
+  // 平均単価：販売材積 1 m³ あたり。混交比 × 樹種ごとの A／B／C × 経営体の材種の単価を、販売に回る割合で割る（計算仕様 9章）
+  const soldShare = sum(species.flatMap((s) => grades.map((g) => mix[s] * ratios[s][g])));
+  const averagePrice = soldShare > 0 ? sum(species.flatMap((s) => grades.map((g) => mix[s] * ratios[s][g] * (prices[s]?.[g] ?? 0)))) / soldShare : 0;
+
+  return {
+    business: {
+      salary, benefits, benefitsRate: defaultBusiness.benefitsRate, workDays, management, managementTotal: sum(management.map(({ amount }) => amount)), overhead,
+      supplies, transport, machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery,
+      subsidyRate, targetProfit, averagePrice,
+    },
+    filled, errors,
+  };
+}
+
+export function readDistrict(raw, business) {
+  const errors = [];
+  const filled = [];
+  const path = (key) => `district.${key}`;
+  const fromDefault = (key, value) => {
+    filled.push({ path: path(key), value, from: "default" });
+    return value;
+  };
+
+  const given = species.filter((s) => !blank(raw.species?.[s]?.standing));
+  const standing = {};
+  if (given.length) {
+    for (const s of species) standing[s] = blank(raw.species?.[s]?.standing) ? 0 : raw.species[s].standing;
+  } else if (!blank(raw.standingTotal)) {
+    for (const s of species) {
+      standing[s] = raw.standingTotal * business.mix[s];
+      filled.push({ path: `district.species.${s}.standing`, value: standing[s], from: "business.mix" });
+    }
+  } else {
+    errors.push({ id: "standingMissing", values: {} });
+    for (const s of species) standing[s] = 0;
+  }
+  for (const s of species) if (!isNumber(standing[s]) || standing[s] < 0) errors.push({ id: "invalidNumber", values: { path: `district.species.${s}.standing` } });
+
+  const trees = {};
+  for (const s of species) {
+    const r = raw.species?.[s] ?? {};
+    const dbh = blank(r.dbh) ? fromDefault(`species.${s}.dbh`, defaultTrees[s].dbh) : r.dbh;
+    const height = blank(r.height) ? fromDefault(`species.${s}.height`, defaultTrees[s].height) : r.height;
+    if (!(dbh > 0)) errors.push({ id: "mustBePositive", values: { path: `district.species.${s}.dbh` } });
+    if (!(height > 0)) errors.push({ id: "mustBePositive", values: { path: `district.species.${s}.height` } });
+    // A／B／C は樹種ごとに一組。1つでも空欄なら経営体の A／B／C。
+    // A＋B＋C は 100% 以下。残り（100% − 合計）は林地残材で、搬出しない。
+    const ratioGiven = r.ratios && grades.every((g) => !blank(r.ratios[g]));
+    const ratios = ratioGiven ? Object.fromEntries(grades.map((g) => [g, r.ratios[g] / 100])) : { ...business.ratios[s] };
+    if (!ratioGiven) filled.push({ path: `district.species.${s}.ratios`, value: business.ratios[s], from: "business" });
+    if (grades.some((g) => !isNumber(ratios[g]) || ratios[g] < 0)) errors.push({ id: "invalidNumber", values: { path: `district.species.${s}.ratios` } });
+    const used = sum(grades.map((g) => ratios[g]));
+    if (used > 1 + 1e-9) errors.push({ id: "ratioOver100", values: { species: s, total: used * 100 } });
+    if (!(used > 0) && standing[s] > 0) errors.push({ id: "ratioZero", values: { species: s } });
+    const prices = {};
+    for (const g of grades) {
+      if (blank(r.prices?.[g])) {
+        prices[g] = business.prices[s][g];
+        filled.push({ path: `district.species.${s}.prices.${g}`, value: prices[g], from: "business" });
+      } else prices[g] = r.prices[g];
+      if (!isNumber(prices[g]) || prices[g] < 0) errors.push({ id: "invalidNumber", values: { path: `district.species.${s}.prices.${g}` } });
+    }
+    trees[s] = { standing: standing[s], dbh, height, ratios, used, prices };
+  }
+
+  const distance = blank(raw.distance) ? fromDefault("distance", defaultDistrictConditions.distance) : raw.distance;
+  if (!isNumber(distance) || distance <= 0) errors.push({ id: "mustBePositive", values: { path: path("distance") } });
+  const roadLength = blank(raw.roadLength) ? fromDefault("roadLength", defaultDistrictConditions.roadLength) : raw.roadLength;
+  if (!isNumber(roadLength) || roadLength < 0) errors.push({ id: "invalidNumber", values: { path: path("roadLength") } });
+
+  const field = {};
+  for (const [key, value] of Object.entries(defaultField)) {
+    if (!blank(raw.field?.[key])) field[key] = raw.field[key];
+    else {
+      field[key] = structuredClone(value);
+      if (value !== null) filled.push({ path: `district.field.${key}`, value, from: "default" });
+    }
+  }
+  if (!isNumber(field.winchShare) || field.winchShare < 0 || field.winchShare > 100) errors.push({ id: "invalidNumber", values: { path: "district.field.winchShare" } });
+  if (!isNumber(field.uphillShare) || field.uphillShare < 0 || field.uphillShare > 100) errors.push({ id: "invalidNumber", values: { path: "district.field.uphillShare" } });
+  field.winchShare /= 100;
+  field.uphillShare /= 100;
+  const subsidy = { ...defaultSubsidy, ...(raw.subsidy ?? {}) };
+
+  const area = blank(raw.area) ? null : raw.area;
+  if (area !== null && (!isNumber(area) || area <= 0)) errors.push({ id: "mustBePositive", values: { path: path("area") } });
+
+  return {
+    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, species: trees, field, subsidy },
+    filled, errors,
+  };
+}
+
+// 架線の標準値は機種で変わるので、シナリオの機械を見て埋める。
+export function fillCableField(district, plan, filled = []) {
+  const types = plan.rows.filter(({ id }) => id === "cable").flatMap(({ machines }) => machines.map((m) => m.split(":")[0]));
+  const type = types.find((t) => t === "tower" || t === "swing");
+  const field = { ...district.field };
+  for (const key of ["cableDistance", "machineReach"]) {
+    if (field[key] !== null) continue;
+    field[key] = type ? cableDefaults[type][key] : key === "machineReach" ? vehicleMachineReach : null;
+    if (field[key] !== null) filled.push({ path: `district.field.${key}`, value: field[key], from: "default" });
+  }
+  return { ...district, field };
+}
+
+export function readPlan(raw) {
+  const errors = [];
+  if (!raw || !Array.isArray(raw.rows)) return { plan: null, errors: [{ id: "planMissing", values: {} }] };
+  if (!Object.hasOwn(crewTypes, raw.crewTypeId)) errors.push({ id: "crewTypeMissing", values: { crewType: raw.crewTypeId ?? null } });
+  const rowIds = new Set();
+  for (const row of raw.rows) {
+    if (rowIds.has(row.id)) errors.push({ id: "duplicateRow", values: { row: row.id } });
+    rowIds.add(row.id);
+    if (new Set(row.machines).size !== row.machines.length) errors.push({ id: "duplicateMachine", values: { row: row.id } });
+    for (const asset of row.machines) {
+      const [type, index] = asset.split(":");
+      if (!Object.hasOwn(defaultBusiness.machines, type) || !(Number(index) >= 1) || !Number.isInteger(Number(index))) {
+        errors.push({ id: "unknownMachine", values: { row: row.id, asset } });
+      }
+    }
+  }
+  return {
+    plan: { id: raw.id, name: raw.name, districtId: raw.districtId, crewTypeId: raw.crewTypeId,
+      rows: raw.rows.map((row) => ({ id: row.id, workers: [...row.workers], machines: [...row.machines] })) },
+    errors,
+  };
+}
+
+// 会社ごとの補正（計算仕様 5章）。空欄は 1。
+export const adjustmentKeys = ["fell", "handBuck", "processor-025", "processor-045", "direct", "winch", "forwarder", "tower", "swing", "road"];
+
+export function readAdjustments(raw = {}) {
+  const errors = [];
+  const k = {};
+  for (const key of adjustmentKeys) {
+    const value = raw.k?.[key];
+    k[key] = blank(value) ? 1 : value;
+    if (!isNumber(k[key]) || k[key] <= 0) errors.push({ id: "mustBePositive", values: { path: `adjustments.k.${key}` } });
+  }
+  return { adjustments: { k }, errors };
+}
+
+export function inputFromSaved(saved, planId) {
+  const shapeErrors = checkSaved(saved);
+  if (shapeErrors.length) return { input: null, plan: null, filled: [], errors: shapeErrors };
+  const rawPlan = saved.plans.find(({ id }) => id === planId);
+  if (!rawPlan) return { input: null, plan: null, filled: [], errors: [{ id: "planMissing", values: { plan: planId } }] };
+  const rawDistrict = saved.districts.find(({ id }) => id === rawPlan.districtId);
+  const b = readBusiness(saved.business);
+  const d = readDistrict(rawDistrict, b.business);
+  const p = readPlan(rawPlan);
+  const a = readAdjustments(saved.adjustments);
+  const filled = [...d.filled, ...b.filled];
+  const district = p.plan ? fillCableField(d.district, p.plan, filled) : d.district;
+  return {
+    input: { district, business: b.business, coefficients, adjustments: a.adjustments, calcVersion },
+    plan: p.plan,
+    filled,
+    errors: [...d.errors, ...b.errors, ...p.errors, ...a.errors],
+  };
+}
