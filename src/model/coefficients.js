@@ -51,8 +51,7 @@ export const coefficients = {
   setup: {
     tower: { secondsPerMeter: 8.1699, seconds: 3179.2, crew: 2 },
     swing: { secondsPerMeter: 0.2333 * 60, seconds: 60, crew: 3 },
-    refs: ["shizuoka2025sekkeikijun"],
-    pending: ["stampfer2006installation"],
+    refs: ["shizuoka2025sekkeikijun", "stampfer2006installation"],
   },
   stack: { hourly: 15, refs: ["shizuoka2025sekkeikijun"] },
   road: { metersPerDay: 25, refs: ["ffpri2020sagyodo"] },
@@ -78,8 +77,6 @@ export const pendingSources = {
     url: "https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html" },
   "rinya2021jirei5": { title: "林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成）",
     url: "https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf" },
-  "stampfer2006installation": { title: "Stampfer, Visser, Kanzian「Cable Corridor Installation Times for European Yarders」International Journal of Forest Engineering（オーストリアの架線 155 本の架設・撤去の人時。作業者数 2〜4人は時間の式に残らなかった）",
-    url: "https://journals.lib.unb.ca/index.php/IJFE/article/download/30275/1882525648/1882526264" },
   "jfic2025genboku": { title: "日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77）",
     url: "https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" },
   "author2026kikaikakaku": { title: "作者の試算：高性能林業機械の購入価格（2026年12月）", url: null },
