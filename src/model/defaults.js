@@ -146,6 +146,7 @@ export const crewTypes = {
       { id: "carry", workers: ["E"], machines: ["forwarder-4t:1"] },
     ],
   },
+  // 架設・撤去は班の全員で受け持つ（設計基準の人員より多いので、そのぶん日数が縮む。計算仕様 4章）。
   tower: {
     system: "cable",
     workers: ["A", "B", "C", "D", "E", "F"],
@@ -153,19 +154,19 @@ export const crewTypes = {
       { id: "road", workers: [], machines: [] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "cable", workers: ["C", "D", "E"], machines: ["tower:1"] },
-      { id: "setup", workers: ["C", "D"], machines: ["tower:1"] },
+      { id: "setup", workers: ["A", "B", "C", "D", "E", "F"], machines: ["tower:1"] },
       { id: "process", workers: ["F"], machines: ["processor-045:1"] },
     ],
   },
   swing: {
     system: "cable",
-    workers: ["A", "B", "C", "D", "E", "F"],
+    workers: ["A", "B", "C", "D", "E"],
     rows: [
       { id: "road", workers: [], machines: [] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "cable", workers: ["C", "D"], machines: ["swing:1"] },
-      { id: "setup", workers: ["C", "D", "E"], machines: ["swing:1"] },
-      { id: "process", workers: ["F"], machines: ["processor-045:1"] },
+      { id: "setup", workers: ["A", "B", "C", "D", "E"], machines: ["swing:1"] },
+      { id: "process", workers: ["E"], machines: ["processor-045:1"] },
     ],
   },
 };

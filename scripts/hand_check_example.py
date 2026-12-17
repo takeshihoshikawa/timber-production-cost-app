@@ -227,10 +227,37 @@ def evaluate(rows):
     hold = max([*stage.values(), *d_w.values(), *d_m.values()])
     crew = len(workers)
 
-    labor = sum(d * len(ws) * LABOR_RATE for _, ws, _, d in rows)
-    depreciation = sum(d * sum(machine(kind(m))["daily"] for m in ms) for _, _, ms, d in rows)
-    waiting = (sum((hold - d) * LABOR_RATE for d in d_w.values())
-               + sum((hold - d) * machine(kind(m))["daily"] for m, d in d_m.items()))
+    # 作業した日の人件費・償却費（工程ごと）
+    def use_of(i, k):  # 行 i の k 番目の機械を使う日数
+        row_id, ws, _, d = rows[i]
+        return shares[i][ws[k]] if row_id in SPLIT and len(ws) > 1 else d
+    stage_work = {}
+    for i, (row_id, ws, ms, d) in enumerate(rows):
+        stage_work[row_id] = (d * len(ws) * LABOR_RATE
+                              + sum(use_of(i, k) * machine(kind(m))["daily"] for k, m in enumerate(ms)))
+    labor_work = sum(d * len(ws) * LABOR_RATE for _, ws, _, d in rows)
+    depreciation_work = sum(use_of(i, k) * machine(kind(m))["daily"]
+                            for i, (_, _, ms, _) in enumerate(rows) for k, m in enumerate(ms))
+    # 待ち：作業者 w は H − d_w、機械 m は H − d_m。待たされた人・機械が受け持つ工程に、工程ごとの作業日数の比で配る。
+    stage_wait = {row_id: 0.0 for row_id, _, _, _ in rows}
+    waiting_labor = 0.0
+    for w, dw in d_w.items():
+        wait = hold - dw
+        waiting_labor += wait * LABOR_RATE
+        for i, (row_id, ws, _, _) in enumerate(rows):
+            if w in ws:
+                stage_wait[row_id] += wait * shares[i][w] / dw * LABOR_RATE
+    waiting_machines = 0.0
+    for m, dm in d_m.items():
+        wait = hold - dm
+        daily = machine(kind(m))["daily"]
+        waiting_machines += wait * daily
+        for i, (row_id, _, ms, _) in enumerate(rows):
+            if m in ms:
+                stage_wait[row_id] += wait * use_of(i, ms.index(m)) / dm * daily
+    labor = labor_work + waiting_labor
+    depreciation = depreciation_work + waiting_machines
+    waiting = waiting_labor + waiting_machines
     repair = sum(d * sum(machine(kind(m))["repair"] for m in ms) for _, _, ms, d in rows)
     fuel = sum(d * sum(machine(kind(m))["fuel"] for m in ms) for _, _, ms, d in rows)
     # 伐倒も手造材も、例の団地では全量（販売材積）を扱う
@@ -242,7 +269,7 @@ def evaluate(rows):
     overhead = ppd["management"] * crew * hold
     delivery = DELIVERY * SALES_VOLUME
     sales_expense = SALES_EXPENSE * SALES_VOLUME
-    direct = labor + waiting + depreciation + repair + wear + supplies + fuel + transport
+    direct = labor + depreciation + repair + wear + supplies + fuel + transport
     cost = direct + overhead + delivery + sales_expense
     owner = OWNER_PAYMENT * SALES_VOLUME
     density = SALES_VOLUME / AREA
@@ -264,7 +291,10 @@ def evaluate(rows):
     margin = SALES / SALES_VOLUME + subsidy / SALES_VOLUME - OWNER_PAYMENT - DELIVERY - SALES_EXPENSE - running / SALES_VOLUME
     return {
         "stage": stage, "d_w": d_w, "d_m": d_m, "hold": hold, "crew": crew,
-        "cost": {"labor": labor, "waiting": waiting, "depreciation": depreciation,
+        # 人件費・償却費は待ちの分を含む。うち待ち時間相当額を別に持つ。工程別は 作業した分 ＋ その工程の待ちの分
+        "stageCost": {k: {"total": stage_work[k] + stage_wait[k], "waiting": stage_wait[k]} for k in stage_work},
+        "cost": {"labor": labor, "laborWaiting": waiting_labor, "depreciation": depreciation,
+                 "depreciationWaiting": waiting_machines,
                  "repairSupplies": repair + wear + supplies, "fuel": fuel, "transport": transport,
                  "overhead": overhead, "delivery": delivery, "salesExpense": sales_expense, "total": cost},
         "overheadRate": overhead / direct, "subsidy": subsidy, "profit": profit,
@@ -289,6 +319,7 @@ def main():
         print("機械の日数", {k: round(v, 4) for k, v in r["d_m"].items()})
         print("拘束日数 H", round(r["hold"], 4), "班の人数", r["crew"])
         print("費用", {k: round(v) for k, v in r["cost"].items()}, "一般管理費の率", round(r["overheadRate"], 4))
+        print("工程別（人件費＋償却費、うち待ち）", {k: (round(v["total"]), round(v["waiting"])) for k, v in r["stageCost"].items()})
         print("補助", round(r["subsidy"]), "利益", round(r["profit"]))
         print("組める班", r["teams"], "年間の日数の上限", r["limitDays"], "班1つの年間能力", round(r["perTeam"], 1),
               "年間能力", round(r["capacity"], 1), "班に入らない作業者", r["idleWorkers"])

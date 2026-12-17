@@ -261,3 +261,38 @@ test("年間の売上と利益：必要な年間事業量で働けば利益は�
   delete saved.business.salesVolume;
   assert.equal(calculateSaved(saved, "example-mechanical").annual.year.secured, null);
 });
+
+test("工程別の人件費＋償却費（待ちの分を含む）の和は、費目別の人件費＋償却費に一致する（テンプレートすべて）", () => {
+  for (const id of ["mechanical", "manual", "tower", "swing"]) {
+    const saved = exampleSaved();
+    const c = calculateSaved(saved, `example-${id}`).district.costs;
+    const byStage = c.rows.reduce((t, r) => t + r.labor + r.depreciation + r.waitingLabor + r.waitingDepreciation, 0);
+    near(byStage, c.byCategory.labor + c.byCategory.depreciation, id);
+    near(c.byCategory.labor + c.byCategory.depreciation, c.work.labor + c.work.depreciation + c.waiting.labor + c.waiting.machines, id);
+  }
+});
+
+test("2つの工程を受け持つ機械の待ちは、工程ごとの作業日数の比で配る", () => {
+  const d = calculateSaved(exampleSaved(), "example-manual").district;
+  const direct = d.costs.rows.find((r) => r.id === "direct");
+  const winch = d.costs.rows.find((r) => r.id === "winch");
+  const wait = d.hold.waitingMachines["grapple:1"];
+  const days = (id) => d.rows.find((r) => r.id === id).days;
+  near(direct.waitingAssets["grapple:1"], wait * days("direct") / (days("direct") + days("winch")), "直取り");
+  near(direct.waitingAssets["grapple:1"] + winch.waitingAssets["grapple:1"], wait, "合計");
+});
+
+test("架設・撤去は設計基準の人員を下限にし、人を足すと人日が一定のまま日数が縮む", () => {
+  const setupDays = (workers) => {
+    const saved = exampleSaved();
+    const plan = saved.plans.find((p) => p.id === "example-swing");
+    plan.rows.find((r) => r.id === "setup").workers = workers;
+    const result = calculateSaved(saved, plan.id);
+    return result.errors.length ? result.errors[0] : result.district.rows.find((r) => r.id === "setup");
+  };
+  const three = setupDays(["A", "B", "C"]);
+  const five = setupDays(["A", "B", "C", "D", "E"]);
+  near(five.days * 5, three.days * 3, "人日");
+  near(three.days, three.geometry.days, "設計基準の人員なら設計基準の日数");
+  assert.equal(setupDays(["C", "D"]).id, "setupCrewTooSmall");
+});

@@ -156,15 +156,20 @@ export function profitChain(state) {
   const b = state.cur.result.district;
   const ca = a.costs.byCategory;
   const cb = b.costs.byCategory;
+  // 「うち」の行は、すぐ上の人件費・償却費に含まれる額で、利益の差には足さない。
+  const wa = a.costs.waiting;
+  const wb = b.costs.waiting;
   const steps = [
     ["money.sales", b.money.sales - a.money.sales, "sales"], ["money.subsidy", b.money.subsidy - a.money.subsidy, "subsidy"],
-    ["cost.labor", -(cb.labor - ca.labor), "labor"], ["cost.waiting", -(cb.waiting - ca.waiting), "waiting"],
-    ["cost.depreciation", -(cb.depreciation - ca.depreciation), "depreciation"], ...["repairSupplies", "fuel", "transport"].map((id) => [`chain.${id}`, -(cb[id] - ca[id]), id]),
+    ["cost.labor", -(cb.labor - ca.labor), "labor"], ["cost.waiting", -(wb.labor - wa.labor), "labor", "sub"],
+    ["cost.depreciation", -(cb.depreciation - ca.depreciation), "depreciation"], ["cost.waiting", -(wb.machines - wa.machines), "depreciation", "sub"], ...["repairSupplies", "fuel", "transport"].map((id) => [`chain.${id}`, -(cb[id] - ca[id]), id]),
     ["cost.overhead", -(cb.overhead - ca.overhead), "overhead"], ["cost.delivery", -(cb.delivery - ca.delivery), "delivery"], ["cost.salesExpense", -(cb.salesExpense - ca.salesExpense), "salesExpense"],
     ["money.owner", -(b.money.owner - a.money.owner), "owner"],
   ];
-  const body = steps.map(([key, value, id]) => `<tr><th scope="row"><a href="#cost-${id}">${t(key)}</a></th>
-    <td class="${tone(value)}">${signed(value, manPlain)}</td></tr>`).join("");
+  const body = steps.map(([key, value, id, sub]) => (sub
+    ? `<tr class="sub"><th scope="row">${t(key)}</th><td>${t("cost.subValue", { value: signed(value, manPlain) })}</td></tr>`
+    : `<tr><th scope="row"><a href="#cost-${id}">${t(key)}</a></th>
+    <td class="${tone(value)}">${signed(value, manPlain)}</td></tr>`)).join("");
   return fold(state, "chain", "order-chain", t("chain.title"), t("chain.summary", { diff: signed(b.money.profit - a.money.profit, manPlain) }), `
     <table class="chain"><tbody>
       ${body}
@@ -311,9 +316,8 @@ export function stageDays(state) {
       <span><span class="dash"></span>${t("gantt.legendHolding")}${sameH ? t("gantt.shared") : ""}</span></div>${guide(t("guide.gantt"))}`);
 }
 
-// 待ち時間は人件費のすぐ下に置く
 const overheadShare = (rate) => (rate === null || rate === undefined ? t("cost.overheadShareNone") : t("cost.overheadShare", { rate: fmt(rate * 100, 1) }));
-const costCategories = ["labor", "waiting", "depreciation", "repairSupplies", "fuel", "transport", "overhead", "delivery", "salesExpense"];
+const costCategories = ["labor", "depreciation", "repairSupplies", "fuel", "transport", "overhead", "delivery", "salesExpense"];
 
 export function costBreakdown(state) {
   const c = state.cur?.result?.district;
@@ -321,21 +325,24 @@ export function costBreakdown(state) {
   const base = state.base?.result?.district;
   const byStage = state.costView !== "category";
   const rt = c.rates;
+  // 行は [id, 名前, 額, うち待ち時間相当額]。人件費・償却費と工程の行は待ちの分を含み、うちの額を下に添える。
   const rowsOf = (d, view) => {
     const k = d.costs;
-    if (view === "category") return costCategories.map((id) => [id, t(`cost.${id}`), k.byCategory[id]]);
-    return [...k.rows.map((r) => [`stage-${r.id}`, rowName(r.id), r.labor + r.depreciation]),
-      ["waiting", t("cost.waiting"), k.waiting.labor + k.waiting.machines],
+    const waitOf = { labor: k.waiting.labor, depreciation: k.waiting.machines };
+    if (view === "category") return costCategories.map((id) => [id, t(`cost.${id}`), k.byCategory[id], waitOf[id]]);
+    return [...k.rows.map((r) => [`stage-${r.id}`, rowName(r.id), r.labor + r.depreciation + r.waitingLabor + r.waitingDepreciation,
+      r.waitingLabor + r.waitingDepreciation]),
       ...["repairSupplies", "fuel", "transport"].map((id) => [id, t(`cost.${id}`), k.byCategory[id]]),
       ["overhead", t("cost.overhead"), k.overhead.amount], ["delivery", t("cost.delivery"), k.delivery], ["salesExpense", t("cost.salesExpense"), k.salesExpense]];
   };
   const view = byStage ? "stage" : "category";
   const theirRows = base ? rowsOf(base, view) : [];
   const theirs = base ? Object.fromEntries(theirRows.map(([id, , v]) => [id, v])) : null;
+  const theirWait = base ? Object.fromEntries(theirRows.map(([id, , , w]) => [id, w])) : null;
   // シナリオBにしかない工程（手造材の直取りなど）も行に出し、Aの列は 0 にする。出さないと差の内訳が合計に合わない。
   const mineRows = rowsOf(c, view);
   const mineIds = new Set(mineRows.map(([id]) => id));
-  const onlyTheirs = theirRows.filter(([id]) => id.startsWith("stage-") && !mineIds.has(id)).map(([id, label]) => [id, label, 0]);
+  const onlyTheirs = theirRows.filter(([id]) => id.startsWith("stage-") && !mineIds.has(id)).map(([id, label, , w]) => [id, label, 0, w === undefined ? undefined : 0]);
   const firstShared = mineRows.findIndex(([id]) => !id.startsWith("stage-"));
   const mine = [...mineRows.slice(0, firstShared), ...onlyTheirs, ...mineRows.slice(firstShared)];
   const max = Math.max(1, ...mine.map(([, , v]) => v));
@@ -350,15 +357,28 @@ export function costBreakdown(state) {
       const labor = r.shares
         ? t("cost.basis.stageLaborSplit", { shares: dots(r.workers.map((w) => t("cost.basis.share", { worker: workerNo(w), days: days(r.shares[w]) }))), personDays: fmt(r.personDays, 1), labor: yen(rt.labor) })
         : t("cost.basis.stageLabor", { days: days(r.days), n: r.workers.length, labor: yen(rt.labor), workers: dots(r.workers.map(workerNo)) });
+      const cr = k.rows.find((x) => x.id === r.id);
+      // 2つ以上の工程を受け持つ人・機械の待ちは、作業日数の比で配った日数を出す。
+      const whole = (kind, key) => (kind === "worker" ? c.hold.waitingWorkers[key] : c.hold.waitingMachines[key]);
+      const waitLine = (kind, key, d) => {
+        const name = kind === "worker" ? t("cost.basis.worker", { worker: workerNo(key) }) : assetName(key);
+        const rate = kind === "worker" ? yen(rt.labor) : machineDaily(key);
+        const split = Math.abs(whole(kind, key) - d) > 1e-9 ? t("cost.basis.waitingSplit", { whole: days(whole(kind, key)) }) : "";
+        return `<li>${t("cost.basis.waitingStage", { name, days: days(d), rate, split })}</li>`;
+      };
+      const waits = [...Object.entries(cr.waitingWorkers).filter(([, d]) => d > 1e-9).map(([w, d]) => waitLine("worker", w, d)),
+        ...Object.entries(cr.waitingAssets).filter(([, d]) => d > 1e-9).map(([m, d]) => waitLine("machine", m, d))].join("");
       return `<ul><li>${labor}</li>
         <li>${t("cost.basis.stageMachines", { machines })}</li>
-        ${r.geometry ? `<li>${t("cost.basis.lines", { n: r.geometry.lines, width: fmt(r.geometry.width), area: fmt(r.geometry.lineArea, 2), hours: fmt(r.geometry.hoursPerLine, 2) })}</li>` : ""}
+        ${waits ? `<li>${t("cost.basis.waitingTotal", { amount: man(cr.waitingLabor + cr.waitingDepreciation) })}${t("cost.basis.holding", { days: days(c.hold.days) })}<ul>${waits}</ul></li>` : ""}
+        ${r.geometry ? `<li>${t("cost.basis.lines", { n: r.geometry.lines, width: fmt(r.geometry.width), area: fmt(r.geometry.lineArea, 2), hours: fmt(r.geometry.hoursPerLine, 2), crew: r.crew, n2: r.workers.length })}</li>` : ""}
         <li><a href="#sources/${r.id}">${t("system.formulaLink")}</a></li></ul>`;
     }
-    if (id === "waiting" || id === "labor") {
-      return `<ul><li>${t("cost.basis.holding", { days: days(c.hold.days) })}</li>
-        ${Object.entries(k.waiting.workers).map(([w, d]) => `<li>${t("cost.basis.waitingWorker", { worker: workerNo(w), days: days(d), labor: yen(rt.labor) })}</li>`).join("")}
-        ${Object.entries(k.waiting.assets).filter(([, d]) => d > 1e-9).map(([m, d]) => `<li>${t("cost.basis.waitingMachine", { machine: assetName(m), days: days(d), daily: machineDaily(m) })}</li>`).join("")}
+    if (id === "labor") {
+      const personDays = c.rows.reduce((total, r) => total + r.personDays, 0);
+      return `<ul><li>${t("cost.basis.laborWork", { personDays: fmt(personDays, 1), labor: yen(rt.labor), amount: man(k.work.labor) })}</li>
+        <li>${t("cost.basis.waitingTotal", { amount: man(k.waiting.labor) })}${t("cost.basis.holding", { days: days(c.hold.days) })}
+          <ul>${Object.entries(k.waiting.workers).filter(([, d]) => d > 1e-9).map(([w, d]) => `<li>${t("cost.basis.waitingWorker", { worker: workerNo(w), days: days(d), labor: yen(rt.labor) })}</li>`).join("")}</ul></li>
         <li><a href="#business/people">${t("cost.link.labor")}</a></li></ul>`;
     }
     const perDay = (key, rate) => t(key, { rate: yen(rate), crew: c.crew.timberWorkers.length, days: days(c.hold.days), personDays: fmt(k.suppliesTransport.personDays, 1) });
@@ -372,13 +392,27 @@ export function costBreakdown(state) {
       <li>${overheadShare(k.overhead.rate)}</li><li><a href="#business/overhead">${t("cost.link.overhead")}</a></li></ul>`;
     if (id === "delivery") return `<ul><li>${t("cost.basis.delivery", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.delivery")}</a></li></ul>`;
     if (id === "salesExpense") return `<ul><li>${t("cost.basis.salesExpense", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.salesExpense")}</a></li></ul>`;
-    if (id === "depreciation") return `<ul><li>${t("cost.basis.depreciation")}</li><li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
+    if (id === "depreciation") {
+      return `<ul><li>${t("cost.basis.depreciation")}</li>
+        <li>${t("cost.basis.depreciationWork", { amount: man(k.work.depreciation) })}</li>
+        <li>${t("cost.basis.waitingTotal", { amount: man(k.waiting.machines) })}${t("cost.basis.holding", { days: days(c.hold.days) })}
+          <ul>${Object.entries(k.waiting.assets).filter(([, d]) => d > 1e-9).map(([m, d]) => `<li>${t("cost.basis.waitingMachine", { machine: assetName(m), days: days(d), daily: machineDaily(m) })}</li>`).join("")}</ul></li>
+        <li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
+    }
     return "";
   };
-  const rows = mine.map(([id, label, value]) => `<details id="cost-${id}" ${state.openCost === id ? "open" : ""}><summary>
+  // うち待ち時間相当額は、括弧で包んだ小さい行にし、棒を出さず合計に足さない。どちらのシナリオにも待ちがなければ出さない。
+  const subRow = (id, wait) => {
+    const theirsWait = theirWait?.[id] ?? 0;
+    if (wait === undefined || (Math.abs(wait) < 0.5 && Math.abs(theirsWait) < 0.5)) return "";
+    const paren = (v) => t("cost.subValue", { value: v });
+    return `<div class="cost-sub"><span>${t("cost.waiting")}</span><span></span><span class="amt">${paren(manPlain(wait))}</span>${theirs
+      ? `<span class="amt">${paren(manPlain(theirsWait))}</span><span class="amt">${paren(signed(wait - theirsWait, manPlain))}</span>` : ""}</div>`;
+  };
+  const rows = mine.map(([id, label, value, wait]) => `<details id="cost-${id}" ${state.openCost === id ? "open" : ""}><summary>
     <span>${esc(label)}</span><span class="cbar-wrap"><span class="cbar" style="width:${(value / max) * 100}%"></span></span>
     <span class="amt">${manPlain(value)}</span>${theirs ? `<span class="amt">${manPlain(theirs[id] ?? 0)}</span><span class="amt">${signed(value - (theirs[id] ?? 0), manPlain)}</span>` : ""}</summary>
-    <div class="basis">${basis(id)}</div></details>`).join("");
+    <div class="basis">${basis(id)}</div></details>${subRow(id, wait)}`).join("");
   const share = `<small>${overheadShare(c.costs.overhead.rate)}</small>
     <span class="seg" role="group" aria-label="${t("cost.viewLabel")}"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="${byStage}">${t("cost.byStage")}</button>
       <button type="button" data-action="cost-view" data-view="category" aria-pressed="${!byStage}">${t("cost.byCategory")}</button></span>`;

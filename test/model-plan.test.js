@@ -79,9 +79,10 @@ test("集材と架線集材の機械を替える。架線は架設・撤去の�
 
 test("架線の行に担当を入れ直すと、もう一方の行のヤーダを使う", () => {
   const plan = planFromCrewType("swing");
-  for (const w of ["C", "D", "E"]) toggleWorker(plan, "setup", w);
+  for (const w of ["A", "B", "C", "D", "E"]) toggleWorker(plan, "setup", w);
   assert.deepEqual(row(plan, "setup").machines, []);
-  toggleWorker(plan, "setup", "E");
+  // 架設・撤去は設計基準の人員（スイングヤーダ 3人）から組める
+  for (const w of ["A", "B", "E"]) toggleWorker(plan, "setup", w);
   assert.deepEqual(row(plan, "setup").machines, ["swing:1"]);
   calculates(plan);
 });

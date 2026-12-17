@@ -177,8 +177,12 @@ table.sales .grade { padding-left: 1.2rem; font-weight: 400; color: inherit; fon
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: .5rem; padding: .14rem; gap: .1rem; }
 .seg button { border-color: transparent; background: transparent; font-size: .88rem; padding: .25rem .8rem; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--blue-light); color: var(--blue); font-weight: 700; }
-.cost-head, .cost-rows summary, .cost-total { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 5.2rem; gap: .6rem; align-items: center; }
-.with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total { grid-template-columns: 11rem minmax(0, 1fr) 5.2rem 5.2rem 5.2rem; }
+.cost-head, .cost-rows summary, .cost-total, .cost-sub { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 5.2rem; gap: .6rem; align-items: center; }
+.with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total, .with-base .cost-sub { grid-template-columns: 11rem minmax(0, 1fr) 5.2rem 5.2rem 5.2rem; }
+/* うち待ち時間相当額：上の行に含まれる額。字を小さくし、合計に足さないことを見た目で分ける */
+.cost-sub { font-size: .8rem; color: var(--muted); padding: .15rem 0 .25rem .8rem; border-bottom: 1px solid var(--border); }
+.chain tr.sub th, .chain tr.sub td { font-size: .8rem; color: var(--muted); }
+.chain tr.sub th { padding-left: 1rem; }
 .cost-head { font-size: .78rem; color: var(--muted); padding: 0 0 .2rem 1rem; }
 .cost-head span:nth-child(n+3) { text-align: right; }
 .cost-rows { padding-left: 1rem; }
@@ -195,10 +199,13 @@ table.sales .grade { padding-left: 1.2rem; font-weight: 400; color: inherit; fon
 .cost-total { font-weight: 700; padding: .45rem 0 0 1rem; }
 .cost-total span:nth-child(n+3) { text-align: right; }
 @media (max-width: 599.98px) {
-  .cost-head, .cost-rows summary, .cost-total,
-  .with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total { grid-template-columns: minmax(0, 1fr) 4.6rem; }
-  .with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total { grid-template-columns: minmax(0, 1fr) 4.6rem 4.6rem 4.6rem; }
-  .cost-rows summary > :nth-child(2), .cost-head > :nth-child(2), .cost-total > :nth-child(2) { display: none; }
+  .cost-head, .cost-rows summary, .cost-total, .cost-sub,
+  .with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total, .with-base .cost-sub { grid-template-columns: minmax(0, 1fr) 4.6rem; }
+  .with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total, .with-base .cost-sub { grid-template-columns: minmax(0, 1fr) 4.6rem 4.6rem 4.6rem; }
+  .cost-rows summary > :nth-child(2), .cost-head > :nth-child(2), .cost-total > :nth-child(2), .cost-sub > :nth-child(2) { display: none; }
+  /* 狭い画面では「うち待ち時間相当額」を1行に出し、額をその下の行で上の行の列にそろえる */
+  .cost-sub > :first-child { grid-column: 1 / -1; }
+  .cost-sub > :nth-child(3) { grid-column: 2; }
   .gantt { grid-template-columns: 5.2rem minmax(0, 1fr) 3.6rem; }
 }
 textarea { width: 100%; min-height: 4.5rem; }

@@ -2,7 +2,7 @@
 // 出典は refs（docs/refs.bib の key）で持つ。refs.bib に無い資料は pending（書誌と URL）に置く。
 // range は式の観測範囲。外れても計算は止めず、注意（notes）を出す。
 
-export const calcVersion = "2026-12-17"; // 同じ日に2度変えたときは .2 を付ける
+export const calcVersion = "2026-12-17.2"; // 同じ日に2度変えたときは .2 を付ける
 
 export const standardHours = 6;
 
@@ -46,10 +46,13 @@ export const coefficients = {
   // 開田の平均 77 m の観測。距離による補正はしない。
   swing: { stemsPerTrip: 2, secondsPerTrip: 335, refs: ["miyazaki2011sagyokotei"] },
   // 索線1本の秒数 ＝ secondsPerMeter × 距離 ＋ seconds。スイングヤーダは設計基準の分を秒に直した。
+  // crew は設計基準の人員（別表2）で、これより少なくは組めない。人を足すと、人日が一定のまま日数が縮む
+  // （Stampfer ほか：作業者 2〜4人の観測で、架設・撤去の人時は人数によらない）。
   setup: {
-    tower: { secondsPerMeter: 8.1699, seconds: 3179.2 },
-    swing: { secondsPerMeter: 0.2333 * 60, seconds: 60 },
+    tower: { secondsPerMeter: 8.1699, seconds: 3179.2, crew: 2 },
+    swing: { secondsPerMeter: 0.2333 * 60, seconds: 60, crew: 3 },
     refs: ["shizuoka2025sekkeikijun"],
+    pending: ["stampfer2006installation"],
   },
   stack: { hourly: 15, refs: ["shizuoka2025sekkeikijun"] },
   road: { metersPerDay: 25, refs: ["ffpri2020sagyodo"] },
@@ -75,6 +78,8 @@ export const pendingSources = {
     url: "https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html" },
   "rinya2021jirei5": { title: "林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成）",
     url: "https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf" },
+  "stampfer2006installation": { title: "Stampfer, Visser, Kanzian「Cable Corridor Installation Times for European Yarders」International Journal of Forest Engineering（オーストリアの架線 155 本の架設・撤去の人時。作業者数 2〜4人は時間の式に残らなかった）",
+    url: "https://journals.lib.unb.ca/index.php/IJFE/article/download/30275/1882525648/1882526264" },
   "jfic2025genboku": { title: "日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77）",
     url: "https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" },
   "author2026kikaikakaku": { title: "作者の試算：高性能林業機械の購入価格（2026年12月）", url: null },

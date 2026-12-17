@@ -1,7 +1,7 @@
 {
   "format": "timber-production-cost",
   "version": 3,
-  "calcVersion": "2026-12-17",
+  "calcVersion": "2026-12-17.2",
   "business": {},
   "districts": [
     {

@@ -138,9 +138,12 @@ function rowDays(row, ctx) {
     case "setup": {
       const type = types[0];
       if (!n || types.length !== 1 || !["tower", "swing"].includes(type)) return fail("cableNeedsYarder");
+      const crew = c.setup[type].crew;
+      if (n < crew) return fail("setupCrewTooSmall", { crew });
       const geometry = cableGeometry(c, type, field, ctx.area);
       if (!(geometry.lineArea > 0)) return fail("cableWidthZero");
-      return out(geometry.days, 0, { geometry, type });
+      // 設計基準の人員での日数を、人日一定で担当人数に配り直す。
+      return out(geometry.days * crew / n, 0, { geometry, type, crew });
     }
     case "stack": {
       if (!n && !types.length) return out(0, 0);
@@ -331,6 +334,30 @@ export function estimate(input, plan) {
     const wear = sum([...new Set(row.machines.map(machineType))].map((type) => handled(type) * rt.machines[type].wearPerM3));
     return { id: row.id, labor, depreciation, repair, fuel, wear };
   });
+  // 待ちは、待たされた人・機械が受け持つ工程に付ける。2つ以上の工程を受け持つときは、工程ごとの作業日数の比で配る
+  // （作業日数がどれも 0 なら等分）。作業道開設には付けない。
+  const waitShares = (days, rowsOf) => {
+    const parts = rowsOf.map((row) => [row, days(row)]);
+    const total = sum(parts.map(([, d]) => d));
+    return parts.map(([row, d]) => [row, total > 0 ? d / total : 1 / parts.length]);
+  };
+  const timber = rows.filter((row) => timberRows.includes(row.id));
+  const waitOf = Object.fromEntries(timber.map((row) => [row.id, { workers: {}, assets: {} }]));
+  for (const [w, wait] of Object.entries(hold.waitingWorkers)) {
+    const own = timber.filter((row) => row.workers.includes(w));
+    for (const [row, share] of waitShares((r) => r.shares?.[w] ?? r.days, own)) waitOf[row.id].workers[w] = wait * share;
+  }
+  for (const [a, wait] of Object.entries(hold.waitingMachines)) {
+    const own = timber.filter((row) => row.machines.includes(a));
+    for (const [row, share] of waitShares((r) => r.assetDays?.[a] ?? r.days, own)) waitOf[row.id].assets[a] = wait * share;
+  }
+  for (const r of costRows) {
+    const w = waitOf[r.id] ?? { workers: {}, assets: {} };
+    r.waitingWorkers = w.workers;
+    r.waitingAssets = w.assets;
+    r.waitingLabor = sum(Object.values(w.workers)) * rt.labor;
+    r.waitingDepreciation = sum(Object.entries(w.assets).map(([a, d]) => d * m(a).daily));
+  }
   const waitingLabor = sum(Object.values(hold.waitingWorkers)) * rt.labor;
   const waitingMachines = sum(Object.entries(hold.waitingMachines).map(([a, d]) => d * m(a).daily));
   const crewPersonDays = timberCrew * H + road.personDays;
@@ -352,9 +379,9 @@ export function estimate(input, plan) {
     overhead: { method: business.overhead.method, amount: overheadAmount, rate: direct > 0 ? overheadAmount / direct : null },
     delivery, salesExpense,
     direct, total,
-    // 費目別は、2つのシナリオの差を費目ごとに出すため（計算仕様 8章）。
+    // 費目別は、2つのシナリオの差を費目ごとに出すため（計算仕様 8章）。人件費と償却費は待ちの分を含む（うちの額は waiting）。
     byCategory: {
-      labor: work.labor, waiting: waitingLabor + waitingMachines, depreciation: work.depreciation,
+      labor: work.labor + waitingLabor, depreciation: work.depreciation + waitingMachines,
       repairSupplies: running.repair + running.wear + supplies, fuel: running.fuel, transport,
       overhead: overheadAmount, delivery, salesExpense,
     },
@@ -381,8 +408,8 @@ export function estimate(input, plan) {
     volumes: vol,
     area,
     system,
-    rows: rows.map(({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle }) =>
-      ({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle })),
+    rows: rows.map(({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew }) =>
+      ({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew })),
     road: { days: road.days, workers: road.workers, machines: road.machines },
     hold,
     crew: { workers: crewWorkers, machines: crewMachines, timberWorkers: hold.timberWorkers },
