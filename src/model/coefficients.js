@@ -2,7 +2,7 @@
 // 出典は refs（docs/refs.bib の key）で持つ。refs.bib に無い資料は pending（書誌と URL）に置く。
 // range は式の観測範囲。外れても計算は止めず、注意（notes）を出す。
 
-export const calcVersion = "2026-12-17.2"; // 同じ日に2度変えたときは .2 を付ける
+export const calcVersion = "2026-12-17.3"; // 同じ日に2度変えたときは .2 を付ける
 
 export const standardHours = 6;
 

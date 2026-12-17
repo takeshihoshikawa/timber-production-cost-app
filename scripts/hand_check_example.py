@@ -179,7 +179,7 @@ def machine(kind):
     price, subsidy, life, repair, rated, fuel_day = MACHINES[kind]
     net = price - subsidy
     return {"depreciation": net / life, "daily": net / life / WORK_DAYS,
-            "repair": net * repair / rated * HOURS, "fuel": fuel_day}  # 円/日
+            "repair": price * repair / rated * HOURS, "fuel": fuel_day}  # 円/日。修理費は補助を引かない購入価格に掛ける
 
 
 def kind(asset):

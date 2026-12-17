@@ -165,7 +165,8 @@ export function rates(business, N) {
     const depreciation = net / m.lifeYears;
     machines[type] = {
       depreciation, daily: depreciation / business.workDays,
-      repairPerDay: net * m.repairRate / m.ratedHours * hours, fuelPerDay: m.fuelPerDay, wearPerM3: m.wearPerM3,
+      // 修理費は機械そのものに掛かるので、購入補助を引かない購入価格に掛ける（補助で下がるのは買う側の負担だけ）。
+      repairPerDay: m.purchasePrice * m.repairRate / m.ratedHours * hours, fuelPerDay: m.fuelPerDay, wearPerM3: m.wearPerM3,
     };
   }
   return {

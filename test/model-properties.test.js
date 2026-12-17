@@ -113,9 +113,9 @@ test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と
   }));
   near(r.district.volumes.salesVolume, 800);
   near(r.district.hold.days, 38.339376267154975, "拘束日数");
-  near(r.district.costs.total, 7945688.840377399, "費用");
+  near(r.district.costs.total, 8067653.767180039, "費用");
   near(r.district.money.sales, 11040000, "売上");
-  near(r.annual.required.volume, 2759.0107522477033, "必要量");
+  near(r.annual.required.volume, 2788.065432216496, "必要量");
 });
 
 test("A／B／C の合計が 100% を超える、または 0 のときは止める", () => {
