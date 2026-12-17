@@ -204,7 +204,7 @@ export function systemInput(state) {
   const machineRows = plan.rows.filter((r) => r.machines.length || r.workers.length).map((r) => {
     let control = dots(r.machines.map(assetName)) || "—";
     if (r.id === "process") control = select("m:process", procChoice, options("processChoice", processChoices), t("system.processMachine"));
-    if (r.id === "carry") control = select("m:carry", carry.machines[0]?.split(":")[0], machineOptions(["forwarder-3t", "forwarder-5t"]), t("system.carryMachine"));
+    if (r.id === "carry") control = select("m:carry", carry.machines[0]?.split(":")[0], machineOptions(["forwarder-4t", "forwarder-6t"]), t("system.carryMachine"));
     if (r.id === "cable") control = select("m:cable", cable.machines[0]?.split(":")[0], machineOptions(["tower", "swing"]), t("system.cableMachine"));
     return `<tr><th scope="row">${rowName(r.id)}</th><td>${control}</td><td>${dots(r.workers.map(workerNo)) || "—"}</td></tr>`;
   }).join("");
@@ -313,6 +313,7 @@ export function businessInput(state) {
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g("ownerPayment", t("unit.yenPerM3"), b.ownerPayment)}
         ${g("delivery", t("unit.yenPerM3"), b.delivery)}
+        ${g("salesExpense", t("unit.yenPerM3"), b.salesExpense)}
       </div>
       <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
       ${guide(t("guide.delivery"))}

@@ -9,7 +9,7 @@ const near = (actual, expected, label = "") => assert.ok(Math.abs(actual - expec
 const row = (result, id) => result.district.rows.find((r) => r.id === id);
 
 // 「手持ちを入れる」の例：5人と車両系の機械。
-const entered = () => ({ workers: 5, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-3t": 1, backhoe: 1, chainsaw: 4 } });
+const entered = () => ({ workers: 5, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-4t": 1, backhoe: 1, chainsaw: 4 } });
 const withOwned = (edit = () => {}) => (s) => { s.business.owned = entered(); edit(s); };
 
 // 車両系のシナリオは伐倒1人の班（test/fixtures/fell-one.js）で確かめる。値は計算仕様 6.1 の (1)・(2) の班のもの。
@@ -24,7 +24,7 @@ test("手持ちをシナリオの班に合わせる（初期）：機械を替�
   const a = mechanical.annual;
   assert.equal(a.owned.mode, "plan");
   assert.equal(a.owned.workers, 3);
-  assert.deepEqual(a.owned.machines, { chainsaw: 1, grapple: 1, winch: 1, "processor-025": 1, "forwarder-3t": 1 });
+  assert.deepEqual(a.owned.machines, { chainsaw: 1, grapple: 1, winch: 1, "processor-025": 1, "forwarder-4t": 1 });
   assert.equal(a.teams, 1);
   assert.equal(a.unusedWorkers, 0);
   assert.deepEqual(a.shortages, []);
@@ -82,7 +82,7 @@ test("手持ちの不足：割り当てが手持ちを超えたら団地の費�
 
 test("組める班の数は、人と機械の種類ごとに組める数の小さい方", () => {
   const a = run((s) => {
-    s.business.owned = { workers: 7, machines: { chainsaw: 4, "processor-025": 2, grapple: 2, winch: 2, "forwarder-3t": 2 } };
+    s.business.owned = { workers: 7, machines: { chainsaw: 4, "processor-025": 2, grapple: 2, winch: 2, "forwarder-4t": 2 } };
   }).annual;
   assert.equal(a.teams, 2); // 7人 ÷ 3人 ＝ 2、機械はどれも 2組
   near(a.capacity, 2 * a.perTeam);
@@ -113,9 +113,9 @@ test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と
   }));
   near(r.district.volumes.salesVolume, 800);
   near(r.district.hold.days, 38.339376267154975, "拘束日数");
-  near(r.district.costs.total, 6533239.743983133, "費用");
+  near(r.district.costs.total, 7945688.840377399, "費用");
   near(r.district.money.sales, 11040000, "売上");
-  near(r.annual.required.volume, 2492.6006462521095, "必要量");
+  near(r.annual.required.volume, 2759.0107522477033, "必要量");
 });
 
 test("A／B／C の合計が 100% を超える、または 0 のときは止める", () => {

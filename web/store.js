@@ -1,7 +1,7 @@
 // 例の団地とテンプレートごとの例のシナリオは保存せず、いつも標準値から作る（書き換えない）。
 // 保存データ（saved）には、利用者が作った団地・シナリオと、経営体の値・補正・選んでいる2つのシナリオだけを持つ。
 
-import { calcVersion, checkSaved, exampleSaved, formatName, formatVersion, planFromCrewType } from "../src/model/index.js";
+import { calcVersion, checkSaved, exampleSaved, formatName, formatVersion, planFromCrewType, upgradeSaved } from "../src/model/index.js";
 import { crewTypeName, t } from "./text.js";
 
 const KEY = "timber-production-cost:v3";
@@ -27,7 +27,7 @@ export function load(storage = globalThis.localStorage) {
   try {
     const text = storage?.getItem(KEY);
     if (!text) return blankSaved();
-    const saved = JSON.parse(text);
+    const saved = upgradeSaved(JSON.parse(text));
     return checkSaved(full(saved)).length ? blankSaved() : { ...blankSaved(), ...saved };
   } catch {
     return blankSaved();
@@ -145,7 +145,8 @@ export function exportFile(saved, { planIds = null, business = true } = {}) {
 
 // 読み込んだ団地・シナリオは今のものを上書きせずに足す。ファイルの id は今の id と重なりうるので付け替える。
 // useBusiness なら経営体の設定と補正も読み込んだ値にする（「ファイルの経営体の設定を使う」）。
-export function importFile(saved, file, { useBusiness = false } = {}) {
+export function importFile(saved, original, { useBusiness = false } = {}) {
+  const file = upgradeSaved(original);
   const errors = checkSaved(full(file));
   if (errors.length) return { errors, calcVersionDiffers: false };
   const ids = new Map();

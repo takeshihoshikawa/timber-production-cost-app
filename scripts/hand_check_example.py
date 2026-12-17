@@ -27,19 +27,22 @@ SUPPLIES = 500_000
 TRANSPORT = 500_000  # 年間の機械回送費
 OWNER_PAYMENT = 1_000  # 円/m³
 DELIVERY = 2_000  # 円/m³
+SALES_EXPENSE = 2_000  # 販売経費 円/m³（木材運搬費とは別）
 HOURS = 6  # 標準実働
 
-# 機械の費用の前提（今の実装の値を書き出した標準値。静岡県 設計基準 別表1、バックホウは作者の計算表（Excel）、
-# ウインチは林野庁の事例）。燃料は円/日（燃料の消費量 × 単価）。
+# 機械の費用の前提（今の実装の値を書き出した標準値）。修理費率・耐用時間・燃料は静岡県 設計基準 別表1
+# （フォワーダ 4 t は区分 L4）。購入価格は、プロセッサとフォワーダが作者の試算（購入補助は高性能林業機械に 50%）、
+# チェーンソーとグラップルが設計基準、ウインチが林野庁の事例、バックホウが農水省の損料算定表。
+# バックホウの修理費率・耐用時間・燃料は作者の計算表（Excel）。燃料は円/日（燃料の消費量 × 単価）。
 # 購入価格, 購入補助, 使用年数, 修理費率, 修理費算出用の耐用時間, 燃料 円/日
 # 機械の年間稼働日数は持たない。償却の分母は作業者の勤務日数
 MACHINES = {
     "chainsaw": (202_000, 0, 3, 0.85, 3330, 264 * 6),
-    "processor": (11_700_000, 0, 6, 0.30, 7225, 332.1 * 6),
+    "processor": (20_000_000, 10_000_000, 6, 0.30, 7225, 332.1 * 6),
     "grapple": (8_500_000, 0, 6, 0.40, 8500, 376.1 * 6),
     "winch": (900_000, 0, 6, 0.0, 7200, 0),
-    "forwarder": (9_200_000, 0, 6, 0.70, 5525, 458.5 * 6),
-    "backhoe": (8_000_000, 0, 6, 0.40, 7200, 30 * 120),
+    "forwarder": (12_500_000, 6_250_000, 6, 0.70, 5525, 458.5 * 6),
+    "backhoe": (7_070_000, 0, 6, 0.40, 7200, 30 * 120),
 }
 # チェーンソーの機械損耗品費 20 円/m³（設計基準 別表1）。伐倒と手造材の材積に掛ける（台数では掛けない）。
 CHAINSAW_WEAR = 20
@@ -98,13 +101,13 @@ def hand_buck_per_person(s):
 DIRECT_DAILY = 13.63 * HOURS * USED  # グラップル直取り（佐久）
 WINCH_SOLO_DAILY = 5.80 * HOURS * USED  # ウインチ1人（佐久2）
 
-# フォワーダ 3 t（長野・信州新町の要素作業。計算仕様 4章）
+# フォワーダ 4 t（長野・信州新町の要素作業。計算仕様 4章）
 NAGANO_SECONDS, NAGANO_VOLUME, NAGANO_DISTANCE = 12_956, 31.39, 259.01
 EMPTY_KMH = 3.6 * NAGANO_DISTANCE * 7 / (NAGANO_SECONDS * 0.14)
 LOADED_KMH = 3.6 * NAGANO_DISTANCE * 7 / (NAGANO_SECONDS * 0.10)
 LOADING = NAGANO_SECONDS * 0.39 / NAGANO_VOLUME  # 秒/m³
 UNLOADING = NAGANO_SECONDS * 0.37 / NAGANO_VOLUME
-LOAD = 3 * 0.90 / 0.80  # 3.375 m³/回
+LOAD = 4 * 0.90 / 0.80  # 4.5 m³/回
 CYCLE = 3.6 * DISTANCE / EMPTY_KMH + LOAD * LOADING + 3.6 * DISTANCE / LOADED_KMH + LOAD * UNLOADING
 FORWARDER_DAILY = LOAD * 3600 / CYCLE * HOURS
 
@@ -238,8 +241,9 @@ def evaluate(rows):
     transport = ppd["transport"] * crew * hold
     overhead = ppd["management"] * crew * hold
     delivery = DELIVERY * SALES_VOLUME
+    sales_expense = SALES_EXPENSE * SALES_VOLUME
     direct = labor + waiting + depreciation + repair + wear + supplies + fuel + transport
-    cost = direct + overhead + delivery
+    cost = direct + overhead + delivery + sales_expense
     owner = OWNER_PAYMENT * SALES_VOLUME
     density = SALES_VOLUME / AREA
     unit = TABLE4_VEHICLE_SELECTIVE[min(7, int(density // 10) - 1)] * 1000
@@ -257,12 +261,12 @@ def evaluate(rows):
     capacity = teams * per_team
     fixed = (crew * (SALARY + BENEFITS) + sum(owned[k] * machine(k)["depreciation"] for k in owned)
              + MANAGEMENT + SUPPLIES + TRANSPORT)
-    margin = SALES / SALES_VOLUME + subsidy / SALES_VOLUME - OWNER_PAYMENT - DELIVERY - running / SALES_VOLUME
+    margin = SALES / SALES_VOLUME + subsidy / SALES_VOLUME - OWNER_PAYMENT - DELIVERY - SALES_EXPENSE - running / SALES_VOLUME
     return {
         "stage": stage, "d_w": d_w, "d_m": d_m, "hold": hold, "crew": crew,
         "cost": {"labor": labor, "waiting": waiting, "depreciation": depreciation,
                  "repairSupplies": repair + wear + supplies, "fuel": fuel, "transport": transport,
-                 "overhead": overhead, "delivery": delivery, "total": cost},
+                 "overhead": overhead, "delivery": delivery, "salesExpense": sales_expense, "total": cost},
         "overheadRate": overhead / direct, "subsidy": subsidy, "profit": profit,
         "teams": teams, "limitDays": limit_days, "perTeam": per_team, "capacity": capacity,
         "idleWorkers": crew - teams * crew, "fixed": fixed, "margin": margin, "required": fixed / margin,

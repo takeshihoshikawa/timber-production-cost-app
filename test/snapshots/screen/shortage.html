@@ -66,7 +66,7 @@
       aria-label="集材：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="C"
       aria-label="集材：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="D"
       aria-label="集材：作業者4" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="E"
-      aria-label="集材：作業者5" checked></td><td></td><td class="machines">フォワーダ 3 t1</td></tr><tr><th scope="row">追加の椪積</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="A"
+      aria-label="集材：作業者5" checked></td><td></td><td class="machines">フォワーダ 4 t1</td></tr><tr><th scope="row">追加の椪積</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="A"
       aria-label="追加の椪積：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="B"
       aria-label="追加の椪積：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="C"
       aria-label="追加の椪積：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="D"
@@ -144,20 +144,20 @@
         
         <label>フォワーダの観測条件</label><div><select data-path="d:field.forwarderCondition" aria-label="フォワーダの観測条件"><option value="nagano" selected>長野県・信州新町（U-4BG）</option><option value="mie" >三重県・中型グラップル付き</option></select></div>
         <label>フォワーダの積載材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value=""
-    placeholder="3.375" step="any" min="0" aria-label="フォワーダの積載材積" ><small>m³/回</small></span><div class="note guide">空欄なら最大積載質量の 90% ÷ 0.80 t/m³。</div></div>
+    placeholder="4.500" step="any" min="0" aria-label="フォワーダの積載材積" ><small>m³/回</small></span><div class="note guide">空欄なら最大積載質量の 90% ÷ 0.80 t/m³。</div></div>
         <label>伐倒で近づく距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.fellReach" value=""
     placeholder="15" step="any" min="0" aria-label="伐倒で近づく距離" ><small>m</small></span></div>
         
       </div></div>
     <div class="panel"><h2>シナリオAの機械</h2>
       <p class="note guide">シナリオAだけに効きます。チェーンソーは担当者1人に1台です。手持ちを超えた台数は不足として出します。</p>
-      <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・2</td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル1</td><td>3</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>3</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" >プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" selected>チェーンソー（手造材）</option><option value="mixed-025" >併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>3・4</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-3t" selected>フォワーダ 3 t</option><option value="forwarder-5t" >フォワーダ 5 t</option></select></td><td>5</td></tr></tbody></table></div>
+      <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・2</td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル1</td><td>3</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>3</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" >プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" selected>チェーンソー（手造材）</option><option value="mixed-025" >併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>3・4</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" selected>フォワーダ 4 t</option><option value="forwarder-6t" >フォワーダ 6 t</option></select></td><td>5</td></tr></tbody></table></div>
     <div class="panel"><h2>工程ごとの生産性</h2>
       <table><thead><tr><th>工程</th><th>日生産性（担当人数分）</th><th class="r">日数</th><th></th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>スギ 59.2・ヒノキ 32.2 m³/日</td><td class="r">19.2 日</td>
       <td><a href="#sources/fell">式と出典</a></td></tr><tr><th scope="row">木寄せ（直取り）</th><td>65.4 m³/日</td><td class="r">11.0 日</td>
       <td><a href="#sources/direct">式と出典</a></td></tr><tr><th scope="row">木寄せ</th><td>27.8 m³/日</td><td class="r">2.9 日</td>
       <td><a href="#sources/winch">式と出典</a></td></tr><tr><th scope="row">造材</th><td>スギ 42.7・ヒノキ 36.0 m³/日</td><td class="r">27.4 日</td>
-      <td><a href="#sources/process">式と出典</a></td></tr><tr><th scope="row">集材</th><td>52.0 m³/日</td><td class="r">15.4 日</td>
+      <td><a href="#sources/process">式と出典</a></td></tr><tr><th scope="row">集材</th><td>55.4 m³/日</td><td class="r">14.4 日</td>
       <td><a href="#sources/carry">式と出典</a></td></tr></tbody></table>
       <p class="note">会社ごとの補正はありません（すべて 1）。補正は、設定ファイルを「ファイルの経営体の設定を使う」に印を付けて開くと読み込みます。</p>
     </div>
@@ -214,8 +214,8 @@
     placeholder="20" step="any" min="0" aria-label="チェーンソーの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">310</td></tr><tr><th scope="row">プロセッサ 0.25型</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.purchasePrice" value="" data-scale="1000"
-    placeholder="11700" step="any" min="0" aria-label="プロセッサ 0.25型の購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.purchaseSubsidy" value="" data-scale="1000"
-    placeholder="0" step="any" min="0" aria-label="プロセッサ 0.25型の購入補助" style="width:5.4rem"></span></td>
+    placeholder="20000" step="any" min="0" aria-label="プロセッサ 0.25型の購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="10000" step="any" min="0" aria-label="プロセッサ 0.25型の購入補助" style="width:5.4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.lifeYears" value=""
     placeholder="6" step="any" min="0" aria-label="プロセッサ 0.25型の使用年数" style="width:3.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.repairRate" value=""
@@ -224,10 +224,10 @@
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.fuelPerDay" value=""
     placeholder="1992.6000000000001" step="any" min="0" aria-label="プロセッサ 0.25型の燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="プロセッサ 0.25型の機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">8,986</td></tr><tr><th scope="row">プロセッサ 0.45型</th>
+      <td class="r">7,680</td></tr><tr><th scope="row">プロセッサ 0.45型</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.purchasePrice" value="" data-scale="1000"
-    placeholder="18300" step="any" min="0" aria-label="プロセッサ 0.45型の購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.purchaseSubsidy" value="" data-scale="1000"
-    placeholder="0" step="any" min="0" aria-label="プロセッサ 0.45型の購入補助" style="width:5.4rem"></span></td>
+    placeholder="31000" step="any" min="0" aria-label="プロセッサ 0.45型の購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="15500" step="any" min="0" aria-label="プロセッサ 0.45型の購入補助" style="width:5.4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.lifeYears" value=""
     placeholder="6" step="any" min="0" aria-label="プロセッサ 0.45型の使用年数" style="width:3.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.repairRate" value=""
@@ -236,7 +236,7 @@
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.fuelPerDay" value=""
     placeholder="3769.2000000000003" step="any" min="0" aria-label="プロセッサ 0.45型の燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="プロセッサ 0.45型の機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">14,055</td></tr><tr><th scope="row">グラップル</th>
+      <td class="r">11,905</td></tr><tr><th scope="row">グラップル</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.purchasePrice" value="" data-scale="1000"
     placeholder="8500" step="any" min="0" aria-label="グラップルの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.purchaseSubsidy" value="" data-scale="1000"
     placeholder="0" step="any" min="0" aria-label="グラップルの購入補助" style="width:5.4rem"></span></td>
@@ -248,34 +248,34 @@
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.fuelPerDay" value=""
     placeholder="2256.6000000000004" step="any" min="0" aria-label="グラップルの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="グラップルの機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">6,528</td></tr><tr><th scope="row">フォワーダ 3 t</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.purchasePrice" value="" data-scale="1000"
-    placeholder="9200" step="any" min="0" aria-label="フォワーダ 3 tの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.purchaseSubsidy" value="" data-scale="1000"
-    placeholder="0" step="any" min="0" aria-label="フォワーダ 3 tの購入補助" style="width:5.4rem"></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.lifeYears" value=""
-    placeholder="6" step="any" min="0" aria-label="フォワーダ 3 tの使用年数" style="width:3.6rem"></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.repairRate" value=""
-    placeholder="70" step="any" min="0" aria-label="フォワーダ 3 tの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.ratedHours" value=""
-    placeholder="5525" step="any" min="0" aria-label="フォワーダ 3 tの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.fuelPerDay" value=""
-    placeholder="2751" step="any" min="0" aria-label="フォワーダ 3 tの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-3t.wearPerM3" value=""
-    placeholder="0" step="any" min="0" aria-label="フォワーダ 3 tの機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">7,066</td></tr><tr><th scope="row">フォワーダ 5 t</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.purchasePrice" value="" data-scale="1000"
-    placeholder="9200" step="any" min="0" aria-label="フォワーダ 5 tの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.purchaseSubsidy" value="" data-scale="1000"
-    placeholder="0" step="any" min="0" aria-label="フォワーダ 5 tの購入補助" style="width:5.4rem"></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.lifeYears" value=""
-    placeholder="6" step="any" min="0" aria-label="フォワーダ 5 tの使用年数" style="width:3.6rem"></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.repairRate" value=""
-    placeholder="70" step="any" min="0" aria-label="フォワーダ 5 tの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.ratedHours" value=""
-    placeholder="5525" step="any" min="0" aria-label="フォワーダ 5 tの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.fuelPerDay" value=""
-    placeholder="2751" step="any" min="0" aria-label="フォワーダ 5 tの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-5t.wearPerM3" value=""
-    placeholder="0" step="any" min="0" aria-label="フォワーダ 5 tの機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">7,066</td></tr><tr><th scope="row">タワーヤーダ</th>
+      <td class="r">6,528</td></tr><tr><th scope="row">フォワーダ 4 t</th>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.purchasePrice" value="" data-scale="1000"
+    placeholder="12500" step="any" min="0" aria-label="フォワーダ 4 tの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="6250" step="any" min="0" aria-label="フォワーダ 4 tの購入補助" style="width:5.4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.lifeYears" value=""
+    placeholder="6" step="any" min="0" aria-label="フォワーダ 4 tの使用年数" style="width:3.6rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.repairRate" value=""
+    placeholder="70" step="any" min="0" aria-label="フォワーダ 4 tの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.ratedHours" value=""
+    placeholder="5525" step="any" min="0" aria-label="フォワーダ 4 tの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.fuelPerDay" value=""
+    placeholder="2751" step="any" min="0" aria-label="フォワーダ 4 tの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.wearPerM3" value=""
+    placeholder="0" step="any" min="0" aria-label="フォワーダ 4 tの機械消耗品費 円/m³" style="width:4rem"></span></td>
+      <td class="r">4,800</td></tr><tr><th scope="row">フォワーダ 6 t</th>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.purchasePrice" value="" data-scale="1000"
+    placeholder="18500" step="any" min="0" aria-label="フォワーダ 6 tの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="9250" step="any" min="0" aria-label="フォワーダ 6 tの購入補助" style="width:5.4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.lifeYears" value=""
+    placeholder="6" step="any" min="0" aria-label="フォワーダ 6 tの使用年数" style="width:3.6rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.repairRate" value=""
+    placeholder="70" step="any" min="0" aria-label="フォワーダ 6 tの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.ratedHours" value=""
+    placeholder="5525" step="any" min="0" aria-label="フォワーダ 6 tの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.fuelPerDay" value=""
+    placeholder="4995" step="any" min="0" aria-label="フォワーダ 6 tの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.wearPerM3" value=""
+    placeholder="0" step="any" min="0" aria-label="フォワーダ 6 tの機械消耗品費 円/m³" style="width:4rem"></span></td>
+      <td class="r">7,104</td></tr><tr><th scope="row">タワーヤーダ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.purchasePrice" value="" data-scale="1000"
-    placeholder="22000" step="any" min="0" aria-label="タワーヤーダの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.purchaseSubsidy" value="" data-scale="1000"
-    placeholder="0" step="any" min="0" aria-label="タワーヤーダの購入補助" style="width:5.4rem"></span></td>
+    placeholder="32000" step="any" min="0" aria-label="タワーヤーダの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="16000" step="any" min="0" aria-label="タワーヤーダの購入補助" style="width:5.4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.lifeYears" value=""
     placeholder="6" step="any" min="0" aria-label="タワーヤーダの使用年数" style="width:3.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.repairRate" value=""
@@ -284,10 +284,10 @@
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.fuelPerDay" value=""
     placeholder="3426.6000000000004" step="any" min="0" aria-label="タワーヤーダの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.wearPerM3" value=""
     placeholder="86" step="any" min="0" aria-label="タワーヤーダの機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">16,897</td></tr><tr><th scope="row">スイングヤーダ</th>
+      <td class="r">12,289</td></tr><tr><th scope="row">スイングヤーダ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.purchasePrice" value="" data-scale="1000"
-    placeholder="15200" step="any" min="0" aria-label="スイングヤーダの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.purchaseSubsidy" value="" data-scale="1000"
-    placeholder="0" step="any" min="0" aria-label="スイングヤーダの購入補助" style="width:5.4rem"></span></td>
+    placeholder="32500" step="any" min="0" aria-label="スイングヤーダの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="16250" step="any" min="0" aria-label="スイングヤーダの購入補助" style="width:5.4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.lifeYears" value=""
     placeholder="6" step="any" min="0" aria-label="スイングヤーダの使用年数" style="width:3.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.repairRate" value=""
@@ -296,7 +296,7 @@
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.fuelPerDay" value=""
     placeholder="1374" step="any" min="0" aria-label="スイングヤーダの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="スイングヤーダの機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">11,674</td></tr><tr><th scope="row">ウインチ</th>
+      <td class="r">12,481</td></tr><tr><th scope="row">ウインチ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.purchasePrice" value="" data-scale="1000"
     placeholder="900" step="any" min="0" aria-label="ウインチの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.purchaseSubsidy" value="" data-scale="1000"
     placeholder="0" step="any" min="0" aria-label="ウインチの購入補助" style="width:5.4rem"></span></td>
@@ -310,7 +310,7 @@
     placeholder="0" step="any" min="0" aria-label="ウインチの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">691</td></tr><tr><th scope="row">バックホウ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.purchasePrice" value="" data-scale="1000"
-    placeholder="8000" step="any" min="0" aria-label="バックホウの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.purchaseSubsidy" value="" data-scale="1000"
+    placeholder="7070" step="any" min="0" aria-label="バックホウの購入価格" style="width:6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.purchaseSubsidy" value="" data-scale="1000"
     placeholder="0" step="any" min="0" aria-label="バックホウの購入補助" style="width:5.4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.lifeYears" value=""
     placeholder="6" step="any" min="0" aria-label="バックホウの使用年数" style="width:3.6rem"></span></td>
@@ -320,8 +320,8 @@
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.fuelPerDay" value=""
     placeholder="3600" step="any" min="0" aria-label="バックホウの燃料油脂費 円/日" style="width:5rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="バックホウの機械消耗品費 円/m³" style="width:4rem"></span></td>
-      <td class="r">6,144</td></tr></tbody></table></div>
-      <p class="note">初期値は静岡県「令和7年度県営林事業設計基準」別表1（燃料油脂費は円/時 × 6時間）。フォワーダ 3 t・5 t は設計例（L4）の費用を仮置き、ウインチは林野庁の事例、バックホウは作者の仮定値。</p>
+      <td class="r">5,430</td></tr></tbody></table></div>
+      <p class="note">修理費率・耐用時間・燃料油脂費の初期値は静岡県「令和7年度県営林事業設計基準」別表1（燃料油脂費は円/時 × 6時間。フォワーダ 4 t は区分 L4、6 t は L6）。購入価格は、チェーンソー・グラップルが設計基準、高性能林業機械（プロセッサ・フォワーダ・タワーヤーダ・スイングヤーダ）が作者の試算、ウインチが林野庁の事例、バックホウが農林水産省の損料算定表の基礎価格。購入補助の初期値は、高性能林業機械に購入価格の 50%（作者の仮定）、ほかは 0。購入価格を変えたときは、購入補助も入れ直してください。</p>
     </details>
     <details class="panel" open data-open="b-owned" id="business-owned"><summary>手持ち</summary>
     <div class="fields"><label>手持ちの決め方</label><div><select data-action="owned-mode" aria-label="手持ちの決め方"><option value="plan" >シナリオの班に合わせる</option><option value="entered" selected>手持ちを入れる</option></select></div>
@@ -335,11 +335,11 @@
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.processor-045" value=""
     placeholder="0" step="1" min="0" aria-label="プロセッサ 0.45型の手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">グラップル</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.grapple" value="1"
-    placeholder="0" step="1" min="0" aria-label="グラップルの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 3 t</th>
-    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.forwarder-3t" value="1"
-    placeholder="0" step="1" min="0" aria-label="フォワーダ 3 tの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 5 t</th>
-    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.forwarder-5t" value=""
-    placeholder="0" step="1" min="0" aria-label="フォワーダ 5 tの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">タワーヤーダ</th>
+    placeholder="0" step="1" min="0" aria-label="グラップルの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 4 t</th>
+    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.forwarder-4t" value="1"
+    placeholder="0" step="1" min="0" aria-label="フォワーダ 4 tの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 6 t</th>
+    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.forwarder-6t" value=""
+    placeholder="0" step="1" min="0" aria-label="フォワーダ 6 tの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">タワーヤーダ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.tower" value=""
     placeholder="0" step="1" min="0" aria-label="タワーヤーダの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">スイングヤーダ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.swing" value=""
@@ -385,9 +385,11 @@
     placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span></div>
         <label>木材運搬費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:delivery" value=""
     placeholder="2000" step="any" min="0" aria-label="木材運搬費" ><small>円/m³</small></span></div>
+        <label>販売経費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salesExpense" value=""
+    placeholder="2000" step="any" min="0" aria-label="販売経費" ><small>円/m³</small></span></div>
       </div>
       <p class="note">A／B／C は立木材積に対する割合で、樹種ごとに合計 100% 以下。残りは林地残材です。平均単価 13,375 円/m³ は販売材積 1 m³ あたり（混交比 × 樹種ごとの A／B／C × 経営体の単価 ÷ 販売に回る割合）。</p>
-      <p class="note guide">木材運搬費は、土場から市場までトラックで運ぶ費用です。販売材積 1 m³ あたりで入れ、団地の販売材積を掛けて費用に足します。</p>
+      <p class="note guide">木材運搬費は、土場から市場までトラックで運ぶ費用です。販売経費は、運賃とは別に木材を売るのにかかる費用です。どちらも販売材積 1 m³ あたりで入れ、団地の販売材積を掛けて費用に足します。</p>
     </details>
     <details class="panel" open data-open="b-subsidy" id="business-subsidy"><summary>補助・目標</summary>
       <div class="fields">
@@ -416,7 +418,7 @@
 <!-- comparisonTable -->
 <section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">比較表</h2>
     <div class="table-scroll"><table class="cmp"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th>
-    <th><span class="swatch sw-base"></span>B</th><th>差<br><small>A − B</small></th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>班の拘束日数</th><td>27.4 日</td><td>24.3 日</td><td class="neg">＋3.1 日</td></tr><tr><th scope="row">手持ちとの過不足</th><td class="err">作業者 5人（手持ち 3人）、チェーンソー 4台（手持ち 1台）</td><td class="err">作業者 4人（手持ち 3人）、チェーンソー 2台（手持ち 1台）</td><td></td></tr><tr><th scope="row">ボトルネック</th><td class="wrap">工程 造材（27.4 日）／作業者 作業者3（木寄せ（直取り）・木寄せ・造材、27.4 日）、作業者4（造材、27.4 日）</td><td class="wrap">工程 造材（21.4 日）／作業者 作業者3（木寄せ・造材、24.3 日）</td><td>変わった</td></tr><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>800 m³</td><td>800 m³</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op">＋</span>木材売上</th><td>1,070.0万円</td><td>1,070.0万円</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>476.0万円</td><td>476.0万円</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op">−</span>費用</th><td>787.8万円</td><td>640.3万円</td><td class="neg">＋147.5万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金</th><td>80.0万円</td><td>80.0万円</td><td class="">±0</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>678.2万円</td><td>825.7万円</td><td class="neg">−147.5万円</td></tr><tr class=""><th scope="row"><span class="op"></span>1 m³ あたりの費用</th><td>9,848 円</td><td>8,004 円</td><td class="neg">＋1,844 円</td></tr><tr class="sub"><th colspan="4">年間（手持ちがそのシナリオの組み方で1年働いたら）</th></tr><tr class=""><th scope="row"><span class="op"></span>年間：組める班の数</th><td>0 班</td><td>0 班</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：年間の生産能力</th><td>0 m³/年</td><td>0 m³/年</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：必要な年間事業量</th><td>—</td><td>—</td><td></td></tr></tbody></table></div>
+    <th><span class="swatch sw-base"></span>B</th><th>差<br><small>A − B</small></th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>班の拘束日数</th><td>27.4 日</td><td>24.3 日</td><td class="neg">＋3.1 日</td></tr><tr><th scope="row">手持ちとの過不足</th><td class="err">作業者 5人（手持ち 3人）、チェーンソー 4台（手持ち 1台）</td><td class="err">作業者 4人（手持ち 3人）、チェーンソー 2台（手持ち 1台）</td><td></td></tr><tr><th scope="row">ボトルネック</th><td class="wrap">工程 造材（27.4 日）／作業者 作業者3（木寄せ（直取り）・木寄せ・造材、27.4 日）、作業者4（造材、27.4 日）</td><td class="wrap">工程 造材（21.4 日）／作業者 作業者3（木寄せ・造材、24.3 日）</td><td>変わった</td></tr><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>800 m³</td><td>800 m³</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op">＋</span>木材売上</th><td>1,070.0万円</td><td>1,070.0万円</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>476.0万円</td><td>476.0万円</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op">−</span>費用</th><td>937.5万円</td><td>786.6万円</td><td class="neg">＋150.9万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金</th><td>80.0万円</td><td>80.0万円</td><td class="">±0</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>528.5万円</td><td>679.4万円</td><td class="neg">−150.9万円</td></tr><tr class=""><th scope="row"><span class="op"></span>1 m³ あたりの費用</th><td>11,718 円</td><td>9,832 円</td><td class="neg">＋1,886 円</td></tr><tr class="sub"><th colspan="4">年間（手持ちがそのシナリオの組み方で1年働いたら）</th></tr><tr class=""><th scope="row"><span class="op"></span>年間：組める班の数</th><td>0 班</td><td>0 班</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：年間の生産能力</th><td>0 m³/年</td><td>0 m³/年</td><td class="">±0</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：必要な年間事業量</th><td>—</td><td>—</td><td></td></tr></tbody></table></div>
     <p class="note">必要な年間事業量：手持ちに足りない人・機械があるため出しません</p>
     <p class="note guide">差は シナリオA − シナリオB です。費用の差がマイナスならシナリオAが安く、利益の差がプラスならシナリオAが有利です。ボトルネックは、一番長い工程（工程のボトルネック）と一番長い作業者（作業者のボトルネック）で、班の拘束日数はそのうち長い方（同じ機械を兼用してもっと長ければ、その機械）で決まります。下の「作業日数」ではオレンジの棒で示します。</p>
     
@@ -430,15 +432,16 @@
     <td class="">±0</td></tr><tr><th scope="row"><a href="#cost-subsidy">補助金</a></th>
     <td class="">±0</td></tr><tr><th scope="row"><a href="#cost-labor">人件費</a></th>
     <td class="neg">−61.5万</td></tr><tr><th scope="row"><a href="#cost-waiting">待ち時間</a></th>
-    <td class="neg">−14.3万</td></tr><tr><th scope="row"><a href="#cost-depreciation">償却費</a></th>
-    <td class="pos">＋10.8万</td></tr><tr><th scope="row"><a href="#cost-repairSupplies">修理費・機械消耗品費・資材費</a></th>
-    <td class="neg">−2.3万</td></tr><tr><th scope="row"><a href="#cost-fuel">燃料油脂費</a></th>
+    <td class="neg">−13.9万</td></tr><tr><th scope="row"><a href="#cost-depreciation">償却費</a></th>
+    <td class="pos">＋8.0万</td></tr><tr><th scope="row"><a href="#cost-repairSupplies">修理費・機械消耗品費・資材費</a></th>
+    <td class="neg">−3.2万</td></tr><tr><th scope="row"><a href="#cost-fuel">燃料油脂費</a></th>
     <td class="neg">−4.7万</td></tr><tr><th scope="row"><a href="#cost-transport">回送費</a></th>
     <td class="neg">−3.1万</td></tr><tr><th scope="row"><a href="#cost-overhead">一般管理費相当額</a></th>
     <td class="neg">−72.4万</td></tr><tr><th scope="row"><a href="#cost-delivery">木材運搬費</a></th>
+    <td class="">±0</td></tr><tr><th scope="row"><a href="#cost-salesExpense">販売経費</a></th>
     <td class="">±0</td></tr><tr><th scope="row"><a href="#cost-owner">所有者返却金</a></th>
     <td class="">±0</td></tr>
-      <tr class="end"><th scope="row">利益の差</th><td class="neg">−147.5万</td></tr>
+      <tr class="end"><th scope="row">利益の差</th><td class="neg">−150.9万</td></tr>
     </tbody></table>
     <p class="note guide">費用の増えた項目は利益を減らす向き（−）に書いています。数の大きい項目が差の主な理由です。</p></section>
 
@@ -449,7 +452,7 @@
 
 <!-- stageDays -->
 <section class="panel order-gantt"><h2>作業日数</h2>
-    <div class="gantt"><div class="sep first">工程別</div><div class="label">伐倒</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:69.9057471638789%"></span><span class="bar base " style="width:69.9057471638789%"></span></div><div class="days">19.2<br><strong>19.2</strong></div><div class="label">木寄せ（直取り）</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:40.13222492120377%"></span></div><div class="days">0.0<br><strong>11.0</strong></div><div class="label">木寄せ</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:10.478969840536543%"></span><span class="bar base " style="width:10.478969840536543%"></span></div><div class="days">2.9<br><strong>2.9</strong></div><div class="label">造材</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur  bn" style="width:100%" title="ボトルネック（A）"></span><span class="bar base  bn" style="width:78.09589916884624%" title="ボトルネック（B）"></span></div><div class="days">21.4<br><strong>27.4</strong></div><div class="label">集材</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:56.093397803829134%"></span><span class="bar base " style="width:56.093397803829134%"></span></div><div class="days">15.4<br><strong>15.4</strong></div><div class="sep">作業者別</div><div class="label">作業者1<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:69.9057471638789%"></span><span class="bar base " style="width:69.9057471638789%"></span></div><div class="days">19.2<br><strong>19.2</strong></div><div class="label">作業者2<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:69.9057471638789%"></span><span class="bar base " style="width:69.9057471638789%"></span></div><div class="days">19.2<br><strong>19.2</strong></div><div class="label">作業者3<span class="roles">A 木寄せ（直取り）・木寄せ・造材／B 木寄せ・造材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur  bn" style="width:100%" title="ボトルネック（A）"></span><span class="bar base  bn" style="width:88.57486900938278%" title="ボトルネック（B）"></span></div><div class="days">24.3<br><strong>27.4</strong></div><div class="label">作業者4<span class="roles">A 造材／B 集材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur  bn" style="width:100%" title="ボトルネック（A）"></span><span class="bar base " style="width:56.093397803829134%"></span></div><div class="days">15.4<br><strong>27.4</strong></div><div class="label">作業者5<span class="roles">A 集材／B なし</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:56.093397803829134%"></span></div><div class="days">0.0<br><strong>15.4</strong></div><div class="sep">兼用する機械</div><div class="label">グラップル1</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:50.61119476174032%"></span><span class="bar base " style="width:10.478969840536543%"></span></div><div class="days">2.9<br><strong>13.9</strong></div></div>
+    <div class="gantt"><div class="sep first">工程別</div><div class="label">伐倒</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:69.9057471638789%"></span><span class="bar base " style="width:69.9057471638789%"></span></div><div class="days">19.2<br><strong>19.2</strong></div><div class="label">木寄せ（直取り）</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:40.13222492120377%"></span></div><div class="days">0.0<br><strong>11.0</strong></div><div class="label">木寄せ</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:10.478969840536543%"></span><span class="bar base " style="width:10.478969840536543%"></span></div><div class="days">2.9<br><strong>2.9</strong></div><div class="label">造材</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur  bn" style="width:100%" title="ボトルネック（A）"></span><span class="bar base  bn" style="width:78.09589916884624%" title="ボトルネック（B）"></span></div><div class="days">21.4<br><strong>27.4</strong></div><div class="label">集材</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:52.66178794764007%"></span><span class="bar base " style="width:52.66178794764007%"></span></div><div class="days">14.4<br><strong>14.4</strong></div><div class="sep">作業者別</div><div class="label">作業者1<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:69.9057471638789%"></span><span class="bar base " style="width:69.9057471638789%"></span></div><div class="days">19.2<br><strong>19.2</strong></div><div class="label">作業者2<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:69.9057471638789%"></span><span class="bar base " style="width:69.9057471638789%"></span></div><div class="days">19.2<br><strong>19.2</strong></div><div class="label">作業者3<span class="roles">A 木寄せ（直取り）・木寄せ・造材／B 木寄せ・造材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur  bn" style="width:100%" title="ボトルネック（A）"></span><span class="bar base  bn" style="width:88.57486900938278%" title="ボトルネック（B）"></span></div><div class="days">24.3<br><strong>27.4</strong></div><div class="label">作業者4<span class="roles">A 造材／B 集材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur  bn" style="width:100%" title="ボトルネック（A）"></span><span class="bar base " style="width:52.66178794764007%"></span></div><div class="days">14.4<br><strong>27.4</strong></div><div class="label">作業者5<span class="roles">A 集材／B なし</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:52.66178794764007%"></span></div><div class="days">0.0<br><strong>14.4</strong></div><div class="sep">兼用する機械</div><div class="label">グラップル1</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:88.57486900938278%"></span><span class="bar cur " style="width:50.61119476174032%"></span><span class="bar base " style="width:10.478969840536543%"></span></div><div class="days">2.9<br><strong>13.9</strong></div></div>
     <div class="legend"><span><span class="swatch sw-base"></span>上段（薄い色）＝B</span>
       <span><span class="swatch sw-cur"></span>下段（濃い色）＝A</span>
       <span><span class="swatch sw-bn"></span>オレンジ＝ボトルネック（工程別は一番長い工程、作業者別は一番長い作業者）</span>
@@ -457,7 +460,7 @@
 
 <!-- costBreakdown -->
 <section class="panel order-cost with-base"><div class="panel-head"><h2>費用の内訳</h2>
-    <small>一般管理費相当額 ÷ 直接費 ＝ 65.5%</small>
+    <small>一般管理費相当額 ÷ 直接費 ＝ 67.4%</small>
     <span class="seg" role="group" aria-label="内訳の分け方"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="true">工程別</button>
       <button type="button" data-action="cost-view" data-view="category" aria-pressed="false">費目別</button></span></div>
     <p class="note guide">項目を押すと、日数 × 人数 × 日額の計算が開き、使った生産性の式へ移れます。差の列は費用の シナリオA − シナリオB で、プラスならシナリオAのほうが多くかかります。</p>
@@ -482,31 +485,31 @@
         
         <li><a href="#sources/winch">式と出典</a></li></ul></div></details><details id="cost-stage-process" ><summary>
     <span>造材</span><span class="cbar-wrap"><span class="cbar" style="width:33.69173320579415%"></span></span>
-    <span class="amt">83.7万</span><span class="amt">62.4万</span><span class="amt">＋21.4万</span></summary>
+    <span class="amt">83.7万</span><span class="amt">59.6万</span><span class="amt">＋24.2万</span></summary>
     <div class="basis"><ul><li>（作業者3 13.5 日・作業者4 27.4 日）＝ 41.0 人日 × 人の日額 20,129 円。分業するので、手の空いた人が多く受け持ちます</li>
         <li>機械：チェーンソー3 13.5 日 × 日額 310 円、チェーンソー4 27.4 日 × 日額 310 円</li>
         
         <li><a href="#sources/process">式と出典</a></li></ul></div></details><details id="cost-stage-carry" ><summary>
-    <span>集材</span><span class="cbar-wrap"><span class="cbar" style="width:16.832107504039527%"></span></span>
-    <span class="amt">41.8万</span><span class="amt">41.8万</span><span class="amt">±0</span></summary>
-    <div class="basis"><ul><li>15.4 日 × 1人 × 人の日額 20,129 円（作業者 5）</li>
-        <li>機械：フォワーダ 3 t1 15.4 日 × 日額 7,066 円</li>
+    <span>集材</span><span class="cbar-wrap"><span class="cbar" style="width:14.485829748112454%"></span></span>
+    <span class="amt">36.0万</span><span class="amt">36.0万</span><span class="amt">±0</span></summary>
+    <div class="basis"><ul><li>14.4 日 × 1人 × 人の日額 20,129 円（作業者 5）</li>
+        <li>機械：フォワーダ 4 t1 14.4 日 × 日額 4,800 円</li>
         
         <li><a href="#sources/carry">式と出典</a></li></ul></div></details><details id="cost-waiting" ><summary>
-    <span>待ち時間</span><span class="cbar-wrap"><span class="cbar" style="width:31.163259618041657%"></span></span>
-    <span class="amt">77.4万</span><span class="amt">63.2万</span><span class="amt">＋14.3万</span></summary>
+    <span>待ち時間</span><span class="cbar-wrap"><span class="cbar" style="width:31.009537373968726%"></span></span>
+    <span class="amt">77.1万</span><span class="amt">63.1万</span><span class="amt">＋13.9万</span></summary>
     <div class="basis"><ul><li>班の拘束日数 27.4 日。待ち＝拘束日数 − その人・機械の作業日数</li>
-        <li>作業者1：8.3 日 × 20,129 円</li><li>作業者2：8.3 日 × 20,129 円</li><li>作業者3：0.0 日 × 20,129 円</li><li>作業者4：0.0 日 × 20,129 円</li><li>作業者5：12.0 日 × 20,129 円</li>
-        <li>チェーンソー1：8.3 日 × 310 円</li><li>チェーンソー2：8.3 日 × 310 円</li><li>グラップル1：13.5 日 × 6,528 円</li><li>ウインチ1：24.5 日 × 691 円</li><li>チェーンソー3：13.9 日 × 310 円</li><li>フォワーダ 3 t1：12.0 日 × 7,066 円</li>
+        <li>作業者1：8.3 日 × 20,129 円</li><li>作業者2：8.3 日 × 20,129 円</li><li>作業者3：0.0 日 × 20,129 円</li><li>作業者4：0.0 日 × 20,129 円</li><li>作業者5：13.0 日 × 20,129 円</li>
+        <li>チェーンソー1：8.3 日 × 310 円</li><li>チェーンソー2：8.3 日 × 310 円</li><li>グラップル1：13.5 日 × 6,528 円</li><li>ウインチ1：24.5 日 × 691 円</li><li>チェーンソー3：13.9 日 × 310 円</li><li>フォワーダ 4 t1：13.0 日 × 4,800 円</li>
         <li><a href="#business/people">人の日額の計算の過程 →</a></li></ul></div></details><details id="cost-repairSupplies" ><summary>
-    <span>修理費・機械消耗品費・資材費</span><span class="cbar-wrap"><span class="cbar" style="width:12.180909651534037%"></span></span>
-    <span class="amt">30.3万</span><span class="amt">27.9万</span><span class="amt">＋2.3万</span></summary>
-    <div class="basis"><ul><li>修理費 16.5万円・機械消耗品費 3.2万円。待ち時間には掛けません</li>
+    <span>修理費・機械消耗品費・資材費</span><span class="cbar-wrap"><span class="cbar" style="width:10.613043712913349%"></span></span>
+    <span class="amt">26.4万</span><span class="amt">23.1万</span><span class="amt">＋3.2万</span></summary>
+    <div class="basis"><ul><li>修理費 12.6万円・機械消耗品費 3.2万円。待ち時間には掛けません</li>
       <li>資材費 10.5万円：1人日あたり 768 円 × 137.1 人日（班 5人 × 27.4 日＋作業道開設の人日）</li>
       <li><a href="#business/machines">機械の費用の前提 →</a></li></ul></div></details><details id="cost-fuel" ><summary>
-    <span>燃料油脂費</span><span class="cbar-wrap"><span class="cbar" style="width:8.017400805332747%"></span></span>
-    <span class="amt">19.9万</span><span class="amt">15.2万</span><span class="amt">＋4.7万</span></summary>
-    <div class="basis"><ul><li>燃料油脂費 19.9万円。作業した日の分だけで、待ち時間には掛けません</li><li><a href="#business/machines">機械の費用の前提 →</a></li></ul></div></details><details id="cost-transport" ><summary>
+    <span>燃料油脂費</span><span class="cbar-wrap"><span class="cbar" style="width:7.913236847314799%"></span></span>
+    <span class="amt">19.7万</span><span class="amt">15.0万</span><span class="amt">＋4.7万</span></summary>
+    <div class="basis"><ul><li>燃料油脂費 19.7万円。作業した日の分だけで、待ち時間には掛けません</li><li><a href="#business/machines">機械の費用の前提 →</a></li></ul></div></details><details id="cost-transport" ><summary>
     <span>回送費</span><span class="cbar-wrap"><span class="cbar" style="width:4.237288135593221%"></span></span>
     <span class="amt">10.5万</span><span class="amt">7.5万</span><span class="amt">＋3.1万</span></summary>
     <div class="basis"><ul><li>1人日あたり 768 円 × 137.1 人日（班 5人 × 27.4 日＋作業道開設の人日）</li>
@@ -514,11 +517,14 @@
     <span>一般管理費相当額</span><span class="cbar-wrap"><span class="cbar" style="width:100%"></span></span>
     <span class="amt">248.5万</span><span class="amt">176.1万</span><span class="amt">＋72.4万</span></summary>
     <div class="basis"><ul><li>日額方式：1人日あたりの管理費 18,126 円 × 137.1 人日</li>
-      <li>一般管理費相当額 ÷ 直接費 ＝ 65.5%</li><li><a href="#business/overhead">管理費と配り方 →</a></li></ul></div></details><details id="cost-delivery" ><summary>
+      <li>一般管理費相当額 ÷ 直接費 ＝ 67.4%</li><li><a href="#business/overhead">管理費と配り方 →</a></li></ul></div></details><details id="cost-delivery" ><summary>
     <span>木材運搬費</span><span class="cbar-wrap"><span class="cbar" style="width:64.37938059481688%"></span></span>
     <span class="amt">160.0万</span><span class="amt">160.0万</span><span class="amt">±0</span></summary>
-    <div class="basis"><ul><li>木材運搬費の単価 × 販売材積 800 m³</li><li><a href="#business/sales">木材運搬費 →</a></li></ul></div></details></div>
-    <div class="cost-total"><span>費用</span><span></span><span>787.8万</span><span>640.3万</span><span>＋147.5万</span></div>
+    <div class="basis"><ul><li>木材運搬費の単価 × 販売材積 800 m³</li><li><a href="#business/sales">木材運搬費 →</a></li></ul></div></details><details id="cost-salesExpense" ><summary>
+    <span>販売経費</span><span class="cbar-wrap"><span class="cbar" style="width:64.37938059481688%"></span></span>
+    <span class="amt">160.0万</span><span class="amt">160.0万</span><span class="amt">±0</span></summary>
+    <div class="basis"><ul><li>販売経費の単価 × 販売材積 800 m³</li><li><a href="#business/sales">販売経費 →</a></li></ul></div></details></div>
+    <div class="cost-total"><span>費用</span><span></span><span>937.5万</span><span>786.6万</span><span>＋150.9万</span></div>
   </section>
 
 <!-- annualPanel -->
@@ -530,15 +536,15 @@
     <h3>組める班と年間能力</h3>
     <ul><li>手持ちで組める班 0班（班 5人、手持ち 3人）</li>
       <li>班1つの年間能力 6,331 m³/年。拘束日数を決めたもの：造材（27.4 日）。日数を決めたもの：勤務日数 217日（機械も班と同じ日数で数える）</li>
-      <li>班に入らない作業者 3人、使わない機械：プロセッサ 0.25型 1台、グラップル 1台、ウインチ 1台、フォワーダ 3 t 1台、バックホウ 1台、チェーンソー 1台（給与と償却費は固定費に残ります）</li>
+      <li>班に入らない作業者 3人、使わない機械：プロセッサ 0.25型 1台、グラップル 1台、ウインチ 1台、フォワーダ 4 t 1台、バックホウ 1台、チェーンソー 1台（給与と償却費は固定費に残ります）</li>
       <li class="err">手持ちに足りない：作業者 5人（手持ち 3人）、チェーンソー 4台（手持ち 1台）</li></ul>
-    <h3>年間の固定費 3,235.5万円</h3>
-    <p class="note">人件費 1,310.4万円・償却費 645.1万円・管理費 1,180.0万円・資材費 50.0万円・回送費 50.0万円</p>
-    <h3>限界利益 15,829 円/m³</h3>
-    <p class="note">平均単価 13,375 ＋ 補助 5,950 − 所有者返却金 1,000 − 木材運搬費 2,000 − 変動費 496。
+    <h3>年間の固定費 3,142.5万円</h3>
+    <p class="note">人件費 1,310.4万円・償却費 552.1万円・管理費 1,180.0万円・資材費 50.0万円・回送費 50.0万円</p>
+    <h3>限界利益 13,881 円/m³</h3>
+    <p class="note">平均単価 13,375 ＋ 補助 5,950 − 所有者返却金 1,000 − 木材運搬費 2,000 − 販売経費 2,000 − 変動費 444。
       売上は経営体の平均単価、作業と補助はこの団地の条件。</p>
     <h3>年間の売上と利益</h3>
-    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th>確保済みで働くと</th><th>能力いっぱいで働くと</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>—</td><td>—</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>—</td><td>—</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>—</td><td>—</td></tr></tbody></table></div>
+    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th>確保済みで働くと</th><th>能力いっぱいで働くと</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>—</td><td>—</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>—</td><td>—</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>—</td><td>—</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>—</td><td>—</td></tr></tbody></table></div>
     <p class="note guide">目標利益を決める手がかりです（今の目標利益 0.0万円）。売上は経営体の平均単価、作業と補助はこの団地の条件で1年働いたとして出します。補助金も事業の収入なので、利益の割合は収入で割ります。</p><p class="note">確保済みの列は、年間の販売材積を入れると出ます。 能力いっぱいの列は、手持ちに足りない人・機械があるので出しません。</p>
     
     <p class="note">総作業時間に基づく上限です。実際の作業順序と日程は現地条件に応じて検討してください。</p>
@@ -555,7 +561,7 @@
 <!-- sourcesPage -->
 <div class="panel sources-page">
     <div class="panel-head"><h2>値と出典</h2><a href="#district">← 団地の入力へ戻る</a></div>
-    <p class="note">計算の版 2026-12-16。係数のデータから表を作るので、計算と同じ値です。</p>
+    <p class="note">計算の版 2026-12-17。係数のデータから表を作るので、計算と同じ値です。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
     <label class="check"><input type="checkbox" data-action="all-sources" checked>すべての工程を見る（今のシナリオで使わないものも）</label>
@@ -598,7 +604,7 @@
         <dt>適用条件</dt><dd>長野の条件は片道 260 m までの観測</dd>
         <dt>選んだ理由</dt><dd>走行と積み下ろしを分け、距離と積載材積を変えられる</dd>
         <dt>限界</dt><dd>積載材積は最大積載質量と生比重から換算した値で、積載の観測ではない</dd>
-        <dt>今のシナリオの値</dt><dd>52.0 m³/日・15.4 日</dd></dl>
+        <dt>今のシナリオの値</dt><dd>55.4 m³/日・14.4 日</dd></dl>
       <p class="note">変える場所：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-cable" data-search="架線集材 架線 タワーヤーダ スイングヤーダ 集材">
       <h3>架線集材</h3>
       <dl><dt>式</dt><dd>タワーヤーダ 3.5 m³/時。スイングヤーダ 1回 2 本・335 秒/回</dd>
@@ -648,21 +654,22 @@
     <td>作者の仮定値</td><td>作者の仮定値</td><td><a href="#business/sales">変える</a></td></tr><tr data-search="ha あたり販売材積 面積"><th scope="row">ha あたり販売材積</th>
     <td>80 m³/ha（作者の仮定値）</td><td>作者の仮定値</td><td><a href="#business/sales">変える</a></td></tr><tr data-search="所有者返却金 山元 立木代"><th scope="row">所有者返却金</th>
     <td>1,000 円/m³（作者の仮定値）</td><td>作者の仮定値</td><td><a href="#business/sales">変える</a></td></tr><tr data-search="木材運搬費 運賃 運材 トラック"><th scope="row">木材運搬費</th>
-    <td>2,000 円/m³（土場から市場まで。2024年の全国調査で、運送事業者に頼んだときの 50 km の中央値。20 km では 1,620 円、100 km では 2,500 円。表の単位は「円」で、報告は原木の運賃を 1 m³ あたりとするのが基本としている）</td><td><a href="#ref-jfic2025genboku">日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77）</a></td><td><a href="#business/sales">変える</a></td></tr><tr data-search="補助金の標準単価 補助 査定"><th scope="row">補助金の標準単価</th>
+    <td>2,000 円/m³（土場から市場まで。2024年の全国調査で、運送事業者に頼んだときの 50 km の中央値。20 km では 1,620 円、100 km では 2,500 円。表の単位は「円」で、報告は原木の運賃を 1 m³ あたりとするのが基本としている）</td><td><a href="#ref-jfic2025genboku">日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77）</a></td><td><a href="#business/sales">変える</a></td></tr><tr data-search="販売経費 販売 手数料 市場"><th scope="row">販売経費</th>
+    <td>2,000 円/m³（作者の仮定値。作者の計算表（Excel）「施業提案書（収支計算表）」の販売経費。木材運搬費とは別の項目）</td><td>作者の仮定値</td><td><a href="#business/sales">変える</a></td></tr><tr data-search="補助金の標準単価 補助 査定"><th scope="row">補助金の標準単価</th>
     <td>令和7年度 静岡県の標準単価表（表4・5）</td><td><a href="#ref-shizuoka2025hyojuntanka">静岡県 令和7年度 森林整備事業 標準単価表（表4・5）</a></td><td><a href="#district/subsidy">変える</a></td></tr><tr data-search="チェーンソー 機械 償却 修理"><th scope="row">チェーンソー</th>
-    <td>購入価格 202,000 円・使用年数 3 年・修理費率 85%・修理費算出用の耐用時間 3,330 時間・機械消耗品費 20 円/m³</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="プロセッサ 0.25型 機械 償却 修理"><th scope="row">プロセッサ 0.25型</th>
-    <td>購入価格 11,700,000 円・使用年数 6 年・修理費率 30%・修理費算出用の耐用時間 7,225 時間。設計基準は価格が何年のものかを書いていない（令和8年9月版も同じ値）。浜松市の平成25年度の補助事業では、プロセッサを入れた1社の事業費が 2,290万円（台数と大きさは書かれていない）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-hamamatsu2013kikai">浜松市 平成25年度当初予算 主要事業「林業機械・施設緊急整備助成事業」（交付先ごとの事業費）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="プロセッサ 0.45型 機械 償却 修理"><th scope="row">プロセッサ 0.45型</th>
-    <td>購入価格 18,300,000 円・使用年数 6 年・修理費率 30%・修理費算出用の耐用時間 7,225 時間。設計基準は価格が何年のものかを書いていない（令和8年9月版も同じ値）。浜松市の平成25年度の補助事業では、プロセッサを入れた1社の事業費が 2,290万円（台数と大きさは書かれていない）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-hamamatsu2013kikai">浜松市 平成25年度当初予算 主要事業「林業機械・施設緊急整備助成事業」（交付先ごとの事業費）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="グラップル 機械 償却 修理"><th scope="row">グラップル</th>
-    <td>購入価格 8,500,000 円・使用年数 6 年・修理費率 40%・修理費算出用の耐用時間 8,500 時間</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="フォワーダ 3 t 機械 償却 修理"><th scope="row">フォワーダ 3 t</th>
-    <td>購入価格 9,200,000 円・使用年数 6 年・修理費率 70%・修理費算出用の耐用時間 5,525 時間</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="フォワーダ 5 t 機械 償却 修理"><th scope="row">フォワーダ 5 t</th>
-    <td>購入価格 9,200,000 円・使用年数 6 年・修理費率 70%・修理費算出用の耐用時間 5,525 時間</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="タワーヤーダ 機械 償却 修理"><th scope="row">タワーヤーダ</th>
-    <td>購入価格 22,000,000 円・使用年数 6 年・修理費率 27%・修理費算出用の耐用時間 6,300 時間・機械消耗品費 86 円/m³</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="スイングヤーダ 機械 償却 修理"><th scope="row">スイングヤーダ</th>
-    <td>購入価格 15,200,000 円・使用年数 6 年・修理費率 20%・修理費算出用の耐用時間 6,800 時間</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="ウインチ 機械 償却 修理"><th scope="row">ウインチ</th>
-    <td>購入価格 900,000 円・使用年数 6 年・修理費率 0%・修理費算出用の耐用時間 7,200 時間</td><td><a href="#ref-rinya2021jirei5">林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="バックホウ 機械 償却 修理"><th scope="row">バックホウ</th>
-    <td>購入価格 8,000,000 円・使用年数 6 年・修理費率 40%・修理費算出用の耐用時間 7,200 時間</td><td>作者の仮定値</td><td><a href="#business/machines">変える</a></td></tr></tbody></table></div>
+    <td>購入価格 202,000 円・購入補助 0 円・使用年数 3 年・修理費率 85%・修理費算出用の耐用時間 3,330 時間・機械消耗品費 20 円/m³</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="プロセッサ 0.25型 機械 償却 修理"><th scope="row">プロセッサ 0.25型</th>
+    <td>購入価格 20,000,000 円（確かさ 低）・購入補助 10,000,000 円・使用年数 6 年・修理費率 30%・修理費算出用の耐用時間 7,225 時間。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="プロセッサ 0.45型 機械 償却 修理"><th scope="row">プロセッサ 0.45型</th>
+    <td>購入価格 31,000,000 円（確かさ 中）・購入補助 15,500,000 円・使用年数 6 年・修理費率 30%・修理費算出用の耐用時間 7,225 時間。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="グラップル 機械 償却 修理"><th scope="row">グラップル</th>
+    <td>購入価格 8,500,000 円・購入補助 0 円・使用年数 6 年・修理費率 40%・修理費算出用の耐用時間 8,500 時間</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="フォワーダ 4 t 機械 償却 修理"><th scope="row">フォワーダ 4 t</th>
+    <td>購入価格 12,500,000 円（確かさ 中）・購入補助 6,250,000 円・使用年数 6 年・修理費率 70%・修理費算出用の耐用時間 5,525 時間。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）。修理費率・耐用時間・燃料は設計基準の区分（4 t は L4：3 t 以上 5 t 未満、6 t は L6：5 t 以上 7 t 未満）。4 t の価格は高知県 R7 の積載 4 t の 1,260万円を丸め、6 t は高知県 R5 の積載 5.5 t の値による</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="フォワーダ 6 t 機械 償却 修理"><th scope="row">フォワーダ 6 t</th>
+    <td>購入価格 18,500,000 円（確かさ 中〜高）・購入補助 9,250,000 円・使用年数 6 年・修理費率 70%・修理費算出用の耐用時間 5,525 時間。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）。修理費率・耐用時間・燃料は設計基準の区分（4 t は L4：3 t 以上 5 t 未満、6 t は L6：5 t 以上 7 t 未満）。4 t の価格は高知県 R7 の積載 4 t の 1,260万円を丸め、6 t は高知県 R5 の積載 5.5 t の値による</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="タワーヤーダ 機械 償却 修理"><th scope="row">タワーヤーダ</th>
+    <td>購入価格 32,000,000 円（確かさ 低）・購入補助 16,000,000 円・使用年数 6 年・修理費率 27%・修理費算出用の耐用時間 6,300 時間・機械消耗品費 86 円/m³。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="スイングヤーダ 機械 償却 修理"><th scope="row">スイングヤーダ</th>
+    <td>購入価格 32,500,000 円（確かさ 中）・購入補助 16,250,000 円・使用年数 6 年・修理費率 20%・修理費算出用の耐用時間 6,800 時間。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="ウインチ 機械 償却 修理"><th scope="row">ウインチ</th>
+    <td>購入価格 900,000 円・購入補助 0 円・使用年数 6 年・修理費率 0%・修理費算出用の耐用時間 7,200 時間</td><td><a href="#ref-rinya2021jirei5">林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="バックホウ 機械 償却 修理"><th scope="row">バックホウ</th>
+    <td>購入価格 7,070,000 円・購入補助 0 円・使用年数 6 年・修理費率 40%・修理費算出用の耐用時間 7,200 時間。購入価格は農林水産省 土地改良事業等一般機械損料算定表（2016年3月更新版）のバックホウ標準型 0.28/0.2 m³ の基礎価格。修理費率・耐用時間・燃料は作者の仮定値</td><td><a href="#ref-maff2016sonryo">農林水産省 土地改良事業等一般機械損料算定表 別表第1（2016年3月更新版）バックホウ標準型 0.28/0.2 m³ 第3次基準値の基礎価格</a></td><td><a href="#business/machines">変える</a></td></tr></tbody></table></div>
     <h3>計算の仮定</h3><ul class="note"><li>標準実働は 6 時間/日。生産性はすべて人日あたり・機械日あたりに直す。</li><li>費用は日額方式：人・機械の日額 × 日数。機械の日額は 年償却費 ÷ 勤務日数（機械は班と一緒に動くとみなし、年間稼働日数を別に持たない）。人と機械は班の拘束日数のあいだ現場にいるとみなし、作業のない日は待ち時間として数える。</li><li>班の拘束日数 ＝ 一番長い工程・一番忙しい作業者・一番使う機械の日数のうち最大。</li><li>作業道開設は班の拘束日数に含めない（作業道の担当だけの人も拘束しない）。</li><li>年間の生産能力は総作業時間に基づく上限。作業の順序と日程は考えない（計算の簡略化）。</li><li>修理費・燃料油脂費・機械消耗品費は作業した日だけに掛け、待ち時間には掛けない。</li><li>単木材積は東京スギ・東京ヒノキの立木幹材積表（stemv）。スギ 36 cm 以上は stemv 1.0.0 の補正に合わせる。</li></ul>
     <h3>単木材積</h3><p class="note">林野庁（1970）立木幹材積表 東日本編（東京スギ・東京ヒノキ）。計算は R パッケージ stemv による</p>
-    <h3>文献</h3><ol class="refs"><li id="ref-hosoda2010zaiseki">細田和男・光田靖・家原敏郎（2010）現行立木幹材積表と材積式による計算値との相違およびその修正方法．森林計画学会誌, 44, 23--39</li><li id="ref-narazaki2009biomass">楢﨑康二・佐々木重行・茅島信行・平野賢一・村上英人・三原聡明（2009）木質バイオマス供給における竹・間伐材の搬出とチップ化について．九州森林研究, 62, 168--169 <a href="https://jfs-q.jp/kfr/62/bin090703143316009.pdf" rel="noopener">https://jfs-q.jp/kfr/62/bin090703143316009.pdf</a></li><li id="ref-nomura2017forwarder">野村久子（2017）搬出間伐の集搬作業における使用機械と生産性．三重の林業, 16--17 <a href="https://www.za.ztv.ne.jp/juccyq8k/1703.pdf#page=16" rel="noopener">https://www.za.ztv.ne.jp/juccyq8k/1703.pdf#page=16</a></li><li id="ref-watai2012romitsudo">渡井純・近藤恵市（2012）路網密度に対応した間伐作業システムの労働生産性―スイングヤーダとプロセッサを使用した調査事例―．静岡県農林技術研究所研究報告, 5, 53--58 <a href="https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/060/460/9-kannbatsu.pdf" rel="noopener">https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/060/460/9-kannbatsu.pdf</a></li><li id="ref-rinya1970rituboku">林野庁計画課（1970）立木幹材積表 東日本編．日本林業調査会</li><li id="ref-ffpri2020sagyodo">森林総合研究所ほか（2020）情報化施工による森林作業道の作設技術体系 <a href="https://www.naro.go.jp/laboratory/brain/productivity/result/files/seisansei_2020_result-p004-1-t01.pdf" rel="noopener">https://www.naro.go.jp/laboratory/brain/productivity/result/files/seisansei_2020_result-p004-1-t01.pdf</a></li><li id="ref-miyazaki2011sagyokotei">宮崎隆幸・今井信・白石立（2011）高性能林業機械による作業システムの開発―作業工程別労働生産性の調査―．長野県林業総合センター研究報告, 25 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-25-1_1.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-25-1_1.pdf</a></li><li id="ref-nomura2015chainsaw">野村久子（2015）チェンソー伐倒作業の要素作業分析と生産性の推定．三重県林業研究所 <a href="https://www.pref.mie.lg.jp/ringi/hp/88675000001.htm" rel="noopener">https://www.pref.mie.lg.jp/ringi/hp/88675000001.htm</a></li><li id="ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）森林整備における作業功程調査．宮城県林業技術総合センター成果報告, 19, 32--37 <a href="https://agriknowledge.affrc.go.jp/RN/2010890672.pdf" rel="noopener">https://agriknowledge.affrc.go.jp/RN/2010890672.pdf</a></li><li id="ref-shiraishi2009kanbatsu">白石立・今井信・宮崎隆幸・青栁智司・近藤道治（2009）森林管理総合情報整備提供のための間伐支援ソフト用データ収集―列状間伐による伐出作業システムの生産性及び林地残材（未利用材）の生産に関する調査―．長野県林業総合センター研究報告, 23 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-23-1_1.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-23-1_1.pdf</a></li><li id="ref-shizuoka2025sekkeikijun">静岡県（2025）令和7年度県営林事業設計基準</li><li id="ref-takano2021kaibatsu">髙野毅・小山泰弘・百瀬浩行・大矢信次郎（2021）効率的な皆伐作業システムの構築．長野県林業総合センター研究報告, 35 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/35-01.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/35-01.pdf</a></li><li id="ref-yoneda1963chainsaw">米田幸武・中村英石・辻隆道・渡部庄三郎・石井邦彦（1963）林業の標準功程表あてはめに関する研究（その2）チェンソー伐木造材作業の標準資料法による標準時間-1．林業試験場研究報告, 149 <a href="https://www.ffpri.go.jp/pubs/bulletin/101/documents/149-1.pdf" rel="noopener">https://www.ffpri.go.jp/pubs/bulletin/101/documents/149-1.pdf</a></li><li id="ref-stemv2024">stemv authors（2024）stemv: 立木幹材積の計算（R パッケージ、version 1.0.0） <a href="https://github.com/dulvrq/stemv" rel="noopener">https://github.com/dulvrq/stemv</a></li></ol><h3>そのほかの資料</h3><ol class="refs"><li id="ref-shizuoka2026hojokinyoukou">静岡県 林業関係事業補助金交付要綱（令和8年3月31日改正）別表 森林環境保全直接支援事業 <a href="https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf" rel="noopener">https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf</a></li><li id="ref-rinya-seibi-aramashi">林野庁「森林整備事業のあらまし」（国の補助率 3/10、査定係数 170） <a href="https://www.rinya.maff.go.jp/j/seibi/zourinkikaku/attach/pdf/shinrinseibi_aramashi-99.pdf" rel="noopener">https://www.rinya.maff.go.jp/j/seibi/zourinkikaku/attach/pdf/shinrinseibi_aramashi-99.pdf</a></li><li id="ref-shizuoka2025hyojuntanka">静岡県 令和7年度 森林整備事業 標準単価表（表4・5）</li><li id="ref-rinya2025hakusho">林野庁「令和7年度 森林・林業白書」資料2-19 全産業と林業従事者の年間平均給与 <a href="https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_1_3.html" rel="noopener">https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_1_3.html</a></li><li id="ref-nca2025chingin">全国農業会議所「農作業料金・農業労賃に関する調査結果 令和7年（概要）」表15 <a href="https://www.nca.or.jp/upload/nousagyou_r7.pdf" rel="noopener">https://www.nca.or.jp/upload/nousagyou_r7.pdf</a></li><li id="ref-kyoukaikenpo2026">協会けんぽ 令和8年度 都道府県単位保険料率（静岡支部） <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08</a></li><li id="ref-mhlw-rousai2025">厚生労働省 労災保険率（令和7・8年度） <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html" rel="noopener">https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html</a></li><li id="ref-yamagata-koyou2026">山形労働局 令和8年度の雇用保険料率 <a href="https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html" rel="noopener">https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html</a></li><li id="ref-rinya2021jirei5">林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成） <a href="https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf" rel="noopener">https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf</a></li><li id="ref-iwafuji-forwarder">イワフジ工業 フォワーダの仕様（U-3EG・U-5EG の最大積載質量） <a href="https://www.iwafuji.co.jp/products/forestry_forwarder" rel="noopener">https://www.iwafuji.co.jp/products/forestry_forwarder</a></li><li id="ref-jfic2025genboku">日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77） <a href="https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" rel="noopener">https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf</a></li><li id="ref-hamamatsu2013kikai">浜松市 平成25年度当初予算 主要事業「林業機械・施設緊急整備助成事業」（交付先ごとの事業費） <a href="https://www.city.hamamatsu.shizuoka.jp/zaisek/budget/budget25/detail/d_064.html" rel="noopener">https://www.city.hamamatsu.shizuoka.jp/zaisek/budget/budget25/detail/d_064.html</a></li><li id="ref-ffpri-seika13">福井県の樹皮付きスギ丸太の生比重の試験（表1） <a href="https://www.ffpri.go.jp/pubs/documents/seika-13.pdf" rel="noopener">https://www.ffpri.go.jp/pubs/documents/seika-13.pdf</a></li></ol>
+    <h3>文献</h3><ol class="refs"><li id="ref-hosoda2010zaiseki">細田和男・光田靖・家原敏郎（2010）現行立木幹材積表と材積式による計算値との相違およびその修正方法．森林計画学会誌, 44, 23--39</li><li id="ref-narazaki2009biomass">楢﨑康二・佐々木重行・茅島信行・平野賢一・村上英人・三原聡明（2009）木質バイオマス供給における竹・間伐材の搬出とチップ化について．九州森林研究, 62, 168--169 <a href="https://jfs-q.jp/kfr/62/bin090703143316009.pdf" rel="noopener">https://jfs-q.jp/kfr/62/bin090703143316009.pdf</a></li><li id="ref-nomura2017forwarder">野村久子（2017）搬出間伐の集搬作業における使用機械と生産性．三重の林業, 16--17 <a href="https://www.za.ztv.ne.jp/juccyq8k/1703.pdf#page=16" rel="noopener">https://www.za.ztv.ne.jp/juccyq8k/1703.pdf#page=16</a></li><li id="ref-watai2012romitsudo">渡井純・近藤恵市（2012）路網密度に対応した間伐作業システムの労働生産性―スイングヤーダとプロセッサを使用した調査事例―．静岡県農林技術研究所研究報告, 5, 53--58 <a href="https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/060/460/9-kannbatsu.pdf" rel="noopener">https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/060/460/9-kannbatsu.pdf</a></li><li id="ref-rinya1970rituboku">林野庁計画課（1970）立木幹材積表 東日本編．日本林業調査会</li><li id="ref-ffpri2020sagyodo">森林総合研究所ほか（2020）情報化施工による森林作業道の作設技術体系 <a href="https://www.naro.go.jp/laboratory/brain/productivity/result/files/seisansei_2020_result-p004-1-t01.pdf" rel="noopener">https://www.naro.go.jp/laboratory/brain/productivity/result/files/seisansei_2020_result-p004-1-t01.pdf</a></li><li id="ref-miyazaki2011sagyokotei">宮崎隆幸・今井信・白石立（2011）高性能林業機械による作業システムの開発―作業工程別労働生産性の調査―．長野県林業総合センター研究報告, 25 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-25-1_1.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-25-1_1.pdf</a></li><li id="ref-nomura2015chainsaw">野村久子（2015）チェンソー伐倒作業の要素作業分析と生産性の推定．三重県林業研究所 <a href="https://www.pref.mie.lg.jp/ringi/hp/88675000001.htm" rel="noopener">https://www.pref.mie.lg.jp/ringi/hp/88675000001.htm</a></li><li id="ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）森林整備における作業功程調査．宮城県林業技術総合センター成果報告, 19, 32--37 <a href="https://agriknowledge.affrc.go.jp/RN/2010890672.pdf" rel="noopener">https://agriknowledge.affrc.go.jp/RN/2010890672.pdf</a></li><li id="ref-shiraishi2009kanbatsu">白石立・今井信・宮崎隆幸・青栁智司・近藤道治（2009）森林管理総合情報整備提供のための間伐支援ソフト用データ収集―列状間伐による伐出作業システムの生産性及び林地残材（未利用材）の生産に関する調査―．長野県林業総合センター研究報告, 23 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-23-1_1.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-23-1_1.pdf</a></li><li id="ref-shizuoka2025sekkeikijun">静岡県（2025）令和7年度県営林事業設計基準</li><li id="ref-takano2021kaibatsu">髙野毅・小山泰弘・百瀬浩行・大矢信次郎（2021）効率的な皆伐作業システムの構築．長野県林業総合センター研究報告, 35 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/35-01.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/35-01.pdf</a></li><li id="ref-yoneda1963chainsaw">米田幸武・中村英石・辻隆道・渡部庄三郎・石井邦彦（1963）林業の標準功程表あてはめに関する研究（その2）チェンソー伐木造材作業の標準資料法による標準時間-1．林業試験場研究報告, 149 <a href="https://www.ffpri.go.jp/pubs/bulletin/101/documents/149-1.pdf" rel="noopener">https://www.ffpri.go.jp/pubs/bulletin/101/documents/149-1.pdf</a></li><li id="ref-stemv2024">stemv authors（2024）stemv: 立木幹材積の計算（R パッケージ、version 1.0.0） <a href="https://github.com/dulvrq/stemv" rel="noopener">https://github.com/dulvrq/stemv</a></li></ol><h3>そのほかの資料</h3><ol class="refs"><li id="ref-shizuoka2026hojokinyoukou">静岡県 林業関係事業補助金交付要綱（令和8年3月31日改正）別表 森林環境保全直接支援事業 <a href="https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf" rel="noopener">https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf</a></li><li id="ref-rinya-seibi-aramashi">林野庁「森林整備事業のあらまし」（国の補助率 3/10、査定係数 170） <a href="https://www.rinya.maff.go.jp/j/seibi/zourinkikaku/attach/pdf/shinrinseibi_aramashi-99.pdf" rel="noopener">https://www.rinya.maff.go.jp/j/seibi/zourinkikaku/attach/pdf/shinrinseibi_aramashi-99.pdf</a></li><li id="ref-shizuoka2025hyojuntanka">静岡県 令和7年度 森林整備事業 標準単価表（表4・5）</li><li id="ref-rinya2025hakusho">林野庁「令和7年度 森林・林業白書」資料2-19 全産業と林業従事者の年間平均給与 <a href="https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_1_3.html" rel="noopener">https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_1_3.html</a></li><li id="ref-nca2025chingin">全国農業会議所「農作業料金・農業労賃に関する調査結果 令和7年（概要）」表15 <a href="https://www.nca.or.jp/upload/nousagyou_r7.pdf" rel="noopener">https://www.nca.or.jp/upload/nousagyou_r7.pdf</a></li><li id="ref-kyoukaikenpo2026">協会けんぽ 令和8年度 都道府県単位保険料率（静岡支部） <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08</a></li><li id="ref-mhlw-rousai2025">厚生労働省 労災保険率（令和7・8年度） <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html" rel="noopener">https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html</a></li><li id="ref-yamagata-koyou2026">山形労働局 令和8年度の雇用保険料率 <a href="https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html" rel="noopener">https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html</a></li><li id="ref-rinya2021jirei5">林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成） <a href="https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf" rel="noopener">https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf</a></li><li id="ref-jfic2025genboku">日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77） <a href="https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" rel="noopener">https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf</a></li><li id="ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</li><li id="ref-maff2016sonryo">農林水産省 土地改良事業等一般機械損料算定表 別表第1（2016年3月更新版）バックホウ標準型 0.28/0.2 m³ 第3次基準値の基礎価格</li><li id="ref-ffpri-seika13">福井県の樹皮付きスギ丸太の生比重の試験（表1） <a href="https://www.ffpri.go.jp/pubs/documents/seika-13.pdf" rel="noopener">https://www.ffpri.go.jp/pubs/documents/seika-13.pdf</a></li></ol>
   </div>
 
 <!-- plansOverlay -->

@@ -11,27 +11,32 @@ const county = "shizuoka2025sekkeikijun";
 const countyMachine = (purchasePrice, repairRate, ratedHours, fuelPerHour, extra = {}) => ({
   purchasePrice, purchaseSubsidy: 0, lifeYears: 6, repairRate, ratedHours,
   fuelLitersPerDay: null, fuelPrice: null, fuelPerDay: fuelPerHour * standardHours, wearPerM3: 0,
-  source: county, ...extra,
+  source: county, priceSource: county, priceConfidence: null, ...extra,
+});
+// 高性能林業機械の購入価格は、設計基準の価格が古いので作者が置いた案（確かさ low・mid・high を値と出典に出す）。
+// 購入補助は高性能林業機械だけ購入価格の 50%（作者の仮定）。修理費率・耐用時間・燃料は設計基準のまま。
+const highPerformance = (purchasePrice, priceConfidence) => ({
+  purchasePrice, purchaseSubsidy: purchasePrice * 0.5, priceSource: "author2026kikaikakaku", priceConfidence,
 });
 
 export const defaultMachines = {
   chainsaw: countyMachine(202000, 85, 3330, 264, { lifeYears: 3, wearPerM3: 20 }), // チェーンソー
-  "processor-025": countyMachine(11700000, 30, 7225, 332.1), // プロセッサ 0.25型
-  "processor-045": countyMachine(18300000, 30, 7225, 628.2), // プロセッサ 0.45型
+  "processor-025": countyMachine(0, 30, 7225, 332.1, highPerformance(20000000, "low")), // プロセッサ 0.25型
+  "processor-045": countyMachine(0, 30, 7225, 628.2, highPerformance(31000000, "mid")), // プロセッサ 0.45型
   grapple: countyMachine(8500000, 40, 8500, 376.1), // グラップル 0.25型
-  // 3 t・5 t 機の費用は、静岡県の設計例（L4）のフォワーダの値を仮置きしたもの。
-  "forwarder-3t": countyMachine(9200000, 70, 5525, 458.5), // フォワーダ 3 t
-  "forwarder-5t": countyMachine(9200000, 70, 5525, 458.5), // フォワーダ 5 t
-  tower: countyMachine(22000000, 27, 6300, 571.1, { wearPerM3: 86 }), // 中型タワーヤーダ（主索式）
-  swing: countyMachine(15200000, 20, 6800, 229), // スイングヤーダ 0.45型
+  // 積載 4 t・6 t は、設計基準の区分 L4（3 t 以上 5 t 未満）・L6（5 t 以上 7 t 未満）の修理費率・耐用時間・燃料。
+  "forwarder-4t": countyMachine(0, 70, 5525, 458.5, highPerformance(12500000, "mid")), // フォワーダ 4 t
+  "forwarder-6t": countyMachine(0, 70, 5525, 832.5, highPerformance(18500000, "mid-high")), // フォワーダ 6 t
+  tower: countyMachine(0, 27, 6300, 571.1, { wearPerM3: 86, ...highPerformance(32000000, "low") }), // 中型タワーヤーダ（主索式）
+  swing: countyMachine(0, 20, 6800, 229, highPerformance(32500000, "mid")), // スイングヤーダ 0.45型
   // 取付ウインチは主機の燃料を使う（燃料 0）。修理費算出用の耐用時間は 6年 × 200日 × 6時間。
   winch: { purchasePrice: 900000, purchaseSubsidy: 0, lifeYears: 6,
     repairRate: 0, ratedHours: 7200, fuelLitersPerDay: null, fuelPrice: null, fuelPerDay: 0, wearPerM3: 0,
-    source: "rinya2021jirei5" },
-  // バックホウは作者の計算表（Excel）の値（作者の仮定値）。
-  backhoe: { purchasePrice: 8000000, purchaseSubsidy: 0, lifeYears: 6,
+    source: "rinya2021jirei5", priceSource: "rinya2021jirei5", priceConfidence: null },
+  // バックホウの価格は農水省の損料算定表の基礎価格。修理費率・耐用時間・燃料は作者の計算表（Excel）の値（作者の仮定値）。
+  backhoe: { purchasePrice: 7070000, purchaseSubsidy: 0, lifeYears: 6,
     repairRate: 40, ratedHours: 7200, fuelLitersPerDay: 30, fuelPrice: 120, fuelPerDay: null, wearPerM3: 0,
-    source: "author" },
+    source: "author", priceSource: "maff2016sonryo", priceConfidence: null },
 };
 
 export const species = ["sugi", "hinoki"];
@@ -65,6 +70,8 @@ export const defaultBusiness = {
   volumePerHectare: 80,
   ownerPayment: 1000,
   delivery: 2000,
+  // 販売経費。作者の計算表（Excel）「施業提案書（収支計算表）」の値（作者の仮定値）。木材運搬費とは別。
+  salesExpense: 2000,
   // 間伐・作業道で共通の補助率（%、標準経費に対して）。静岡県の林業関係事業補助金交付要綱で事業費の 4/10（林野庁の資料では国 3/10・県 1/10）、
   // 事業費 ＝ 標準経費 × 査定係数 170/100 なので標準経費の 68%。市町村の上乗せは別（含めない）
   subsidyRate: 68,
@@ -124,7 +131,7 @@ export const crewTypes = {
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
       { id: "process", workers: ["C"], machines: ["processor-025:1"] },
-      { id: "carry", workers: ["D"], machines: ["forwarder-3t:1"] },
+      { id: "carry", workers: ["D"], machines: ["forwarder-4t:1"] },
     ],
   },
   manual: {
@@ -136,7 +143,7 @@ export const crewTypes = {
       { id: "direct", workers: ["C"], machines: ["grapple:1"] },
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
       { id: "process", workers: ["C", "D"], machines: ["chainsaw:3", "chainsaw:4"] },
-      { id: "carry", workers: ["E"], machines: ["forwarder-3t:1"] },
+      { id: "carry", workers: ["E"], machines: ["forwarder-4t:1"] },
     ],
   },
   tower: {

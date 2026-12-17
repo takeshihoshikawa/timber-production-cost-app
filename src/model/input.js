@@ -28,6 +28,32 @@ export function exampleSaved() {
   };
 }
 
+// 前の保存データの名前を今の名前に読み替える（2026-12-17 にフォワーダを積載 3 t・5 t から 4 t・6 t にした）。
+// 版（v3）は変えないので、読むたびに通す。元のデータは書き換えない。
+const renamedMachines = { "forwarder-3t": "forwarder-4t", "forwarder-5t": "forwarder-6t" };
+const renameAsset = (asset) => {
+  const [type, index] = String(asset).split(":");
+  return renamedMachines[type] ? `${renamedMachines[type]}:${index}` : asset;
+};
+const renameKeys = (obj) => (obj && typeof obj === "object"
+  ? Object.fromEntries(Object.entries(obj).map(([key, value]) => [renamedMachines[key] ?? key, value])) : obj);
+
+export function upgradeSaved(saved) {
+  if (!saved || typeof saved !== "object") return saved;
+  const out = { ...saved };
+  if (Array.isArray(saved.plans)) {
+    out.plans = saved.plans.map((plan) => (Array.isArray(plan?.rows)
+      ? { ...plan, rows: plan.rows.map((row) => ({ ...row, machines: (row.machines ?? []).map(renameAsset) })) } : plan));
+  }
+  if (saved.business && typeof saved.business === "object") {
+    const b = { ...saved.business };
+    if (b.machines) b.machines = renameKeys(b.machines);
+    if (b.owned?.machines) b.owned = { ...b.owned, machines: renameKeys(b.owned.machines) };
+    out.business = b;
+  }
+  return out;
+}
+
 // 保存データの形を確かめる。版が v3 でなければ読まない。
 export function checkSaved(saved) {
   if (!saved || saved.format !== formatName) return [{ id: "notSavedData", values: {} }];
@@ -112,7 +138,7 @@ export function readBusiness(raw = {}) {
     machines[type] = {
       purchasePrice: m.purchasePrice, purchaseSubsidy: m.purchaseSubsidy, lifeYears: m.lifeYears,
       repairRate: m.repairRate / 100, ratedHours: m.ratedHours,
-      fuelPerDay, wearPerM3: m.wearPerM3, source: m.source,
+      fuelPerDay, wearPerM3: m.wearPerM3, source: m.source, priceSource: m.priceSource, priceConfidence: m.priceConfidence,
     };
   }
 
@@ -149,6 +175,7 @@ export function readBusiness(raw = {}) {
   const volumePerHectare = positive("business.volumePerHectare", pick("volumePerHectare"));
   const ownerPayment = nonNegative("business.ownerPayment", pick("ownerPayment"));
   const delivery = nonNegative("business.delivery", pick("delivery"));
+  const salesExpense = nonNegative("business.salesExpense", pick("salesExpense"));
   // 補助率は間伐・作業道で共通の1つ。前の保存データの subsidyRates.thinning は、その値として読む
   const rateRaw = !blank(raw.subsidyRate) ? raw.subsidyRate
     : !blank(raw.subsidyRates?.thinning) ? raw.subsidyRates.thinning : defaultBusiness.subsidyRate;
@@ -162,7 +189,7 @@ export function readBusiness(raw = {}) {
   return {
     business: {
       salary, benefits, benefitsRate: defaultBusiness.benefitsRate, workDays, management, managementTotal: sum(management.map(({ amount }) => amount)), overhead,
-      supplies, transport, machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery,
+      supplies, transport, machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery, salesExpense,
       subsidyRate, targetProfit, averagePrice,
     },
     filled, errors,
@@ -298,7 +325,8 @@ export function readAdjustments(raw = {}) {
   return { adjustments: { k }, errors };
 }
 
-export function inputFromSaved(saved, planId) {
+export function inputFromSaved(original, planId) {
+  const saved = upgradeSaved(original);
   const shapeErrors = checkSaved(saved);
   if (shapeErrors.length) return { input: null, plan: null, filled: [], errors: shapeErrors };
   const rawPlan = saved.plans.find(({ id }) => id === planId);

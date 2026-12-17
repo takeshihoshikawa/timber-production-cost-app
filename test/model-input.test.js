@@ -40,3 +40,31 @@ test("社会保険は空欄なら 給与 × 21.0%、入れたらその値を使�
   saved.business.benefits = 500000;
   assert.equal(inputFromSaved(saved, "example-mechanical").input.business.benefits, 500000);
 });
+
+test("前の保存データのフォワーダ 3 t・5 t は、4 t・6 t として読む（2026-12-17）", () => {
+  const saved = exampleSaved();
+  for (const plan of saved.plans) for (const row of plan.rows) row.machines = row.machines.map((m) => m.replace("forwarder-4t", "forwarder-3t"));
+  saved.business.machines = { "forwarder-5t": { purchasePrice: 15000000 } };
+  saved.business.owned = { workers: 4, machines: { chainsaw: 2, grapple: 1, winch: 1, "processor-025": 1, "forwarder-3t": 1 } };
+  const result = calculateSaved(saved, "example-mechanical");
+  assert.deepEqual(result.errors, []);
+  assert.ok(result.district.crew.machines.includes("forwarder-4t:1"));
+  assert.deepEqual(result.annual.shortages, []);
+  const original = calculateSaved(exampleSaved(), "example-mechanical");
+  assert.equal(result.district.costs.total, original.district.costs.total);
+  // 経営体の 5 t の値は 6 t の値として読む
+  const six = structuredClone(saved);
+  for (const plan of six.plans) for (const row of plan.rows) row.machines = row.machines.map((m) => m.replace("forwarder-3t", "forwarder-6t"));
+  const withSix = calculateSaved(six, "example-mechanical");
+  assert.equal(withSix.district.rates.machines["forwarder-6t"].depreciation, (15000000 - 9250000) / 6);
+});
+
+test("販売経費は 販売材積 × 円/m³ で費用に入り、直接費には入らない", () => {
+  const saved = exampleSaved();
+  const base = calculateSaved(saved, "example-mechanical").district;
+  saved.business.salesExpense = 3000;
+  const more = calculateSaved(saved, "example-mechanical").district;
+  assert.equal(base.costs.salesExpense, 2000 * 800);
+  assert.equal(more.costs.total - base.costs.total, 1000 * 800);
+  assert.equal(more.costs.direct, base.costs.direct);
+});

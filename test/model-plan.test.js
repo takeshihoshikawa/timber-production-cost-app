@@ -69,8 +69,8 @@ test("造材の機械の選び方：チェーンソー・プロセッサ", () =>
 
 test("集材と架線集材の機械を替える。架線は架設・撤去の行も同じ機械にする", () => {
   const vehicle = fellOnePlan("mechanical");
-  chooseMachine(vehicle, "carry", "forwarder-5t");
-  assert.deepEqual(row(vehicle, "carry").machines, ["forwarder-5t:1"]);
+  chooseMachine(vehicle, "carry", "forwarder-6t");
+  assert.deepEqual(row(vehicle, "carry").machines, ["forwarder-6t:1"]);
   const cable = planFromCrewType("tower");
   chooseMachine(cable, "cable", "swing");
   assert.deepEqual([row(cable, "cable").machines, row(cable, "setup").machines], [["swing:1"], ["swing:1"]]);

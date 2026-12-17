@@ -10,7 +10,7 @@ const rows = {
     { id: "fell", workers: ["A"], machines: ["chainsaw:1"] },
     { id: "winch", workers: ["B"], machines: ["grapple:1", "winch:1"] },
     { id: "process", workers: ["B"], machines: ["processor-025:1"] },
-    { id: "carry", workers: ["C"], machines: ["forwarder-3t:1"] },
+    { id: "carry", workers: ["C"], machines: ["forwarder-4t:1"] },
   ],
   manual: [
     { id: "road", workers: [], machines: [] },
@@ -18,7 +18,7 @@ const rows = {
     { id: "direct", workers: ["B"], machines: ["grapple:1"] },
     { id: "winch", workers: ["B"], machines: ["grapple:1", "winch:1"] },
     { id: "process", workers: ["B", "C"], machines: ["chainsaw:2", "chainsaw:3"] },
-    { id: "carry", workers: ["D"], machines: ["forwarder-3t:1"] },
+    { id: "carry", workers: ["D"], machines: ["forwarder-4t:1"] },
   ],
 };
 

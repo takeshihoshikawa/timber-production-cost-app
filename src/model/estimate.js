@@ -341,7 +341,8 @@ export function estimate(input, plan) {
   const direct = work.labor + work.depreciation + waitingLabor + waitingMachines + running.repair + running.fuel + running.wear + supplies + transport;
   const overheadAmount = business.overhead.method === "rate" ? direct * business.overhead.rate : rt.management * crewPersonDays;
   const delivery = business.delivery * vol.salesVolume;
-  const total = direct + overheadAmount + delivery;
+  const salesExpense = business.salesExpense * vol.salesVolume;
+  const total = direct + overheadAmount + delivery + salesExpense;
   const costs = {
     rows: costRows,
     work,
@@ -349,13 +350,13 @@ export function estimate(input, plan) {
     running,
     suppliesTransport: { supplies, transport, personDays: crewPersonDays },
     overhead: { method: business.overhead.method, amount: overheadAmount, rate: direct > 0 ? overheadAmount / direct : null },
-    delivery,
+    delivery, salesExpense,
     direct, total,
     // 費目別は、2つのシナリオの差を費目ごとに出すため（計算仕様 8章）。
     byCategory: {
       labor: work.labor, waiting: waitingLabor + waitingMachines, depreciation: work.depreciation,
       repairSupplies: running.repair + running.wear + supplies, fuel: running.fuel, transport,
-      overhead: overheadAmount, delivery,
+      overhead: overheadAmount, delivery, salesExpense,
     },
   };
 

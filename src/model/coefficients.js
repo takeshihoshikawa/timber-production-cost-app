@@ -2,7 +2,7 @@
 // 出典は refs（docs/refs.bib の key）で持つ。refs.bib に無い資料は pending（書誌と URL）に置く。
 // range は式の観測範囲。外れても計算は止めず、注意（notes）を出す。
 
-export const calcVersion = "2026-12-16"; // 同じ日に2度変えたときは .2 を付ける
+export const calcVersion = "2026-12-17"; // 同じ日に2度変えたときは .2 を付ける
 
 export const standardHours = 6;
 
@@ -29,10 +29,10 @@ export const coefficients = {
   // 併用区の平均材積/本 を、ウインチの秒/本 ＋ 移動・その他の秒/本 で割る（計算仕様 4章）。
   winchPair: { hourly: (14.7 / 58) * 3600 / (2355 / 18 + (1100 + 420) / 58), refs: ["narazaki2009biomass"] },
   winchSolo: { standingHourly: 5.80, refs: ["miyazaki2011sagyokotei"] },
-  // 積載材積 ＝ 最大積載質量 × payloadShare ÷ density（生比重）。
+  // 積載材積 ＝ 最大積載質量 × payloadShare ÷ density（生比重）。最大積載質量 4 t・6 t は設計基準の区分 L4・L6 の中ほど。
   forwarder: {
     payloadShare: 0.90, density: 0.80,
-    payloads: { "forwarder-3t": 3, "forwarder-5t": 5 },
+    payloads: { "forwarder-4t": 4, "forwarder-6t": 6 },
     conditions: {
       // 観測の時間の割合から走行速度と積み下ろしの秒/m³ を出すので、距離を変えると走行時間だけが変わる。
       nagano: { observed: { seconds: 12956, volume: 31.39, distance: 259.01, trips: 7,
@@ -40,7 +40,7 @@ export const coefficients = {
       range: { distance: [0, 260] }, refs: ["shiraishi2009kanbatsu"] },
       mie: { speeds: { empty: 7.8, loaded: 6.7 }, loading: 146.2, unloading: 77.2, refs: ["nomura2017forwarder"] },
     },
-    pending: ["iwafuji-forwarder", "ffpri-seika13"],
+    pending: ["ffpri-seika13"],
   },
   tower: { hourly: 3.5, refs: ["shizuoka2025sekkeikijun"] },
   // 開田の平均 77 m の観測。距離による補正はしない。
@@ -75,12 +75,10 @@ export const pendingSources = {
     url: "https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html" },
   "rinya2021jirei5": { title: "林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成）",
     url: "https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf" },
-  "iwafuji-forwarder": { title: "イワフジ工業 フォワーダの仕様（U-3EG・U-5EG の最大積載質量）",
-    url: "https://www.iwafuji.co.jp/products/forestry_forwarder" },
   "jfic2025genboku": { title: "日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77）",
     url: "https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" },
-  "hamamatsu2013kikai": { title: "浜松市 平成25年度当初予算 主要事業「林業機械・施設緊急整備助成事業」（交付先ごとの事業費）",
-    url: "https://www.city.hamamatsu.shizuoka.jp/zaisek/budget/budget25/detail/d_064.html" },
+  "author2026kikaikakaku": { title: "作者の試算：高性能林業機械の購入価格（2026年12月）", url: null },
+  "maff2016sonryo": { title: "農林水産省 土地改良事業等一般機械損料算定表 別表第1（2016年3月更新版）バックホウ標準型 0.28/0.2 m³ 第3次基準値の基礎価格", url: null },
   "ffpri-seika13": { title: "福井県の樹皮付きスギ丸太の生比重の試験（表1）",
     url: "https://www.ffpri.go.jp/pubs/documents/seika-13.pdf" },
 };

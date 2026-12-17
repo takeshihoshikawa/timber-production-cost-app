@@ -111,16 +111,20 @@ function businessItems(refs) {
     item("volumePerHectare", { volume: b.volumePerHectare }, [], "#business/sales"),
     item("ownerPayment", { owner: fmt(b.ownerPayment) }, [], "#business/sales"),
     item("delivery", { delivery: fmt(b.delivery) }, ["jfic2025genboku"], "#business/sales"),
+    item("salesExpense", { salesExpense: fmt(b.salesExpense) }, [], "#business/sales"),
     item("subsidyTable", {}, ["shizuoka2025hyojuntanka"], "#district/subsidy"),
   ];
+  const machineNote = (type, m) => [m.priceSource === "author2026kikaikakaku" ? t("sources.business.machine.highPerformanceNote") : "",
+    type.startsWith("forwarder-") ? t("sources.business.machine.forwarderNote") : "",
+    type === "backhoe" ? t("sources.business.machine.backhoeNote") : ""].join("");
   const machines = Object.entries(defaultMachines).map(([type, m]) => [machineName(type),
     t("sources.business.machine.value", {
-      price: fmt(m.purchasePrice), life: m.lifeYears, repair: m.repairRate, hours: fmt(m.ratedHours),
+      price: fmt(m.purchasePrice), subsidy: fmt(m.purchaseSubsidy), life: m.lifeYears, repair: m.repairRate, hours: fmt(m.ratedHours),
+      confidence: m.priceConfidence ? t("sources.business.machine.confidence", { level: t(`sources.business.machine.confidence.${m.priceConfidence}`) }) : "",
       wear: m.wearPerM3 ? t("sources.business.machine.wear", { wear: fmt(m.wearPerM3) }) : "",
-      note: type.startsWith("processor") ? t("sources.business.machine.processorNote") : "",
+      note: machineNote(type, m),
     }),
-    [...(m.source === "author" ? [] : m.source ? [m.source] : ["shizuoka2025sekkeikijun"]),
-      ...(type.startsWith("processor") ? ["hamamatsu2013kikai"] : [])],
+    [...new Set([m.source, m.priceSource].filter((id) => id && id !== "author"))],
     "#business/machines", t("sources.business.machine.aliases")]);
   return [...items, ...machines].map(([name, value, ids, href, aliases]) => `<tr data-search="${esc(`${name} ${aliases}`)}"><th scope="row">${esc(name)}</th>
     <td>${esc(value)}</td><td>${ids.length ? refList(ids, refs) : t("sources.author")}</td><td><a href="${href}">${t("sources.change")}</a></td></tr>`).join("");

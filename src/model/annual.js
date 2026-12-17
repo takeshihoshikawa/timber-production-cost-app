@@ -70,9 +70,10 @@ export function annual(input, district) {
     subsidy: perM3(subsidy.amount),
     owner: business.ownerPayment,
     delivery: business.delivery,
+    salesExpense: business.salesExpense,
     variable: perM3(variable),
   } : null;
-  if (margin) margin.total = margin.averagePrice + margin.subsidy - margin.owner - margin.delivery - margin.variable;
+  if (margin) margin.total = margin.averagePrice + margin.subsidy - margin.owner - margin.delivery - margin.salesExpense - margin.variable;
 
   const needed = fixed.total + business.targetProfit;
   let required = null;
@@ -91,7 +92,7 @@ export function annual(input, district) {
     const profit = V * margin.total - fixed.total;
     return {
       volume: V, sales, subsidy, revenue: sales + subsidy,
-      ownerDelivery: V * (margin.owner + margin.delivery),
+      ownerDelivery: V * (margin.owner + margin.delivery + margin.salesExpense),
       variable: V * margin.variable,
       fixed: fixed.total,
       profit,

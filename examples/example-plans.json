@@ -1,7 +1,7 @@
 {
   "format": "timber-production-cost",
   "version": 3,
-  "calcVersion": "2026-12-16",
+  "calcVersion": "2026-12-17",
   "business": {},
   "districts": [
     {
@@ -90,7 +90,7 @@
             "D"
           ],
           "machines": [
-            "forwarder-3t:1"
+            "forwarder-4t:1"
           ]
         }
       ]
@@ -160,7 +160,7 @@
             "E"
           ],
           "machines": [
-            "forwarder-3t:1"
+            "forwarder-4t:1"
           ]
         }
       ]
@@ -230,7 +230,7 @@
             "E"
           ],
           "machines": [
-            "forwarder-3t:1"
+            "forwarder-4t:1"
           ]
         }
       ]

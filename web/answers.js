@@ -160,7 +160,7 @@ export function profitChain(state) {
     ["money.sales", b.money.sales - a.money.sales, "sales"], ["money.subsidy", b.money.subsidy - a.money.subsidy, "subsidy"],
     ["cost.labor", -(cb.labor - ca.labor), "labor"], ["cost.waiting", -(cb.waiting - ca.waiting), "waiting"],
     ["cost.depreciation", -(cb.depreciation - ca.depreciation), "depreciation"], ...["repairSupplies", "fuel", "transport"].map((id) => [`chain.${id}`, -(cb[id] - ca[id]), id]),
-    ["cost.overhead", -(cb.overhead - ca.overhead), "overhead"], ["cost.delivery", -(cb.delivery - ca.delivery), "delivery"],
+    ["cost.overhead", -(cb.overhead - ca.overhead), "overhead"], ["cost.delivery", -(cb.delivery - ca.delivery), "delivery"], ["cost.salesExpense", -(cb.salesExpense - ca.salesExpense), "salesExpense"],
     ["money.owner", -(b.money.owner - a.money.owner), "owner"],
   ];
   const body = steps.map(([key, value, id]) => `<tr><th scope="row"><a href="#cost-${id}">${t(key)}</a></th>
@@ -313,7 +313,7 @@ export function stageDays(state) {
 
 // 待ち時間は人件費のすぐ下に置く
 const overheadShare = (rate) => (rate === null || rate === undefined ? t("cost.overheadShareNone") : t("cost.overheadShare", { rate: fmt(rate * 100, 1) }));
-const costCategories = ["labor", "waiting", "depreciation", "repairSupplies", "fuel", "transport", "overhead", "delivery"];
+const costCategories = ["labor", "waiting", "depreciation", "repairSupplies", "fuel", "transport", "overhead", "delivery", "salesExpense"];
 
 export function costBreakdown(state) {
   const c = state.cur?.result?.district;
@@ -327,7 +327,7 @@ export function costBreakdown(state) {
     return [...k.rows.map((r) => [`stage-${r.id}`, rowName(r.id), r.labor + r.depreciation]),
       ["waiting", t("cost.waiting"), k.waiting.labor + k.waiting.machines],
       ...["repairSupplies", "fuel", "transport"].map((id) => [id, t(`cost.${id}`), k.byCategory[id]]),
-      ["overhead", t("cost.overhead"), k.overhead.amount], ["delivery", t("cost.delivery"), k.delivery]];
+      ["overhead", t("cost.overhead"), k.overhead.amount], ["delivery", t("cost.delivery"), k.delivery], ["salesExpense", t("cost.salesExpense"), k.salesExpense]];
   };
   const view = byStage ? "stage" : "category";
   const theirRows = base ? rowsOf(base, view) : [];
@@ -371,6 +371,7 @@ export function costBreakdown(state) {
     if (id === "overhead") return `<ul><li>${k.overhead.method === "daily" ? t("cost.basis.overheadDaily", { management: yen(rt.management), personDays: fmt(k.suppliesTransport.personDays, 1) }) : t("cost.basis.overheadRate")}</li>
       <li>${overheadShare(k.overhead.rate)}</li><li><a href="#business/overhead">${t("cost.link.overhead")}</a></li></ul>`;
     if (id === "delivery") return `<ul><li>${t("cost.basis.delivery", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.delivery")}</a></li></ul>`;
+    if (id === "salesExpense") return `<ul><li>${t("cost.basis.salesExpense", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.salesExpense")}</a></li></ul>`;
     if (id === "depreciation") return `<ul><li>${t("cost.basis.depreciation")}</li><li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
     return "";
   };
@@ -447,7 +448,7 @@ export function annualPanel(state) {
     <h3>${t("annual.fixedTitle", { total: man(a.fixed.total) })}${beforeNote(state.before?.a.fixed, a.fixed.total, man)}</h3>
     <p class="note">${t("annual.fixedItems", { labor: man(a.fixed.labor), depreciation: man(a.fixed.depreciation), management: man(a.fixed.management), supplies: man(a.fixed.supplies), transport: man(a.fixed.transport) })}</p>
     ${m ? `<h3>${t("annual.marginTitle", { total: fmt(m.total) })}${beforeNote(state.before?.a.margin, m.total, perM3)}</h3>
-    <p class="note">${t("annual.marginItems", { price: fmt(m.averagePrice), subsidy: fmt(m.subsidy), owner: fmt(m.owner), delivery: fmt(m.delivery), variable: fmt(m.variable) })}
+    <p class="note">${t("annual.marginItems", { price: fmt(m.averagePrice), subsidy: fmt(m.subsidy), owner: fmt(m.owner), delivery: fmt(m.delivery), salesExpense: fmt(m.salesExpense), variable: fmt(m.variable) })}
       ${t("annual.marginNote")}</p>` : ""}
     ${yearTable(a, b)}
     ${a.overheadRecovery ? `<h3>${t("annual.overheadTitle")}</h3><p class="note">${t("annual.overhead", { recovered: man(a.overheadRecovery.recovered), management: man(a.overheadRecovery.management), diff: signed(a.overheadRecovery.difference, manPlain) })}</p>` : ""}

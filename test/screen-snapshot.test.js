@@ -39,14 +39,14 @@ const userPlan = {
     { id: "winch", workers: ["B"], machines: ["grapple:1", "winch:1"] },
     { id: "process", workers: ["B", "C"], machines: ["processor-025:1", "chainsaw:3"] },
     { id: "direct", workers: ["C"], machines: ["grapple:1"] },
-    { id: "carry", workers: ["C"], machines: ["forwarder-5t:1"] },
+    { id: "carry", workers: ["C"], machines: ["forwarder-6t:1"] },
     { id: "stack", workers: ["B"], machines: ["grapple:1"] },
   ],
 };
 
 const brokenPlan = {
   id: "p-broken", name: "造材なし", districtId: "example", crewTypeId: "manual", workers: ["A", "B"],
-  rows: [{ id: "fell", workers: ["A"], machines: ["chainsaw:1"] }, { id: "carry", workers: ["B"], machines: ["forwarder-3t:1"] }],
+  rows: [{ id: "fell", workers: ["A"], machines: ["chainsaw:1"] }, { id: "carry", workers: ["B"], machines: ["forwarder-4t:1"] }],
 };
 
 const overDistrict = {
@@ -58,8 +58,8 @@ const overPlan = { ...structuredClone(userPlan), id: "p-over", name: "比率の�
 const richBusiness = {
   salary: 4000000, workDays: 230, overhead: { method: "rate", rate: 15 }, salesVolume: 5000,
   management: [{ amount: 8000000 }, { label: "交通費", amount: 600000 }],
-  machines: { "processor-025": { purchasePrice: 20000000, lifeYears: 8 }, "forwarder-5t": { fuelLitersPerDay: 30, fuelPrice: 150 } },
-  owned: { workers: 6, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-5t": 1, backhoe: 1, chainsaw: 4 } },
+  machines: { "processor-025": { purchasePrice: 20000000, lifeYears: 8 }, "forwarder-6t": { fuelLitersPerDay: 30, fuelPrice: 150 } },
+  owned: { workers: 6, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-6t": 1, backhoe: 1, chainsaw: 4 } },
   mix: { sugi: 70, hinoki: 30 }, ratios: { sugi: { A: 40, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } },
   subsidyRate: 60, targetProfit: 3000000,
 };
@@ -113,7 +113,7 @@ const scenarios = {
     districts: [overDistrict], plans: [brokenPlan, overPlan], selection: { baseId: "p-over", planId: "p-broken" },
   }), { open: allOpen, importMessage: { error: true, text: "このファイルは設定ファイルではありません。" } }),
   shortage: () => stateOf(savedWith({
-    business: { owned: { workers: 3, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-3t": 1, backhoe: 1, chainsaw: 1 } } },
+    business: { owned: { workers: 3, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-4t": 1, backhoe: 1, chainsaw: 1 } } },
     selection: { baseId: "example-mechanical", planId: "example-manual" },
   }), { open: allOpen }),
 };

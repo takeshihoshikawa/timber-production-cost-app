@@ -28,7 +28,7 @@ function chainsaws(plan, row, count) {
   return out;
 }
 
-const defaultRowMachines = { road: ["backhoe:1"], direct: ["grapple:1"], winch: ["grapple:1", "winch:1"], carry: ["forwarder-3t:1"], stack: ["grapple:1"], process: ["processor-025:1"] };
+const defaultRowMachines = { road: ["backhoe:1"], direct: ["grapple:1"], winch: ["grapple:1", "winch:1"], carry: ["forwarder-4t:1"], stack: ["grapple:1"], process: ["processor-025:1"] };
 
 // 担当者を変えた行の機械を合わせる。担当がいなければ機械も外し、チェーンソーは担当者の数にそろえる。
 export function fitMachines(plan, row) {
