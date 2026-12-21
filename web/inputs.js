@@ -145,9 +145,13 @@ function salesInput(state) {
   const res = state.cur.result?.district;
   const rows = species.map((s) => {
     const r = district.species?.[s] ?? {};
-    const total = grades.reduce((sum, g) => sum + ((r.ratios?.[g] ?? null) ?? (d ? d.species[s].ratios[g] * 100 : 0)), 0);
+    // 樹種の A／B／C は3つそろって初めて使う（1つでも空欄なら経営体の比率）。残材の表示も計算に使う比率から出す。
+    const entered = grades.filter((g) => (r.ratios?.[g] ?? null) !== null).length;
+    const partial = entered > 0 && entered < grades.length ? t("sales.partial") : "";
+    const total = d ? grades.reduce((sum, g) => sum + d.species[s].ratios[g] * 100, 0)
+      : grades.reduce((sum, g) => sum + (r.ratios?.[g] ?? 0), 0);
     const residue = total > 100 + 1e-9 ? `<span class="err" role="alert">${t("sales.over100", { total: fmt(total, 1) })}</span>`
-      : `<small>${t("sales.residue", { share: fmt(100 - total, 1) })}${res ? t("sales.residueVolume", { volume: fmt(res.volumes.perSpecies[s].residue) }) : ""}</small>`;
+      : `<small>${t("sales.residue", { share: fmt(100 - total, 1) })}${res ? t("sales.residueVolume", { volume: fmt(res.volumes.perSpecies[s].residue) }) : ""}${partial}</small>`;
     const head = `<tr class="species"><th colspan="3">${speciesName(s)} ${residue}</th></tr>`;
     return head + grades.map((g) => `<tr><th class="grade" scope="row">${t("grade", { g })}</th>
       <td>${numberInput(`d:species.${s}.ratios.${g}`, r.ratios?.[g], d ? fmt(d.species[s].ratios[g] * 100) : "", { unit: "%", label: t("sales.ratioOf", { species: speciesName(s), g }), width: "4.2rem" })}</td>

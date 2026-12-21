@@ -166,3 +166,13 @@ test("費用の内訳（工程別）には、シナリオBにしかない工程�
   const html = answers.costBreakdown(state);
   for (const id of only) assert.ok(html.includes(`id="cost-stage-${id}"`), `${id} の行がない`);
 });
+
+test("A／B／C を一部だけ入れたときの残材は、計算に使う経営体の比率で出す", () => {
+  const district = { ...structuredClone(userDistrict), id: "d-part",
+    species: { sugi: { standing: 500, ratios: { A: 40 } }, hinoki: { standing: 500 } } };
+  const plan = { ...structuredClone(userPlan), id: "p-part", districtId: "d-part" };
+  const html = inputs.districtInput(stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-part" } }),
+    { open: allOpen }));
+  assert.ok(html.includes("林地残材 20.0%（100 m³）。3つそろうまで経営体の比率で計算"));
+  assert.ok(!html.includes("林地残材 10"));
+});

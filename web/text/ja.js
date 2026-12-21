@@ -327,6 +327,7 @@ export const ja = {
   "sales.over100": "A／B／C の合計 {total}%（100% 以下にする）",
   "sales.residue": "林地残材 {share}%",
   "sales.residueVolume": "（{volume} m³）",
+  "sales.partial": "。3つそろうまで経営体の比率で計算",
   "sales.ratioOf": "{species}{g}材の比率",
   "sales.priceOf": "{species}{g}材の単価",
   "sales.note": "比率は伐採する立木材積に対する割合で、樹種ごとに A／B／C の一組。合計は 100% 以下にし、残りは林地残材として搬出しません。出さない材は比率を 0 にします。1つでも空欄なら、その樹種は経営体の比率を使います。単価が空欄なら経営体の単価を使います。",
