@@ -11,7 +11,7 @@ export const examples = () => {
   const base = exampleSaved();
   return {
     districts: base.districts.map((d) => ({ ...d, name: t("example.district") })),
-    plans: base.plans.map((p) => ({ ...p, name: crewTypeName(p.crewTypeId) })),
+    plans: base.plans.map((p) => ({ ...p, name: t("example.planName", { name: crewTypeName(p.crewTypeId) }) })),
   };
 };
 
@@ -65,9 +65,21 @@ export function uniqueName(name, taken) {
   }
 }
 
+// 利用者のシナリオの名前は「シナリオ1、2…」。テンプレートは途中で替えられるので、名前に使わない。
+const isNumberedName = (name) => new RegExp(`^${t("plan.numbered", { n: "\\d+" })}(${t("copy.name", { name: "", n: "\\d+" })})?$`).test(name);
+
+export function numberedName(taken) {
+  for (let n = 1; ; n += 1) {
+    const candidate = t("plan.numbered", { n });
+    if (!taken.includes(candidate)) return candidate;
+  }
+}
+
 export function duplicatePlan(saved, planId, changes = {}) {
   const source = findPlan(saved, planId);
-  const copy = { ...structuredClone(source), id: newId("p"), name: uniqueName(source.name, full(saved).plans.map((p) => p.name)), ...changes };
+  const taken = full(saved).plans.map((p) => p.name);
+  const name = isExamplePlan(planId) || isNumberedName(source.name) ? numberedName(taken) : uniqueName(source.name, taken);
+  const copy = { ...structuredClone(source), id: newId("p"), name, ...changes };
   saved.plans.push(copy);
   return copy;
 }
@@ -76,11 +88,7 @@ export function duplicatePlan(saved, planId, changes = {}) {
 export function editablePlan(saved, planId) {
   if (!isExamplePlan(planId)) return saved.plans.find((p) => p.id === planId);
   const copy = duplicatePlan(saved, planId);
-  // シナリオBがなければ、元の例のシナリオをシナリオBにする。
-  if (saved.selection.planId === planId) {
-    saved.selection.planId = copy.id;
-    if (!saved.selection.baseId) saved.selection.baseId = planId;
-  }
+  if (saved.selection.planId === planId) saved.selection.planId = copy.id;
   else if (saved.selection.baseId === planId) saved.selection.baseId = copy.id;
   return copy;
 }
@@ -115,7 +123,7 @@ export function editableDistrict(saved, { onlyThis = false } = {}) {
 
 export function newPlanFromType(saved, crewTypeId, districtId) {
   const plan = planFromCrewType(crewTypeId, districtId, newId("p"));
-  plan.name = uniqueName(crewTypeName(crewTypeId), full(saved).plans.map((p) => p.name));
+  plan.name = numberedName(full(saved).plans.map((p) => p.name));
   saved.plans.push(plan);
   return plan;
 }
@@ -129,6 +137,18 @@ export function removePlan(saved, planId) {
 export function removeDistrict(saved, districtId) {
   for (const p of saved.plans.filter((plan) => plan.districtId === districtId)) removePlan(saved, p.id);
   saved.districts = saved.districts.filter((d) => d.id !== districtId);
+}
+
+// 画面に出ている（シナリオAとBに選んでいる）保存したシナリオ。
+export const shownPlans = (saved) => saved.plans.filter((p) => p.id === saved.selection.planId || p.id === saved.selection.baseId);
+
+// 画面に出ているシナリオと、それだけが使っていた団地を消し、最初の選び方に戻す。ほかのシナリオと経営体の設定は残す。
+export function clearShown(saved) {
+  const shown = shownPlans(saved);
+  saved.plans = saved.plans.filter((p) => !shown.includes(p));
+  const unused = new Set(shown.map((p) => p.districtId).filter((id) => !saved.plans.some((p) => p.districtId === id)));
+  saved.districts = saved.districts.filter((d) => !unused.has(d.id));
+  saved.selection = blankSaved().selection;
 }
 
 export function exportFile(saved, { planIds = null, business = true } = {}) {
@@ -159,7 +179,8 @@ export function importFile(saved, original, { useBusiness = false } = {}) {
   const planIds = new Map();
   for (const p of file.plans) {
     const copy = { ...structuredClone(p), id: newId("p"), districtId: ids.get(p.districtId) ?? p.districtId };
-    if (full(saved).plans.some((x) => x.name === copy.name)) copy.name = uniqueName(copy.name, full(saved).plans.map((x) => x.name));
+    const taken = full(saved).plans.map((x) => x.name);
+    if (taken.includes(copy.name)) copy.name = isNumberedName(copy.name) ? numberedName(taken) : uniqueName(copy.name, taken);
     planIds.set(p.id, copy.id);
     saved.plans.push(copy);
   }

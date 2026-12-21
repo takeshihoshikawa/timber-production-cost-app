@@ -10,7 +10,7 @@ export const ja = {
   "nav.plans": "設定",
   "nav.saveFile": "ファイルに保存",
   "nav.openFile": "開く",
-  "nav.menu": "メニュー（開く・ファイルに保存・設定・値と出典）",
+  "nav.menu": "メニュー（開く・ファイルに保存・クリア・設定・値と出典）",
   "editing": "編集中：",
   "guide.label": "説明",
 
@@ -26,6 +26,13 @@ export const ja = {
   "crewType.mechanical": "車両系・機械造材", "crewType.manual": "車両系・手造材",
   "crewType.tower": "架線系・タワーヤーダ", "crewType.swing": "架線系・スイングヤーダ",
   "example.district": "例の団地",
+  "example.planName": "例：{name}",
+  "plan.numbered": "シナリオ{n}",
+  "nav.clearShown": "表示中のシナリオをクリア",
+  "nav.clearAll": "すべてクリア",
+  "confirm.planName": "「{name}」",
+  "confirm.clearShown": "表示中のシナリオ{names}を削除して、最初の画面に戻します。ほかのシナリオと経営体の設定は残ります。必要なら先に「ファイルに保存」してください。元に戻せません。",
+  "confirm.clearAll": "保存したシナリオ・団地・経営体の設定をすべて消して、最初の状態に戻します。必要なら先に「ファイルに保存」してください。元に戻せません。",
 
   "management.planner": "管理人件費（プランナー1人）", "management.travel": "交通費", "management.office": "事務費",
   "management.operations": "業務費", "management.taxes": "諸税負担金", "management.facilities": "施設費・雑費",
@@ -219,7 +226,7 @@ export const ja = {
   "sources.assumption.daily": "費用は日額方式：人・機械の日額 × 日数。機械の日額は 年償却費 ÷ 勤務日数（機械は班と一緒に動くとみなし、年間稼働日数を別に持たない）。人と機械は班の拘束日数のあいだ現場にいるとみなし、作業のない日の分も人件費・償却費に入れる（うち待ち時間相当額）。待ちは、待った人・機械が受け持つ工程に付け、2つ以上の工程を受け持つときは作業日数の比で配る。",
   "sources.assumption.holding": "班の拘束日数 ＝ 一番長い工程・一番忙しい作業者・一番使う機械の日数のうち最大。",
   "sources.assumption.road": "作業道開設は班の拘束日数に含めない（作業道の担当だけの人も拘束しない）。",
-  "sources.assumption.capacity": "年間の生産能力は総作業時間に基づく上限。作業の順序と日程は考えない（計算の簡略化）。",
+  "sources.assumption.capacity": "年間の生産能力は素材生産の拘束日数に基づく上限で、作業道開設の日数は含めない。作業の順序と日程は考えない（計算の簡略化）。",
   "sources.assumption.running": "修理費・燃料油脂費・機械消耗品費は作業した日だけに掛け、待ちの日には掛けない。",
   "sources.assumption.stemVolume": "単木材積は東京スギ・東京ヒノキの立木幹材積表（stemv）。スギ 36 cm 以上は stemv 1.0.0 の補正に合わせる。",
   "sources.stemVolumeHeading": "単木材積",
@@ -659,7 +666,7 @@ export const ja = {
   "annual.yearNoCapacity": "能力いっぱいの列は、手持ちに足りない人・機械があるので出しません。",
   "annual.overheadTitle": "一般管理費（率）",
   "annual.overhead": "この率で回収できる額 {recovered}、管理費の年額 {management}、差 {diff}。",
-  "annual.note": "総作業時間に基づく上限です。実際の作業順序と日程は現地条件に応じて検討してください。",
+  "annual.note": "年間の生産能力は拘束日数に基づく上限で、作業道開設の日数は含みません。実際の作業順序と日程は現地条件に応じて検討してください。",
 
   // 説明（上部の「説明」で出す・出さないを切り替える）
   "guide.compare": "シナリオAは左で書き換えているシナリオ、シナリオBは比べる相手です。「シナリオAを複製して条件を変える」を押すと、今のシナリオがシナリオBに残り、複製したシナリオがシナリオAになります。",

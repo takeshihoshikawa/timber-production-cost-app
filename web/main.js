@@ -6,8 +6,8 @@ import { compute, snapshot } from "./compute.js";
 import { businessInput, districtInput, systemInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
-  duplicateDistrict, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
-  isExamplePlan, load, newPlanFromType, removeDistrict, removePlan, save,
+  blankSaved, clearShown, duplicateDistrict, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
+  isExamplePlan, load, newPlanFromType, removeDistrict, removePlan, save, shownPlans,
 } from "./store.js";
 import { esc, setGuide, t } from "./text.js";
 
@@ -97,6 +97,8 @@ function header() {
           <label class="menu-item file-open">${t("nav.openFile")}<input type="file" accept=".json,application/json" data-action="import"></label>
           <button type="button" class="menu-item" data-action="export">${t("nav.saveFile")}</button>
           <small role="status" class="menu-status ${state.importMessage?.error || !state.saveOk ? "err" : ""}">${state.importMessage ? esc(state.importMessage.text) : state.saveOk ? t("app.saved") : t("app.saveFailed")}</small>
+          <button type="button" class="menu-item" data-action="clear-shown">${t("nav.clearShown")}</button>
+          <button type="button" class="menu-item" data-action="clear-all">${t("nav.clearAll")}</button>
           <a href="#plans" class="menu-item" aria-current="${state.route === "plans"}">${t("nav.plans")}</a>
           <a href="#sources" class="menu-item" aria-current="${r === "sources"}">${t("nav.sources")}</a>
         </div>` : ""}
@@ -218,8 +220,6 @@ app.addEventListener("change", (e) => {
   }
   if (action === "select-plan" || action === "select-base") {
     const sel = state.saved.selection;
-    // シナリオBがないままこのシナリオを替えたら、それまでのシナリオをシナリオBにする。
-    if (action === "select-plan" && !sel.baseId && el.value && el.value !== sel.planId) sel.baseId = sel.planId;
     sel[action === "select-plan" ? "planId" : "baseId"] = el.value || null;
     state.before = null;
     return commit();
@@ -319,6 +319,18 @@ app.addEventListener("click", (e) => {
       const d = s.districts.find((x) => x.id === id);
       const n = Number(el.dataset.count);
       if (d && confirm(t("confirm.removeDistrict", { name: d.name, plans: n ? t("confirm.removeDistrictPlans", { n }) : "" }))) removeDistrict(s, id);
+      return commit();
+    }
+    case "clear-shown":
+    case "clear-all": {
+      const all = el.dataset.action === "clear-all";
+      const names = shownPlans(s).map((p) => t("confirm.planName", { name: p.name })).join("");
+      state.menuOpen = false;
+      // 例を見ているだけなら消すものがないので、確かめずに最初の選び方へ戻す
+      if ((all || names) && !confirm(all ? t("confirm.clearAll") : t("confirm.clearShown", { names }))) return render();
+      if (all) state.saved = blankSaved();
+      else clearShown(s);
+      Object.assign(state, { before: null, pending: null, openCost: null, importMessage: null, crewDirty: false });
       return commit();
     }
     case "new-plan": {

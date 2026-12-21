@@ -1,6 +1,6 @@
 <!-- districtInput -->
 <div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">編集中：</label>
-      <input id="plan-name" data-path="p:name" data-type="text" value="車両系・手造材"></div></div>
+      <input id="plan-name" data-path="p:name" data-type="text" value="例：車両系・手造材"></div></div>
     <div class="banner">シナリオBも同じ団地「例の団地」を使っています。団地の条件・材と売上・補助金の条件を変えると、両方のシナリオが変わります。
        <button type="button" data-action="only-this">シナリオAだけ変える（団地を複製）</button></div>
     <details class="panel" open data-open="conditions">
@@ -41,7 +41,7 @@
       aria-label="作業道開設：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="C"
       aria-label="作業道開設：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="D"
       aria-label="作業道開設：作業者4" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="E"
-      aria-label="作業道開設：作業者5" ></td><td></td><td class="machines">—</td></tr><tr><th scope="row">伐倒</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="A"
+      aria-label="作業道開設：作業者5" checked></td><td></td><td class="machines">バックホウ1</td></tr><tr><th scope="row">伐倒</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="A"
       aria-label="伐倒：作業者1" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="B"
       aria-label="伐倒：作業者2" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="C"
       aria-label="伐倒：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="D"
@@ -79,7 +79,7 @@
     aria-label="作業者5を減らす" title="作業者5を減らす" >−</button></td><td></td><td></td></tr></tfoot></table></div>
     <p class="note guide">＋で足した作業者は右端に付きます。班の表の外を操作すると、作業者を担当する最初の工程の順に並べ直し、A から振り直します。</p>
     <div class="inline crew-actions"><a href="#system">機械を変える →</a></div>
-    <p class="note">伐倒2人・木寄せ（直取り）1人・木寄せ1人・造材2人・集材1人・班 5人・兼務 1人。</p>
+    <p class="note">作業道開設1人・伐倒2人・木寄せ（直取り）1人・木寄せ1人・造材2人・集材1人・班 5人・兼務 1人。</p>
     
     
   </details><details class="panel" open data-open="sales">
@@ -151,7 +151,7 @@
       </div></div>
     <div class="panel"><h2>シナリオAの機械</h2>
       <p class="note guide">シナリオAだけに効きます。チェーンソーは担当者1人に1台です。手持ちを超えた台数は不足として出します。</p>
-      <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・2</td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル1</td><td>3</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>3</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" >プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" selected>チェーンソー（手造材）</option><option value="mixed-025" >併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>3・4</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" selected>フォワーダ 4 t</option><option value="forwarder-6t" >フォワーダ 6 t</option></select></td><td>5</td></tr></tbody></table></div>
+      <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td>バックホウ1</td><td>5</td></tr><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・2</td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル1</td><td>3</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>3</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" >プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" selected>チェーンソー（手造材）</option><option value="mixed-025" >併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>3・4</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" selected>フォワーダ 4 t</option><option value="forwarder-6t" >フォワーダ 6 t</option></select></td><td>5</td></tr></tbody></table></div>
     <div class="panel"><h2>工程ごとの生産性</h2>
       <table><thead><tr><th>工程</th><th>日生産性（担当人数分）</th><th class="r">日数</th><th></th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>スギ 59.2・ヒノキ 32.2 m³/日</td><td class="r">19.2 日</td>
       <td><a href="#sources/fell">式と出典</a></td></tr><tr><th scope="row">木寄せ（直取り）</th><td>65.4 m³/日</td><td class="r">11.0 日</td>
@@ -382,9 +382,9 @@
 <section class="panel order-compare" aria-labelledby="compare-h"><h2 id="compare-h">比べるシナリオ</h2>
     <div class="compare-head">
       <label for="plan-select"><span class="swatch sw-cur"></span>シナリオA（編集中）</label>
-      <select id="plan-select" data-action="select-plan" aria-label="シナリオA（編集中）"><optgroup label="例のシナリオ（車両系）"><option value="example-manual" selected>車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >架線系・タワーヤーダ</option><option value="example-swing" >架線系・スイングヤーダ</option></optgroup></select>
+      <select id="plan-select" data-action="select-plan" aria-label="シナリオA（編集中）"><optgroup label="例のシナリオ（車両系）"><option value="example-manual" selected>例：車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
       <label for="base-select"><span class="swatch sw-base"></span>シナリオB</label><select id="base-select" data-action="select-base" aria-label="シナリオB">
-    <option value="" >なし</option><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" selected>車両系・機械造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >架線系・タワーヤーダ</option><option value="example-swing" >架線系・スイングヤーダ</option></optgroup></select>
+    <option value="" >なし</option><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" selected>例：車両系・機械造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
     </div>
     <div class="compare-actions">
       <button type="button" class="primary" data-action="duplicate">シナリオAを複製して条件を変える</button>
@@ -424,7 +424,7 @@
 <!-- changedConditions -->
 <section class="panel order-changes"><h2>変えた条件</h2>
     <p class="note guide">シナリオAとシナリオBで違う条件だけを並べています。条件の名前を押すと、その入力欄へ移ります。「団地が違う」と出たら、別の団地と比べています。</p>
-    <div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">班</th></tr><tr><th><a href="#district/crew">テンプレート</a></th><td>車両系・手造材</td><td>車両系・機械造材</td></tr><tr><th><a href="#district/crew">作業者3の担当</a></th><td>木寄せ（直取り）・木寄せ・造材</td><td>木寄せ・造材</td></tr><tr><th><a href="#district/crew">作業者4の担当</a></th><td>造材</td><td>集材</td></tr><tr><th><a href="#district/crew">作業者5の担当</a></th><td>集材</td><td>なし</td></tr><tr><th><a href="#district/crew">班の実人数</a></th><td>5人</td><td>4人</td></tr><tr class="group"><th colspan="3">作業システムの詳細</th></tr><tr><th><a href="#system">木寄せ（直取り）の機械</a></th><td>グラップル1</td><td>なし</td></tr><tr><th><a href="#system">造材の機械</a></th><td>チェーンソー3・チェーンソー4</td><td>プロセッサ 0.25型1</td></tr></tbody></table></div></section>
+    <div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">班</th></tr><tr><th><a href="#district/crew">テンプレート</a></th><td>車両系・手造材</td><td>車両系・機械造材</td></tr><tr><th><a href="#district/crew">作業者3の担当</a></th><td>木寄せ（直取り）・木寄せ・造材</td><td>木寄せ・造材</td></tr><tr><th><a href="#district/crew">作業者4の担当</a></th><td>造材</td><td>作業道開設・集材</td></tr><tr><th><a href="#district/crew">作業者5の担当</a></th><td>作業道開設・集材</td><td>なし</td></tr><tr><th><a href="#district/crew">班の実人数</a></th><td>5人</td><td>4人</td></tr><tr class="group"><th colspan="3">作業システムの詳細</th></tr><tr><th><a href="#system">木寄せ（直取り）の機械</a></th><td>グラップル1</td><td>なし</td></tr><tr><th><a href="#system">造材の機械</a></th><td>チェーンソー3・チェーンソー4</td><td>プロセッサ 0.25型1</td></tr></tbody></table></div></section>
 
 <!-- stageDays -->
 <section class="panel order-gantt"><h2>作業日数</h2>
@@ -500,7 +500,7 @@
     <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th>確保済みで働くと</th><th>能力いっぱいで働くと</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>—</td><td>6,331 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>—</td><td>8,467.2万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>—</td><td>3,766.7万円</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>—</td><td>12,234.0万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>—</td><td>3,165.3万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費</th><td>—</td><td>335.3万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>—</td><td>3,751.8万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>—</td><td>4,981.5万円</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>—</td><td>40.7%</td></tr></tbody></table></div>
     <p class="note guide">目標利益を決める手がかりです（今の目標利益 0.0万円）。売上は経営体の平均単価、作業と補助はこの団地の条件で1年働いたとして出します。補助金も事業の収入なので、利益の割合は収入で割ります。</p><p class="note">確保済みの列は、年間の販売材積を入れると出ます。</p>
     
-    <p class="note">総作業時間に基づく上限です。実際の作業順序と日程は現地条件に応じて検討してください。</p>
+    <p class="note">年間の生産能力は拘束日数に基づく上限で、作業道開設の日数は含みません。実際の作業順序と日程は現地条件に応じて検討してください。</p>
   </details>
 
 <!-- assumptions -->
@@ -514,7 +514,7 @@
 <!-- sourcesPage -->
 <div class="panel sources-page">
     <div class="panel-head"><h2>値と出典</h2><a href="#district">← 団地の入力へ戻る</a></div>
-    <p class="note">計算の版 2026-12-17.3。係数のデータから表を作るので、計算と同じ値です。</p>
+    <p class="note">計算の版 2026-12-21。係数のデータから表を作るので、計算と同じ値です。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
     <label class="check"><input type="checkbox" data-action="all-sources" checked>すべての工程を見る（今のシナリオで使わないものも）</label>
@@ -620,7 +620,7 @@
     <td>購入価格 32,500,000 円（確かさ 中）・購入補助 16,250,000 円・使用年数 6 年・修理費率 20%・修理費算出用の耐用時間 6,800 時間。購入価格は作者の試算：2022年以降の都道府県の交付金事業計画の1台ごとの事業費、大きさは高知県の導入等計画のトンクラスによる。値のない大きさは県基準 × 1.46、0.25型は同じ機種の大小の比で置いた。高知県の値はリース物件の事業費で、付帯品・運搬費を含みうる。設計基準の価格も補助を引いた値ではない。購入補助は購入価格の 50%（作者の仮定）</td><td><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="ウインチ 機械 償却 修理"><th scope="row">ウインチ</th>
     <td>購入価格 900,000 円・購入補助 0 円・使用年数 6 年・修理費率 0%・修理費算出用の耐用時間 7,200 時間</td><td><a href="#ref-rinya2021jirei5">林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成）</a></td><td><a href="#business/machines">変える</a></td></tr><tr data-search="バックホウ 機械 償却 修理"><th scope="row">バックホウ</th>
     <td>購入価格 7,070,000 円・購入補助 0 円・使用年数 6 年・修理費率 40%・修理費算出用の耐用時間 7,200 時間。購入価格は農林水産省 土地改良事業等一般機械損料算定表（2016年3月更新版）のバックホウ標準型 0.28/0.2 m³ の基礎価格。修理費率・耐用時間・燃料は作者の仮定値</td><td><a href="#ref-maff2016sonryo">農林水産省 土地改良事業等一般機械損料算定表 別表第1（2016年3月更新版）バックホウ標準型 0.28/0.2 m³ 第3次基準値の基礎価格</a></td><td><a href="#business/machines">変える</a></td></tr></tbody></table></div>
-    <h3>計算の仮定</h3><ul class="note"><li>標準実働は 6 時間/日。生産性はすべて人日あたり・機械日あたりに直す。</li><li>費用は日額方式：人・機械の日額 × 日数。機械の日額は 年償却費 ÷ 勤務日数（機械は班と一緒に動くとみなし、年間稼働日数を別に持たない）。人と機械は班の拘束日数のあいだ現場にいるとみなし、作業のない日の分も人件費・償却費に入れる（うち待ち時間相当額）。待ちは、待った人・機械が受け持つ工程に付け、2つ以上の工程を受け持つときは作業日数の比で配る。</li><li>班の拘束日数 ＝ 一番長い工程・一番忙しい作業者・一番使う機械の日数のうち最大。</li><li>作業道開設は班の拘束日数に含めない（作業道の担当だけの人も拘束しない）。</li><li>年間の生産能力は総作業時間に基づく上限。作業の順序と日程は考えない（計算の簡略化）。</li><li>修理費・燃料油脂費・機械消耗品費は作業した日だけに掛け、待ちの日には掛けない。</li><li>単木材積は東京スギ・東京ヒノキの立木幹材積表（stemv）。スギ 36 cm 以上は stemv 1.0.0 の補正に合わせる。</li></ul>
+    <h3>計算の仮定</h3><ul class="note"><li>標準実働は 6 時間/日。生産性はすべて人日あたり・機械日あたりに直す。</li><li>費用は日額方式：人・機械の日額 × 日数。機械の日額は 年償却費 ÷ 勤務日数（機械は班と一緒に動くとみなし、年間稼働日数を別に持たない）。人と機械は班の拘束日数のあいだ現場にいるとみなし、作業のない日の分も人件費・償却費に入れる（うち待ち時間相当額）。待ちは、待った人・機械が受け持つ工程に付け、2つ以上の工程を受け持つときは作業日数の比で配る。</li><li>班の拘束日数 ＝ 一番長い工程・一番忙しい作業者・一番使う機械の日数のうち最大。</li><li>作業道開設は班の拘束日数に含めない（作業道の担当だけの人も拘束しない）。</li><li>年間の生産能力は素材生産の拘束日数に基づく上限で、作業道開設の日数は含めない。作業の順序と日程は考えない（計算の簡略化）。</li><li>修理費・燃料油脂費・機械消耗品費は作業した日だけに掛け、待ちの日には掛けない。</li><li>単木材積は東京スギ・東京ヒノキの立木幹材積表（stemv）。スギ 36 cm 以上は stemv 1.0.0 の補正に合わせる。</li></ul>
     <h3>単木材積</h3><p class="note">林野庁（1970）立木幹材積表 東日本編（東京スギ・東京ヒノキ）。計算は R パッケージ stemv による</p>
     <h3>文献</h3><ol class="refs"><li id="ref-hosoda2010zaiseki">細田和男・光田靖・家原敏郎（2010）現行立木幹材積表と材積式による計算値との相違およびその修正方法．森林計画学会誌, 44, 23--39</li><li id="ref-narazaki2009biomass">楢﨑康二・佐々木重行・茅島信行・平野賢一・村上英人・三原聡明（2009）木質バイオマス供給における竹・間伐材の搬出とチップ化について．九州森林研究, 62, 168--169 <a href="https://jfs-q.jp/kfr/62/bin090703143316009.pdf" rel="noopener">https://jfs-q.jp/kfr/62/bin090703143316009.pdf</a></li><li id="ref-nomura2017forwarder">野村久子（2017）搬出間伐の集搬作業における使用機械と生産性．三重の林業, 16--17 <a href="https://www.za.ztv.ne.jp/juccyq8k/1703.pdf#page=16" rel="noopener">https://www.za.ztv.ne.jp/juccyq8k/1703.pdf#page=16</a></li><li id="ref-stampfer2006installation">Stampfer K., Visser R., Kanzian C.（2006）Cable Corridor Installation Times for European Yarders．International Journal of Forest Engineering, 17, 71--77 <a href="https://doi.org/10.1080/14942119.2006.10702536" rel="noopener">https://doi.org/10.1080/14942119.2006.10702536</a></li><li id="ref-watai2012romitsudo">渡井純・近藤恵市（2012）路網密度に対応した間伐作業システムの労働生産性―スイングヤーダとプロセッサを使用した調査事例―．静岡県農林技術研究所研究報告, 5, 53--58 <a href="https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/060/460/9-kannbatsu.pdf" rel="noopener">https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/060/460/9-kannbatsu.pdf</a></li><li id="ref-rinya1970rituboku">林野庁計画課（1970）立木幹材積表 東日本編．日本林業調査会</li><li id="ref-ffpri2020sagyodo">森林総合研究所ほか（2020）情報化施工による森林作業道の作設技術体系 <a href="https://www.naro.go.jp/laboratory/brain/productivity/result/files/seisansei_2020_result-p004-1-t01.pdf" rel="noopener">https://www.naro.go.jp/laboratory/brain/productivity/result/files/seisansei_2020_result-p004-1-t01.pdf</a></li><li id="ref-miyazaki2011sagyokotei">宮崎隆幸・今井信・白石立（2011）高性能林業機械による作業システムの開発―作業工程別労働生産性の調査―．長野県林業総合センター研究報告, 25 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-25-1_1.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-25-1_1.pdf</a></li><li id="ref-nomura2015chainsaw">野村久子（2015）チェンソー伐倒作業の要素作業分析と生産性の推定．三重県林業研究所 <a href="https://www.pref.mie.lg.jp/ringi/hp/88675000001.htm" rel="noopener">https://www.pref.mie.lg.jp/ringi/hp/88675000001.htm</a></li><li id="ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）森林整備における作業功程調査．宮城県林業技術総合センター成果報告, 19, 32--37 <a href="https://agriknowledge.affrc.go.jp/RN/2010890672.pdf" rel="noopener">https://agriknowledge.affrc.go.jp/RN/2010890672.pdf</a></li><li id="ref-shiraishi2009kanbatsu">白石立・今井信・宮崎隆幸・青栁智司・近藤道治（2009）森林管理総合情報整備提供のための間伐支援ソフト用データ収集―列状間伐による伐出作業システムの生産性及び林地残材（未利用材）の生産に関する調査―．長野県林業総合センター研究報告, 23 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-23-1_1.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/shido-23-1_1.pdf</a></li><li id="ref-shizuoka2025sekkeikijun">静岡県（2025）令和7年度県営林事業設計基準</li><li id="ref-takano2021kaibatsu">髙野毅・小山泰弘・百瀬浩行・大矢信次郎（2021）効率的な皆伐作業システムの構築．長野県林業総合センター研究報告, 35 <a href="https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/35-01.pdf" rel="noopener">https://www.pref.nagano.lg.jp/ringyosogo/seika/kenkyu/shido/documents/35-01.pdf</a></li><li id="ref-yoneda1963chainsaw">米田幸武・中村英石・辻隆道・渡部庄三郎・石井邦彦（1963）林業の標準功程表あてはめに関する研究（その2）チェンソー伐木造材作業の標準資料法による標準時間-1．林業試験場研究報告, 149 <a href="https://www.ffpri.go.jp/pubs/bulletin/101/documents/149-1.pdf" rel="noopener">https://www.ffpri.go.jp/pubs/bulletin/101/documents/149-1.pdf</a></li><li id="ref-stemv2024">stemv authors（2024）stemv: 立木幹材積の計算（R パッケージ、version 1.0.0） <a href="https://github.com/dulvrq/stemv" rel="noopener">https://github.com/dulvrq/stemv</a></li></ol><h3>そのほかの資料</h3><ol class="refs"><li id="ref-shizuoka2026hojokinyoukou">静岡県 林業関係事業補助金交付要綱（令和8年3月31日改正）別表 森林環境保全直接支援事業 <a href="https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf" rel="noopener">https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf</a></li><li id="ref-rinya-seibi-aramashi">林野庁「森林整備事業のあらまし」（国の補助率 3/10、査定係数 170） <a href="https://www.rinya.maff.go.jp/j/seibi/zourinkikaku/attach/pdf/shinrinseibi_aramashi-99.pdf" rel="noopener">https://www.rinya.maff.go.jp/j/seibi/zourinkikaku/attach/pdf/shinrinseibi_aramashi-99.pdf</a></li><li id="ref-shizuoka2025hyojuntanka">静岡県 令和7年度 森林整備事業 標準単価表（表4・5）</li><li id="ref-rinya2025hakusho">林野庁「令和7年度 森林・林業白書」資料2-19 全産業と林業従事者の年間平均給与 <a href="https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_1_3.html" rel="noopener">https://www.rinya.maff.go.jp/j/kikaku/hakusyo/r7hakusyo_h/all/chap2_1_3.html</a></li><li id="ref-nca2025chingin">全国農業会議所「農作業料金・農業労賃に関する調査結果 令和7年（概要）」表15 <a href="https://www.nca.or.jp/upload/nousagyou_r7.pdf" rel="noopener">https://www.nca.or.jp/upload/nousagyou_r7.pdf</a></li><li id="ref-kyoukaikenpo2026">協会けんぽ 令和8年度 都道府県単位保険料率（静岡支部） <a href="https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08" rel="noopener">https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08</a></li><li id="ref-mhlw-rousai2025">厚生労働省 労災保険率（令和7・8年度） <a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html" rel="noopener">https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/rousai/rousaihoken06/rousai_hokenritsu_kaitei.html</a></li><li id="ref-yamagata-koyou2026">山形労働局 令和8年度の雇用保険料率 <a href="https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html" rel="noopener">https://jsite.mhlw.go.jp/yamagata-roudoukyoku/koyouhoken-20250213.html</a></li><li id="ref-rinya2021jirei5">林野庁 令和3年度 事例 No.5（取付ウインチの購入価格・2人の編成） <a href="https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf" rel="noopener">https://www.rinya.maff.go.jp/j/kaihatu/attach/pdf/R3jirei-7.pdf</a></li><li id="ref-jfic2025genboku">日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77） <a href="https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" rel="noopener">https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf</a></li><li id="ref-author2026kikaikakaku">作者の試算：高性能林業機械の購入価格（2026年12月）</li><li id="ref-maff2016sonryo">農林水産省 土地改良事業等一般機械損料算定表 別表第1（2016年3月更新版）バックホウ標準型 0.28/0.2 m³ 第3次基準値の基礎価格</li><li id="ref-ffpri-seika13">福井県の樹皮付きスギ丸太の生比重の試験（表1） <a href="https://www.ffpri.go.jp/pubs/documents/seika-13.pdf" rel="noopener">https://www.ffpri.go.jp/pubs/documents/seika-13.pdf</a></li></ol>
   </div>
@@ -632,19 +632,19 @@
       <td>例（書き換えない）</td>
       <td class="actions"><button type="button" data-action="duplicate-district" data-id="example">複製</button>
         </td></tr></table></div>
-    <h3>シナリオ</h3><div class="table-scroll"><table><tr><td>車両系・機械造材</td>
+    <h3>シナリオ</h3><div class="table-scroll"><table><tr><td>例：車両系・機械造材</td>
       <td>例の団地・車両系・機械造材</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-mechanical">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-mechanical">複製</button>
-        </td></tr><tr><td>車両系・手造材</td>
+        </td></tr><tr><td>例：車両系・手造材</td>
       <td>例の団地・車両系・手造材</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-manual">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-manual">複製</button>
-        </td></tr><tr><td>架線系・タワーヤーダ</td>
+        </td></tr><tr><td>例：架線系・タワーヤーダ</td>
       <td>例の団地・架線系・タワーヤーダ</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-tower">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-tower">複製</button>
-        </td></tr><tr><td>架線系・スイングヤーダ</td>
+        </td></tr><tr><td>例：架線系・スイングヤーダ</td>
       <td>例の団地・架線系・スイングヤーダ</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-swing">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-swing">複製</button>

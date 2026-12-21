@@ -215,8 +215,16 @@ test("作業道開設は拘束日数に入れず、年間の日数には数え�
   near(result.district.hold.days, row(run(), "fell").days);
   near(result.annual.workerUse.C, result.district.hold.days + 10);
   near(result.annual.machineUse["backhoe:1"], 10);
+  // 年間の生産能力には、作業道開設の日数を含めない
+  near(result.annual.perTeam, run().annual.perTeam);
   // 開設の延長があるのに担当がなければ誤り
   assert.equal(run((s) => { s.districts[0].roadLength = 250; }).errors[0].id, "roadNeedsBackhoe");
+});
+
+test("作業道の延長が 0 なら、担当があってもバックホウを手持ちに入れない", () => {
+  const result = run();
+  assert.ok(result.district.crew.machines.every((a) => !a.startsWith("backhoe")));
+  assert.equal(result.district.road.days, 0);
 });
 
 test("架線系の例のシナリオ（スイングヤーダ）も計算でき、索線数を切り上げる", () => {

@@ -118,6 +118,7 @@ export const exampleDistrict = {
 };
 
 // テンプレート（割り当ての初めの形）。名前は画面の文言の表に置く。行は工程（計算仕様 6章の i）。機械は「種類:番号」の1台ごと。
+// 作業道開設には班の1人とバックホウを初めから割り当てる（開設延長が 0 なら計算に入れない）。
 // 車両系の木寄せは、木寄せ（直取り、direct）と木寄せ（winch）の2行。ウインチの材積割合は団地の現場条件。
 // 機械造材では、直取りの分をプロセッサが伐倒位置から掴む（造材に含める）ので、直取りの行を置かない。
 export const crewTypes = {
@@ -127,7 +128,7 @@ export const crewTypes = {
     system: "vehicle",
     workers: ["A", "B", "C", "D"],
     rows: [
-      { id: "road", workers: [], machines: [] },
+      { id: "road", workers: ["D"], machines: ["backhoe:1"] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
       { id: "process", workers: ["C"], machines: ["processor-025:1"] },
@@ -138,7 +139,7 @@ export const crewTypes = {
     system: "vehicle",
     workers: ["A", "B", "C", "D", "E"],
     rows: [
-      { id: "road", workers: [], machines: [] },
+      { id: "road", workers: ["E"], machines: ["backhoe:1"] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "direct", workers: ["C"], machines: ["grapple:1"] },
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
@@ -151,7 +152,7 @@ export const crewTypes = {
     system: "cable",
     workers: ["A", "B", "C", "D", "E", "F"],
     rows: [
-      { id: "road", workers: [], machines: [] },
+      { id: "road", workers: ["F"], machines: ["backhoe:1"] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "cable", workers: ["C", "D", "E"], machines: ["tower:1"] },
       { id: "setup", workers: ["A", "B", "C", "D", "E", "F"], machines: ["tower:1"] },
@@ -162,7 +163,7 @@ export const crewTypes = {
     system: "cable",
     workers: ["A", "B", "C", "D", "E"],
     rows: [
-      { id: "road", workers: [], machines: [] },
+      { id: "road", workers: ["E"], machines: ["backhoe:1"] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "cable", workers: ["C", "D"], machines: ["swing:1"] },
       { id: "setup", workers: ["A", "B", "C", "D", "E"], machines: ["swing:1"] },

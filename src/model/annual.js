@@ -29,14 +29,10 @@ export function annual(input, district) {
   const timberAssets = Object.keys(hold.machineDays);
   const machineUse = Object.fromEntries(crew.machines.map((a) => [a, T(timberAssets.includes(a), road.machines.includes(a))]));
 
-  // 班1つの年間能力 C ＝ 販売材積 × 勤務日数 ÷ max T。機械は年間稼働日数を持たず、班と一緒に勤務日数だけ動くとみなす。
-  // 素材生産の作業と作業道開設を別の人が受け持ち、同じ機械が両方に入るときだけ、機械の T が作業者の T より長くなる。
-  const limits = [
-    ...Object.entries(workerUse).filter(([, t]) => t > 0).map(([w, t]) => ({ kind: "worker", id: w, days: business.workDays, ratio: business.workDays / t })),
-    ...Object.entries(machineUse).filter(([, t]) => t > 0).map(([a, t]) => ({ kind: "machine", id: a, days: business.workDays, ratio: business.workDays / t })),
-  ];
-  const minRatio = limits.length ? Math.min(...limits.map(({ ratio }) => ratio)) : 0;
-  const limitedBy = limits.length ? [{ kind: "workDays", days: business.workDays }] : [];
+  // 班1つの年間能力 C ＝ 販売材積 × 勤務日数 ÷ H。作業道開設の日数は含めない。
+  // 機械は年間稼働日数を持たず、班と一緒に勤務日数だけ動くとみなす。
+  const minRatio = H > 0 ? business.workDays / H : 0;
+  const limitedBy = H > 0 ? [{ kind: "workDays", days: business.workDays }] : [];
   const perTeam = vol.salesVolume * minRatio;
   const capacity = teams * perTeam;
   const districtsPerYear = teams * minRatio; // 年間に伐出する団地の数（年間能力いっぱい）
@@ -111,7 +107,7 @@ export function annual(input, district) {
 
   return {
     owned, crewSize, used, shortages, teams,
-    workerUse, machineUse, limits, limitedBy, perTeam, capacity, districtsPerYear,
+    workerUse, machineUse, limitedBy, perTeam, capacity, districtsPerYear,
     holdBottlenecks: hold.bottlenecks,
     unusedWorkers, unusedMachines, idlePersonDays, idleMachineDays,
     fixed, margin, required: required === null ? null : { volume: required, area: required / business.volumePerHectare },

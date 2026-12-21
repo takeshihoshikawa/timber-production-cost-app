@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  blankSaved, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, newPlanFromType,
+  blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, newPlanFromType,
   removeDistrict, removePlan, save, uniqueName,
 } from "../web/store.js";
 
@@ -25,12 +25,12 @@ test("保存して読み直すと同じ。読めない中身なら空の保存�
   assert.equal(save(saved, { setItem() { throw new Error("full"); } }), false);
 });
 
-test("例のシナリオを書き換えようとすると複製に移り、元の例のシナリオがシナリオBになる", () => {
+test("例のシナリオを書き換えようとすると複製に移り、シナリオBは自動で作らない", () => {
   const saved = blankSaved();
   const plan = editablePlan(saved, "example-mechanical");
   assert.notEqual(plan.id, "example-mechanical");
-  assert.equal(plan.name, "車両系・機械造材（2）");
-  assert.deepEqual(saved.selection, { planId: plan.id, baseId: "example-mechanical" });
+  assert.equal(plan.name, "シナリオ1");
+  assert.deepEqual(saved.selection, { planId: plan.id, baseId: null });
   assert.equal(saved.plans.length, 1);
   assert.equal(editablePlan(saved, plan.id), plan); // 保存したシナリオはそのまま
 });
@@ -71,7 +71,7 @@ test("シナリオと団地を消す。団地を消すとその団地のシナ�
   const district = editableDistrict(saved);
   const planId = saved.selection.planId;
   const other = newPlanFromType(saved, "manual", district.id);
-  assert.equal(other.name, "車両系・手造材（2）");
+  assert.equal(other.name, "シナリオ2");
   saved.selection.baseId = other.id;
   removePlan(saved, other.id);
   assert.equal(saved.selection.baseId, null);
@@ -109,7 +109,7 @@ test("書き出して読み込むと、団地とシナリオを新しい id で�
 
   importFile(to, structuredClone(file), { useBusiness: true });
   assert.equal(to.business.salary, 4000000);
-  assert.equal(to.plans[1].name, `${file.plans[0].name.replace(/（\d+）$/, "")}（3）`);
+  assert.equal(to.plans[1].name, "シナリオ2");
   assert.equal(full(to).districts.length, 3);
 });
 
@@ -136,4 +136,24 @@ test("設定ファイルでないものは読み込まない", () => {
   const to = blankSaved();
   assert.deepEqual(importFile(to, { format: "other" }).errors, [{ id: "notSavedData", values: {} }]);
   assert.equal(to.plans.length, 0);
+});
+
+test("名前を付けたシナリオの複製は（2）を付ける", () => {
+  const saved = blankSaved();
+  const plan = editablePlan(saved, "example-mechanical");
+  plan.name = "手造材";
+  assert.equal(duplicatePlan(saved, plan.id).name, "手造材（2）");
+});
+
+test("表示中のシナリオのクリアは、AとBとそれだけが使う団地を消し、ほかは残す", () => {
+  const saved = blankSaved();
+  saved.business.salary = 4000000;
+  const other = duplicatePlan(saved, "example-manual"); // 例の団地を使う、表示していないシナリオ
+  const district = editableDistrict(saved, { onlyThis: true });
+  assert.equal(saved.selection.baseId, null);
+  clearShown(saved);
+  assert.deepEqual(saved.plans.map((p) => p.id), [other.id]);
+  assert.ok(!saved.districts.some((d) => d.id === district.id));
+  assert.deepEqual(saved.selection, blankSaved().selection);
+  assert.equal(saved.business.salary, 4000000);
 });

@@ -21,7 +21,7 @@ function examplePlans() {
   const shared = {
     id: "fell2-yard-buck", name: "手造材＋伐倒2人", districtId: "example", crewTypeId: "manual",
     rows: [
-      { id: "road", workers: [], machines: [] },
+      { id: "road", workers: ["E"], machines: ["backhoe:1"] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "direct", workers: ["C"], machines: ["grapple:1"] },
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
