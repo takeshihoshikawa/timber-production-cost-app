@@ -1,6 +1,6 @@
 // 状態は保存データ（saved）と、画面だけの状態（開いている欄・前→後の値など）に分ける。
 
-import { addWorker, applyCrewType, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
+import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
 import { annualPanel, assumptions, changedConditions, compareHead, comparisonTable, costBreakdown, memo, profitChain, stageDays } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
 import { businessInput, districtInput, systemInput } from "./inputs.js";
@@ -86,7 +86,7 @@ function header() {
   const r = state.route === "plans" ? state.back : state.route;
   const left = r === "business" ? "business" : "district";
   return `<header class="masthead"><div class="wrap masthead-inner">
-    <div><h1>${t("app.title")}</h1></div>
+    <div><h1>${t("app.title")} <small class="ver">ver. ${calcVersion}</small></h1></div>
     <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources"}">${t("nav.district")}</a>
       <a href="#business" aria-current="${left === "business"}">${t("nav.business")}</a></nav>
     <div class="tools">

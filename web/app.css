@@ -12,6 +12,7 @@
 body { margin: 0; line-height: 1.55; background: #f5f7fa; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 1.35rem; letter-spacing: -.02em; }
+h1 .ver { font-size: .75rem; font-weight: 400; letter-spacing: 0; opacity: .75; white-space: nowrap; }
 h2 { font-size: 1.05rem; }
 a { color: var(--blue); }
 button, input, select, textarea { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: .4rem; }
