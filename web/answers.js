@@ -5,7 +5,7 @@
 import { crewTypes, grades, rowOrder, species, workerRoles } from "../src/model/index.js";
 import { fieldLabel, shortageText } from "./inputs.js";
 import {
-  assetName, commas, crewTypeName, days, dots, esc, fmt, guide, machineName, man, manPlain, message, rowName, signed, speciesName, t, workerNo, yen,
+  assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, manPlain, message, rowName, signed, speciesName, t, workerNo, yen,
 } from "./text.js";
 import { full, isExamplePlan } from "./store.js";
 
@@ -129,8 +129,6 @@ export function comparisonTable(state) {
   return `<section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">${t("table.title")}</h2>
     <div class="table-scroll"><table class="cmp"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     ${reason.length ? `<p class="note">${t("table.requiredReason", { reasons: reason.map((r) => t(`required.${r}`)).join(t("list.slash")) })}</p>` : ""}
-    ${hasBase ? guide(t("guide.table")) : ""}
-    ${prev && rows.includes('class="before"') ? guide(t("table.beforeNote")) : ""}
     ${notesBlock(state)}
   </section>${miniAfter(state)}`;
 }
@@ -168,8 +166,7 @@ export function profitChain(state) {
     <table class="chain"><tbody>
       ${body}
       <tr class="end"><th scope="row">${t("chain.total")}</th><td class="${tone(b.money.profit - a.money.profit)}">${signed(b.money.profit - a.money.profit, manPlain)}</td></tr>
-    </tbody></table>
-    ${guide(t("chain.note"))}`);
+    </tbody></table>`);
 }
 
 function districtFacts(c) {
@@ -242,7 +239,6 @@ export function changedConditions(state) {
   const table = items.length ? `<div class="table-scroll"><table class="changes">${head}<tbody>${items.join("")}</tbody></table></div>` : "";
   const count = Object.values(changed).reduce((n, list) => n + list.length, 0) + (other ? 1 : 0);
   return fold(state, "changes", "order-changes", t("changes.title"), count ? t("changes.summary", { n: count }) : t("changes.summarySame"), `
-    ${items.length || other ? guide(t("guide.changes")) : ""}
     ${other}${table || (other ? "" : `<p class="note">${t("changes.same")}</p>`)}`);
 }
 
@@ -418,7 +414,6 @@ export function costBreakdown(state) {
     <span class="seg" role="group" aria-label="${t("cost.viewLabel")}"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="${byStage}">${t("cost.byStage")}</button>
       <button type="button" data-action="cost-view" data-view="category" aria-pressed="${!byStage}">${t("cost.byCategory")}</button></span>`;
   const rest = `
-    ${guide(t("guide.cost"))}
     <div class="cost-head"><span>${t("cost.col.row")}</span><span></span><span>${t("col.a")}</span>${theirs ? `<span>${t("col.b")}</span><span>${t("col.diff")}</span>` : ""}</div>
     <div class="cost-rows">${rows}</div>
     <div class="cost-total"><span>${t("table.cost")}</span><span></span><span>${manPlain(c.costs.total)}</span>${theirs ? `<span>${manPlain(base.costs.total)}</span><span>${signed(c.costs.total - base.costs.total, manPlain)}</span>` : ""}</div>
@@ -453,7 +448,7 @@ function yearTable(a, business) {
   ].filter(Boolean);
   return `<h3>${t("annual.yearTitle")}</h3>
     <div class="table-scroll"><table class="cmp year"><thead><tr><th></th>${cols.map(([k]) => `<th>${t(`annual.year.${k}`)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${guide(t("annual.yearNote", { target: man(business.targetProfit) }))}${missing.length ? `<p class="note">${missing.join(" ")}</p>` : ""}`;
+    ${missing.length ? `<p class="note">${missing.join(" ")}</p>` : ""}`;
 }
 
 export function annualPanel(state) {
@@ -472,7 +467,6 @@ export function annualPanel(state) {
   const m = a.margin;
   return `<details class="panel order-annual" ${state.open.annual ? "open" : ""} data-open="annual"><summary>${t("annual.title")} <small>${esc(summary)}</small></summary>
     <div class="gantt annual-bars">${bar(t("annual.required"), a.required?.volume ?? null, "base")}${bar(t("annual.capacity"), a.capacity, "cur")}${bar(t("annual.secured"), secured, "base")}</div>
-    ${guide(t("guide.annual"))}
     ${a.required ? "" : `<p class="note">${t("table.requiredReason", { reasons: t(`required.${a.requiredReason}`) })}</p>`}
     ${secured !== null && a.required ? `<p class="note">${t("annual.securedDiff", { diff: signed(secured - a.required.volume, m3) })}</p>` : ""}
     <h3>${t("annual.teamsTitle")}</h3>
@@ -487,7 +481,6 @@ export function annualPanel(state) {
       ${t("annual.marginNote")}</p>` : ""}
     ${yearTable(a, b)}
     ${a.overheadRecovery ? `<h3>${t("annual.overheadTitle")}</h3><p class="note">${t("annual.overhead", { recovered: man(a.overheadRecovery.recovered), management: man(a.overheadRecovery.management), diff: signed(a.overheadRecovery.difference, manPlain) })}</p>` : ""}
-    <p class="note">${t("annual.note")}</p>
   </details>`;
 }
 

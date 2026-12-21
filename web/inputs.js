@@ -7,7 +7,7 @@ import {
   crewTypes, defaultBusiness, defaultMachines, grades, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
 } from "../src/model/index.js";
 import {
-  assetName, commas, crewTypeName, days, dots, esc, fmt, guide, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo, yen,
+  assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo, yen,
 } from "./text.js";
 import { isExampleDistrict } from "./store.js";
 
@@ -23,7 +23,6 @@ export function numberInput(path, value, placeholder, { unit = "", label = "", s
 
 const field = (label, control, note = "") => `<label>${esc(label)}</label><div>${control}${note ? `<div class="note">${note}</div>` : ""}</div>`;
 // 説明の注記を付けた欄（上部の「説明」で隠せる）
-const guideField = (label, control, note) => `<label>${esc(label)}</label><div>${control}${guide(note, "div")}</div>`;
 
 const select = (path, value, options, label) => `<select data-path="${esc(path)}" aria-label="${esc(label)}">${options
   .map(([v, text]) => `<option value="${esc(v)}" ${String(v) === String(value) ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>`;
@@ -43,7 +42,6 @@ export function districtInput(state) {
   const notice = sameDistrict
     ? `<div class="banner">${t("district.sameDistrict", { name: esc(district.name) })}
        <button type="button" data-action="only-this">${t("district.onlyThis")}</button></div>` : "";
-  const example = isExampleDistrict(district.id) ? guide(t("district.example", { name: esc(district.name) })) : "";
 
   const vol = res?.volumes;
   const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), share: fmt(d.sugiShare), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
@@ -58,11 +56,9 @@ export function districtInput(state) {
   const conditions = `
     <details class="panel" ${state.open.conditions ? "open" : ""} data-open="conditions">
       <summary>${t("district.conditions")} <small>${esc(summary)}</small></summary>
-      ${example}
-      ${guide(t("guide.district"))}
-      ${guide(t("district.name", { name: esc(district.name) }))}
+      
+      <p class="note">${t("district.name", { name: esc(district.name) })}</p>
       ${trees}
-      <p class="note">${t("district.treeVolumeNote")}</p>
       <div class="fields">
         ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}
         ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
@@ -77,8 +73,7 @@ export function districtInput(state) {
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
     ${notice}${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}
-    <div class="panel"><a class="go" href="#system">${t("district.toSystem")}</a>
-      ${guide(t("district.toSystemNote"))}</div>`;
+    <div class="panel"><a class="go" href="#system">${t("district.toSystem")}</a></div>`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -139,12 +134,10 @@ function crewInput(state) {
   const rowCounts = dots(counts.map(([id, n]) => t("crew.rowCount", { row: rowName(id), n })));
   return `<details class="panel" ${(state.open.crew ?? !state.narrow) ? "open" : ""} data-open="crew">
     <summary>${t("crew.title")} <small>${t("crew.summary", { type: esc(typeName), n: crewSize })}</small></summary>
-    <div class="fields">${guideField(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")),
-      t("crew.typeNote"))}</div>
+    <div class="fields">${field(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>${t("col.stage")}</th>${head}<th>${t("col.machines")}</th></tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
-    ${guide(t("crew.orderNote"))}
     <div class="inline crew-actions"><a href="#system">${t("crew.toMachines")}</a></div>
-    <p class="note">${t("crew.counts", { rows: rowCounts, crew: crewSize, shared: sharedWorkers })}${owned?.mode === "entered" ? t("crew.ownedCount", { owned: fmt(owned.workers), crew: crewSize }) : ""}</p>
+    ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: crewSize })}</p>` : ""}
     ${diff.length ? `<p class="note">${t("crew.fromType", { type: esc(typeName), diff: esc(commas(diff)) })}</p>` : ""}
     ${shortages.length ? `<p class="err">${commas(shortages.map(shortageText))}</p>` : ""}
   </details>`;
@@ -191,10 +184,9 @@ function salesInput(state) {
   const avg = res && res.volumes.salesVolume > 0 ? res.volumes.sales / res.volumes.salesVolume : null;
   return `<details class="panel" ${state.open.sales ? "open" : ""} data-open="sales">
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
-    ${guide(t("sales.note"))}
+    <p class="note">${t("sales.note")}</p>
     <p class="note"><a href="#business/sales">${t("sales.toBusiness")}</a></p>
     <table class="sales"><thead><tr><th></th><th>${t("sales.col.ratio")}</th><th>${t("sales.col.price")}</th></tr></thead><tbody>${rows}</tbody></table>
-    ${guide(t("sales.ownerNote"))}
   </details>`;
 }
 
@@ -209,7 +201,7 @@ function subsidyInput(state) {
     <summary>${t("subsidy.title")} <small>${esc(head)}</small></summary>
     <div class="fields">
       ${field(t("subsidy.method"), select("d:subsidy.thinning", s.thinning, options("subsidyMethod", subsidyMethods), t("subsidy.method")))}
-      ${guideField(t("subsidy.age"), numberInput("d:subsidy.age", district.subsidy?.age, "", { label: t("subsidy.age"), step: 1, min: 1 }), t("subsidy.ageNote"))}
+      ${field(t("subsidy.age"), numberInput("d:subsidy.age", district.subsidy?.age, "", { label: t("subsidy.age"), step: 1, min: 1 }), t("subsidy.ageNote"))}
       ${field(t("subsidy.satellite"), check("d:subsidy.satellite", s.satellite, t("subsidy.satelliteCheck")))}
       ${field(t("subsidy.thinning"), check("d:subsidy.thinningEligible", s.thinningEligible, t("subsidy.eligible")))}
       ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.eligible")))}
@@ -257,26 +249,26 @@ export function systemInput(state) {
 
   return `<div class="panel"><a class="go" href="#district">${t("nav.backToDistrict")}</a></div>
     <div class="panel"><h2>${t("system.districtTitle")}</h2>
-      ${guide(t("system.districtNote", { name: esc(district.name) }))}
+      <p class="note">${t("system.districtNote", { name: esc(district.name) })}</p>
       <div class="fields">
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
         ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? 0.5) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}
-        ${isCable ? "" : guideField(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }), t("system.winchShareNote"))}
+        ${isCable ? "" : field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }), t("system.winchShareNote"))}
         ${isCable ? "" : field(t("system.soloWinch"), select("d:field.soloWinch.source", f.soloWinch?.source ?? "saku", options("soloWinch", ["saku", "input"]), t("system.soloWinchLabel")))}
         ${!isCable && f.soloWinch?.source === "input" ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDailyLabel") })) +
           field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidenceLabel")}">`) : ""}
         ${isCable ? "" : field(t("system.forwarderCondition"), select("d:field.forwarderCondition", f.forwarderCondition, options("forwarderConditionChoice", ["nagano", "mie"]), t("system.forwarderCondition")))}
-        ${isCable ? "" : guideField(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote"))}
+        ${isCable ? "" : field(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote"))}
         ${field(t("system.fellReach"), numberInput("d:field.fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}
         ${isCable ? field(t("system.cableDistance"), numberInput("d:field.cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") })) +
           field(t("system.machineReach"), numberInput("d:field.machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") })) : ""}
       </div></div>
     <div class="panel"><h2>${t("system.machinesTitle")}</h2>
-      ${guide(t("system.machinesNote"))}
+      <p class="note">${t("system.machinesNote")}</p>
       <table><thead><tr><th>${t("col.stage")}</th><th>${t("col.machines")}</th><th>${t("col.workers")}</th></tr></thead><tbody>${machineRows}</tbody></table></div>
     <div class="panel"><h2>${t("system.productivityTitle")}</h2>
       <table><thead><tr><th>${t("col.stage")}</th><th>${t("system.col.daily")}</th><th class="r">${t("system.col.days")}</th><th></th></tr></thead><tbody>${prod}</tbody></table>
-      ${kRows ? `<ul class="note">${kRows}</ul>` : `<p class="note">${t("system.noAdjustment")}</p>`}
+      ${kRows ? `<ul class="note">${kRows}</ul>` : ""}
     </div>`;
 }
 
@@ -311,7 +303,7 @@ export function businessInput(state) {
       ${numberInput(`b:prices.${s}.${gr}`, raw.prices?.[s]?.[gr], b.prices[s][gr], { unit: t("unit.yenShort"), label: t("sales.priceOf", { species: speciesName(s), g: gr }), width: "5.4rem" })}</td>`).join("")}</tr>`).join("");
   const unset = (value) => (value === null ? t("subsidy.unset") : fmt(value * 100));
 
-  return `<div class="panel"><p class="banner">${t("business.banner")}</p>${guide(t("guide.business"))}</div>
+  return `<div class="panel"><p class="banner">${t("business.banner")}</p></div>
     <details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
       <div class="fields">
         ${g1000("salary", t("unit.thousandYenPerPersonYear"), b.salary)}
@@ -319,7 +311,7 @@ export function businessInput(state) {
         ${g("workDays", t("unit.daysPerYear"), b.workDays)}
       </div>
       <p class="note">${t("business.peopleNote", { labor: rt ? fmt(rt.labor) : "—", salary: sen(b.salary), benefits: sen(b.benefits), workDays: fmt(b.workDays) })}
-        ${t("business.peopleDefaults")}<a href="#sources/business">${t("sources.title")}</a></p>
+        <a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     <details class="panel" ${(state.open["b-overhead"] ?? !state.narrow) ? "open" : ""} data-open="b-overhead" id="business-overhead"><summary>${t("business.overhead")}</summary>
       <div class="fields">
@@ -338,7 +330,7 @@ export function businessInput(state) {
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
         <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
         <tbody>${machineTable}</tbody></table></div>
-      <p class="note">${t("business.machinesSource")}</p>
+      <p class="note">${t("business.machinesSubsidyNote")} <a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     ${ownedPanel}
     <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
@@ -351,14 +343,13 @@ export function businessInput(state) {
         ${g("salesExpense", t("unit.yenPerM3"), b.salesExpense)}
       </div>
       <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
-      ${guide(t("guide.delivery"))}
     </details>
     <details class="panel" ${(state.open["b-subsidy"] ?? !state.narrow) ? "open" : ""} data-open="b-subsidy" id="business-subsidy"><summary>${t("business.subsidy")}</summary>
       <div class="fields">
         ${g("subsidyRate", "%", unset(b.subsidyRate))}
         ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
       </div>
-      <p class="note">${t("business.subsidyNote")}</p>
+      <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>`;
 }
 
@@ -373,7 +364,7 @@ function ownedInput(raw, owned, types, state) {
   if (mode === "plan") {
     return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
       <div class="fields">${chooser}</div>
-      ${owned ? guide(t("business.ownedPlanNote", { workers: fmt(owned.workers), machines: esc(machineList(owned.machines)) || "—" })) : ""}
+      ${owned ? `<p class="note">${t("business.ownedPlanNote", { workers: fmt(owned.workers), machines: esc(machineList(owned.machines)) || "—" })}</p>` : ""}
     </details>`;
   }
   const have = raw.owned ?? {};
@@ -383,7 +374,6 @@ function ownedInput(raw, owned, types, state) {
     <div class="fields">${chooser}
       ${field(t("business.workers"), numberInput("b:owned.workers", have.workers, "", { unit: t("unit.personsShort"), label: t("business.workersLabel"), step: 1 }))}</div>
     <div class="table-scroll"><table class="owned-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.owned")}</th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${guide(t("business.ownedEnteredNote"))}
   </details>`;
 }
 

@@ -121,7 +121,7 @@ function costDetail(state, id) {
       <h3>${t("fig.ofWaiting")}</h3>${compareRows(state, [[t("cost.waiting"), (r) => r.costs.waiting.labor]])}`;
   }
   if (id === "overhead" || id === "transport") {
-    return `${total}${compareRows(state, [[t("fig.personDays"), (r) => r.costs.suppliesTransport.personDays, (v) => fmt(v, 1)]])}<p class="note">${t("fig.presenceNote")}</p>`;
+    return `${total}${compareRows(state, [[t("fig.personDays"), (r) => r.costs.suppliesTransport.personDays, (v) => fmt(v, 1)]])}`;
   }
   return `${total}${compareRows(state, [[t("table.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)]])}`;
 }

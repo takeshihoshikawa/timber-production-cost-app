@@ -10,14 +10,11 @@ import {
   blankSaved, clearShown, duplicateDistrict, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
   isExamplePlan, load, loadsOld, newPlanFromType, removeDistrict, removePlan, save, shownPlans,
 } from "./store.js";
-import { esc, setGuide, t } from "./text.js";
+import { esc, t } from "./text.js";
 
 const app = document.querySelector("#app");
 // 説明を出すか（上部の「説明」。既定は出す）。画面だけの好みなので、保存データ・設定ファイルには入れない。
 // 保存できないブラウザでも、切り替えはその場では効く
-const GUIDE_KEY = "timber-production-cost:guide";
-const loadGuide = () => { try { return globalThis.localStorage?.getItem(GUIDE_KEY) !== "off"; } catch { return true; } };
-const saveGuide = (on) => { try { globalThis.localStorage?.setItem(GUIDE_KEY, on ? "on" : "off"); } catch { return; } };
 // 保存先を書き換える前に調べる
 const upgraded = loadsOld();
 const state = {
@@ -26,7 +23,7 @@ const state = {
   view: "figures", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
-  treeVolume: (s, tree) => treeVolume(s, tree), guide: loadGuide(),
+  treeVolume: (s, tree) => treeVolume(s, tree),
 };
 
 // 狭い画面では答えの欄を畳む（answers.js の fold）
@@ -94,7 +91,6 @@ function header() {
     <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources"}">${t("nav.district")}</a>
       <a href="#business" aria-current="${left === "business"}">${t("nav.business")}</a></nav>
     <div class="tools">
-      <button type="button" class="guide-switch" role="switch" data-action="toggle-guide" aria-checked="${state.guide}">${t("guide.label")}<span class="track" aria-hidden="true"><span class="knob"></span></span></button>
       <div class="menu-wrap">
         <button type="button" class="menu-btn" data-action="toggle-menu" aria-expanded="${state.menuOpen}" aria-controls="app-menu" aria-label="${t("nav.menu")}">${gearIcon}${caretIcon}</button>
         ${state.menuOpen ? `<div class="menu" id="app-menu">
@@ -139,7 +135,6 @@ function render() {
   const scrollY = window.scrollY;
   // 幅の広い画面では左右の欄が別々にスクロールするので、描き直しの前後で欄ごとの位置も保つ
   const colScroll = [...app.querySelectorAll(".layout > .col")].map((c) => c.scrollTop);
-  setGuide(state.guide);
   const { planId, baseId } = state.saved.selection;
   if (!findPlan(state.saved, planId)) state.saved.selection.planId = "example-mechanical";
   if (baseId && (!findPlan(state.saved, baseId) || baseId === state.saved.selection.planId)) state.saved.selection.baseId = null;
@@ -321,7 +316,6 @@ app.addEventListener("click", (e) => {
     }
     case "cost-view": state.costView = el.dataset.view; return render();
     case "toggle-menu": state.menuOpen = !state.menuOpen; return render();
-    case "toggle-guide": state.guide = !state.guide; saveGuide(state.guide); return render();
     case "open-plan": s.selection.planId = id; if (s.selection.baseId === id) s.selection.baseId = null; state.before = null; location.hash = state.back; return commit();
     case "duplicate-plan": duplicatePlan(s, id); return commit();
     case "remove-plan": {

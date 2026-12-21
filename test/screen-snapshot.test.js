@@ -13,7 +13,6 @@ import * as figures from "../web/figures.js";
 import * as inputs from "../web/inputs.js";
 import * as sources from "../web/sources.js";
 import { blankSaved } from "../web/store.js";
-import { setGuide } from "../web/text.js";
 import { ja } from "../web/text/ja.js";
 
 const dir = new URL("./snapshots/screen/", import.meta.url);
@@ -144,26 +143,6 @@ for (const [name, make] of Object.entries(scenarios)) {
     assert.equal(html, readFileSync(file, "utf8"), `${name} の出力が保存した出力と違います`);
   });
 }
-
-// 上部の「説明」。隠すと説明の注記だけが消え、ほかの出力は変わらない。
-test("説明を隠すと、説明の注記だけが消える", () => {
-  for (const make of Object.values(scenarios)) {
-    const state = make();
-    setGuide(false);
-    const off = render(state);
-    setGuide(true);
-    const on = render(state);
-    assert.ok(!off.includes("note guide"));
-    assert.equal(on.replace(/<(p|div) class="note guide">[\s\S]*?<\/\1>/g, ""), off);
-  }
-});
-
-test("説明の文（guide.*）は、どれかの場面で出る", () => {
-  const all = Object.values(scenarios).map((make) => render(make())).join("\n");
-  const missing = Object.keys(ja).filter((k) => k.startsWith("guide.") && k !== "guide.label")
-    .filter((k) => !all.includes(ja[k].split("{")[0].slice(0, 20)));
-  assert.deepEqual(missing, []);
-});
 
 test("費用の内訳（工程別）には、シナリオBにしかない工程の行も出る", () => {
   const state = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));

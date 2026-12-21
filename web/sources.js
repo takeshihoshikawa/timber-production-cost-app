@@ -6,7 +6,7 @@
 import {
   calcVersion, coefficients, crewTypes, defaultBusiness, defaultMachines, pendingSources, standardHours,
 } from "../src/model/index.js";
-import { commas, crewTypeName, days, dots, esc, fmt, guide, machineName, managementLabel, rowName, speciesName, t } from "./text.js";
+import { commas, crewTypeName, days, dots, esc, fmt, machineName, managementLabel, rowName, speciesName, t } from "./text.js";
 import { full, isExampleDistrict, isExamplePlan } from "./store.js";
 
 // 工程ごとの説明（計算仕様 7章の形：式・適用条件・選んだ理由・限界）。式に入れる数を coefficients から出す。
@@ -181,9 +181,8 @@ export function plansOverlay(state) {
     <div class="panel-head"><h2 id="plans-h">${t("plans.title")}</h2><a href="#${esc(state.back ?? "district")}" class="close">${t("plans.close")}</a></div>
     <h3>${t("plans.districts")}</h3><div class="table-scroll"><table>${districtRows}</table></div>
     <h3>${t("plans.plans")}</h3><div class="table-scroll"><table>${planRows}</table></div>
-    <h3>${t("plans.crewTypes")}</h3>${guide(t("plans.crewTypesNote"))}<div class="table-scroll"><table>${types}</table></div>
+    <h3>${t("plans.crewTypes")}</h3><div class="table-scroll"><table>${types}</table></div>
     <h3>${t("plans.exportImport")}</h3>
-    ${guide(t("plans.fileNote"))}
     <div class="inline"><label class="check"><input type="checkbox" data-action="opt-export-business"${state.exportBusiness ? " checked" : ""}>${t("plans.exportBusiness")}</label></div>
     <div class="inline"><label class="check"><input type="checkbox" data-action="opt-import-business"${state.importBusiness ? " checked" : ""}>${t("plans.importBusiness")}</label></div>
   </div></div>`;

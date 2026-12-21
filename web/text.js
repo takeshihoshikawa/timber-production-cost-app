@@ -53,9 +53,4 @@ export function signed(value, render) {
   if (Math.abs(value) < 1e-9) return "±0";
   return `${value > 0 ? t("sign.plus") : "−"}${render(Math.abs(value))}`;
 }
-// 説明（慣れたらいらない注記）。上部の「説明」で出す・出さないを切り替える（既定は出す）。
-// 常に出す注意書き（誤り・計算の過程・出典・仮定）は class="note" のまま書き、ここを通さない。
-let guideOn = true;
-export const setGuide = (on) => { guideOn = on !== false; };
-export const guide = (html, tag = "p") => (guideOn && html ? `<${tag} class="note guide">${html}</${tag}>` : "");
 export const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

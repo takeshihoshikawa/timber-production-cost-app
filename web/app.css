@@ -30,13 +30,6 @@ small, .muted { color: var(--muted); font-size: .84rem; }
 .masthead { background: #132846; color: white; }
 .masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .8rem; flex-wrap: wrap; }
 .masthead .tools { display: flex; align-items: center; gap: .9rem; }
-.masthead .guide-switch { display: inline-flex; align-items: center; gap: .5rem; background: transparent; color: #e3ecfa; border: 0; padding: 0 .2rem;
-  font-size: .9rem; font-weight: 600; }
-.masthead .guide-switch .track { display: inline-flex; width: 2.5rem; height: 1.4rem; border-radius: .7rem; background: #5a6f8f; padding: .15rem; box-sizing: border-box; }
-.masthead .guide-switch .knob { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: white; transition: transform .15s; }
-.masthead .guide-switch[aria-checked="true"] .track { background: #4f8fe8; }
-.masthead .guide-switch[aria-checked="true"] .knob { transform: translateX(1.1rem); }
-.masthead .guide-switch:focus-visible { outline: 2px solid #e3ecfa; outline-offset: 2px; }
 .masthead .menu-wrap { position: relative; }
 .masthead .menu-btn { display: inline-flex; align-items: center; gap: .2rem; background: transparent; color: #e3ecfa; border: 1px solid #c5d3e8;
   border-radius: .4rem; padding: 0 .7rem; }
