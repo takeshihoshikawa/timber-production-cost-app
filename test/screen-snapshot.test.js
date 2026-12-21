@@ -20,11 +20,12 @@ const refs = parseBib(readFileSync(new URL("../docs/refs.bib", import.meta.url),
 
 const userDistrict = {
   id: "d-user", name: "急な団地", example: false, area: null,
+  standingTotal: 1200, sugiShare: 75, dbh: 40, height: 24,
   species: {
-    sugi: { standing: 900, dbh: 40, height: 24, ratios: { A: 35, B: 30, C: 20 }, prices: { A: 16000 } },
-    hinoki: { standing: 300, dbh: null, height: null, ratios: { A: 30, B: 30 }, prices: null },
+    sugi: { ratios: { A: 35, B: 30, C: 20 }, prices: { A: 16000 } },
+    hinoki: { ratios: { A: 30, B: 30 }, prices: null },
   },
-  standingTotal: null, distance: 350, roadLength: 120,
+  distance: 350, roadLength: 120,
   field: { direction: "mixed", uphillShare: 30, winchShare: 20, soloWinch: { source: "input", daily: 12, evidence: "手元の記録" },
     forwarderCondition: "mie", forwarderLoad: 3 },
   subsidy: { thinning: "row", age: 6, thinningEligible: true, roadEligible: true, roadSlope: 20, satellite: true, obstacles: true },
@@ -51,7 +52,7 @@ const brokenPlan = {
 
 const overDistrict = {
   ...structuredClone(userDistrict), id: "d-over", name: "比率の誤り",
-  species: { sugi: { standing: 100, ratios: { A: 60, B: 50, C: 10 } }, hinoki: { standing: 0 } },
+  standingTotal: 100, sugiShare: 100, species: { sugi: { ratios: { A: 60, B: 50, C: 10 } }, hinoki: {} },
 };
 const overPlan = { ...structuredClone(userPlan), id: "p-over", name: "比率の誤りのシナリオ", districtId: "d-over" };
 
@@ -169,7 +170,7 @@ test("費用の内訳（工程別）には、シナリオBにしかない工程�
 
 test("A／B／C を一部だけ入れたときの残材は、計算に使う経営体の比率で出す", () => {
   const district = { ...structuredClone(userDistrict), id: "d-part",
-    species: { sugi: { standing: 500, ratios: { A: 40 } }, hinoki: { standing: 500 } } };
+    standingTotal: 1000, sugiShare: 50, species: { sugi: { ratios: { A: 40 } }, hinoki: {} } };
   const plan = { ...structuredClone(userPlan), id: "p-part", districtId: "d-part" };
   const html = inputs.districtInput(stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-part" } }),
     { open: allOpen }));

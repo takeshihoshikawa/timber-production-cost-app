@@ -1,7 +1,7 @@
 {
   "format": "timber-production-cost",
-  "version": 3,
-  "calcVersion": "2026-12-21",
+  "version": 4,
+  "calcVersion": "2026-12-21.2",
   "business": {},
   "districts": [
     {
@@ -9,23 +9,20 @@
       "name": "入力例の団地",
       "example": false,
       "area": 10,
+      "standingTotal": 1000,
+      "sugiShare": null,
+      "dbh": null,
+      "height": null,
       "species": {
         "sugi": {
-          "standing": 500,
-          "dbh": null,
-          "height": null,
           "ratios": null,
           "prices": null
         },
         "hinoki": {
-          "standing": 500,
-          "dbh": null,
-          "height": null,
           "ratios": null,
           "prices": null
         }
       },
-      "standingTotal": null,
       "distance": null,
       "roadLength": null,
       "field": {},

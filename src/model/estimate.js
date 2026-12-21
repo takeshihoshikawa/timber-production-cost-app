@@ -69,7 +69,8 @@ function rowDays(row, ctx) {
       const daily = {};
       for (const s of species) {
         const r = fellPerPerson(c, s, tree(s), field, tree(s).used, k.fell);
-        notes.push(...r.notes);
+        // 直径は樹種で同じなので、範囲の注意は1回だけ出す。
+        if (s === species[0]) notes.push(...r.notes);
         daily[s] = r.daily * n;
         if (vol.perSpecies[s].exported > 0) days += vol.perSpecies[s].exported / daily[s];
       }
@@ -267,9 +268,7 @@ export function estimate(input, plan) {
   const errors = [];
   const notes = [];
   const filled = [];
-  for (const s of species) {
-    if (treeVolume(s, district.species[s]) === null) errors.push({ id: "treeVolumeUnavailable", values: { species: s } });
-  }
+  if (treeVolume(species[0], district.species[species[0]]) === null) errors.push({ id: "treeVolumeUnavailable", values: {} });
   if (errors.length) return { errors, notes, filled };
 
   const vol = volumes(district);

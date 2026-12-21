@@ -79,7 +79,8 @@ export const defaultBusiness = {
 };
 
 // 団地の条件の標準値（空欄を埋める値）。
-export const defaultTrees = { sugi: { dbh: 28, height: 21 }, hinoki: { dbh: 22.4, height: 21 } };
+// 樹種を分けず1組（2026-12-21）。
+export const defaultTree = { dbh: 25, height: 21 };
 
 export const defaultField = {
   direction: "standard", uphillShare: 50,
@@ -108,11 +109,11 @@ export const defaultSubsidy = {
 export const exampleDistrict = {
   id: "example", name: null, example: true, // 名前は画面がつける（例の団地）
   area: 10,
+  standingTotal: 1000, sugiShare: null, dbh: null, height: null,
   species: {
-    sugi: { standing: 500, dbh: null, height: null, ratios: null, prices: null },
-    hinoki: { standing: 500, dbh: null, height: null, ratios: null, prices: null },
+    sugi: { ratios: null, prices: null },
+    hinoki: { ratios: null, prices: null },
   },
-  standingTotal: null,
   distance: null, roadLength: null,
   field: {}, subsidy: { thinning: "selective", age: 10, thinningEligible: true },
 };

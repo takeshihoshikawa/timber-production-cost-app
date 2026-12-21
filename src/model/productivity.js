@@ -7,7 +7,8 @@ import { standardHours as hours } from "./coefficients.js";
 
 const inRange = (value, [min, max]) => value >= min && value <= max;
 
-export const treeVolume = (s, tree) => stemVolume(s, tree.dbh, tree.height);
+// 単木材積は樹種を分けず、東京スギの材積式で求める（計算仕様 6.1）。
+export const treeVolume = (s, tree) => stemVolume("sugi", tree.dbh, tree.height);
 
 // 伐倒（1人あたり、m³/人日）
 export function fellPerPerson(c, s, tree, field, used, k) {
@@ -19,7 +20,7 @@ export function fellPerPerson(c, s, tree, field, used, k) {
     : field.direction === "mixed" ? field.uphillShare : 0.5;
   const seconds = coef.a * tree.dbh ** coef.b + constants.downhill * (1 - upShare) + constants.uphill * upShare;
   const base = v * used * 3600 / (seconds * (1 + coef.other)) * hours * coef.workShare;
-  const notes = inRange(tree.dbh, coef.range.dbh) ? [] : [{ id: "outOfRange", values: { formula: "fell", species: s, dbh: tree.dbh } }];
+  const notes = inRange(tree.dbh, coef.range.dbh) ? [] : [{ id: "outOfRange", values: { formula: "fell", dbh: tree.dbh } }];
   return { base, daily: base * k, seconds, notes };
 }
 

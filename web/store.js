@@ -4,7 +4,14 @@
 import { calcVersion, checkSaved, exampleSaved, formatName, formatVersion, planFromCrewType, upgradeSaved } from "../src/model/index.js";
 import { crewTypeName, t } from "./text.js";
 
-const KEY = "timber-production-cost:v3";
+const KEY = "timber-production-cost:v4";
+// 前の版の保存先。読むだけで、書き換えも削除もしない。
+const OLD_KEY = "timber-production-cost:v3";
+
+// 前の版の保存データを引き継いで開くとき true（計算が変わったことを知らせる）。
+export function loadsOld(storage = globalThis.localStorage) {
+  try { return !storage?.getItem(KEY) && Boolean(storage?.getItem(OLD_KEY)); } catch { return false; }
+}
 
 // 例の団地と例のシナリオ。名前は文言の表から付ける（計算は名前を持たない）。
 export const examples = () => {
@@ -25,7 +32,7 @@ export function blankSaved() {
 
 export function load(storage = globalThis.localStorage) {
   try {
-    const text = storage?.getItem(KEY);
+    const text = storage?.getItem(KEY) ?? storage?.getItem(OLD_KEY);
     if (!text) return blankSaved();
     const saved = upgradeSaved(JSON.parse(text));
     return checkSaved(full(saved)).length ? blankSaved() : { ...blankSaved(), ...saved };

@@ -46,25 +46,22 @@ export function districtInput(state) {
   const example = isExampleDistrict(district.id) ? guide(t("district.example", { name: esc(district.name) })) : "";
 
   const vol = res?.volumes;
-  const summary = d ? t("district.summary", { sugi: fmt(d.species.sugi.standing), hinoki: fmt(d.species.hinoki.standing), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
-  const trees = species.map((s) => {
-    const r = district.species?.[s] ?? {};
-    const tv = res ? res.rows.length && cur.result : null;
-    const sp = speciesName(s);
-    return `<tr><th scope="row">${sp}</th>
-      <td>${numberInput(`d:species.${s}.standing`, r.standing, "0", { label: t("district.standingOf", { species: sp }), width: "5.4rem" })}</td>
-      <td>${numberInput(`d:species.${s}.dbh`, r.dbh, d?.species[s].dbh, { label: t("district.dbhOf", { species: sp }), width: "4.4rem" })}</td>
-      <td>${numberInput(`d:species.${s}.height`, r.height, d?.species[s].height, { label: t("district.heightOf", { species: sp }), width: "4.4rem" })}</td>
-      <td class="r">${tv ? fmt(state.treeVolume(s, d.species[s]), 3) : "—"}</td></tr>`;
-  }).join("");
+  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), share: fmt(d.sugiShare), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
+  const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
+  const trees = `<div class="fields">
+      ${field(t("district.standingTotal"), numberInput("d:standingTotal", district.standingTotal, "0", { unit: "m³", label: t("district.standingTotal"), width: "5.4rem" }))}
+      ${field(t("district.dbh"), numberInput("d:dbh", district.dbh, d?.dbh, { unit: "cm", label: t("district.dbh"), width: "4.4rem" }))}
+      ${field(t("district.height"), numberInput("d:height", district.height, d?.height, { unit: "m", label: t("district.height"), width: "4.4rem" }))}
+      ${field(t("district.sugiShare"), numberInput("d:sugiShare", district.sugiShare, d ? fmt(d.sugiShare) : "", { unit: "%", label: t("district.sugiShare"), width: "4.4rem" }), d ? t("district.hinokiShare", { share: fmt(100 - d.sugiShare) }) : "")}
+      ${field(t("district.col.treeVolume"), `<span>${treeVolume}</span>`)}
+    </div>`;
   const conditions = `
     <details class="panel" ${state.open.conditions ? "open" : ""} data-open="conditions">
       <summary>${t("district.conditions")} <small>${esc(summary)}</small></summary>
       ${example}
       ${guide(t("guide.district"))}
       ${guide(t("district.name", { name: esc(district.name) }))}
-      <table class="trees"><thead><tr><th></th><th>${t("district.col.standing")}</th><th>${t("district.col.dbh")}</th><th>${t("district.col.height")}</th><th class="r">${t("district.col.treeVolume")}</th></tr></thead>
-      <tbody>${trees}</tbody></table>
+      ${trees}
       <p class="note">${t("district.treeVolumeNote")}</p>
       <div class="fields">
         ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}

@@ -182,12 +182,9 @@ function districtFacts(c) {
   const d = c.input?.district;
   if (!d) return [];
   const facts = [];
-  for (const s of species) {
-    const tr = d.species[s];
-    const sp = speciesName(s);
-    facts.push([t("district.standingOf", { species: sp }), m3(tr.standing), "district"]);
-    facts.push([t("changes.treeSizeOf", { species: sp }), t("changes.treeSize", { dbh: fmt(tr.dbh, 1), height: fmt(tr.height, 1) }), "district"]);
-  }
+  facts.push([t("district.standingTotal"), m3(d.standingTotal), "district"],
+    [t("changes.treeSize.label"), t("changes.treeSize.value", { dbh: fmt(d.dbh, 1), height: fmt(d.height, 1) }), "district"],
+    [t("district.sugiShare"), t("unit.percentValue", { v: fmt(d.sugiShare) }), "district"]);
   facts.push([t("district.distance"), t("unit.mValue", { v: fmt(d.distance) }), "district"],
     [t("district.roadLength"), t("unit.mValue", { v: fmt(d.roadLength) }), "district"],
     [t("district.area"), d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }), "district"]);
@@ -490,7 +487,7 @@ export function annualPanel(state) {
   </details>`;
 }
 
-const filledNames = ["area", "dbh", "height", "distance", "roadLength", "ratios", "standing", "winchShare", "direction", "cableDistance", "machineReach"];
+const filledNames = ["area", "dbh", "height", "distance", "roadLength", "ratios", "standingTotal", "sugiShare", "winchShare", "direction", "cableDistance", "machineReach"];
 const filledFrom = ["default", "business", "business.mix", "salesVolume/volumePerHectare"];
 
 const filledLabel = (path) => {
@@ -505,9 +502,9 @@ const filledLabel = (path) => {
 export function assumptions(state) {
   const f = (state.cur?.filled ?? []).filter((x) => x.path.startsWith("district."));
   const from = (id) => (filledFrom.includes(id) ? t(`assume.from.${id}`) : id);
-  const show = (v) => (directionIds.includes(v) ? directionName(v) : (typeof v === "object" && v !== null ? Object.values(v).map((x) => fmt(x * 100)).join(":") : typeof v === "number" ? fmt(v, Number.isInteger(v) ? 0 : 2) : String(v)));
+  const show = (v, path) => (path.endsWith(".sugiShare") ? t("unit.percentValue", { v: fmt(v) }) : directionIds.includes(v) ? directionName(v) : (typeof v === "object" && v !== null ? Object.values(v).map((x) => fmt(x * 100)).join(":") : typeof v === "number" ? fmt(v, Number.isInteger(v) ? 0 : 2) : String(v)));
   const items = f.filter((x) => !["field.fellReach", "field.roadSpacing", "field.uphillShare", "field.soloWinch", "field.forwarderCondition", "field.shortSegment", "field.machineReach"].some((k) => x.path.endsWith(k)))
-    .map((x) => `<li>${t("assume.item", { label: esc(filledLabel(x.path)), value: esc(show(x.value)), from: esc(from(x.from)) })}</li>`).join("");
+    .map((x) => `<li>${t("assume.item", { label: esc(filledLabel(x.path)), value: esc(show(x.value, x.path)), from: esc(from(x.from)) })}</li>`).join("");
   return `<details class="panel order-assume" ${state.open.assume ? "open" : ""} data-open="assume"><summary>${t("assume.title")} <small>${t("assume.subtitle")}</small></summary>
     <ul class="note">${items || `<li>${t("none")}</li>`}</ul><p class="note"><a href="#sources">${t("assume.toSources")}</a></p></details>`;
 }

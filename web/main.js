@@ -7,7 +7,7 @@ import { businessInput, districtInput, systemInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
   blankSaved, clearShown, duplicateDistrict, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
-  isExamplePlan, load, newPlanFromType, removeDistrict, removePlan, save, shownPlans,
+  isExamplePlan, load, loadsOld, newPlanFromType, removeDistrict, removePlan, save, shownPlans,
 } from "./store.js";
 import { esc, setGuide, t } from "./text.js";
 
@@ -17,8 +17,10 @@ const app = document.querySelector("#app");
 const GUIDE_KEY = "timber-production-cost:guide";
 const loadGuide = () => { try { return globalThis.localStorage?.getItem(GUIDE_KEY) !== "off"; } catch { return true; } };
 const saveGuide = (on) => { try { globalThis.localStorage?.setItem(GUIDE_KEY, on ? "on" : "off"); } catch { return; } };
+// 保存先を書き換える前に調べる
+const upgraded = loadsOld();
 const state = {
-  saved: load(), open: {}, costView: "stage", openCost: null, before: null, pending: null,
+  upgraded, saved: load(), open: {}, costView: "stage", openCost: null, before: null, pending: null,
   refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
@@ -146,7 +148,7 @@ function render() {
     main = `<main class="wrap layout"><div class="col order-input" aria-label="${t("layout.input")}">${left}</div>
       <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn(route)}</div></main>`;
   }
-  app.innerHTML = header() + main + (state.route === "plans" ? plansOverlay(state) : "");
+  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (state.route === "plans" ? plansOverlay(state) : "");
   app.querySelectorAll(".layout > .col").forEach((c, i) => { c.scrollTop = colScroll[i] ?? 0; });
   if (state.route === "sources" && state.query) filterSources(state.query);
   const target = key && app.querySelector(key);
@@ -294,6 +296,7 @@ app.addEventListener("click", (e) => {
       state.before = null;
       return commit();
     }
+    case "close-upgraded": state.upgraded = false; return render();
     case "only-this": editableDistrict(s, { onlyThis: true }); return commit();
     case "add-worker": addWorker(curPlan()); state.crewDirty = true; return commit();
     case "remove-worker": {

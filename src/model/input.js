@@ -1,17 +1,17 @@
-// 保存データ（v3）から計算の入力を作る変換と検査（計算仕様 2章）。
+// 保存データ（v4）から計算の入力を作る変換と検査（計算仕様 2章）。
 // 画面と同じ単位（比率は %）で受け取り、小数への換算はここだけで行う。
 // 空欄は 団地 → 経営体の設定 → 公開版の標準値 の順で埋め、埋めた値と出どころを filled に残す。
 // 誤りは { id, values } で返し、日本語の文は画面の側に置く。
 
 import { calcVersion, coefficients } from "./coefficients.js";
 import {
-  cableDefaults, crewTypes, defaultBusiness, defaultDistrictConditions, defaultField, defaultSubsidy, defaultTrees,
+  cableDefaults, crewTypes, defaultBusiness, defaultDistrictConditions, defaultField, defaultSubsidy, defaultTree,
   exampleDistrict, grades, planFromCrewType, species, vehicleMachineReach,
 } from "./defaults.js";
 import { sum } from "./math.js";
 
 export const formatName = "timber-production-cost";
-export const formatVersion = 3;
+export const formatVersion = 4;
 
 const blank = (value) => value === null || value === undefined || value === "";
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
@@ -29,7 +29,7 @@ export function exampleSaved() {
 }
 
 // 前の保存データの名前を今の名前に読み替える（2026-12-17 にフォワーダを積載 3 t・5 t から 4 t・6 t にした）。
-// 版（v3）は変えないので、読むたびに通す。元のデータは書き換えない。
+// 版を変えずに読むたびに通す。元のデータは書き換えない。
 const renamedMachines = { "forwarder-3t": "forwarder-4t", "forwarder-5t": "forwarder-6t" };
 const renameAsset = (asset) => {
   const [type, index] = String(asset).split(":");
@@ -37,6 +37,27 @@ const renameAsset = (asset) => {
 };
 const renameKeys = (obj) => (obj && typeof obj === "object"
   ? Object.fromEntries(Object.entries(obj).map(([key, value]) => [renamedMachines[key] ?? key, value])) : obj);
+
+// v3 は団地の立木材積・直径・樹高を樹種ごとに持っていた。v4 は1組と、スギの割合（%）で持つ。
+// 直径・樹高は立木材積で重み付けした平均にする（片方が空欄なら v3 の標準値を使う）。両方空欄なら空欄のまま。
+const v3Trees = { sugi: { dbh: 28, height: 21 }, hinoki: { dbh: 22.4, height: 21 } };
+const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
+
+function upgradeDistrict(district, mix) {
+  if (!district?.species) return district;
+  const old = (s) => district.species[s] ?? {};
+  const given = species.some((s) => !blank(old(s).standing));
+  const standing = (s) => (blank(old(s).standing) ? 0 : old(s).standing);
+  const total = given ? sum(species.map(standing)) : district.standingTotal ?? null;
+  const sugiShare = given && total > 0 ? round(standing("sugi") / total * 100, 6) : null;
+  const weight = (s) => (given && total > 0 ? standing(s) / total : (mix?.[s] ?? 50) / 100);
+  const average = (key) => (species.every((s) => blank(old(s)[key])) ? null
+    : round(sum(species.map((s) => weight(s) * (blank(old(s)[key]) ? v3Trees[s][key] : old(s)[key]))), 1));
+  return {
+    ...district, standingTotal: total, sugiShare, dbh: average("dbh"), height: average("height"),
+    species: Object.fromEntries(species.map((s) => [s, { ratios: old(s).ratios ?? null, prices: old(s).prices ?? null }])),
+  };
+}
 
 export function upgradeSaved(saved) {
   if (!saved || typeof saved !== "object") return saved;
@@ -51,10 +72,14 @@ export function upgradeSaved(saved) {
     if (b.owned?.machines) b.owned = { ...b.owned, machines: renameKeys(b.owned.machines) };
     out.business = b;
   }
+  if (saved.format === formatName && saved.version === 3) {
+    out.version = formatVersion;
+    if (Array.isArray(saved.districts)) out.districts = saved.districts.map((d) => upgradeDistrict(d, saved.business?.mix));
+  }
   return out;
 }
 
-// 保存データの形を確かめる。版が v3 でなければ読まない。
+// 保存データの形を確かめる。版が v4 でなければ読まない（v3 は upgradeSaved を通してから渡す）。
 export function checkSaved(saved) {
   if (!saved || saved.format !== formatName) return [{ id: "notSavedData", values: {} }];
   if (saved.version !== formatVersion) return [{ id: "unsupportedVersion", values: { version: saved.version ?? null } }];
@@ -205,28 +230,26 @@ export function readDistrict(raw, business) {
     return value;
   };
 
-  const given = species.filter((s) => !blank(raw.species?.[s]?.standing));
-  const standing = {};
-  if (given.length) {
-    for (const s of species) standing[s] = blank(raw.species?.[s]?.standing) ? 0 : raw.species[s].standing;
-  } else if (!blank(raw.standingTotal)) {
-    for (const s of species) {
-      standing[s] = raw.standingTotal * business.mix[s];
-      filled.push({ path: `district.species.${s}.standing`, value: standing[s], from: "business.mix" });
-    }
-  } else {
-    errors.push({ id: "standingMissing", values: {} });
-    for (const s of species) standing[s] = 0;
+  // 立木材積・直径・樹高は樹種を分けず1組。樹種ごとの材積は、樹種構成（スギの割合）で分ける。
+  const standingTotal = blank(raw.standingTotal) ? null : raw.standingTotal;
+  if (standingTotal === null) errors.push({ id: "standingMissing", values: {} });
+  else if (!isNumber(standingTotal) || standingTotal < 0) errors.push({ id: "invalidNumber", values: { path: path("standingTotal") } });
+  let sugiShare = raw.sugiShare;
+  if (blank(sugiShare)) {
+    sugiShare = business.mix.sugi * 100;
+    filled.push({ path: path("sugiShare"), value: sugiShare, from: "business.mix" });
   }
-  for (const s of species) if (!isNumber(standing[s]) || standing[s] < 0) errors.push({ id: "invalidNumber", values: { path: `district.species.${s}.standing` } });
+  if (!isNumber(sugiShare) || sugiShare < 0 || sugiShare > 100) errors.push({ id: "invalidNumber", values: { path: path("sugiShare") } });
+  const sugiStanding = (standingTotal ?? 0) * sugiShare / 100;
+  const standing = { sugi: sugiStanding, hinoki: (standingTotal ?? 0) - sugiStanding };
+  const dbh = blank(raw.dbh) ? fromDefault("dbh", defaultTree.dbh) : raw.dbh;
+  const height = blank(raw.height) ? fromDefault("height", defaultTree.height) : raw.height;
+  if (!(dbh > 0)) errors.push({ id: "mustBePositive", values: { path: path("dbh") } });
+  if (!(height > 0)) errors.push({ id: "mustBePositive", values: { path: path("height") } });
 
   const trees = {};
   for (const s of species) {
     const r = raw.species?.[s] ?? {};
-    const dbh = blank(r.dbh) ? fromDefault(`species.${s}.dbh`, defaultTrees[s].dbh) : r.dbh;
-    const height = blank(r.height) ? fromDefault(`species.${s}.height`, defaultTrees[s].height) : r.height;
-    if (!(dbh > 0)) errors.push({ id: "mustBePositive", values: { path: `district.species.${s}.dbh` } });
-    if (!(height > 0)) errors.push({ id: "mustBePositive", values: { path: `district.species.${s}.height` } });
     // A／B／C は樹種ごとに一組。1つでも空欄なら経営体の A／B／C。
     // A＋B＋C は 100% 以下。残り（100% − 合計）は林地残材で、搬出しない。
     const ratioGiven = r.ratios && grades.every((g) => !blank(r.ratios[g]));
@@ -270,7 +293,7 @@ export function readDistrict(raw, business) {
   if (area !== null && (!isNumber(area) || area <= 0)) errors.push({ id: "mustBePositive", values: { path: path("area") } });
 
   return {
-    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, species: trees, field, subsidy },
+    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, standingTotal, sugiShare, dbh, height, species: trees, field, subsidy },
     filled, errors,
   };
 }

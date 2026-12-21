@@ -112,40 +112,28 @@ test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と
     s.business.subsidyRate = 71;
   }));
   near(r.district.volumes.salesVolume, 800);
-  near(r.district.hold.days, 38.339376267154975, "拘束日数");
-  near(r.district.costs.total, 8067653.767180039, "費用");
+  near(r.district.hold.days, 37.852317414630136, "拘束日数");
+  near(r.district.costs.total, 8011956.42606119, "費用");
   near(r.district.money.sales, 11040000, "売上");
-  near(r.annual.required.volume, 2788.065432216496, "必要量");
+  near(r.annual.required.volume, 2788.2338716853606, "必要量");
 });
 
 test("A／B／C の合計が 100% を超える、または 0 のときは止める", () => {
   assert.equal(run((s) => { s.districts[0].species.sugi.ratios = { A: 50, B: 40, C: 20 }; }).errors[0].id, "ratioOver100");
   assert.equal(run((s) => { s.districts[0].species.sugi.ratios = { A: 0, B: 0, C: 0 }; }).errors[0].id, "ratioZero");
   // 立木材積が 0 の樹種は、合計が 0 でもよい
-  assert.deepEqual(run((s) => { s.districts[0].species.sugi.ratios = { A: 0, B: 0, C: 0 }; s.districts[0].species.sugi.standing = 0; }).errors, []);
+  assert.deepEqual(run((s) => { s.districts[0].species.sugi.ratios = { A: 0, B: 0, C: 0 }; s.districts[0].sugiShare = 0; }).errors, []);
   const business = run((s) => { s.business.ratios = { sugi: { A: 60, B: 40, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } }; });
   assert.ok(business.errors.some(({ id }) => id === "businessRatioOver100"));
 });
 
-test("空欄は 団地 → 経営体 → 標準値 の順に埋め、出どころを残す", () => {
-  const result = run((s) => { s.districts[0].area = null; s.districts[0].species.sugi.prices = { A: 16000 }; });
-  const filled = Object.fromEntries(result.filled.map(({ path, value, from }) => [path, { value, from }]));
-  assert.deepEqual(filled["district.area"], { value: 10, from: "salesVolume/volumePerHectare" });
-  assert.deepEqual(filled["district.species.sugi.dbh"], { value: 28, from: "default" });
-  assert.deepEqual(filled["district.species.sugi.prices.B"], { value: 12000, from: "business" });
-  assert.equal(filled["district.species.sugi.prices.A"], undefined);
-  // 合計だけを入れたときは経営体の混交比で樹種に分ける
-  const total = run((s) => {
-    s.districts[0].species.sugi.standing = null;
-    s.districts[0].species.hinoki.standing = null;
-    s.districts[0].standingTotal = 1000;
-  });
+test("樹種構成が空欄なら経営体の混交比。立木材積が空欄なら誤り", () => {
+  const total = run((s) => { s.districts[0].sugiShare = null; });
   near(total.district.volumes.perSpecies.sugi.standing, 500);
-  // どれかの樹種に入れたら、空欄の樹種は 0
-  const one = run((s) => { s.districts[0].species.hinoki.standing = null; });
-  assert.equal(one.district.volumes.perSpecies.hinoki.standing, 0);
-  // 全部が空欄なら誤り
-  const none = run((s) => { s.districts[0].species.sugi.standing = null; s.districts[0].species.hinoki.standing = null; });
+  const sugi = run((s) => { s.districts[0].sugiShare = 80; });
+  near(sugi.district.volumes.perSpecies.sugi.standing, 800);
+  near(sugi.district.volumes.perSpecies.hinoki.standing, 200);
+  const none = run((s) => { s.districts[0].standingTotal = null; });
   assert.equal(none.errors[0].id, "standingMissing");
 });
 
@@ -166,9 +154,9 @@ test("補正係数 k は式の日生産性に掛ける（計算仕様 5章）", 
 });
 
 test("観測範囲の外でも計算を止めず、注意を出す（スギ 40 cm は stemv の補正で単木材積を出す）", () => {
-  const result = run((s) => { s.districts[0].species.sugi.dbh = 40; });
+  const result = run((s) => { s.districts[0].dbh = 40; });
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.notes[0], { id: "outOfRange", values: { formula: "fell", species: "sugi", dbh: 40 } });
+  assert.deepEqual(result.notes[0], { id: "outOfRange", values: { formula: "fell", dbh: 40 } });
   const far = run((s) => { s.districts[0].distance = 400; });
   assert.ok(far.notes.some(({ values }) => values.formula === "forwarder"));
   assert.ok(stemVolume("sugi", 40, 21) > 0);

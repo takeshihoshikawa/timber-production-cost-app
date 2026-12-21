@@ -3,9 +3,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, newPlanFromType,
+  blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, loadsOld, newPlanFromType,
   removeDistrict, removePlan, save, uniqueName,
 } from "../web/store.js";
+import { upgradeSaved } from "../src/model/index.js";
 
 const memory = () => {
   const items = new Map();
@@ -18,9 +19,9 @@ test("保存して読み直すと同じ。読めない中身なら空の保存�
   saved.business.salary = 4000000;
   assert.equal(save(saved, storage), true);
   assert.deepEqual(load(storage), saved);
-  storage.setItem("timber-production-cost:v3", "{壊れた");
+  storage.setItem("timber-production-cost:v4", "{壊れた");
   assert.deepEqual(load(storage), blankSaved());
-  storage.setItem("timber-production-cost:v3", JSON.stringify({ format: "timber-production-cost", version: 2 }));
+  storage.setItem("timber-production-cost:v4", JSON.stringify({ format: "timber-production-cost", version: 2 }));
   assert.deepEqual(load(storage), blankSaved());
   assert.equal(save(saved, { setItem() { throw new Error("full"); } }), false);
 });
@@ -156,4 +157,30 @@ test("表示中のシナリオのクリアは、AとBとそれだけが使う団
   assert.ok(!saved.districts.some((d) => d.id === district.id));
   assert.deepEqual(saved.selection, blankSaved().selection);
   assert.equal(saved.business.salary, 4000000);
+});
+
+test("v3 の保存データは、直径・樹高・構成比を1組にして開き、元の保存先は残す", () => {
+  const storage = memory();
+  const v3 = { format: "timber-production-cost", version: 3, calcVersion: "2026-12-21", business: {},
+    districts: [{ id: "d1", name: "団地1", species: {
+      sugi: { standing: 750, dbh: 30, height: null, ratios: null, prices: null },
+      hinoki: { standing: 250, dbh: null, height: null, ratios: { A: 10, B: 10, C: 10 }, prices: null } }, standingTotal: null }],
+    plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: null } };
+  const old = JSON.stringify(v3);
+  storage.setItem("timber-production-cost:v3", old);
+  assert.equal(loadsOld(storage), true);
+  const saved = load(storage);
+  const d = saved.districts[0];
+  assert.deepEqual([saved.version, d.standingTotal, d.sugiShare, d.dbh, d.height], [4, 1000, 75, 28.1, null]);
+  assert.deepEqual(d.species.hinoki.ratios, { A: 10, B: 10, C: 10 });
+  save(saved, storage);
+  assert.equal(storage.getItem("timber-production-cost:v3"), old);
+  assert.equal(loadsOld(storage), false);
+  assert.deepEqual(load(storage), saved);
+});
+
+test("v3 で直径・樹高が空欄、合計材積だけの団地は、空欄のまま合計を引き継ぐ", () => {
+  const d = upgradeSaved({ format: "timber-production-cost", version: 3,
+    districts: [{ id: "d1", standingTotal: 600, species: { sugi: {}, hinoki: {} } }], plans: [] }).districts[0];
+  assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [600, null, null, null]);
 });

@@ -28,7 +28,8 @@ export const subsidyMethods = ["selective", "row", "individual", "mosaic", "mult
 export function subsidyEstimate(settings, system, { area, volume, road }) {
   const table = settings.satellite ? ratesWithSatellite : ratesWithoutSatellite;
   const yearSupported = subsidyYears.includes(settings.year);
-  const density = area > 0 ? volume / area : 0;
+  // 区分の境目が丸めの誤差で下の区分にならないようにする。
+  const density = area > 0 ? volume / area + 1e-9 : 0;
   const ageRule = system === "vehicle" && settings.thinning === "selective";
   const method = ageRule && settings.age !== null && settings.age <= 7 ? "row" : settings.thinning;
   const row = density < 10 ? table.low : table[system][Math.min(7, Math.floor(density / 10) - 1)];

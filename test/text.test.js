@@ -97,7 +97,7 @@ test("誤りの文に出す入力欄の名前は、保存データの場所か�
     "business.prices.sugi.A": "スギA材の単価",
     "business.ratios.hinoki": "ヒノキの A／B／C",
     "business.subsidyRate": "補助率（標準経費に対して）",
-    "district.species.sugi.dbh": "スギの平均胸高直径",
+    "district.dbh": "平均胸高直径",
     "district.species.hinoki.prices.B": "ヒノキB材の単価",
     "district.distance": "平均搬出距離",
     "district.field.winchShare": "ウインチの材積割合",

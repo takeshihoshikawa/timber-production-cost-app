@@ -26,7 +26,7 @@ test("名前が同じ団地でも id が違えば別の団地として計算す�
   const saved = exampleSaved();
   const copy = structuredClone(saved.districts[0]);
   Object.assign(copy, { id: "example-2", name: saved.districts[0].name, example: false });
-  copy.species.sugi.standing = 1000;
+  copy.standingTotal = 2000;
   saved.districts.push(copy);
   saved.plans.push({ ...structuredClone(saved.plans[0]), id: "copy", districtId: "example-2" });
   assert.ok(calculateSaved(saved, "copy").district.volumes.salesVolume > calculateSaved(saved, "example-mechanical").district.volumes.salesVolume);
