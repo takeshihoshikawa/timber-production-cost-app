@@ -9,6 +9,7 @@ import { parseBib } from "../scripts/bib.mjs";
 import { treeVolume } from "../src/model/index.js";
 import * as answers from "../web/answers.js";
 import { compute, snapshot } from "../web/compute.js";
+import * as figures from "../web/figures.js";
 import * as inputs from "../web/inputs.js";
 import * as sources from "../web/sources.js";
 import { blankSaved } from "../web/store.js";
@@ -83,8 +84,9 @@ function stateOf(saved, extra = {}) {
 const parts = {
   districtInput: inputs.districtInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
   compareHead: answers.compareHead, comparisonTable: answers.comparisonTable,
-  profitChain: answers.profitChain, changedConditions: answers.changedConditions, stageDays: answers.stageDays,
-  costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel, assumptions: answers.assumptions, memo: answers.memo,
+  profitChain: answers.profitChain, changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
+  summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, profitFigure: figures.profitFigure, detailDrawer: figures.detailDrawer,
+  costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel, memo: answers.memo,
   sourcesPage: sources.sourcesPage, plansOverlay: sources.plansOverlay,
 };
 
@@ -110,6 +112,9 @@ const scenarios = {
   "user-overhead": () => stateOf(savedWith({
     business: richBusiness, districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" },
   }), { open: { ...allOpen, allSources: false }, openCost: "overhead", route: "sources" }),
+  // 内訳を開いた状態（費目と工程）
+  "detail-cost": () => stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }), { detail: { kind: "cost", id: "depreciation" } }),
+  "detail-stage": () => stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }), { detail: { kind: "stage", id: "fell" } }),
   errors: () => stateOf(savedWith({
     districts: [overDistrict], plans: [brokenPlan, overPlan], selection: { baseId: "p-over", planId: "p-broken" },
   }), { open: allOpen, importMessage: { error: true, text: "このファイルは設定ファイルではありません。" } }),
@@ -176,4 +181,29 @@ test("A／B／C を一部だけ入れたときの残材は、計算に使う経�
     { open: allOpen }));
   assert.ok(html.includes("林地残材 20.0%（100 m³）。3つそろうまで経営体の比率で計算"));
   assert.ok(!html.includes("林地残材 10"));
+});
+
+// 内訳の機械ごと・作業者ごとの額は、足すと費目の額になる。
+test("内訳の機械ごと・作業者ごとの額の合計は、費目の額に一致する", () => {
+  for (const make of Object.values(scenarios)) {
+    for (const c of [make().cur, make().base]) {
+      const r = c?.result?.district;
+      if (!r) continue;
+      const near = (x, y, label) => assert.ok(Math.abs(x - y) < 1e-4, `${c.plan.id} ${label}: ${x} ≠ ${y}`);
+      const machines = Object.entries(figures.machineDays(r));
+      const by = (rate, waiting) => machines.reduce((sum, [m, d]) => sum + (d.work + (waiting ? d.wait : 0)) * r.rates.machines[m.split(":")[0]][rate], 0);
+      near(by("daily", true), r.costs.byCategory.depreciation, "償却費");
+      near(by("fuelPerDay", false), r.costs.byCategory.fuel, "燃料");
+      near(by("repairPerDay", false), r.costs.running.repair, "修理費");
+      near(Object.values(figures.workerPersonDays(r)).reduce((sum, d) => sum + (d.work + d.wait) * r.rates.labor, 0), r.costs.byCategory.labor, "人件費");
+    }
+  }
+});
+
+test("左の欄は、選んだ区分だけを出し、Bで違う値を添える", () => {
+  const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: "example-mechanical", planId: "p-user" } });
+  const district = inputs.districtInput(stateOf(saved, { left: "district" }));
+  assert.ok(district.includes("シナリオBで違う値") && district.includes('data-path="d:standingTotal"') && !district.includes("data-action=\"toggle-worker\""));
+  const crew = inputs.districtInput(stateOf(saved, { left: "crew" }));
+  assert.ok(crew.includes("シナリオBの班") && !crew.includes('data-path="d:standingTotal"'));
 });

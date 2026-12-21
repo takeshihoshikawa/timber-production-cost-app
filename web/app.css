@@ -62,7 +62,7 @@ small, .muted { color: var(--muted); font-size: .84rem; }
   font-weight: 650; color: inherit; text-decoration: none; }
 .subtabs a[aria-current="page"] { color: var(--blue); border-bottom-color: var(--blue); }
 
-.layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem; align-items: start; padding-bottom: 3rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1rem; align-items: start; padding-bottom: 3rem; }
 .col { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
 /* 幅の広い画面では、左の入力と右の答えを別々にスクロールする */
 @media (min-width: 920px) {
@@ -79,8 +79,8 @@ small, .muted { color: var(--muted); font-size: .84rem; }
 @media (max-width: 919.98px) {
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
   .col { display: contents; }
-  .order-compare { order: 1; } .order-input > * { order: 2; } .order-table { order: 3; } .order-gantt { order: 4; } .order-cost { order: 5; }
-  .order-chain { order: 6; } .order-changes { order: 7; } .order-annual { order: 8; } .order-assume { order: 9; } .order-memo { order: 10; }
+  .order-compare { order: 1; } .order-input > * { order: 2; } .order-summary { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
+  .order-chain { order: 6; } .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; } .order-memo { order: 10; }
 }
 .panel { background: white; border: 1px solid var(--border); border-radius: .65rem; padding: .9rem 1rem; min-width: 0; }
 .panel > h2 { margin-bottom: .6rem; }
@@ -158,8 +158,8 @@ table.sales .grade { padding-left: 1.2rem; font-weight: 400; color: inherit; fon
 .track { position: relative; height: 2.1rem; }
 .bar { position: absolute; left: 0; height: .8rem; border-radius: .15rem; }
 /* シナリオAは濃い青、シナリオBは薄い青。ボトルネックのオレンジと同じく濃淡でシナリオを分ける */
-.bar.base { top: .15rem; background: var(--blue-pale); }
-.bar.cur { top: 1.1rem; background: var(--blue); }
+.bar.base { top: 1.1rem; background: var(--blue-pale); }
+.bar.cur { top: .15rem; background: var(--blue); }
 .bar.cur.only { top: .65rem; }
 /* ボトルネックは、シナリオAの青と見分けやすく、利益が減ったことを示す赤とも混ざらないオレンジにする */
 .bar.bn.cur { background: var(--bn); }
@@ -254,3 +254,51 @@ main.wrap { padding-top: 1rem; }
 .crew td.machines { min-width: 7.5rem; font-size: .82rem; }
 .cmp small.before { color: var(--muted); font-weight: 400; font-size: .78rem; }
 .cmp.year tr.sum th, .cmp.year tr.sum td { font-weight: 700; border-bottom: 1px solid var(--border); }
+
+/* ---- 図で比べる ---- */
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding-block: .5rem; flex: none; }
+.summary div { display: flex; flex-direction: column; min-width: 0; }
+.summary span { font-size: .78rem; color: var(--muted); }
+.summary strong { font-size: 1.2rem; }
+.summary strong small { margin-left: .3rem; font-weight: 400; }
+.summary em { font-style: normal; font-size: .84rem; font-weight: 700; }
+.tabs { display: flex; gap: .2rem; border-bottom: 2px solid var(--border); flex: none; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 700; color: var(--muted); }
+.tabs button[aria-pressed="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+.answers > * { flex: none; }
+@media (min-width: 920px) { .summary { position: sticky; top: 0; z-index: 5; } }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: .8rem; align-items: stretch; }
+.figs .gantt { grid-template-columns: 6rem minmax(0, 1fr) 3rem; }
+.drow { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 4.2rem; gap: .5rem; align-items: center; width: 100%; border: 0; border-radius: .2rem;
+  background: transparent; padding: .1rem 0; min-height: 1.9rem; text-align: left; font-size: .84rem; }
+.dtrack { position: relative; height: .8rem; }
+.dtrack.mid::before { content: ""; position: absolute; left: 50%; top: -.4rem; bottom: -.4rem; border-left: 1px solid var(--border); }
+.dbar { position: absolute; top: 0; bottom: 0; background: var(--blue); border-radius: .15rem; }
+.dbar.down { background: var(--red); }
+button.link { border: 0; background: transparent; padding: 0; min-height: 0; font-weight: 600; color: var(--blue); text-decoration: underline; text-align: left; }
+.left-seg { align-self: start; flex: none; }
+.base-diff ul { margin: 0; padding-left: 1.1rem; font-size: .86rem; }
+.base-diff h2 { font-size: .9rem; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(100%, 30rem); overflow-y: auto; background: white; border-left: 1px solid var(--border);
+  box-shadow: -8px 0 24px rgb(19 40 70 / .2); padding: 1rem; z-index: 8; }
+.drawer h3 { margin: 1rem 0 .3rem; font-size: .9rem; }
+/* 図が1画面に入るように、比べるシナリオと図の余白を詰める */
+@media (min-width: 920px) {
+  .compare-head { grid-auto-flow: column; grid-template-rows: auto auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .1rem .8rem; }
+  .compare-head select { max-width: none; }
+  .order-compare { padding-block: .5rem; }
+  .order-compare h2 { display: none; }
+  .order-compare .compare-actions { margin-top: .4rem; }
+  .order-compare .note { margin-top: .3rem; }
+  .figs .panel, .order-fig { padding-block: .6rem; }
+  .order-fig h2 { margin-bottom: .3rem; font-size: .95rem; }
+  .figs .track { height: 1.75rem; }
+  .figs .bar { height: .65rem; }
+  .figs .bar.cur { top: .15rem; }
+  .figs .bar.base { top: .9rem; }
+  .figs .bar.cur.only { top: .5rem; }
+  .drow { min-height: 1.55rem; }
+}
+.drawer { width: min(100%, 34rem); }
+.drawer .cmp th, .drawer .cmp td { white-space: normal; }
+.drawer .cmp { font-size: .84rem; }

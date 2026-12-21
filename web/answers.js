@@ -252,9 +252,10 @@ export function changedConditions(state) {
     ${other}${table || (other ? "" : `<p class="note">${t("changes.same")}</p>`)}`);
 }
 
-export function stageDays(state) {
+// 工程ごとの日数と、作業者ごとの日数。2つの図に分けて返す。
+function gantt(state) {
   const cols = [state.cur, state.base].filter((c) => c?.result);
-  if (!cols.length) return "";
+  if (!cols.length) return null;
   const max = Math.max(1, ...cols.map((c) => c.result.district.hold.days), ...cols.map((c) => c.result.district.road.days));
   const cls = (c) => (c === state.base ? "base" : "cur");
   const pct = (x) => `${(x / max) * 100}%`;
@@ -269,17 +270,20 @@ export function stageDays(state) {
     return h.bottlenecks.some((b) => b.kind === kind && b.id === id);
   };
   // extra は行の名前の下に足す HTML（作業者の受け持つ工程）。
-  const row = (label, get, kind, id, extra = "") => {
+  const row = (label, get, kind, id, extra = "", keep = false) => {
     const values = cols.map((c) => get(c));
-    if (values.every((v) => !v)) return "";
+    if (!keep && values.every((v) => !v)) return "";
     const bars = cols.map((c, i) => (values[i] ? bar(c, values[i], cls(c), mark(c, kind, id)) : "")).join("");
     const vlines = cols.map((c) => lines(c, cls(c))).join("");
-    // 日数は棒と同じ並び（上段がシナリオB、下段がシナリオA）で書く
-    const order = cols.map((c, i) => i).sort((i, j) => (cls(cols[i]) === "base" ? -1 : 0) - (cls(cols[j]) === "base" ? -1 : 0));
+    // 日数は棒と同じ並び（上段がシナリオA、下段がシナリオB）で書く
+    const order = cols.map((c, i) => i);
     const nums = order.map((i) => (both && cls(cols[i]) === "cur" ? `<strong>${fmt(values[i] ?? 0, 1)}</strong>` : fmt(values[i] ?? 0, 1))).join("<br>");
-    return `<div class="label">${esc(label)}${extra}</div><div class="track">${vlines}${bars}</div><div class="days">${nums}</div>`;
+    const name = kind === "stage" || kind === "road" ? `<button type="button" class="link" data-action="detail" data-kind="stage" data-id="${id}">${esc(label)}</button>` : esc(label);
+    return `<div class="label">${name}${extra}</div><div class="track">${vlines}${bars}</div><div class="days">${nums}</div>`;
   };
-  const stageIds = rowOrder.filter((id) => id !== "road" && cols.some((c) => c.result.district.rows.some((r) => r.id === id)));
+  // 車両系の5つの工程は、どちらにも無くても出す（図の位置を変えない）。
+  const fixed = cols.some((c) => c.result.district.system === "vehicle") ? ["fell", "direct", "winch", "process", "carry"] : [];
+  const stageIds = rowOrder.filter((id) => id !== "road" && (fixed.includes(id) || cols.some((c) => c.result.district.rows.some((r) => r.id === id))));
   const workerIds = [...new Set(cols.flatMap((c) => Object.keys(c.result.district.hold.workerDays)))].sort();
   // 行の名前の下に、その番号の人が受け持つ工程を出す。番号はシナリオごとに振り直すので、2つのシナリオで違えば両方を書く。
   // 拘束に含めない作業道開設は書かない。
@@ -292,25 +296,32 @@ export function stageDays(state) {
   const shared = [...new Set(cols.flatMap((c) => c.result.district.rows.filter((r) => r.id !== "road")
     .flatMap((r) => r.machines).filter((m, _, all) => all.filter((x) => x === m).length > 1)))].sort();
   const dayOf = (c, id) => c.result.district.rows.find((r) => r.id === id)?.days ?? 0;
-  const html = [
-    `<div class="sep first">${t("gantt.stages")}</div>`,
-    ...stageIds.map((id) => row(rowName(id), (c) => dayOf(c, id), "stage", id)),
-    `<div class="sep">${t("gantt.workers")}</div>`,
-    ...workerIds.map((w) => row(t("worker", { worker: workerNo(w) }), (c) => c.result.district.hold.workerDays[w] ?? 0, "worker", w, roles(w))),
-    ...(shared.length ? [`<div class="sep">${t("gantt.sharedMachines")}</div>`, ...shared.map((m) => row(assetName(m), (c) => c.result.district.hold.machineDays[m] ?? 0, "machine", m))] : []),
+  const stages = [
+    ...stageIds.map((id) => row(rowName(id), (c) => dayOf(c, id), "stage", id, "", true)),
     ...(cols.some((c) => c.result.district.road.days > 0) ? [`<div class="sep">${t("gantt.notHeld")}</div>`,
       row(rowName("road"), (c) => c.result.district.road.days, "road", "road")] : []),
   ].join("");
+  const workers = [
+    ...workerIds.map((w) => row(t("worker", { worker: workerNo(w) }), (c) => c.result.district.hold.workerDays[w] ?? 0, "worker", w, roles(w))),
+    ...(shared.length ? [`<div class="sep">${t("gantt.sharedMachines")}</div>`, ...shared.map((m) => row(assetName(m), (c) => c.result.district.hold.machineDays[m] ?? 0, "machine", m))] : []),
+  ].join("");
   const sameH = both && Math.abs(cols[0].result.district.hold.days - cols[1].result.district.hold.days) < 1e-9;
-  const holdA = state.cur.result ? fmt(state.cur.result.district.hold.days, 1) : "—";
-  const held = both ? t("gantt.summaryBoth", { a: holdA, b: fmt(state.base.result.district.hold.days, 1) }) : t("gantt.summaryOne", { days: holdA });
-  const bnA = dots((state.cur.result?.district.hold.stageBottlenecks ?? []).map(rowName));
-  return fold(state, "gantt", "order-gantt", t("gantt.title"), bnA ? t("gantt.summary", { rows: bnA, held }) : held, `
-    <div class="gantt">${html}</div>
-    <div class="legend">${both ? `<span><span class="swatch sw-base"></span>${t("gantt.legendBase")}</span>` : ""}
-      <span><span class="swatch sw-cur"></span>${both ? t("gantt.legendCurrent") : t("gantt.legendOnly")}</span>
+  const legend = `<div class="legend"><span><span class="swatch sw-cur"></span>${both ? t("gantt.legendCurrent") : t("gantt.legendOnly")}</span>
+      ${both ? `<span><span class="swatch sw-base"></span>${t("gantt.legendBase")}</span>` : ""}
       <span><span class="swatch sw-bn"></span>${t("gantt.legendBottleneck")}</span>
-      <span><span class="dash"></span>${t("gantt.legendHolding")}${sameH ? t("gantt.shared") : ""}</span></div>${guide(t("guide.gantt"))}`);
+      <span><span class="dash"></span>${t("gantt.legendHolding")}${sameH ? t("gantt.shared") : ""}</span></div>`;
+  return { stages, workers, legend };
+}
+
+export function stageFigure(state) {
+  const g = gantt(state);
+  return g ? `<section class="panel order-fig"><h2>${t("fig.stages")}</h2><div class="gantt">${g.stages}</div>
+    <p class="note">${t("fig.stageNote")}</p></section>` : "";
+}
+
+export function workerFigure(state) {
+  const g = gantt(state);
+  return g ? `<section class="panel order-fig"><h2>${t("fig.workerDays")}</h2><div class="gantt">${g.workers}</div>${g.legend}${guide(t("guide.gantt"))}</section>` : "";
 }
 
 const overheadShare = (rate) => (rate === null || rate === undefined ? t("cost.overheadShareNone") : t("cost.overheadShare", { rate: fmt(rate * 100, 1) }));
@@ -485,28 +496,6 @@ export function annualPanel(state) {
     ${a.overheadRecovery ? `<h3>${t("annual.overheadTitle")}</h3><p class="note">${t("annual.overhead", { recovered: man(a.overheadRecovery.recovered), management: man(a.overheadRecovery.management), diff: signed(a.overheadRecovery.difference, manPlain) })}</p>` : ""}
     <p class="note">${t("annual.note")}</p>
   </details>`;
-}
-
-const filledNames = ["area", "dbh", "height", "distance", "roadLength", "ratios", "standingTotal", "sugiShare", "winchShare", "direction", "cableDistance", "machineReach"];
-const filledFrom = ["default", "business", "business.mix", "salesVolume/volumePerHectare"];
-
-const filledLabel = (path) => {
-  const parts = path.split(".");
-  const s = species.find((x) => parts.includes(x));
-  const g = grades.find((x) => parts.at(-1) === x && parts.includes("prices"));
-  if (g) return t("changes.priceOf", { species: speciesName(s), g });
-  const key = parts.findLast((p) => filledNames.includes(p));
-  return `${s ? t("assume.speciesOf", { species: speciesName(s) }) : ""}${key ? t(`assume.name.${key}`) : path}`;
-};
-
-export function assumptions(state) {
-  const f = (state.cur?.filled ?? []).filter((x) => x.path.startsWith("district."));
-  const from = (id) => (filledFrom.includes(id) ? t(`assume.from.${id}`) : id);
-  const show = (v, path) => (path.endsWith(".sugiShare") ? t("unit.percentValue", { v: fmt(v) }) : directionIds.includes(v) ? directionName(v) : (typeof v === "object" && v !== null ? Object.values(v).map((x) => fmt(x * 100)).join(":") : typeof v === "number" ? fmt(v, Number.isInteger(v) ? 0 : 2) : String(v)));
-  const items = f.filter((x) => !["field.fellReach", "field.roadSpacing", "field.uphillShare", "field.soloWinch", "field.forwarderCondition", "field.shortSegment", "field.machineReach"].some((k) => x.path.endsWith(k)))
-    .map((x) => `<li>${t("assume.item", { label: esc(filledLabel(x.path)), value: esc(show(x.value, x.path)), from: esc(from(x.from)) })}</li>`).join("");
-  return `<details class="panel order-assume" ${state.open.assume ? "open" : ""} data-open="assume"><summary>${t("assume.title")} <small>${t("assume.subtitle")}</small></summary>
-    <ul class="note">${items || `<li>${t("none")}</li>`}</ul><p class="note"><a href="#sources">${t("assume.toSources")}</a></p></details>`;
 }
 
 export function memo(state) {

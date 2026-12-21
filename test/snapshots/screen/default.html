@@ -394,13 +394,40 @@
 <!-- changedConditions -->
 
 
-<!-- stageDays -->
-<section class="panel order-gantt"><h2>作業日数</h2>
-    <div class="gantt"><div class="sep first">工程別</div><div class="label">伐倒</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:77.18132111400423%"></span></div><div class="days">18.9</div><div class="label">木寄せ</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:11.718458506547915%"></span></div><div class="days">2.9</div><div class="label">造材</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:88.28154149345208%" title="ボトルネック（A）"></span></div><div class="days">21.6</div><div class="label">集材</div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:58.89080571239127%"></span></div><div class="days">14.4</div><div class="sep">作業者別</div><div class="label">作業者1<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:77.18132111400423%"></span></div><div class="days">18.9</div><div class="label">作業者2<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:77.18132111400423%"></span></div><div class="days">18.9</div><div class="label">作業者3<span class="roles">木寄せ・造材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:100%" title="ボトルネック（A）"></span></div><div class="days">24.5</div><div class="label">作業者4<span class="roles">集材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:58.89080571239127%"></span></div><div class="days">14.4</div></div>
-    <div class="legend">
-      <span><span class="swatch sw-cur"></span>シナリオA</span>
+<!-- stageFigure -->
+<section class="panel order-fig"><h2>工程ごとの日数</h2><div class="gantt"><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="fell">伐倒</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:77.18132111400423%"></span></div><div class="days">18.9</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="direct">木寄せ（直取り）</button></div><div class="track"><span class="vline cur" style="left:100%"></span></div><div class="days">0.0</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="winch">木寄せ</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:11.718458506547915%"></span></div><div class="days">2.9</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="process">造材</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:88.28154149345208%" title="ボトルネック（A）"></span></div><div class="days">21.6</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="carry">集材</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:58.89080571239127%"></span></div><div class="days">14.4</div></div>
+    <p class="note">工程の名前を押すと内訳が出る。</p></section>
+
+<!-- workerFigure -->
+<section class="panel order-fig"><h2>作業者ごとの日数</h2><div class="gantt"><div class="label">作業者1<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:77.18132111400423%"></span></div><div class="days">18.9</div><div class="label">作業者2<span class="roles">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:77.18132111400423%"></span></div><div class="days">18.9</div><div class="label">作業者3<span class="roles">木寄せ・造材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:100%" title="ボトルネック（A）"></span></div><div class="days">24.5</div><div class="label">作業者4<span class="roles">集材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:58.89080571239127%"></span></div><div class="days">14.4</div></div><div class="legend"><span><span class="swatch sw-cur"></span>シナリオA</span>
+      
       <span><span class="swatch sw-bn"></span>オレンジ＝ボトルネック（工程別は一番長い工程、作業者別は一番長い作業者）</span>
       <span><span class="dash"></span>破線＝班の拘束日数</span></div><p class="note guide">班の拘束日数は、工程と作業者のボトルネックのうち長い方（同じ機械を兼用してもっと長ければ、その機械）で決まります。棒の右端から破線までが待ち日数で、そのあいだの人と機械の費用は、その工程の人件費・償却費のうち待ち時間相当額に入ります。</p></section>
+
+<!-- summaryBar -->
+<section class="panel summary order-summary" aria-label="主な結果">
+    <div><span>利益</span><strong>711.2万円</strong></div>
+    <div><span>班の拘束日数</span><strong>24.5 日</strong></div>
+    <div><span>費用</span><strong>754.8万円</strong></div></section>
+
+<!-- viewTabs -->
+<nav class="tabs order-tabs"><button type="button" data-action="view" data-view="figures" aria-pressed="true">図で比べる</button><button type="button" data-action="view" data-view="tables" aria-pressed="false">数値の表</button></nav>
+
+<!-- profitFigure -->
+<section class="panel order-fig"><h2>費用の費目（万円）</h2><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="labor"><span>人件費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:100%"></span></span><span class="amt ">197.4万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="depreciation"><span>償却費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:25.237899010248544%"></span></span><span class="amt ">49.8万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="repairSupplies"><span>修理費・機械消耗品費・資材費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:17.02748707807837%"></span></span><span class="amt ">33.6万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="fuel"><span>燃料油脂費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:7.561947812114026%"></span></span><span class="amt ">14.9万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="transport"><span>回送費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:2.861656097616813%"></span></span><span class="amt ">5.7万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="overhead"><span>一般管理費相当額</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:67.53508390375679%"></span></span><span class="amt ">133.3万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="delivery"><span>木材運搬費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:81.03579245717565%"></span></span><span class="amt ">160.0万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="salesExpense"><span>販売経費</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:81.03579245717565%"></span></span><span class="amt ">160.0万</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="owner"><span>所有者返却金</span>
+      <span class="dtrack "><span class="dbar" style="left:0;width:40.51789622858782%"></span></span><span class="amt ">80.0万</span></button>
+    <p class="note">シナリオBを選ぶと、利益の差の図になる。費目を押すと内訳が出る。</p></section>
+
+<!-- detailDrawer -->
+
 
 <!-- costBreakdown -->
 <section class="panel order-cost "><div class="panel-head"><h2>費用の内訳</h2>
@@ -485,10 +512,6 @@
     
     <p class="note">年間の生産能力は拘束日数に基づく上限で、作業道開設の日数は含みません。実際の作業順序と日程は現地条件に応じて検討してください。</p>
   </details>
-
-<!-- assumptions -->
-<details class="panel order-assume"  data-open="assume"><summary>実際に使った前提 <small>空欄を埋めた値</small></summary>
-    <ul class="note"><li>樹種構成 50%（経営体の混交比）</li><li>胸高直径 25（初期値）</li><li>樹高 21（初期値）</li><li>スギのA／B／C 30:30:20（経営体の値）</li><li>スギ・A材の単価 15,000（経営体の値）</li><li>スギ・B材の単価 12,000（経営体の値）</li><li>スギ・C材の単価 7,000（経営体の値）</li><li>ヒノキのA／B／C 30:30:20（経営体の値）</li><li>ヒノキ・A材の単価 20,000（経営体の値）</li><li>ヒノキ・B材の単価 15,000（経営体の値）</li><li>ヒノキ・C材の単価 7,000（経営体の値）</li><li>平均搬出距離 200（初期値）</li><li>作業道開設延長 0（初期値）</li><li>伐倒方向 指定しない（上方・下方を半々）（初期値）</li><li>ウインチの材積割合 10（初期値）</li></ul><p class="note"><a href="#sources">値と出典 →</a></p></details>
 
 <!-- memo -->
 <section class="panel order-memo"><h2><label for="memo">メモ</label></h2>

@@ -1,8 +1,9 @@
 // 状態は保存データ（saved）と、画面だけの状態（開いている欄・前→後の値など）に分ける。
 
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
-import { annualPanel, assumptions, changedConditions, compareHead, comparisonTable, costBreakdown, memo, profitChain, stageDays } from "./answers.js";
+import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, profitChain, stageFigure, workerFigure } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
+import { detailDrawer, profitFigure, summaryBar, viewTabs } from "./figures.js";
 import { businessInput, districtInput, systemInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
@@ -20,8 +21,9 @@ const saveGuide = (on) => { try { globalThis.localStorage?.setItem(GUIDE_KEY, on
 // 保存先を書き換える前に調べる
 const upgraded = loadsOld();
 const state = {
-  upgraded, saved: load(), open: {}, costView: "stage", openCost: null, before: null, pending: null,
-  refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
+  // 左の欄は区分で切り替えるので、中の欄は初めから開いておく
+  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true }, costView: "stage", openCost: null, before: null, pending: null,
+  view: "figures", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
   treeVolume: (s, tree) => treeVolume(s, tree), guide: loadGuide(),
@@ -113,8 +115,11 @@ function answersColumn(route) {
   if (route === "business") {
     return [compareHead(state), annualPanel({ ...state, open: { ...state.open, annual: state.open.annual ?? true } }), comparisonTable(state)].join("");
   }
-  return [compareHead(state), comparisonTable(state), profitChain(state), changedConditions(state),
-    stageDays(state), costBreakdown(state), annualPanel(state), assumptions(state), memo(state)].join("");
+  const body = state.view === "tables" ? [comparisonTable(state), profitChain(state), costBreakdown(state), changedConditions(state), memo(state)]
+    // 計算できないときは、比較表に理由が出る
+    : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
+      : [`<div class="figs">${profitFigure(state)}${stageFigure(state)}</div>`, workerFigure(state)];
+  return [compareHead(state), summaryBar(state), viewTabs(state), ...body].join("");
 }
 
 function focusKey(el) {
@@ -122,7 +127,7 @@ function focusKey(el) {
   if (el.id) return `#${CSS.escape(el.id)}`;
   for (const a of ["data-path", "data-action"]) {
     if (el.hasAttribute(a)) {
-      const extra = ["data-row", "data-worker", "data-id", "data-view", "data-type"].filter((x) => el.hasAttribute(x)).map((x) => `[${x}="${CSS.escape(el.getAttribute(x))}"]`).join("");
+      const extra = ["data-row", "data-worker", "data-id", "data-view", "data-type", "data-kind"].filter((x) => el.hasAttribute(x)).map((x) => `[${x}="${CSS.escape(el.getAttribute(x))}"]`).join("");
       return `[${a}="${CSS.escape(el.getAttribute(a))}"]${extra}`;
     }
   }
@@ -148,7 +153,7 @@ function render() {
     main = `<main class="wrap layout"><div class="col order-input" aria-label="${t("layout.input")}">${left}</div>
       <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn(route)}</div></main>`;
   }
-  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (state.route === "plans" ? plansOverlay(state) : "");
+  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (route === "district" ? detailDrawer(state) : "") + (state.route === "plans" ? plansOverlay(state) : "");
   app.querySelectorAll(".layout > .col").forEach((c, i) => { c.scrollTop = colScroll[i] ?? 0; });
   if (state.route === "sources" && state.query) filterSources(state.query);
   const target = key && app.querySelector(key);
@@ -160,7 +165,10 @@ function go() {
   if (route !== "plans") state.back = route;
   state.route = route;
   state.section = section;
-  if (route === "district" && section) state.open[section === "conditions" ? "conditions" : section] = true;
+  if (route === "district" && section) {
+    state.open[section] = true;
+    state.left = section === "crew" ? "crew" : section === "conditions" ? "district" : "sales";
+  }
   if (route === "sources" && section && section !== "business") state.open.allSources = true;
   render();
   const anchor = section && (app.querySelector(`[data-open="${section}"]`) ?? document.getElementById(`${route}-${section}`) ?? document.getElementById(`sources-${section}`));
@@ -264,7 +272,7 @@ app.addEventListener("click", (e) => {
   if (link) {
     e.preventDefault();
     const id = link.getAttribute("href").slice(1);
-    if (id.startsWith("cost-")) { state.openCost = id.slice(5); state.open.cost = true; render(); }
+    if (id.startsWith("cost-")) { state.openCost = id.slice(5); state.open.cost = true; state.view = "tables"; render(); }
     const el = document.getElementById(id);
     el?.scrollIntoView({ block: "center" });
     el?.classList.add("flash");
@@ -296,6 +304,10 @@ app.addEventListener("click", (e) => {
       state.before = null;
       return commit();
     }
+    case "view": state.view = el.dataset.view; return render();
+    case "left": state.left = el.dataset.view; return render();
+    case "detail": state.detail = { kind: el.dataset.kind, id: el.dataset.id }; return render();
+    case "close-detail": state.detail = null; return render();
     case "close-upgraded": state.upgraded = false; return render();
     case "only-this": editableDistrict(s, { onlyThis: true }); return commit();
     case "add-worker": addWorker(curPlan()); state.crewDirty = true; return commit();
@@ -361,6 +373,7 @@ app.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.menuOpen) { state.menuOpen = false; render(); app.querySelector(".menu-btn")?.focus(); return; }
   if (e.key === "Escape" && state.route === "plans") location.hash = state.back;
+  else if (e.key === "Escape" && state.detail) { state.detail = null; render(); }
 });
 
 window.addEventListener("hashchange", () => { settleCrew(null); state.menuOpen = false; go(); });
