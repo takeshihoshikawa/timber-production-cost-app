@@ -40,21 +40,15 @@ export function compareHead(state) {
     return group(t("compare.saved"), saved) + group(t("compare.exampleVehicle"), vehicle) + group(t("compare.exampleCable"), cable);
   };
   const { baseId, planId } = state.saved.selection;
-  const baseSelect = `<select id="base-select" data-action="select-base" aria-label="${t("compare.base")}">
-    <option value="" ${baseId ? "" : "selected"}>${t("none")}</option>${options(baseId, planId)}</select>`;
-  const prompt = baseId ? "" : `<div class="compare-prompt"><p>${t("compare.prompt")}</p>
-    <select data-action="select-base" aria-label="${t("compare.chooseBase")}"><option value="" selected>${t("compare.chooseBase")}</option>${options(null, planId)}</select></div>`;
-  return `<section class="panel order-compare" aria-labelledby="compare-h"><h2 id="compare-h">${t("compare.title")}</h2>
-    <div class="compare-head">
-      <label for="plan-select"><span class="swatch sw-cur"></span>${t("compare.current")}</label>
-      <select id="plan-select" data-action="select-plan" aria-label="${t("compare.current")}">${options(planId, baseId)}</select>
-      <label for="base-select"><span class="swatch sw-base"></span>${t("compare.base")}</label>${baseSelect}
-    </div>${prompt}
-    <div class="compare-actions">
-      <button type="button" class="primary" data-action="duplicate">${t("compare.duplicate")}</button>
-      <button type="button" data-action="swap" ${baseId ? "" : "disabled"}>${t("compare.swap")}</button>
-      <a href="#plans">${t("plans.title")}</a>
-    </div>${guide(t("guide.compare"))}</section>`;
+  // 1行にまとめる。B を選んでいないときは B の欄を目立たせる。
+  return `<section class="panel order-compare compare-bar" aria-label="${t("compare.title")}">
+    <label for="plan-select"><span class="swatch sw-cur"></span>${t("col.a")}</label>
+    <select id="plan-select" data-action="select-plan" aria-label="${t("compare.current")}">${options(planId, baseId)}</select>
+    <label for="base-select"><span class="swatch sw-base"></span>${t("col.b")}</label>
+    <select id="base-select" data-action="select-base" aria-label="${t("compare.base")}" class="${baseId ? "" : "empty"}">
+      <option value="" ${baseId ? "" : "selected"}>${t("compare.chooseBase")}</option>${options(baseId, planId)}</select>
+    <button type="button" data-action="swap" title="${t("compare.swap")}" aria-label="${t("compare.swap")}" ${baseId ? "" : "disabled"}>${t("compare.swapMark")}</button>
+    <button type="button" class="primary" data-action="duplicate" title="${t("compare.duplicate")}">${t("compare.duplicateShort")}</button></section>`;
 }
 
 // 別の欄は置かず、比較表と年間の経営の値の下に、直前の入力で変わる前の値を小さく添える。
@@ -291,10 +285,10 @@ function gantt(state) {
   const roles = (w) => {
     const [a, b] = cols.map((c) => rolesOf(c, w));
     const text = both && a !== b ? t("gantt.workerRoles", { a, b }) : a;
-    return `<span class="roles">${esc(text)}</span>`;
+    return `<span class="roles" title="${esc(text)}">${esc(text)}</span>`;
   };
   const shared = [...new Set(cols.flatMap((c) => c.result.district.rows.filter((r) => r.id !== "road")
-    .flatMap((r) => r.machines).filter((m, _, all) => all.filter((x) => x === m).length > 1)))].sort();
+    .flatMap((r) => r.machines).filter((m, _, all) => all.filter((x) => x === m).length > 1 && mark(c, "machine", m))))].sort();
   const dayOf = (c, id) => c.result.district.rows.find((r) => r.id === id)?.days ?? 0;
   const stages = [
     ...stageIds.map((id) => row(rowName(id), (c) => dayOf(c, id), "stage", id, "", true)),
@@ -315,13 +309,12 @@ function gantt(state) {
 
 export function stageFigure(state) {
   const g = gantt(state);
-  return g ? `<section class="panel order-fig"><h2>${t("fig.stages")}</h2><div class="gantt">${g.stages}</div>
-    <p class="note">${t("fig.stageNote")}</p></section>` : "";
+  return g ? `<section class="panel order-fig"><h2>${t("fig.stages")}</h2><div class="gantt">${g.stages}</div></section>` : "";
 }
 
 export function workerFigure(state) {
   const g = gantt(state);
-  return g ? `<section class="panel order-fig"><h2>${t("fig.workerDays")}</h2><div class="gantt">${g.workers}</div>${g.legend}${guide(t("guide.gantt"))}</section>` : "";
+  return g ? `<section class="panel order-fig"><h2>${t("fig.workerDays")}</h2><div class="gantt">${g.workers}</div>${g.legend}</section>` : "";
 }
 
 const overheadShare = (rate) => (rate === null || rate === undefined ? t("cost.overheadShareNone") : t("cost.overheadShare", { rate: fmt(rate * 100, 1) }));

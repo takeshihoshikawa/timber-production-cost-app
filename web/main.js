@@ -118,7 +118,7 @@ function answersColumn(route) {
   const body = state.view === "tables" ? [comparisonTable(state), profitChain(state), costBreakdown(state), changedConditions(state), memo(state)]
     // 計算できないときは、比較表に理由が出る
     : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
-      : [`<div class="figs">${profitFigure(state)}${stageFigure(state)}</div>`, workerFigure(state)];
+      : [`<div class="figs">${profitFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div></div>`];
   return [compareHead(state), summaryBar(state), viewTabs(state), ...body].join("");
 }
 

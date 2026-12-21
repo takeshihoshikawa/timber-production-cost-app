@@ -302,3 +302,66 @@ button.link { border: 0; background: transparent; padding: 0; min-height: 0; fon
 .drawer { width: min(100%, 34rem); }
 .drawer .cmp th, .drawer .cmp td { white-space: normal; }
 .drawer .cmp { font-size: .84rem; }
+
+/* ---- 図を1画面に収める（幅の広い画面） ---- */
+.compare-bar { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.compare-bar label { font-weight: 700; white-space: nowrap; }
+.compare-bar select { flex: 1 1 9rem; min-width: 0; }
+.compare-bar select.empty { border: 2px dashed var(--blue); background: var(--blue-light); }
+.summary em { margin-left: .4rem; }
+.fig-days { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+@media (min-width: 920px) {
+  :root { --control: 2.1rem; }
+  .masthead-inner { padding-block: .35rem; }
+  h1 { font-size: 1.15rem; }
+  main.wrap { padding-top: .5rem; }
+  .col { gap: .5rem; }
+  .order-compare.compare-bar { padding: .35rem .7rem; flex-wrap: nowrap; }
+  .summary { padding: .3rem .8rem; }
+  .summary div { display: block; }
+  .summary span { display: block; line-height: 1.2; }
+  .summary strong { font-size: 1.1rem; }
+  .summary em { display: block; font-size: .8rem; line-height: 1.3; }
+  .tabs button { min-height: 1.9rem; padding-block: .15rem; }
+  .figs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
+  .figs .panel { padding: .4rem .7rem; }
+  .figs .note { margin-top: .25rem; font-size: .76rem; }
+  .drow { min-height: 1.5rem; font-size: .8rem; line-height: 1.15; }
+  .figs .gantt { gap: .1rem .5rem; font-size: .8rem; }
+  .figs .gantt .roles { font-size: .68rem; line-height: 1.1; }
+  .figs .gantt .days { font-size: .72rem; line-height: 1.1; }
+  .figs .gantt button.link { min-height: 0; line-height: 1.15; }
+  .figs .track { height: 1.6rem; }
+  .figs .bar { height: .55rem; }
+  .figs .bar.cur { top: .2rem; }
+  .figs .bar.base { top: .85rem; }
+  .figs .bar.cur.only { top: .5rem; }
+  .figs .legend { margin-top: .25rem; gap: 0 .6rem; font-size: .72rem; }
+  .figs .vline { top: -.1rem; bottom: -.1rem; }
+}
+@media (min-width: 920px) {
+  .summary strong small { font-size: .74rem; }
+  .summary em { display: inline; margin-left: .35rem; white-space: nowrap; }
+  .figs .gantt .roles { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .figs .gantt .label { min-width: 0; }
+  .figs .track { height: 1.5rem; }
+  .figs .bar.cur { top: .15rem; }
+  .figs .bar.base { top: .8rem; }
+  .figs .gantt .days { line-height: 1.05; }
+  .figs h2 { margin-bottom: .15rem; }
+  .figs .legend .dash { width: .8rem; }
+}
+/* 高さの低い画面 */
+@media (min-width: 920px) and (max-height: 760px) {
+  .figs h2 { font-size: .85rem; }
+  .drow { min-height: 1.3rem; font-size: .76rem; }
+  .figs .track { height: 1.3rem; }
+  .figs .bar { height: .45rem; }
+  .figs .bar.base { top: .7rem; }
+  .figs .gantt { font-size: .74rem; gap: 0 .4rem; }
+  .figs .gantt .roles { font-size: .62rem; }
+  .figs .note, .figs .legend { font-size: .68rem; }
+  .masthead-inner { padding-block: .15rem; }
+  .summary span { font-size: .7rem; }
+  .summary strong { font-size: 1rem; }
+}

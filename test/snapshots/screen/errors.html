@@ -344,18 +344,14 @@
     </details>
 
 <!-- compareHead -->
-<section class="panel order-compare" aria-labelledby="compare-h"><h2 id="compare-h">比べるシナリオ</h2>
-    <div class="compare-head">
-      <label for="plan-select"><span class="swatch sw-cur"></span>シナリオA（編集中）</label>
-      <select id="plan-select" data-action="select-plan" aria-label="シナリオA（編集中）"><optgroup label="保存したシナリオ"><option value="p-broken" selected>造材なし</option></optgroup><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" >例：車両系・機械造材</option><option value="example-manual" >例：車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
-      <label for="base-select"><span class="swatch sw-base"></span>シナリオB</label><select id="base-select" data-action="select-base" aria-label="シナリオB">
-    <option value="" >なし</option><optgroup label="保存したシナリオ"><option value="p-over" selected>比率の誤りのシナリオ</option></optgroup><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" >例：車両系・機械造材</option><option value="example-manual" >例：車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
-    </div>
-    <div class="compare-actions">
-      <button type="button" class="primary" data-action="duplicate">シナリオAを複製して条件を変える</button>
-      <button type="button" data-action="swap" >シナリオAとシナリオBを入れ替える</button>
-      <a href="#plans">設定</a>
-    </div><p class="note guide">シナリオAは左で書き換えているシナリオ、シナリオBは比べる相手です。「シナリオAを複製して条件を変える」を押すと、今のシナリオがシナリオBに残り、複製したシナリオがシナリオAになります。</p></section>
+<section class="panel order-compare compare-bar" aria-label="比べるシナリオ">
+    <label for="plan-select"><span class="swatch sw-cur"></span>A</label>
+    <select id="plan-select" data-action="select-plan" aria-label="シナリオA（編集中）"><optgroup label="保存したシナリオ"><option value="p-broken" selected>造材なし</option></optgroup><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" >例：車両系・機械造材</option><option value="example-manual" >例：車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
+    <label for="base-select"><span class="swatch sw-base"></span>B</label>
+    <select id="base-select" data-action="select-base" aria-label="シナリオB" class="">
+      <option value="" >シナリオBを選ぶ</option><optgroup label="保存したシナリオ"><option value="p-over" selected>比率の誤りのシナリオ</option></optgroup><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" >例：車両系・機械造材</option><option value="example-manual" >例：車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
+    <button type="button" data-action="swap" title="シナリオAとシナリオBを入れ替える" aria-label="シナリオAとシナリオBを入れ替える" >⇄</button>
+    <button type="button" class="primary" data-action="duplicate" title="シナリオAを複製して条件を変える">複製して変える</button></section>
 
 <!-- comparisonTable -->
 <section class="panel order-table"><h2>比較表</h2><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th>
