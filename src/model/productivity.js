@@ -17,7 +17,7 @@ export function fellPerPerson(c, s, tree, field, used, k) {
   const constants = coef.constants[s];
   // 方向未指定は上方・下方を半々。混在は上方の本数割合で加重平均。
   const upShare = field.direction === "uphill" ? 1 : field.direction === "downhill" ? 0
-    : field.direction === "mixed" ? field.uphillShare : 0.5;
+    : field.direction === "mixed" ? field.uphillShare : coef.standardUphillShare;
   const seconds = coef.a * tree.dbh ** coef.b + constants.downhill * (1 - upShare) + constants.uphill * upShare;
   const base = v * used * 3600 / (seconds * (1 + coef.other)) * hours * coef.workShare;
   const notes = inRange(tree.dbh, coef.range.dbh) ? [] : [{ id: "outOfRange", values: { formula: "fell", dbh: tree.dbh } }];

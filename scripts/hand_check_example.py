@@ -76,7 +76,8 @@ SALES_VOLUME = sum(V.values())
 SALES = sum(STANDING[s] * RATIO[g] * PRICES[s][g] for s in V for g in RATIO)
 
 # 日生産性（計算仕様 4章・7章）
-FELL_CONST = {"sugi": (69.5 + 132.6) / 2, "hinoki": (106.5 + 228.2) / 2}  # 方向未指定は上方・下方を半々
+UP = 150 / 360  # 方向未指定：下方向の左右105度まで（210度）が下方、残りが上方
+FELL_CONST = {"sugi": 69.5 * (1 - UP) + 132.6 * UP, "hinoki": 106.5 * (1 - UP) + 228.2 * UP}
 
 
 def fell_per_person(s):

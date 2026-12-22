@@ -261,7 +261,7 @@ export function systemInput(state) {
       <p class="note">${t("system.districtNote", { name: esc(district.name) })}</p>
       <div class="fields">
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
-        ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? 0.5) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}
+        ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}
         ${isCable ? "" : field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }), t("system.winchShareNote"))}
         ${isCable ? "" : field(t("system.soloWinch"), select("d:field.soloWinch.source", f.soloWinch?.source ?? "saku", options("soloWinch", ["saku", "input"]), t("system.soloWinchLabel")))}
         ${!isCable && f.soloWinch?.source === "input" ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDailyLabel") })) +

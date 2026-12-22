@@ -83,7 +83,7 @@ export const defaultBusiness = {
 export const defaultTree = { dbh: 25, height: 21 };
 
 export const defaultField = {
-  direction: "standard", uphillShare: 50,
+  direction: "standard", uphillShare: 42,
   winchShare: 10,
   soloWinch: { source: "saku", daily: null, evidence: "" },
   forwarderCondition: "nagano", forwarderLoad: null,

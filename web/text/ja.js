@@ -104,7 +104,7 @@ export const ja = {
   // 工程ごとの式と出典（sources.js）。{名前} は係数の値
   "source.fell.aliases": "伐倒 チェーンソー 伐木",
   "source.fell.formula": "正味 {a} × 胸高直径^{b} ＋ 定数 秒/本（定数：スギ 下方 {sugiDown}・上方 {sugiUp}、ヒノキ 下方 {hinokiDown}・上方 {hinokiUp}）。伐倒その他 {other}% を足し、作業従事率 {workShare}% を掛けて {hours} 時間/日",
-  "source.fell.condition": "胸高直径 {min}〜{max} cm で観測。伐倒方向は作業システムの詳細で選ぶ（指定しなければ上方・下方を半々）",
+  "source.fell.condition": "胸高直径 {min}〜{max} cm で観測。伐倒方向は作業システムの詳細で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）",
   "source.fell.reason": "樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる",
   "source.fell.limit": "観測範囲を外れた直径は延ばして使い、注意を出す",
   "source.direct.aliases": "木寄せ 直取り グラップル",
@@ -359,7 +359,7 @@ export const ja = {
   "system.districtTitle": "現場の条件",
   "system.districtNote": "団地「{name}」を使う全シナリオに効きます。",
   "system.direction": "伐倒方向",
-  "directionChoice.standard": "指定しない（上方・下方を半々）",
+  "directionChoice.standard": "指定しない（上方は150度分）",
   "directionChoice.downhill": "下方",
   "directionChoice.uphill": "上方",
   "directionChoice.mixed": "混在（上方の割合）",

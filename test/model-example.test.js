@@ -48,39 +48,39 @@ function run(plan) {
 
 const expected = {
   mechanical: {
-    stages: { fell: 37.8523, winch: 2.8736, process: 21.6481, carry: 14.441 },
-    workers: { A: 37.8523, B: 24.5217, C: 14.441 }, H: 37.8523, bottleneck: [["stage", "fell"]],
-    costs: [2285844, 739597, 757453, 489372, 366913, 149306, 87217, 2058329, 1600000, 1600000, 8905062], rate: 0.5644, profit: 5754938,
-    stageCosts: { fell: [773693, 0], winch: [362569, 283980], process: [963384, 361350], carry: [943651, 583639] },
-    perTeam: 4586.24, fixed: 30246633, margin: 13788.749, required: 2193.573,
+    stages: { fell: 36.3714, winch: 2.8736, process: 21.6481, carry: 14.441 },
+    workers: { A: 36.3714, B: 24.5217, C: 14.441 }, H: 36.3714, bottleneck: [["stage", "fell"]],
+    costs: [2196412, 679976, 727819, 460197, 363042, 146960, 83805, 1977799, 1600000, 1600000, 8695837], rate: 0.5622, profit: 5964163,
+    stageCosts: { fell: [743423, 0], winch: [348384, 269795], process: [925692, 323658], carry: [906731, 546720] },
+    perTeam: 4772.98, fixed: 30246633, margin: 13792.254, required: 2193.016,
   },
   manual: {
-    stages: { fell: 37.8523, direct: 11.0051, winch: 2.8736, process: 27.6316, carry: 14.441 },
-    workers: { A: 37.8523, B: 27.6316, C: 27.6316, D: 14.441 }, H: 37.8523, bottleneck: [["stage", "fell"]],
-    costs: [3047792, 882731, 490219, 303719, 314262, 196557, 87217, 2058329, 1600000, 1600000, 9394377], rate: 0.4977, profit: 5265623,
-    stageCosts: { fell: [773693, 0], direct: [499420, 206046], winch: [156569, 77980], process: [1164679, 318786], carry: [943651, 583639] },
-    perTeam: 4586.24, fixed: 33082733, margin: 13795.498, required: 2398.082,
+    stages: { fell: 36.3714, direct: 11.0051, winch: 2.8736, process: 27.6316, carry: 14.441 },
+    workers: { A: 36.3714, B: 27.6316, C: 27.6316, D: 14.441 }, H: 36.3714, bottleneck: [["stage", "fell"]],
+    costs: [2928550, 793300, 471040, 284999, 310392, 194211, 83805, 1977799, 1600000, 1600000, 9165797], rate: 0.4959, profit: 5494203,
+    stageCosts: { fell: [743423, 0], direct: [479880, 186506], winch: [150444, 71854], process: [1119112, 273220], carry: [906731, 546720] },
+    perTeam: 4772.98, fixed: 33082733, margin: 13799.003, required: 2397.473,
   },
   shared: {
-    stages: { fell: 18.9262, direct: 11.0051, winch: 2.8736, process: 27.6316, carry: 14.441 },
-    workers: { A: 18.9262, B: 18.9262, C: 27.6316, D: 27.6316, E: 14.441 }, H: 27.6316, bottleneck: [["stage", "process"]],
-    costs: [2781055, 615995, 366427, 179927, 290712, 196557, 63667, 1502550, 1600000, 1600000, 8400969], rate: 0.4063, profit: 6259031,
-    stageCosts: { fell: [1129570, 355877], direct: [364569, 71195], winch: [114293, 35704], process: [850199, 4306], carry: [688851, 328840] },
-    perTeam: 6282.65, fixed: 37518167, margin: 13795.498, required: 2719.595,
+    stages: { fell: 18.1857, direct: 11.0051, winch: 2.8736, process: 27.6316, carry: 14.441 },
+    workers: { A: 18.1857, B: 18.1857, C: 27.6316, D: 27.6316, E: 14.441 }, H: 27.6316, bottleneck: [["stage", "process"]],
+    costs: [2781055, 645805, 366427, 180386, 290254, 194211, 63667, 1502550, 1600000, 1600000, 8398165], rate: 0.4066, profit: 6261835,
+    stageCosts: { fell: [1129570, 386147], direct: [364569, 71195], winch: [114293, 35704], process: [850199, 4306], carry: [688851, 328840] },
+    perTeam: 6282.65, fixed: 37518167, margin: 13799.003, required: 2718.904,
   },
   moved: {
-    stages: { fell: 25.8655, direct: 11.0051, winch: 2.8736, process: 20.6923, carry: 14.441 },
-    workers: { A: 25.8655, B: 25.8655, C: 20.6923, D: 20.6923, E: 14.441 }, H: 25.8655, bottleneck: [["stage", "fell"]],
-    costs: [2603298, 438237, 343006, 156506, 286643, 196557, 59598, 1406512, 1600000, 1600000, 8095613], rate: 0.4031, profit: 6564387,
-    stageCosts: { fell: [778000, 4306], direct: [355426, 62052], winch: [110685, 32096], process: [1057371, 211479], carry: [644822, 284810] },
-    perTeam: 6711.64, fixed: 37518167, margin: 13795.498, required: 2719.595,
+    stages: { fell: 25.125, direct: 11.0051, winch: 2.8736, process: 20.6923, carry: 14.441 },
+    workers: { A: 25.125, B: 25.125, C: 20.6923, D: 20.6923, E: 14.441 }, H: 25.125, bottleneck: [["stage", "fell"]],
+    costs: [2528772, 393522, 333187, 147146, 284478, 194211, 57892, 1366246, 1600000, 1600000, 7964786], rate: 0.402, profit: 6695214,
+    stageCosts: { fell: [747730, 4306], direct: [351593, 58219], winch: [109172, 30583], process: [1027101, 181209], carry: [626362, 266351] },
+    perTeam: 6909.44, fixed: 37518167, margin: 13799.003, required: 2718.904,
   },
   mechanical2: {
-    stages: { fell: 18.9262, winch: 2.8736, process: 21.6481, carry: 14.441 },
-    workers: { A: 18.9262, B: 18.9262, C: 24.5217, D: 14.441 }, H: 24.5217, bottleneck: [["worker", "C"]],
-    costs: [1974436, 428189, 498306, 230225, 336197, 149306, 56502, 1333437, 1600000, 1600000, 7548184], rate: 0.4423, profit: 7111816,
-    stageCosts: { fell: [1002436, 228743], winch: [234882, 156292], process: [624104, 22070], carry: [611321, 251309] },
-    perTeam: 7079.45, fixed: 34682067, margin: 13788.749, required: 2515.244,
+    stages: { fell: 18.1857, winch: 2.8736, process: 21.6481, carry: 14.441 },
+    workers: { A: 18.1857, B: 18.1857, C: 24.5217, D: 14.441 }, H: 24.5217, bottleneck: [["worker", "C"]],
+    costs: [1974436, 457999, 498306, 230685, 335739, 146960, 56502, 1333437, 1600000, 1600000, 7545380], rate: 0.4427, profit: 7114620,
+    stageCosts: { fell: [1002436, 259013], winch: [234882, 156292], process: [624104, 22070], carry: [611321, 251309] },
+    perTeam: 7079.45, fixed: 34682067, margin: 13792.254, required: 2514.605,
   },
 };
 
@@ -222,8 +222,8 @@ test("分業する工程は、ほかを兼ねて忙しい人の分を手の空�
   const fell = d.rows.find((row) => row.id === "fell");
   const winch = d.rows.find((row) => row.id === "winch").days;
   days(d.hold.workerDays.A, d.hold.workerDays.B, "A と B");
-  days(d.hold.workerDays.A, (2 * 18.926159 + winch) / 2, "そろった日数");
-  days(fell.personDays, 2 * 18.926159, "伐倒の人日");
+  days(d.hold.workerDays.A, (2 * 18.185691 + winch) / 2, "そろった日数");
+  days(fell.personDays, 2 * 18.185691, "伐倒の人日");
   days(fell.days, d.hold.workerDays.A, "伐倒の工程の日数は、長く受け持つ人の日数");
   yen(d.costs.work.labor, before.costs.work.labor, "人件費");
   // 機械の日数はチェーンソーごとに担当者と同じ

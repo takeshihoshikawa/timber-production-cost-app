@@ -14,7 +14,7 @@ const c = coefficients;
 const range = ([min, max]) => ({ min, max });
 const stages = {
   fell: {
-    refsOf: () => c.fell.refs,
+    refsOf: () => [...c.fell.refs, "mhlw-chainsaw2015"], // refs.bib に無いので pendingSources から出す
     formula: () => ({
       a: c.fell.a, b: c.fell.b, sugiDown: c.fell.constants.sugi.downhill, sugiUp: c.fell.constants.sugi.uphill,
       hinokiDown: c.fell.constants.hinoki.downhill, hinokiUp: c.fell.constants.hinoki.uphill,

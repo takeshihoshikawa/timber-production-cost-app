@@ -2,7 +2,7 @@
 // 出典は refs（docs/refs.bib の key）で持つ。refs.bib に無い資料は pending（書誌と URL）に置く。
 // range は式の観測範囲。外れても計算は止めず、注意（notes）を出す。
 
-export const calcVersion = "2026-12-21.2"; // 同じ日に2度変えたときは .2 を付ける
+export const calcVersion = "2026-12-22"; // 同じ日に2度変えたときは .2 を付ける
 
 export const standardHours = 6;
 
@@ -15,6 +15,8 @@ export const coefficients = {
     a: 1.12, b: 1.25,
     constants: { sugi: { downhill: 69.5, uphill: 132.6 }, hinoki: { downhill: 106.5, uphill: 228.2 } },
     other: 0.388, workShare: 0.668,
+    // 方向を指定しないときの上方の割合。ガイドラインの伐倒方向（斜面の下方向に対し左右105度まで＝210度）を下方とし、残りの150度を上方とみなす。
+    standardUphillShare: 150 / 360,
     range: { dbh: [10, 35] },
     refs: ["nomura2015chainsaw", "takano2021kaibatsu"],
   },
@@ -60,6 +62,7 @@ export const coefficients = {
 
 // refs.bib に無い出典の書誌と URL。
 export const pendingSources = {
+  "mhlw-chainsaw2015": { title: "厚生労働省「チェーンソーによる伐木等作業の安全に関するガイドライン」（平成27年12月7日 基発1207第3号）", url: "https://www.mhlw.go.jp/content/11300000/001398723.pdf" },
   "shizuoka2026hojokinyoukou": { title: "静岡県 林業関係事業補助金交付要綱（令和8年3月31日改正）別表 森林環境保全直接支援事業",
     url: "https://www2.pref.shizuoka.jp/all/kenkoho.nsf/webview2/3F50E7DA14EC3BE349258C43000589BE/$FILE/ringyoukankeijigyoukouhuyoukou.pdf" },
   "rinya-seibi-aramashi": { title: "林野庁「森林整備事業のあらまし」（国の補助率 3/10、査定係数 170）",
