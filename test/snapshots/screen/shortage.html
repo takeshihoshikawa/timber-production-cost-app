@@ -412,8 +412,8 @@
     <select id="base-select" data-action="select-base" aria-label="シナリオB" class="">
       <option value="" >シナリオBを選ぶ</option><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" selected>例：車両系・機械造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select>
     <button type="button" data-action="swap" title="シナリオAとシナリオBを入れ替える" aria-label="シナリオAとシナリオBを入れ替える" >⇄</button>
-    <button type="button" class="primary" data-action="duplicate" title="シナリオAを複製して条件を変える">複製して変える</button>
-    <button type="button" data-action="clear-shown">表示中をクリア</button></section>
+    <button type="button" class="primary" data-action="duplicate" title="シナリオAを複製して条件を変える">複製</button>
+    <button type="button" data-action="clear-shown">クリア</button></section>
 
 <!-- planPicker -->
 <div class="plan-picker"><label for="plan-select">計算する班（シナリオ）</label>
@@ -465,7 +465,7 @@
     <div><span>費用</span><strong>948.5万円<small>／B 802.8万円</small></strong><em class="neg">A − B：＋145.7万円</em></div></section>
 
 <!-- viewTabs -->
-<nav class="tabs order-tabs"><button type="button" data-action="view" data-view="figures" aria-pressed="true">図で比べる</button><button type="button" data-action="view" data-view="tables" aria-pressed="false">数値の表</button></nav>
+<nav class="tabs order-tabs"><button type="button" data-action="view" data-view="figures" aria-pressed="true">図の比較</button><button type="button" data-action="view" data-view="tables" aria-pressed="false">数値</button></nav>
 
 <!-- profitFigure -->
 <section class="panel order-fig"><h2>利益の差の内訳（A − B、万円）</h2><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="sales"><span>木材売上</span>

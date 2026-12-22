@@ -83,6 +83,9 @@ details.panel > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem;
   align-items: center; gap: .5rem; flex-wrap: wrap; }
 details.panel[open] > summary { margin-bottom: .6rem; }
 details.panel > summary small { font-weight: 400; }
+/* summary を flex にすると開閉の印が消えるので、自分で描く */
+details.panel > summary::before { content: "\25B8"; color: var(--muted); }
+details.panel[open] > summary::before { content: "\25BE"; }
 .flash { animation: flash 1.4s ease-out; }
 @keyframes flash { from { background: #ffe9a6; } to { background: transparent; } }
 
@@ -183,8 +186,8 @@ table.sales .grade { padding-left: 1.2rem; font-weight: 400; color: inherit; fon
 .cost-rows details { border-bottom: 1px solid var(--border); }
 .cost-rows summary { padding: .35rem 0; cursor: pointer; font-size: .9rem; list-style: none; min-height: var(--control); position: relative; }
 .cost-rows summary::-webkit-details-marker { display: none; }
-.cost-rows summary::before { content: "▸"; position: absolute; left: -1rem; color: var(--muted); }
-.cost-rows details[open] summary::before { content: "▾"; }
+.cost-rows summary::before { content: "\25B8"; position: absolute; left: -1rem; color: var(--muted); }
+.cost-rows details[open] summary::before { content: "\25BE"; }
 .cbar { height: .7rem; background: var(--blue); border-radius: .15rem; }
 .cbar.sep { background: #7d93b8; }
 .amt { text-align: right; white-space: nowrap; }
