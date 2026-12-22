@@ -89,7 +89,7 @@ test("誤りの文に出す入力欄の名前は、保存データの場所か�
     "business.salary": "給与",
     "business.workDays": "勤務日数",
     "business.owned.workers": "保有する作業者",
-    "business.owned.machines.forwarder-4t": `${ja["machine.forwarder-4t"]}の手持ちの台数`,
+    "business.owned.machines.forwarder-4t": `${ja["machine.forwarder-4t"]}の保有台数`,
     "business.machines.processor-025.lifeYears": `${ja["machine.processor-025"]}の使用年数`,
     "business.management.0": ja["management.planner"],
     "business.management.1": "車両費",
