@@ -61,7 +61,7 @@
     aria-label="作業者3を減らす" title="作業者3を減らす" >−</button></td><td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="D"
     aria-label="作業者4を減らす" title="作業者4を減らす" >−</button></td><td></td><td></td></tr></tfoot></table></div>
     <div class="inline crew-actions"><a href="#system">機械を変える →</a></div>
-    <p class="note">手持ち 6人のうち 4人。</p>
+    <p class="note">保有 6人のうち 4人。</p>
     <p class="note">テンプレート（車両系・機械造材）から：作業道開設 5 → 4、伐倒 1・2 → 1・4、木寄せ（直取り） 0人 → 1人、木寄せ（直取り）の機械 なし → グラップル1、木寄せ 3 → 2、造材 1人 → 2人、造材の機械 プロセッサ 0.25型1 → プロセッサ 0.25型1・チェーンソー3、集材 4 → 3、集材の機械 フォワーダ 4 t1 → フォワーダ 6 t1、追加の椪積 0人 → 1人、追加の椪積の機械 なし → グラップル1</p>
     
   </details><details class="panel" open data-open="sales">
@@ -143,7 +143,7 @@
     </div>
 
 <!-- businessInput -->
-<details class="panel" open data-open="b-people" id="business-people"><summary>人</summary>
+<details class="panel" open data-open="b-people" id="business-people"><summary>作業者人件費</summary>
       <div class="fields">
         <label>給与</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salary" value="4000" data-scale="1000"
     placeholder="4000" step="any" min="0" aria-label="給与" ><small>千円/人・年</small></span></div>
@@ -171,12 +171,6 @@
       <p class="note">管理費 7,174 円/人日</p>
     </details>
     <details class="panel" open data-open="b-machines" id="business-machines"><summary>機械</summary>
-      <div class="fields">
-        <label>資材費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:supplies" value="" data-scale="1000"
-    placeholder="500" step="any" min="0" aria-label="資材費" ><small>千円/年</small></span></div>
-        <label>年間の機械回送費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:transport" value="" data-scale="1000"
-    placeholder="500" step="any" min="0" aria-label="年間の機械回送費" ><small>千円/年</small></span></div>
-      </div>
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>機械</th><th>購入価格 千円</th><th>購入補助 千円</th><th>使用年数</th>
         <th>修理費率 %</th><th>修理費算出用の耐用時間</th><th>燃料油脂費 円/日</th><th>機械消耗品費 円/m³</th><th class="r">日額 円</th></tr></thead>
         <tbody><tr><th scope="row">チェーンソー</th>
@@ -189,7 +183,7 @@
     placeholder="85" step="any" min="0" aria-label="チェーンソーの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.chainsaw.ratedHours" value=""
     placeholder="3330" step="any" min="0" aria-label="チェーンソーの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.chainsaw.fuelPerDay" value=""
-    placeholder="1584" step="any" min="0" aria-label="チェーンソーの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.chainsaw.wearPerM3" value=""
+    placeholder="1584" step="any" min="0" aria-label="チェーンソーの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.chainsaw.wearPerM3" value=""
     placeholder="20" step="any" min="0" aria-label="チェーンソーの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">293</td></tr><tr><th scope="row">プロセッサ 0.25型</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.purchasePrice" value="20000" data-scale="1000"
@@ -201,7 +195,7 @@
     placeholder="30" step="any" min="0" aria-label="プロセッサ 0.25型の修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.ratedHours" value=""
     placeholder="7225" step="any" min="0" aria-label="プロセッサ 0.25型の修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.fuelPerDay" value=""
-    placeholder="1992.6000000000001" step="any" min="0" aria-label="プロセッサ 0.25型の燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.wearPerM3" value=""
+    placeholder="1992.6000000000001" step="any" min="0" aria-label="プロセッサ 0.25型の燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="プロセッサ 0.25型の機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">5,435</td></tr><tr><th scope="row">プロセッサ 0.45型</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.purchasePrice" value="" data-scale="1000"
@@ -213,7 +207,7 @@
     placeholder="30" step="any" min="0" aria-label="プロセッサ 0.45型の修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.ratedHours" value=""
     placeholder="7225" step="any" min="0" aria-label="プロセッサ 0.45型の修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.fuelPerDay" value=""
-    placeholder="3769.2000000000003" step="any" min="0" aria-label="プロセッサ 0.45型の燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.wearPerM3" value=""
+    placeholder="3769.2000000000003" step="any" min="0" aria-label="プロセッサ 0.45型の燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="プロセッサ 0.45型の機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">11,232</td></tr><tr><th scope="row">グラップル</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.purchasePrice" value="" data-scale="1000"
@@ -225,7 +219,7 @@
     placeholder="40" step="any" min="0" aria-label="グラップルの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.ratedHours" value=""
     placeholder="8500" step="any" min="0" aria-label="グラップルの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.fuelPerDay" value=""
-    placeholder="2256.6000000000004" step="any" min="0" aria-label="グラップルの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.wearPerM3" value=""
+    placeholder="2256.6000000000004" step="any" min="0" aria-label="グラップルの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="グラップルの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">6,159</td></tr><tr><th scope="row">フォワーダ 4 t</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.purchasePrice" value="" data-scale="1000"
@@ -237,7 +231,7 @@
     placeholder="70" step="any" min="0" aria-label="フォワーダ 4 tの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.ratedHours" value=""
     placeholder="5525" step="any" min="0" aria-label="フォワーダ 4 tの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.fuelPerDay" value=""
-    placeholder="2751" step="any" min="0" aria-label="フォワーダ 4 tの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.wearPerM3" value=""
+    placeholder="2751" step="any" min="0" aria-label="フォワーダ 4 tの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="フォワーダ 4 tの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">4,529</td></tr><tr><th scope="row">フォワーダ 6 t</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.purchasePrice" value="" data-scale="1000"
@@ -249,7 +243,7 @@
     placeholder="70" step="any" min="0" aria-label="フォワーダ 6 tの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.ratedHours" value=""
     placeholder="5525" step="any" min="0" aria-label="フォワーダ 6 tの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.fuelPerDay" value=""
-    placeholder="4500" step="any" min="0" aria-label="フォワーダ 6 tの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.wearPerM3" value=""
+    placeholder="4500" step="any" min="0" aria-label="フォワーダ 6 tの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-6t.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="フォワーダ 6 tの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">6,703</td></tr><tr><th scope="row">タワーヤーダ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.purchasePrice" value="" data-scale="1000"
@@ -261,7 +255,7 @@
     placeholder="27" step="any" min="0" aria-label="タワーヤーダの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.ratedHours" value=""
     placeholder="6300" step="any" min="0" aria-label="タワーヤーダの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.fuelPerDay" value=""
-    placeholder="3426.6000000000004" step="any" min="0" aria-label="タワーヤーダの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.wearPerM3" value=""
+    placeholder="3426.6000000000004" step="any" min="0" aria-label="タワーヤーダの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.wearPerM3" value=""
     placeholder="86" step="any" min="0" aria-label="タワーヤーダの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">11,594</td></tr><tr><th scope="row">スイングヤーダ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.purchasePrice" value="" data-scale="1000"
@@ -273,7 +267,7 @@
     placeholder="20" step="any" min="0" aria-label="スイングヤーダの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.ratedHours" value=""
     placeholder="6800" step="any" min="0" aria-label="スイングヤーダの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.fuelPerDay" value=""
-    placeholder="1374" step="any" min="0" aria-label="スイングヤーダの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.wearPerM3" value=""
+    placeholder="1374" step="any" min="0" aria-label="スイングヤーダの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="スイングヤーダの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">11,775</td></tr><tr><th scope="row">ウインチ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.purchasePrice" value="" data-scale="1000"
@@ -285,7 +279,7 @@
     placeholder="0" step="any" min="0" aria-label="ウインチの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.ratedHours" value=""
     placeholder="7200" step="any" min="0" aria-label="ウインチの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.fuelPerDay" value=""
-    placeholder="0" step="any" min="0" aria-label="ウインチの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.wearPerM3" value=""
+    placeholder="0" step="any" min="0" aria-label="ウインチの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.winch.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="ウインチの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">652</td></tr><tr><th scope="row">バックホウ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.purchasePrice" value="" data-scale="1000"
@@ -297,41 +291,48 @@
     placeholder="40" step="any" min="0" aria-label="バックホウの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.ratedHours" value=""
     placeholder="7200" step="any" min="0" aria-label="バックホウの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.fuelPerDay" value=""
-    placeholder="3600" step="any" min="0" aria-label="バックホウの燃料油脂費 円/日" style="width:5.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.wearPerM3" value=""
+    placeholder="3600" step="any" min="0" aria-label="バックホウの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.backhoe.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="バックホウの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">5,123</td></tr></tbody></table></div>
-      <p class="note">購入価格を変えたら購入補助も入れ直す。 <a href="#sources/business">値と出典</a></p>
+      <div class="fields">
+        <label>資材費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:supplies" value="" data-scale="1000"
+    placeholder="500" step="any" min="0" aria-label="資材費" ><small>千円/年</small></span></div>
+        <label>年間の機械回送費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:transport" value="" data-scale="1000"
+    placeholder="500" step="any" min="0" aria-label="年間の機械回送費" ><small>千円/年</small></span></div>
+      </div>
+      <p class="note"><a href="#sources/business">値と出典</a></p>
     </details>
-    <details class="panel" open data-open="b-owned" id="business-owned"><summary>手持ち</summary>
-    <div class="fields"><label>手持ちの決め方</label><div><select data-action="owned-mode" aria-label="手持ちの決め方"><option value="plan" >シナリオの班に合わせる</option><option value="entered" selected>手持ちを入れる</option></select></div>
-      <label>現場作業者の人数（手持ち）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.workers" value="6"
-    placeholder="" step="1" min="0" aria-label="手持ちの作業者" ><small>人</small></span></div></div>
-    <div class="table-scroll"><table class="owned-table"><thead><tr><th>機械</th><th>手持ち 台</th></tr></thead><tbody><tr><th scope="row">チェーンソー</th>
+    <details class="panel" open data-open="b-owned" id="business-owned"><summary>保有する人と機械</summary>
+    <label class="check"><input type="checkbox" data-action="owned-mode" checked>保有する人数と台数を指定する</label>
+    <div class="fields">
+      <label>現場作業者の人数</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.workers" value="6"
+    placeholder="" step="1" min="0" aria-label="保有する作業者" ><small>人</small></span></div></div>
+    <div class="table-scroll"><table class="owned-table"><thead><tr><th>機械</th><th>保有台数</th></tr></thead><tbody><tr><th scope="row">チェーンソー</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.chainsaw" value="4"
-    placeholder="0" step="1" min="0" aria-label="チェーンソーの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">プロセッサ 0.25型</th>
+    placeholder="0" step="1" min="0" aria-label="チェーンソーの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">プロセッサ 0.25型</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.processor-025" value="1"
-    placeholder="0" step="1" min="0" aria-label="プロセッサ 0.25型の手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">プロセッサ 0.45型</th>
+    placeholder="0" step="1" min="0" aria-label="プロセッサ 0.25型の保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">プロセッサ 0.45型</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.processor-045" value=""
-    placeholder="0" step="1" min="0" aria-label="プロセッサ 0.45型の手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">グラップル</th>
+    placeholder="0" step="1" min="0" aria-label="プロセッサ 0.45型の保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">グラップル</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.grapple" value="1"
-    placeholder="0" step="1" min="0" aria-label="グラップルの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 4 t</th>
+    placeholder="0" step="1" min="0" aria-label="グラップルの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 4 t</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.forwarder-4t" value=""
-    placeholder="0" step="1" min="0" aria-label="フォワーダ 4 tの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 6 t</th>
+    placeholder="0" step="1" min="0" aria-label="フォワーダ 4 tの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">フォワーダ 6 t</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.forwarder-6t" value="1"
-    placeholder="0" step="1" min="0" aria-label="フォワーダ 6 tの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">タワーヤーダ</th>
+    placeholder="0" step="1" min="0" aria-label="フォワーダ 6 tの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">タワーヤーダ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.tower" value=""
-    placeholder="0" step="1" min="0" aria-label="タワーヤーダの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">スイングヤーダ</th>
+    placeholder="0" step="1" min="0" aria-label="タワーヤーダの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">スイングヤーダ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.swing" value=""
-    placeholder="0" step="1" min="0" aria-label="スイングヤーダの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">ウインチ</th>
+    placeholder="0" step="1" min="0" aria-label="スイングヤーダの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">ウインチ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.winch" value="1"
-    placeholder="0" step="1" min="0" aria-label="ウインチの手持ちの台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">バックホウ</th>
+    placeholder="0" step="1" min="0" aria-label="ウインチの保有台数" style="width:3.4rem"></span></td></tr><tr><th scope="row">バックホウ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.backhoe" value="1"
-    placeholder="0" step="1" min="0" aria-label="バックホウの手持ちの台数" style="width:3.4rem"></span></td></tr></tbody></table></div>
+    placeholder="0" step="1" min="0" aria-label="バックホウの保有台数" style="width:3.4rem"></span></td></tr></tbody></table></div>
   </details>
     <details class="panel" open data-open="b-sales" id="business-sales"><summary>生産物</summary>
-      <div class="table-scroll"><table class="sales"><thead><tr><th></th><th>混交比</th><th>A材 比率・単価</th><th>B材 比率・単価</th><th>C材 比率・単価</th></tr></thead><tbody><tr><th scope="row">スギほか</th>
+      <div class="table-scroll"><table class="sales"><thead><tr><th></th><th>樹種比率</th><th>A材 比率・単価</th><th>B材 比率・単価</th><th>C材 比率・単価</th></tr></thead><tbody><tr><th scope="row">スギほか</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.sugi" value="70"
-    placeholder="70" step="any" min="0" aria-label="スギほかの混交比" style="width:4rem"><small>%</small></span></td>
+    placeholder="70" step="any" min="0" aria-label="スギほかの樹種比率" style="width:4rem"><small>%</small></span></td>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.A" value="40"
     placeholder="40" step="any" min="0" aria-label="スギほかA材の比率" style="width:3.8rem"><small>%</small></span>
       <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.A" value=""
@@ -343,7 +344,7 @@
       <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.C" value=""
     placeholder="7000" step="any" min="0" aria-label="スギほかC材の単価" style="width:5.4rem"><small>円</small></span></td></tr><tr><th scope="row">ヒノキ</th>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.hinoki" value="30"
-    placeholder="30" step="any" min="0" aria-label="ヒノキの混交比" style="width:4rem"><small>%</small></span></td>
+    placeholder="30" step="any" min="0" aria-label="ヒノキの樹種比率" style="width:4rem"><small>%</small></span></td>
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.A" value="30"
     placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:3.8rem"><small>%</small></span>
       <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.A" value=""
@@ -355,10 +356,6 @@
       <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.C" value=""
     placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:5.4rem"><small>円</small></span></td></tr></tbody></table></div>
       <div class="fields">
-        <label>年間の販売材積（確保済みの事業量）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salesVolume" value="5000"
-    placeholder="" step="any" min="0" aria-label="年間の販売材積（確保済みの事業量）" ><small>m³/年</small></span></div>
-        <label>ha あたり販売材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:volumePerHectare" value=""
-    placeholder="80" step="any" min="0" aria-label="ha あたり販売材積" ><small>m³/ha</small></span></div>
         <label>所有者返却金</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:ownerPayment" value=""
     placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span></div>
         <label>木材運搬費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:delivery" value=""
@@ -368,12 +365,20 @@
       </div>
       <p class="note">平均単価 12,954 円/m³</p>
     </details>
-    <details class="panel" open data-open="b-subsidy" id="business-subsidy"><summary>補助・目標</summary>
+    <details class="panel" open data-open="b-volume" id="business-volume"><summary>事業量と目標</summary>
+      <div class="fields">
+        <label>年間の販売材積（確保済みの事業量）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salesVolume" value="5000"
+    placeholder="" step="any" min="0" aria-label="年間の販売材積（確保済みの事業量）" ><small>m³/年</small></span></div>
+        <label>ha あたり販売材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:volumePerHectare" value=""
+    placeholder="80" step="any" min="0" aria-label="ha あたり販売材積" ><small>m³/ha</small></span></div>
+        <label>目標利益</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:targetProfit" value="3000" data-scale="1000"
+    placeholder="3000" step="any" min="0" aria-label="目標利益" ><small>千円/年</small></span></div>
+      </div>
+    </details>
+    <details class="panel" open data-open="b-subsidy" id="business-subsidy"><summary>補助</summary>
       <div class="fields">
         <label>補助率（標準経費に対して）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:subsidyRate" value="60"
     placeholder="60" step="any" min="0" aria-label="補助率（標準経費に対して）" ><small>%</small></span></div>
-        <label>目標利益</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:targetProfit" value="3000" data-scale="1000"
-    placeholder="3000" step="any" min="0" aria-label="目標利益" ><small>千円/年</small></span></div>
       </div>
       <p class="note"><a href="#sources/business">値と出典</a></p>
     </details>
@@ -396,8 +401,8 @@
 <!-- comparisonTable -->
 <section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">比較表</h2>
     <div class="table-scroll"><table class="cmp"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th>
-    <th><span class="swatch sw-base"></span>B</th><th>差<br><small>A − B</small></th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>班の拘束日数</th><td>36.6 日</td><td>24.5 日</td><td class="neg">＋12.1 日</td></tr><tr><th scope="row">手持ちとの過不足</th><td class="err">—</td><td class="err">フォワーダ 4 t 1台（手持ち 0台）</td><td></td></tr><tr><th scope="row">ボトルネック</th><td class="wrap">工程 木寄せ（16.8 日）／作業者 作業者2（木寄せ・造材・追加の椪積、36.6 日）</td><td class="wrap">工程 造材（21.6 日）／作業者 作業者3（木寄せ・造材、24.5 日）</td><td>変わった</td></tr><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>1,005 m³</td><td>870 m³</td><td class="pos">＋135 m³</td></tr><tr class=""><th scope="row"><span class="op">＋</span>木材売上</th><td>1,311.0万円</td><td>1,127.0万円</td><td class="pos">＋184.0万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>471.6万円</td><td>420.0万円</td><td class="pos">＋51.6万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>費用</th><td>931.2万円</td><td>690.1万円</td><td class="neg">＋241.2万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金</th><td>100.5万円</td><td>87.0万円</td><td class="neg">＋13.5万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>750.9万円</td><td>769.9万円</td><td class="neg">−19.1万円</td></tr><tr class=""><th scope="row"><span class="op"></span>1 m³ あたりの費用</th><td>9,266 円</td><td>7,932 円</td><td class="neg">＋1,334 円</td></tr><tr class="sub"><th colspan="4">年間（手持ちがそのシナリオの組み方で1年働いたら）</th></tr><tr class=""><th scope="row"><span class="op"></span>年間：組める班の数</th><td>1 班</td><td>0 班</td><td class="pos">＋1 班</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：年間の生産能力</th><td>6,314 m³/年</td><td>0 m³/年</td><td class="pos">＋6,314 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：必要な年間事業量</th><td>4,032 m³/年</td><td>—</td><td></td></tr></tbody></table></div>
-    <p class="note">必要な年間事業量：手持ちに足りない人・機械があるため出しません</p>
+    <th><span class="swatch sw-base"></span>B</th><th>差<br><small>A − B</small></th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>班の拘束日数</th><td>36.6 日</td><td>24.5 日</td><td class="neg">＋12.1 日</td></tr><tr><th scope="row">保有数との過不足</th><td class="err">—</td><td class="err">フォワーダ 4 t 1台（保有 0台）</td><td></td></tr><tr><th scope="row">ボトルネック</th><td class="wrap">工程 木寄せ（16.8 日）／作業者 作業者2（木寄せ・造材・追加の椪積、36.6 日）</td><td class="wrap">工程 造材（21.6 日）／作業者 作業者3（木寄せ・造材、24.5 日）</td><td>変わった</td></tr><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>1,005 m³</td><td>870 m³</td><td class="pos">＋135 m³</td></tr><tr class=""><th scope="row"><span class="op">＋</span>木材売上</th><td>1,311.0万円</td><td>1,127.0万円</td><td class="pos">＋184.0万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>471.6万円</td><td>420.0万円</td><td class="pos">＋51.6万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>費用</th><td>931.2万円</td><td>690.1万円</td><td class="neg">＋241.2万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金</th><td>100.5万円</td><td>87.0万円</td><td class="neg">＋13.5万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>750.9万円</td><td>769.9万円</td><td class="neg">−19.1万円</td></tr><tr class=""><th scope="row"><span class="op"></span>1 m³ あたりの費用</th><td>9,266 円</td><td>7,932 円</td><td class="neg">＋1,334 円</td></tr><tr class="sub"><th colspan="4">年間（保有がそのシナリオの組み方で1年働いたら）</th></tr><tr class=""><th scope="row"><span class="op"></span>年間：組める班の数</th><td>1 班</td><td>0 班</td><td class="pos">＋1 班</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：年間の生産能力</th><td>6,314 m³/年</td><td>0 m³/年</td><td class="pos">＋6,314 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>年間：必要な年間事業量</th><td>4,032 m³/年</td><td>—</td><td></td></tr></tbody></table></div>
+    <p class="note">必要な年間事業量：保有数が足りない人・機械があるため出しません</p>
     <ul class="notes"><li>手造材の式は造材積 0.08〜1.1 m³/本で観測されています。スギほか 1.17 m³/本は範囲の外へ延ばして使っています。</li><li>伐倒の式は胸高直径 10〜35 cm で観測されています。胸高直径 40 cm は範囲の外へ延ばして使っています。</li></ul>
   </section>
 
@@ -553,7 +558,7 @@
       売上は経営体の平均単価、作業と補助はこのシナリオの条件。</p>
     <details class="more"  data-open="annualMore"><summary>組める班と年間の売上</summary>
     <h3>組める班と年間能力</h3>
-    <ul><li>手持ちで組める班 1班（班 4人、手持ち 6人）</li>
+    <ul><li>保有で組める班 1班（班 4人、保有 6人）</li>
       <li>班1つの年間能力 6,314 m³/年。拘束日数を決めたもの：作業者2（木寄せ・造材・追加の椪積、36.6 日）。日数を決めたもの：勤務日数 230日（機械も班と同じ日数で数える）</li>
       <li>班に入らない作業者 2人、使わない機械：チェーンソー 1台（給与と償却費は固定費に残ります）</li></ul>
     <h3>年間の売上と利益</h3>

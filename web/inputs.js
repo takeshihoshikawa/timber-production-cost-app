@@ -291,7 +291,7 @@ export function businessInput(state) {
       ${cell("purchasePrice", def.purchasePrice, "6rem", 1000)}${cell("purchaseSubsidy", def.purchaseSubsidy, "5.4rem", 1000)}
       ${cell("lifeYears", def.lifeYears, "3.6rem")}
       ${cell("repairRate", def.repairRate, "3.8rem")}${cell("ratedHours", def.ratedHours, "4.6rem")}
-      ${cell("fuelPerDay", m.fuelPerDay, "5.8rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
+      ${cell("fuelPerDay", m.fuelPerDay, "6.6rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
       <td class="r">${rt ? fmt(rt.machines[type].daily) : "—"}</td></tr>`;
   }).join("");
   const mgmt = b.management;
@@ -323,31 +323,35 @@ export function businessInput(state) {
       <p class="note">${t("business.overheadNote", { management: rt ? fmt(rt.management) : "—", total: sen(b.managementTotal), workDays: fmt(b.workDays), workers: fmt(owned?.workers) })}</p>
     </details>
     <details class="panel" ${(state.open["b-machines"] ?? !state.narrow) ? "open" : ""} data-open="b-machines" id="business-machines"><summary>${t("business.machines")}</summary>
+      <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
+        <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
+        <tbody>${machineTable}</tbody></table></div>
       <div class="fields">
         ${g1000("supplies", t("unit.thousandYenPerYear"), b.supplies)}
         ${g1000("transport", t("unit.thousandYenPerYear"), b.transport)}
       </div>
-      <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
-        <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
-        <tbody>${machineTable}</tbody></table></div>
-      <p class="note">${t("business.machinesSubsidyNote")} <a href="#sources/business">${t("sources.title")}</a></p>
+      <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     ${ownedPanel}
     <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
       <div class="table-scroll"><table class="sales"><thead><tr><th></th><th>${t("business.col.mix")}</th>${grades.map((gr) => `<th>${t("business.col.grade", { g: gr })}</th>`).join("")}</tr></thead><tbody>${ratioRows}</tbody></table></div>
       <div class="fields">
-        ${g("salesVolume", t("unit.m3PerYear"), "")}
-        ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g("ownerPayment", t("unit.yenPerM3"), b.ownerPayment)}
         ${g("delivery", t("unit.yenPerM3"), b.delivery)}
         ${g("salesExpense", t("unit.yenPerM3"), b.salesExpense)}
       </div>
       <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
     </details>
+    <details class="panel" ${(state.open["b-volume"] ?? !state.narrow) ? "open" : ""} data-open="b-volume" id="business-volume"><summary>${t("business.volume")}</summary>
+      <div class="fields">
+        ${g("salesVolume", t("unit.m3PerYear"), "")}
+        ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
+        ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
+      </div>
+    </details>
     <details class="panel" ${(state.open["b-subsidy"] ?? !state.narrow) ? "open" : ""} data-open="b-subsidy" id="business-subsidy"><summary>${t("business.subsidy")}</summary>
       <div class="fields">
         ${g("subsidyRate", "%", unset(b.subsidyRate))}
-        ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
       </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>`;
@@ -357,13 +361,12 @@ export function businessInput(state) {
 // owned は計算が返す手持ち（mode・workers・machines）。
 function ownedInput(raw, owned, types, state) {
   const mode = raw.owned ? "entered" : "plan";
-  const chooser = field(t("business.ownedMode"), `<select data-action="owned-mode" aria-label="${esc(t("business.ownedMode"))}">${["plan", "entered"]
-    .map((m) => `<option value="${m}" ${m === mode ? "selected" : ""}>${t(`ownedMode.${m}`)}</option>`).join("")}</select>`);
+  const chooser = `<label class="check"><input type="checkbox" data-action="owned-mode" ${mode === "entered" ? "checked" : ""}>${t("business.ownedMode")}</label>`;
   const machineList = (machines) => dots(Object.entries(machines ?? {}).filter(([, n]) => n > 0)
     .map(([type, n]) => t("business.machineCount", { machine: machineName(type), n })));
   if (mode === "plan") {
     return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
-      <div class="fields">${chooser}</div>
+      ${chooser}
       ${owned ? `<p class="note">${t("business.ownedPlanNote", { workers: fmt(owned.workers), machines: esc(machineList(owned.machines)) || "—" })}</p>` : ""}
     </details>`;
   }
@@ -371,7 +374,8 @@ function ownedInput(raw, owned, types, state) {
   const rows = types.map((type) => `<tr><th scope="row">${machineName(type)}</th>
     <td>${numberInput(`b:owned.machines.${type}`, have.machines?.[type], 0, { label: t("business.ownedOf", { machine: machineName(type) }), width: "3.4rem", step: 1 })}</td></tr>`).join("");
   return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
-    <div class="fields">${chooser}
+    ${chooser}
+    <div class="fields">
       ${field(t("business.workers"), numberInput("b:owned.workers", have.workers, "", { unit: t("unit.personsShort"), label: t("business.workersLabel"), step: 1 }))}</div>
     <div class="table-scroll"><table class="owned-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.owned")}</th></tr></thead><tbody>${rows}</tbody></table></div>
   </details>`;

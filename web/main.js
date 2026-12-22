@@ -224,7 +224,7 @@ app.addEventListener("change", (e) => {
     // 手持ちを入れるに切り替えたら、その時点のこのシナリオの班を初期値にする（答えは変わらない）。シナリオの班に合わせるなら消す。
     state.before = state.pending ?? snapshot(state.saved);
     const owned = state.cur?.result?.district?.owned;
-    if (el.value === "entered") {
+    if (el.checked) {
       state.saved.business.owned = owned ? { workers: owned.workers, machines: { ...owned.machines } } : { workers: 1, machines: {} };
     } else delete state.saved.business.owned;
     state.pending = snapshot(state.saved);
