@@ -5,7 +5,6 @@
     <details class="panel" open data-open="conditions">
       <summary>施業地の条件 <small>立木 1,200 m³（ヒノキ 25%）／販売材積 1,005 m³／片道 350 m</small></summary>
       
-      <p class="note">団地：急な団地（名前の変更・複製は設定）</p>
       <div class="fields">
       <label>伐採する立木材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:standingTotal" value="1200"
     placeholder="0" step="any" min="0" aria-label="伐採する立木材積" style="width:5.4rem"><small>m³</small></span></div>
@@ -113,7 +112,6 @@
 
 <!-- systemInput -->
 <div class="panel"><h2>現場の条件</h2>
-      <p class="note">団地「急な団地」を使う全シナリオに効きます。</p>
       <div class="fields">
         <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" >指定しない（上方は150度分）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" selected>混在（上方の割合）</option></select></div>
         <label>上方伐倒の割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.uphillShare" value="30"
@@ -145,8 +143,7 @@
     </div>
 
 <!-- businessInput -->
-<div class="panel"><p class="banner">経営体の値は、すべてのシナリオに効きます。</p></div>
-    <details class="panel" open data-open="b-people" id="business-people"><summary>人</summary>
+<details class="panel" open data-open="b-people" id="business-people"><summary>人</summary>
       <div class="fields">
         <label>給与</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salary" value="4000" data-scale="1000"
     placeholder="4000" step="any" min="0" aria-label="給与" ><small>千円/人・年</small></span></div>
@@ -392,6 +389,10 @@
     <button type="button" class="primary" data-action="duplicate" title="シナリオAを複製して条件を変える">複製して変える</button>
     <button type="button" data-action="clear-shown">表示中をクリア</button></section>
 
+<!-- planPicker -->
+<div class="plan-picker"><label for="plan-select">計算する班（シナリオ）</label>
+    <select id="plan-select" data-action="select-plan"><optgroup label="保存したシナリオ"><option value="p-user" selected>機械造材＋作業道</option></optgroup><optgroup label="例のシナリオ（車両系）"><option value="example-mechanical" >例：車両系・機械造材</option><option value="example-manual" >例：車両系・手造材</option></optgroup><optgroup label="例のシナリオ（架線系）"><option value="example-tower" >例：架線系・タワーヤーダ</option><option value="example-swing" >例：架線系・スイングヤーダ</option></optgroup></select></div>
+
 <!-- comparisonTable -->
 <section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">比較表</h2>
     <div class="table-scroll"><table class="cmp"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th>
@@ -522,25 +523,27 @@
   </section>
 
 <!-- annualPanel -->
-<details class="panel order-annual" open data-open="annual"><summary>年間の経営 <small>年間：必要 4,047 m³／能力 6,314 m³／確保 5,000 m³</small></summary>
+<section class="panel annual"><h2>年間の経営</h2>
     <div class="gantt annual-bars"><div class="label">必要な年間事業量</div><div class="track"><span class="bar base only" style="width:64.0991344321168%"></span></div><div class="days">4,047</div><div class="label">年間の生産能力</div><div class="track"><span class="bar cur only" style="width:100%"></span></div><div class="days">6,314</div><div class="label">年間の販売材積（確保済み）</div><div class="track"><span class="bar base only" style="width:79.19446783530032%"></span></div><div class="days">5,000</div></div>
     
     <p class="note">確保済みは必要量より ＋953 m³。</p>
-    <h3>組める班と年間能力</h3>
-    <ul><li>手持ちで組める班 1班（班 4人、手持ち 6人）</li>
-      <li>班1つの年間能力 6,314 m³/年。拘束日数を決めたもの：作業者2（木寄せ・造材・追加の椪積、36.6 日）。日数を決めたもの：勤務日数 230日（機械も班と同じ日数で数える）</li>
-      <li>班に入らない作業者 2人、使わない機械：チェーンソー 1台（給与と償却費は固定費に残ります）</li>
-      </ul>
+    
     <h3>年間の固定費 4,574.6万円</h3>
     <p class="note">人件費 2,904.0万円・償却費 580.6万円・管理費 990.0万円・資材費 50.0万円・回送費 50.0万円</p>
     <h3>限界利益 12,045 円/m³</h3>
     <p class="note">平均単価 12,954 ＋ 補助 4,692 − 所有者返却金 1,000 − 木材運搬費 2,000 − 販売経費 2,000 − 変動費 601。
-      売上は経営体の平均単価、作業と補助はこの団地の条件。</p>
+      売上は経営体の平均単価、作業と補助はこのシナリオの条件。</p>
+    <details class="more"  data-open="annualMore"><summary>組める班と年間の売上</summary>
+    <h3>組める班と年間能力</h3>
+    <ul><li>手持ちで組める班 1班（班 4人、手持ち 6人）</li>
+      <li>班1つの年間能力 6,314 m³/年。拘束日数を決めたもの：作業者2（木寄せ・造材・追加の椪積、36.6 日）。日数を決めたもの：勤務日数 230日（機械も班と同じ日数で数える）</li>
+      <li>班に入らない作業者 2人、使わない機械：チェーンソー 1台（給与と償却費は固定費に残ります）</li></ul>
     <h3>年間の売上と利益</h3>
     <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th>確保済みで働くと</th><th>能力いっぱいで働くと</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>5,000 m³/年</td><td>6,314 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>6,477.0万円</td><td>8,178.6万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>2,346.2万円</td><td>2,962.6万円</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>8,823.2万円</td><td>11,141.2万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>2,500.0万円</td><td>3,156.8万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費</th><td>300.7万円</td><td>379.6万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>4,574.6万円</td><td>4,574.6万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>1,448.0万円</td><td>3,030.2万円</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>16.4%</td><td>27.2%</td></tr></tbody></table></div>
     
     <h3>一般管理費（率）</h3><p class="note">この率で回収できる額 346.8万円、管理費の年額 990.0万円、差 −643.2万。</p>
-  </details>
+    </details>
+  </section>
 
 <!-- memo -->
 <section class="panel order-memo"><h2><label for="memo">メモ</label></h2>
@@ -548,7 +551,7 @@
 
 <!-- sourcesPage -->
 <div class="panel sources-page">
-    <div class="panel-head"><h2>値と出典</h2><a href="#district">← 団地の入力へ戻る</a></div>
+    <div class="panel-head"><h2>値と出典</h2><a href="#district">← シナリオの入力へ戻る</a></div>
     <p class="note">計算の版 2026-12-22。係数のデータから表を作るので、計算と同じ値です。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
@@ -647,39 +650,32 @@
 <!-- plansOverlay -->
 <div class="overlay" role="dialog" aria-modal="true" aria-labelledby="plans-h"><div class="overlay-box">
     <div class="panel-head"><h2 id="plans-h">設定</h2><a href="#district" class="close">閉じる</a></div>
-    <h3>団地</h3><div class="table-scroll"><table><tr><td>例の団地</td>
-      <td>例（書き換えない）</td>
-      <td class="actions"><button type="button" data-action="duplicate-district" data-id="example">複製</button>
-        </td></tr><tr><td><input data-action="rename-district" data-id="d-user" value="急な団地" aria-label="団地の名前"></td>
-      <td>保存したシナリオ 1</td>
-      <td class="actions"><button type="button" data-action="duplicate-district" data-id="d-user">複製</button>
-        <button type="button" data-action="remove-district" data-id="d-user" data-count="1">削除</button></td></tr></table></div>
     <h3>シナリオ</h3><div class="table-scroll"><table><tr><td><input data-action="rename-plan" data-id="p-user" value="機械造材＋作業道" aria-label="シナリオの名前"></td>
-      <td>急な団地・車両系・機械造材</td>
+      <td>車両系・機械造材</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="p-user">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="p-user">複製</button>
         <button type="button" data-action="remove-plan" data-id="p-user">削除</button></td></tr><tr><td>例：車両系・機械造材</td>
-      <td>例の団地・車両系・機械造材</td>
+      <td>車両系・機械造材</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-mechanical">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-mechanical">複製</button>
         </td></tr><tr><td>例：車両系・手造材</td>
-      <td>例の団地・車両系・手造材</td>
+      <td>車両系・手造材</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-manual">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-manual">複製</button>
         </td></tr><tr><td>例：架線系・タワーヤーダ</td>
-      <td>例の団地・架線系・タワーヤーダ</td>
+      <td>架線系・タワーヤーダ</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-tower">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-tower">複製</button>
         </td></tr><tr><td>例：架線系・スイングヤーダ</td>
-      <td>例の団地・架線系・スイングヤーダ</td>
+      <td>架線系・スイングヤーダ</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="example-swing">開く</button>
         <button type="button" data-action="duplicate-plan" data-id="example-swing">複製</button>
         </td></tr></table></div>
     <h3>作業システムテンプレート</h3><div class="table-scroll"><table><tr><td>車両系・機械造材</td><td>5人</td>
-    <td class="actions"><button type="button" data-action="new-plan" data-type="mechanical">このテンプレートで新しいシナリオ（今の団地）</button></td></tr><tr><td>車両系・手造材</td><td>6人</td>
-    <td class="actions"><button type="button" data-action="new-plan" data-type="manual">このテンプレートで新しいシナリオ（今の団地）</button></td></tr><tr><td>架線系・タワーヤーダ</td><td>7人</td>
-    <td class="actions"><button type="button" data-action="new-plan" data-type="tower">このテンプレートで新しいシナリオ（今の団地）</button></td></tr><tr><td>架線系・スイングヤーダ</td><td>6人</td>
-    <td class="actions"><button type="button" data-action="new-plan" data-type="swing">このテンプレートで新しいシナリオ（今の団地）</button></td></tr></table></div>
+    <td class="actions"><button type="button" data-action="new-plan" data-type="mechanical">このテンプレートで新しいシナリオ（今の施業地の条件）</button></td></tr><tr><td>車両系・手造材</td><td>6人</td>
+    <td class="actions"><button type="button" data-action="new-plan" data-type="manual">このテンプレートで新しいシナリオ（今の施業地の条件）</button></td></tr><tr><td>架線系・タワーヤーダ</td><td>7人</td>
+    <td class="actions"><button type="button" data-action="new-plan" data-type="tower">このテンプレートで新しいシナリオ（今の施業地の条件）</button></td></tr><tr><td>架線系・スイングヤーダ</td><td>6人</td>
+    <td class="actions"><button type="button" data-action="new-plan" data-type="swing">このテンプレートで新しいシナリオ（今の施業地の条件）</button></td></tr></table></div>
     <h3>保存</h3>
     <div class="inline"><label class="check"><input type="checkbox" data-action="opt-export-business">ファイルに保存するとき、経営体の設定も含める</label></div>
     <div class="inline"><label class="check"><input type="checkbox" data-action="opt-import-business">開くとき、ファイルの経営体の設定を使う</label></div>

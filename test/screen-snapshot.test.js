@@ -82,7 +82,7 @@ function stateOf(saved, extra = {}) {
 
 const parts = {
   districtInput: inputs.districtInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
-  compareHead: answers.compareHead, comparisonTable: answers.comparisonTable,
+  compareHead: answers.compareHead, planPicker: answers.planPicker, comparisonTable: answers.comparisonTable,
   profitChain: answers.profitChain, changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
   summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, profitFigure: figures.profitFigure, detailDrawer: figures.detailDrawer,
   costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel, memo: answers.memo,

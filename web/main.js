@@ -1,14 +1,14 @@
 // 状態は保存データ（saved）と、画面だけの状態（開いている欄・前→後の値など）に分ける。
 
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
-import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, profitChain, stageFigure, workerFigure } from "./answers.js";
+import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, planPicker, profitChain, stageFigure, workerFigure } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
 import { detailDrawer, profitFigure, summaryBar, viewTabs } from "./figures.js";
 import { businessInput, districtInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
-  blankSaved, clearShown, duplicateDistrict, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
-  isExamplePlan, load, loadsOld, newPlanFromType, removeDistrict, removePlan, save, shownPlans,
+  blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
+  isExamplePlan, load, loadsOld, newPlanFromType, removePlan, save, shownPlans,
 } from "./store.js";
 import { esc, t } from "./text.js";
 
@@ -20,7 +20,7 @@ const upgraded = loadsOld();
 const state = {
   // 左の欄は区分で切り替えるので、中の欄は初めから開いておく
   upgraded, saved: load(), open: { conditions: true, crew: true, sales: true }, costView: "stage", openCost: null, before: null, pending: null,
-  view: "figures", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
+  view: "figures", bizView: "input", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
   treeVolume: (s, tree) => treeVolume(s, tree),
@@ -107,10 +107,16 @@ function header() {
   </div></header>`;
 }
 
-function answersColumn(route) {
-  if (route === "business") {
-    return [compareHead(state), annualPanel({ ...state, open: { ...state.open, annual: state.open.annual ?? true } }), comparisonTable(state)].join("");
-  }
+// 経営体の画面は、結果を見ながら入力するものではないので、入力と年間の結果を分けて幅いっぱいに出す
+function businessPage() {
+  const tabs = ["input", "result"].map((id) => `<button type="button" data-action="biz-view" data-view="${id}" aria-pressed="${state.bizView === id}">${t(`biz.${id}`)}</button>`).join("");
+  // 計算できないときは、理由を比較表で出す
+  const errors = state.cur?.result ? "" : comparisonTable(state);
+  const body = state.bizView === "result" ? annualPanel(state) : `<div class="business-inputs">${businessInput(state)}</div>`;
+  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div>${planPicker(state)}</div>${errors}${body}</main>`;
+}
+
+function answersColumn() {
   const body = state.view === "tables" ? [comparisonTable(state), profitChain(state), costBreakdown(state), changedConditions(state), memo(state)]
     // 計算できないときは、比較表に理由が出る
     : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
@@ -143,10 +149,11 @@ function render() {
   const route = state.route === "plans" ? state.back : state.route;
   let main;
   if (route === "sources") main = `<main class="wrap single">${sourcesPage(state)}</main>`;
+  else if (route === "business") main = businessPage();
   else {
-    const left = route === "business" ? businessInput(state) : districtInput(state);
+    const left = districtInput(state);
     main = `<main class="wrap layout"><div class="col order-input" aria-label="${t("layout.input")}">${left}</div>
-      <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn(route)}</div></main>`;
+      <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn()}</div></main>`;
   }
   app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (route === "district" ? detailDrawer(state) : "") + (state.route === "plans" ? plansOverlay(state) : "");
   app.querySelectorAll(".layout > .col").forEach((c, i) => { c.scrollTop = colScroll[i] ?? 0; });
@@ -166,6 +173,7 @@ function go() {
   if (route !== "plans") state.back = route;
   state.route = route;
   state.section = section;
+  if (route === "business" && section) state.bizView = "input";
   if (route === "district" && section) {
     state.open[section] = true;
     state.left = section === "crew" ? "crew" : section === "conditions" ? "district" : "sales";
@@ -231,13 +239,14 @@ app.addEventListener("change", (e) => {
   }
   if (action === "select-plan" || action === "select-base") {
     const sel = state.saved.selection;
+    // 経営体の画面では B を選んでいるシナリオも選べる。そのときは A と B を入れ替える
+    if (action === "select-plan" && el.value === sel.baseId) sel.baseId = sel.planId;
     sel[action === "select-plan" ? "planId" : "baseId"] = el.value || null;
     state.before = null;
     return commit();
   }
-  if (action === "rename-plan" || action === "rename-district") {
-    const list = action === "rename-plan" ? state.saved.plans : state.saved.districts;
-    const item = list.find((x) => x.id === el.dataset.id);
+  if (action === "rename-plan") {
+    const item = state.saved.plans.find((x) => x.id === el.dataset.id);
     if (item && el.value.trim()) item.name = el.value.trim();
     return commit();
   }
@@ -305,12 +314,12 @@ app.addEventListener("click", (e) => {
       state.before = null;
       return commit();
     }
+    case "biz-view": state.bizView = el.dataset.view; window.scrollTo(0, 0); return render();
     case "view": state.view = el.dataset.view; return render();
     case "left": state.left = el.dataset.view; return render();
     case "detail": state.detail = { kind: el.dataset.kind, id: el.dataset.id }; return render();
     case "close-detail": state.detail = null; return render();
     case "close-upgraded": state.upgraded = false; return render();
-    case "only-this": editableDistrict(s, { onlyThis: true }); return commit();
     case "add-worker": addWorker(curPlan()); state.crewDirty = true; return commit();
     case "remove-worker": {
       const plan = curPlan();
@@ -327,13 +336,6 @@ app.addEventListener("click", (e) => {
     case "remove-plan": {
       const plan = s.plans.find((p) => p.id === id);
       if (plan && confirm(t("confirm.removePlan", { name: plan.name }))) removePlan(s, id);
-      return commit();
-    }
-    case "duplicate-district": duplicateDistrict(s, id); return commit();
-    case "remove-district": {
-      const d = s.districts.find((x) => x.id === id);
-      const n = Number(el.dataset.count);
-      if (d && confirm(t("confirm.removeDistrict", { name: d.name, plans: n ? t("confirm.removeDistrictPlans", { n }) : "" }))) removeDistrict(s, id);
       return commit();
     }
     case "clear-shown":

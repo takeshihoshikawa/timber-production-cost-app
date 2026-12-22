@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, loadsOld, newPlanFromType,
-  removeDistrict, removePlan, save, uniqueName,
+  removePlan, save, uniqueName,
 } from "../web/store.js";
 import { upgradeSaved } from "../src/model/index.js";
 
@@ -43,31 +43,23 @@ test("シナリオBの例のシナリオを書き換えるときは、シナリ�
   assert.deepEqual(saved.selection, { planId: "example-manual", baseId: copy.id });
 });
 
-test("例の団地を書き換えると、同じ団地を使う保存したシナリオと比較中の2つのシナリオを新しい団地へ付け替える", () => {
+test("施業地の条件を変えると、そのシナリオだけの記録に複製する。シナリオBは変わらない", () => {
   const saved = blankSaved();
   saved.selection = { planId: "example-manual", baseId: "example-mechanical" };
   const district = editableDistrict(saved);
   assert.notEqual(district.id, "example");
   assert.equal(district.example, false);
-  assert.equal(district.name, "例の団地（2）");
-  const cur = findPlan(saved, saved.selection.planId);
-  const base = findPlan(saved, saved.selection.baseId);
-  assert.equal(cur.districtId, district.id);
-  assert.equal(base.districtId, district.id);
-  assert.equal(editableDistrict(saved), district); // 2回目は同じ団地
-});
-
-test("シナリオAだけ変えるときは、シナリオAだけを複製した団地へ移す", () => {
-  const saved = blankSaved();
-  const district = editableDistrict(saved);
-  saved.selection.baseId = duplicatePlan(saved, saved.selection.planId).id;
-  const only = editableDistrict(saved, { onlyThis: true });
-  assert.notEqual(only.id, district.id);
-  assert.equal(findPlan(saved, saved.selection.planId).districtId, only.id);
+  assert.equal(findPlan(saved, saved.selection.planId).districtId, district.id);
+  assert.equal(findPlan(saved, saved.selection.baseId).districtId, "example");
+  assert.equal(editableDistrict(saved), district); // 2回目は同じ記録
+  // 複製したシナリオは、変えるまで同じ記録を指し、変えるときに分かれる
+  saved.selection = { planId: duplicatePlan(saved, saved.selection.planId).id, baseId: saved.selection.planId };
+  const copy = editableDistrict(saved);
+  assert.notEqual(copy.id, district.id);
   assert.equal(findPlan(saved, saved.selection.baseId).districtId, district.id);
 });
 
-test("シナリオと団地を消す。団地を消すとその団地のシナリオも消え、選んでいるシナリオを付け替える", () => {
+test("シナリオを消すと、そのシナリオだけが使っていた施業地の条件も消える", () => {
   const saved = blankSaved();
   const district = editableDistrict(saved);
   const planId = saved.selection.planId;
@@ -76,10 +68,9 @@ test("シナリオと団地を消す。団地を消すとその団地のシナ�
   saved.selection.baseId = other.id;
   removePlan(saved, other.id);
   assert.equal(saved.selection.baseId, null);
-  removeDistrict(saved, district.id);
+  assert.equal(saved.districts.length, 1);
+  removePlan(saved, planId);
   assert.equal(saved.districts.length, 0);
-  assert.equal(saved.plans.length, 0);
-  assert.equal(findPlan(saved, planId), null);
   assert.equal(saved.selection.planId, "example-mechanical");
 });
 
@@ -150,7 +141,7 @@ test("表示中のシナリオのクリアは、AとBとそれだけが使う団
   const saved = blankSaved();
   saved.business.salary = 4000000;
   const other = duplicatePlan(saved, "example-manual"); // 例の団地を使う、表示していないシナリオ
-  const district = editableDistrict(saved, { onlyThis: true });
+  const district = editableDistrict(saved);
   assert.equal(saved.selection.baseId, null);
   clearShown(saved);
   assert.deepEqual(saved.plans.map((p) => p.id), [other.id]);

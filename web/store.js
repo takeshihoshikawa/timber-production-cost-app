@@ -1,5 +1,5 @@
-// 例の団地とテンプレートごとの例のシナリオは保存せず、いつも標準値から作る（書き換えない）。
-// 保存データ（saved）には、利用者が作った団地・シナリオと、経営体の値・補正・選んでいる2つのシナリオだけを持つ。
+// 例の施業地とテンプレートごとの例のシナリオは保存せず、いつも標準値から作る（書き換えない）。
+// 保存データ（saved）には、利用者が作った施業地の条件・シナリオと、経営体の値・補正・選んでいる2つのシナリオだけを持つ。
 
 import { calcVersion, checkSaved, exampleSaved, formatName, formatVersion, planFromCrewType, upgradeSaved } from "../src/model/index.js";
 import { crewTypeName, t } from "./text.js";
@@ -100,7 +100,7 @@ export function editablePlan(saved, planId) {
   return copy;
 }
 
-export function duplicateDistrict(saved, districtId) {
+function duplicateDistrict(saved, districtId) {
   const source = findDistrict(saved, districtId);
   const copy = { ...structuredClone(source), id: newId("d"), example: false,
     name: uniqueName(source.name, full(saved).districts.map((d) => d.name)) };
@@ -108,23 +108,16 @@ export function duplicateDistrict(saved, districtId) {
   return copy;
 }
 
-// 団地を書き換える前に呼ぶ。onlyThis なら「シナリオAだけ変える」（シナリオAだけを複製した団地へ）。
-// 例の団地なら、同じ団地を使う保存したシナリオと比較中の2つのシナリオをまとめて新しい団地へ付け替える。
-export function editableDistrict(saved, { onlyThis = false } = {}) {
+// 施業地の条件を書き換える前に呼ぶ。条件はシナリオごとに持つ扱いなので、
+// 例の条件か、ほかの保存したシナリオと同じ記録を指しているときは、このシナリオ用に複製してから書き換える。
+export function editableDistrict(saved) {
   const plan = editablePlan(saved, saved.selection.planId);
-  const districtId = plan.districtId;
-  if (!onlyThis && !isExampleDistrict(districtId)) return saved.districts.find((d) => d.id === districtId);
+  const { districtId } = plan;
+  if (!isExampleDistrict(districtId) && !saved.plans.some((p) => p !== plan && p.districtId === districtId)) {
+    return saved.districts.find((d) => d.id === districtId);
+  }
   const copy = duplicateDistrict(saved, districtId);
-  if (onlyThis) {
-    plan.districtId = copy.id;
-    return copy;
-  }
-  const baseId = saved.selection.baseId;
-  if (baseId && findPlan(saved, baseId)?.districtId === districtId) {
-    const base = editablePlan(saved, baseId);
-    base.districtId = copy.id;
-  }
-  for (const p of saved.plans) if (p.districtId === districtId) p.districtId = copy.id;
+  plan.districtId = copy.id;
   return copy;
 }
 
@@ -136,14 +129,11 @@ export function newPlanFromType(saved, crewTypeId, districtId) {
 }
 
 export function removePlan(saved, planId) {
+  const districtId = saved.plans.find((p) => p.id === planId)?.districtId;
   saved.plans = saved.plans.filter((p) => p.id !== planId);
+  if (!saved.plans.some((p) => p.districtId === districtId)) saved.districts = saved.districts.filter((d) => d.id !== districtId);
   if (saved.selection.planId === planId) saved.selection.planId = saved.selection.baseId ?? "example-mechanical";
   if (saved.selection.baseId === planId || saved.selection.baseId === saved.selection.planId) saved.selection.baseId = null;
-}
-
-export function removeDistrict(saved, districtId) {
-  for (const p of saved.plans.filter((plan) => plan.districtId === districtId)) removePlan(saved, p.id);
-  saved.districts = saved.districts.filter((d) => d.id !== districtId);
 }
 
 // 画面に出ている（シナリオAとBに選んでいる）保存したシナリオ。

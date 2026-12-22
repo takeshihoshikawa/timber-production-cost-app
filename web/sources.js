@@ -7,7 +7,7 @@ import {
   calcVersion, coefficients, crewTypes, defaultBusiness, defaultMachines, pendingSources, standardHours,
 } from "../src/model/index.js";
 import { commas, crewTypeName, days, dots, esc, fmt, machineName, managementLabel, rowName, speciesName, t } from "./text.js";
-import { full, isExampleDistrict, isExamplePlan } from "./store.js";
+import { full, isExamplePlan } from "./store.js";
 
 // 工程ごとの説明（計算仕様 7章の形：式・適用条件・選んだ理由・限界）。式に入れる数を coefficients から出す。
 const c = coefficients;
@@ -158,19 +158,10 @@ export function sourcesPage(state) {
 
 export function plansOverlay(state) {
   const all = full(state.saved);
-  const districtRows = all.districts.map((d) => {
-    const n = all.plans.filter((p) => p.districtId === d.id && !isExamplePlan(p.id)).length;
-    const ex = isExampleDistrict(d.id);
-    return `<tr><td>${ex ? esc(d.name) : `<input data-action="rename-district" data-id="${esc(d.id)}" value="${esc(d.name)}" aria-label="${t("plans.districtName")}">`}</td>
-      <td>${ex ? t("plans.exampleDistrict") : t("plans.savedPlans", { n })}</td>
-      <td class="actions"><button type="button" data-action="duplicate-district" data-id="${esc(d.id)}">${t("plans.duplicate")}</button>
-        ${ex ? "" : `<button type="button" data-action="remove-district" data-id="${esc(d.id)}" data-count="${n}">${t("plans.remove")}</button>`}</td></tr>`;
-  }).join("");
   const planRows = all.plans.map((p) => {
     const ex = isExamplePlan(p.id);
-    const d = all.districts.find((x) => x.id === p.districtId);
     return `<tr><td>${ex ? esc(p.name) : `<input data-action="rename-plan" data-id="${esc(p.id)}" value="${esc(p.name)}" aria-label="${t("plans.planName")}">`}</td>
-      <td>${esc(d?.name ?? t("plans.noDistrict"))}${t("list.dot")}${esc(crewTypeName(p.crewTypeId))}</td>
+      <td>${esc(crewTypeName(p.crewTypeId))}</td>
       <td class="actions"><button type="button" data-action="open-plan" data-id="${esc(p.id)}">${t("plans.open")}</button>
         <button type="button" data-action="duplicate-plan" data-id="${esc(p.id)}">${t("plans.duplicate")}</button>
         ${ex ? "" : `<button type="button" data-action="remove-plan" data-id="${esc(p.id)}">${t("plans.remove")}</button>`}</td></tr>`;
@@ -179,7 +170,6 @@ export function plansOverlay(state) {
     <td class="actions"><button type="button" data-action="new-plan" data-type="${esc(id)}">${t("plans.newFromType")}</button></td></tr>`).join("");
   return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="plans-h"><div class="overlay-box">
     <div class="panel-head"><h2 id="plans-h">${t("plans.title")}</h2><a href="#${esc(state.back ?? "district")}" class="close">${t("plans.close")}</a></div>
-    <h3>${t("plans.districts")}</h3><div class="table-scroll"><table>${districtRows}</table></div>
     <h3>${t("plans.plans")}</h3><div class="table-scroll"><table>${planRows}</table></div>
     <h3>${t("plans.crewTypes")}</h3><div class="table-scroll"><table>${types}</table></div>
     <h3>${t("plans.exportImport")}</h3>

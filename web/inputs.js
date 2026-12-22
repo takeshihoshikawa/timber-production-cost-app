@@ -48,10 +48,6 @@ export function districtInput(state) {
   const { plan, district } = cur;
   const d = cur.input?.district;
   const res = cur.result?.district;
-  const sameDistrict = state.base && state.base.plan.districtId === plan.districtId;
-  const notice = sameDistrict
-    ? `<div class="banner">${t("district.sameDistrict", { name: esc(district.name) })}
-       <button type="button" data-action="only-this">${t("district.onlyThis")}</button></div>` : "";
 
   const vol = res?.volumes;
   const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), share: fmt(100 - d.sugiShare), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
@@ -67,7 +63,6 @@ export function districtInput(state) {
     <details class="panel" ${state.open.conditions ? "open" : ""} data-open="conditions">
       <summary>${t("district.conditions")} <small>${esc(summary)}</small></summary>
       
-      <p class="note">${t("district.name", { name: esc(district.name) })}</p>
       ${trees}
       <div class="fields">
         ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}
@@ -82,7 +77,7 @@ export function districtInput(state) {
   const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales", "detail"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${notice}${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}${state.left === "detail" ? `<div class="detail-panel">${systemInput(state)}</div>` : ""}`;
+    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}${state.left === "detail" ? `<div class="detail-panel">${systemInput(state)}</div>` : ""}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -258,7 +253,6 @@ export function systemInput(state) {
     .map(([key, v]) => `<li>${t("system.adjustment", { key: esc(key), value: fmt(v, 2) })}</li>`).join("");
 
   return `<div class="panel"><h2>${t("system.districtTitle")}</h2>
-      <p class="note">${t("system.districtNote", { name: esc(district.name) })}</p>
       <div class="fields">
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
         ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}
@@ -311,8 +305,7 @@ export function businessInput(state) {
       ${numberInput(`b:prices.${s}.${gr}`, raw.prices?.[s]?.[gr], b.prices[s][gr], { unit: t("unit.yenShort"), label: t("sales.priceOf", { species: speciesName(s), g: gr }), width: "5.4rem" })}</td>`).join("")}</tr>`).join("");
   const unset = (value) => (value === null ? t("subsidy.unset") : fmt(value * 100));
 
-  return `<div class="panel"><p class="banner">${t("business.banner")}</p></div>
-    <details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
+  return `<details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
       <div class="fields">
         ${g1000("salary", t("unit.thousandYenPerPersonYear"), b.salary)}
         ${g1000("benefits", t("unit.thousandYenPerPersonYear"), Math.round(b.benefits))}

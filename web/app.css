@@ -372,3 +372,15 @@ button.link { border: 0; background: transparent; padding: 0; min-height: 0; fon
 /* 左の欄の選択肢は欄の幅に収める */
 .order-input .fields > div { min-width: 0; }
 .order-input .fields select { max-width: 100%; min-width: 0; }
+
+/* 経営体の画面：左右に分けず、幅いっぱいに出す */
+.business { padding-bottom: 3rem; }
+.biz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .8rem; }
+.biz-bar .tabs { border-bottom: 0; }
+.plan-picker { display: flex; align-items: center; gap: .5rem; font-size: .9rem; min-width: 0; }
+.business > .panel { margin-bottom: .8rem; }
+.business-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .8rem; align-items: start; }
+#business-machines, #business-sales { grid-column: 1 / -1; }
+.annual h3 { margin-top: 1rem; }
+.annual details.more { margin-top: 1rem; }
+.annual details.more > summary { cursor: pointer; font-weight: 700; padding: .6rem 0; }
