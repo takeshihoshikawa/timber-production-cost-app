@@ -206,9 +206,9 @@ function districtFacts(c) {
     thinning: checked(sub.thinningEligible), road: checked(sub.roadEligible),
   }), "subsidy"]);
   const f = d.field;
-  facts.push([t("system.direction"), directionName(f.direction), "system"], [t("system.winchShare"), `${fmt(f.winchShare * 100)}%`, "system"],
-    [t("system.forwarderCondition"), conditionName(f.forwarderCondition), "system"],
-    [t("system.forwarderLoad"), f.forwarderLoad === null ? t("changes.blank") : t("unit.m3Value", { v: fmt(f.forwarderLoad, 2) }), "system"]);
+  facts.push([t("system.direction"), directionName(f.direction), "system", "d-fell"], [t("system.winchShare"), `${fmt(f.winchShare * 100)}%`, "system", "d-winch"],
+    [t("system.forwarderCondition"), conditionName(f.forwarderCondition), "system", "d-carry"],
+    [t("system.forwarderLoad"), f.forwarderLoad === null ? t("changes.blank") : t("unit.m3Value", { v: fmt(f.forwarderLoad, 2) }), "system", "d-carry"]);
   return facts;
 }
 
@@ -219,9 +219,9 @@ export function changedConditions(state) {
   const items = [];
   const fa = Object.fromEntries(districtFacts(a).map(([k, v, g]) => [k, [v, g]]));
   const fb = districtFacts(b);
-  const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), system: t("sources.system") };
+  const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), system: t("fig.left.detail") };
   const changed = { district: [], crew: [], sales: [], subsidy: [], system: [] };
-  for (const [k, v, g] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v]);
+  for (const [k, v, g, panel] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v, panel && `#system/${panel}`]);
   if (a.plan.crewTypeId !== b.plan.crewTypeId) changed.crew.push([t("crew.type"), crewTypeName(a.plan.crewTypeId), crewTypeName(b.plan.crewTypeId)]);
   const crewA = new Set(a.plan.rows.flatMap((r) => r.workers)).size;
   const crewB = new Set(b.plan.rows.flatMap((r) => r.workers)).size;
@@ -233,7 +233,11 @@ export function changedConditions(state) {
   if (crewA !== crewB) changed.crew.push([t("changes.crewSize"), t("unit.persons", { n: crewA }), t("unit.persons", { n: crewB })]);
   for (const id of rowOrder) {
     const m = (p) => dots(p.rows.find((r) => r.id === id)?.machines.map(assetName) ?? []) || t("none");
-    if (m(a.plan) !== m(b.plan)) changed.system.push([t("changes.machinesOf", { row: rowName(id) }), m(a.plan), m(b.plan)]);
+    // 「詳細」で機械を選べる工程はそこへ、ほかは班の型で決まるので作業班へ
+    const item = [t("changes.machinesOf", { row: rowName(id) }), m(a.plan), m(b.plan)];
+    if (m(a.plan) === m(b.plan)) continue;
+    if (["process", "carry", "cable"].includes(id)) changed.system.push([...item, "#system/machines"]);
+    else changed.crew.push(item);
   }
   const avg = (c) => (c.result?.district.volumes.salesVolume ? c.result.district.volumes.sales / c.result.district.volumes.salesVolume : null);
   if (changed.sales.length && avg(a) !== null && avg(b) !== null && Math.abs(avg(a) - avg(b)) > 1e-9) changed.sales.push([t("changes.averagePrice"), perM3(avg(a)), perM3(avg(b))]);
@@ -242,7 +246,7 @@ export function changedConditions(state) {
     const target = g === "system" ? "#system" : `#district/${g === "district" ? "conditions" : g}`;
     items.push(`<tr class="group"><th colspan="3">${groups[g]}</th></tr>`);
     // x はシナリオB、y はシナリオA の値。列はシナリオA、シナリオB の順
-    for (const [k, x, y] of list) items.push(`<tr><th><a href="${target}">${esc(k)}</a></th><td>${esc(y)}</td><td>${esc(x)}</td></tr>`);
+    for (const [k, x, y, href] of list) items.push(`<tr><th><a href="${href || target}">${esc(k)}</a></th><td>${esc(y)}</td><td>${esc(x)}</td></tr>`);
   }
   const head = `<thead><tr><th>${t("changes.item")}</th><th>${t("col.a")}</th><th>${t("col.b")}</th></tr></thead>`;
   const table = items.length ? `<div class="table-scroll"><table class="changes">${head}<tbody>${items.join("")}</tbody></table></div>` : "";

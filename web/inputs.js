@@ -298,7 +298,7 @@ export function systemInput(state) {
     ${group("winch", winchFields)}
     ${group("carry", carryFields)}
     ${group("cable", cableFields)}
-    <div class="panel"><h2>${t("system.machinesTitle")}</h2>
+    <div class="panel" data-open="machines"><h2>${t("system.machinesTitle")}</h2>
       <table><thead><tr><th>${t("col.stage")}</th><th>${t("col.machines")}</th><th>${t("col.workers")}</th></tr></thead><tbody>${machineRows}</tbody></table></div>
     <div class="panel"><h2>${t("system.productivityTitle")}</h2>
       <table><thead><tr><th>${t("col.stage")}</th><th>${t("system.col.daily")}</th><th class="r">${t("system.col.days")}</th><th></th></tr></thead><tbody>${prod}</tbody></table>
