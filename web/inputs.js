@@ -50,13 +50,12 @@ export function districtInput(state) {
   const res = cur.result?.district;
 
   const vol = res?.volumes;
-  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), share: fmt(100 - d.sugiShare), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
+  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
   const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
   const trees = `<div class="fields">
       ${field(t("district.standingTotal"), numberInput("d:standingTotal", district.standingTotal, "0", { unit: "m³", label: t("district.standingTotal"), width: "5.4rem" }))}
       ${field(t("district.dbh"), numberInput("d:dbh", district.dbh, d?.dbh, { unit: "cm", label: t("district.dbh"), width: "4.4rem" }))}
       ${field(t("district.height"), numberInput("d:height", district.height, d?.height, { unit: "m", label: t("district.height"), width: "4.4rem" }))}
-      ${field(t("district.hinokiShare"), numberInput("d:hinokiShare", hinokiOf(district.sugiShare), d ? fmt(100 - d.sugiShare) : "", { unit: "%", label: t("district.hinokiShare"), width: "4.4rem" }), t("district.otherSpecies"))}
       ${field(t("district.col.treeVolume"), `<span>${treeVolume}</span>`)}
     </div>`;
   const conditions = `
@@ -87,8 +86,8 @@ function baseConditions(state) {
   const a = state.cur.input?.district;
   const b = state.base?.input?.district;
   if (!a || !b) return "";
-  const items = [["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["hinokiShare", "%"], ["distance", "m"], ["roadLength", "m"]]
-    .map(([key, unit]) => [key, unit, key === "hinokiShare" ? 100 - a.sugiShare : a[key], key === "hinokiShare" ? 100 - b.sugiShare : b[key]])
+  const items = [["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["distance", "m"], ["roadLength", "m"]]
+    .map(([key, unit]) => [key, unit, a[key], b[key]])
     .filter(([, , x, y]) => x !== y).map(([key, unit, , y]) => t("fig.value", { name: t(`district.${key}`), value: `${fmt(y, 1)} ${unit}` }));
   return baseBlock(items);
 }
@@ -97,11 +96,14 @@ function baseSales(state) {
   const a = state.cur.input?.district;
   const b = state.base?.input?.district;
   if (!a || !b) return "";
+  const shares = (d) => ({ sugi: d.sugiShare - d.otherShare, hinoki: 100 - d.sugiShare, other: d.otherShare });
+  const shareItems = species.filter((s) => Math.abs(shares(a)[s] - shares(b)[s]) > 1e-9)
+    .map((s) => t("fig.value", { name: t("business.mixOf", { species: speciesName(s) }), value: t("unit.percentValue", { v: fmt(shares(b)[s]) }) }));
   const items = species.flatMap((s) => grades.flatMap((g) => [
     ...(a.species[s].ratios[g] === b.species[s].ratios[g] ? [] : [t("fig.value", { name: t("sales.ratioOf", { species: speciesName(s), g }), value: t("unit.percentValue", { v: fmt(b.species[s].ratios[g] * 100) }) })]),
     ...(a.species[s].prices[g] === b.species[s].prices[g] ? [] : [t("fig.value", { name: t("sales.priceOf", { species: speciesName(s), g }), value: t("unit.yenPerM3Value", { v: fmt(b.species[s].prices[g]) }) })]),
   ]));
-  return baseBlock(items);
+  return baseBlock([...shareItems, ...items]);
 }
 
 function baseCrew(state) {
@@ -168,30 +170,46 @@ function typeDiff(plan) {
   return out;
 }
 
+// 樹種を横に並べた表。3つ目の列の見出しは、利用者が付ける名前の欄。
+function speciesTable(otherName, rows) {
+  const head = species.map((s) => (s === "other"
+    ? `<th><input class="species-name" data-path="b:otherName" data-type="text" value="${esc(otherName ?? "")}" placeholder="${t("species.other")}" aria-label="${t("species.otherName")}"></th>`
+    : `<th>${speciesName(s)}</th>`)).join("");
+  return `<div class="table-scroll"><table class="species-table"><thead><tr><th></th>${head}</tr></thead><tbody>${rows
+    .map(([label, cell]) => `<tr><th scope="row">${label}</th>${species.map((s) => `<td>${cell(s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
 function salesInput(state) {
   const { district } = state.cur;
   const d = state.cur.input?.district;
   const res = state.cur.result?.district;
-  const rows = species.map((s) => {
-    const r = district.species?.[s] ?? {};
-    // 樹種の A／B／C は3つそろって初めて使う（1つでも空欄なら経営体の比率）。残材の表示も計算に使う比率から出す。
-    const entered = grades.filter((g) => (r.ratios?.[g] ?? null) !== null).length;
-    const partial = entered > 0 && entered < grades.length ? t("sales.partial") : "";
-    const total = d ? grades.reduce((sum, g) => sum + d.species[s].ratios[g] * 100, 0)
-      : grades.reduce((sum, g) => sum + (r.ratios?.[g] ?? 0), 0);
-    const residue = total > 100 + 1e-9 ? `<span class="err" role="alert">${t("sales.over100", { total: fmt(total, 1) })}</span>`
-      : `<small>${t("sales.residue", { share: fmt(100 - total, 1) })}${res ? t("sales.residueVolume", { volume: fmt(res.volumes.perSpecies[s].residue) }) : ""}${partial}</small>`;
-    const head = `<tr class="species"><th colspan="3">${speciesName(s)} ${residue}</th></tr>`;
-    return head + grades.map((g) => `<tr><th class="grade" scope="row">${t("grade", { g })}</th>
-      <td>${numberInput(`d:species.${s}.ratios.${g}`, r.ratios?.[g], d ? fmt(d.species[s].ratios[g] * 100) : "", { unit: "%", label: t("sales.ratioOf", { species: speciesName(s), g }), width: "4.2rem" })}</td>
-      <td>${numberInput(`d:species.${s}.prices.${g}`, r.prices?.[g], d ? d.species[s].prices[g] : "", { unit: t("unit.yenPerM3"), label: t("sales.priceOf", { species: speciesName(s), g }), width: "5.8rem" })}</td></tr>`).join("");
-  }).join("");
+  const width = "4.6rem";
+  const raw = (s) => district.species?.[s] ?? {};
+  const share = (s) => {
+    if (s === "sugi") return `<span class="auto">${d ? fmt(d.sugiShare - d.otherShare, 1) : "—"}</span>`;
+    if (s === "hinoki") return numberInput("d:hinokiShare", hinokiOf(district.sugiShare), d ? fmt(100 - d.sugiShare) : "", { label: t("district.hinokiShare"), width });
+    return numberInput("d:otherShare", district.otherShare, d ? fmt(d.otherShare) : "", { label: t("business.mixOf", { species: speciesName(s) }), width });
+  };
+  // 樹種の A／B／C は3つそろって初めて使う（1つでも空欄なら経営体の比率）。残材の表示も計算に使う比率から出す。
+  const total = (s) => (d ? grades.reduce((sum, g) => sum + d.species[s].ratios[g] * 100, 0) : grades.reduce((sum, g) => sum + (raw(s).ratios?.[g] ?? 0), 0));
+  const residue = (s) => (total(s) > 100 + 1e-9 ? `<span class="err" role="alert">${t("sales.over100", { total: fmt(total(s), 1) })}</span>`
+    : `<small>${fmt(100 - total(s), 1)}%${res ? `<br>${t("unit.m3Value", { v: fmt(res.volumes.perSpecies[s].residue) })}` : ""}</small>`);
+  const partial = species.filter((s) => {
+    const n = grades.filter((g) => (raw(s).ratios?.[g] ?? null) !== null).length;
+    return n > 0 && n < grades.length;
+  });
+  const rows = [[t("sales.row.share"), share],
+    ...grades.flatMap((g) => [
+      [t("sales.row.ratio", { g }), (s) => numberInput(`d:species.${s}.ratios.${g}`, raw(s).ratios?.[g], d ? fmt(d.species[s].ratios[g] * 100) : "", { label: t("sales.ratioOf", { species: speciesName(s), g }), width })],
+      [t("sales.row.price", { g }), (s) => numberInput(`d:species.${s}.prices.${g}`, raw(s).prices?.[g], d ? d.species[s].prices[g] : "", { label: t("sales.priceOf", { species: speciesName(s), g }), width })],
+    ]),
+    [t("sales.row.residue"), residue]];
   const avg = res && res.volumes.salesVolume > 0 ? res.volumes.sales / res.volumes.salesVolume : null;
   return `<details class="panel" ${state.open.sales ? "open" : ""} data-open="sales">
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
-    <p class="note">${t("sales.note")}</p>
-    <p class="note"><a href="#business/sales">${t("sales.toBusiness")}</a></p>
-    <table class="sales"><thead><tr><th></th><th>${t("sales.col.ratio")}</th><th>${t("sales.col.price")}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${speciesTable(state.saved.business?.otherName, rows)}
+    ${partial.length ? `<p class="note">${t("sales.partial", { species: dots(partial.map(speciesName)) })}</p>` : ""}
+    <p class="note">${t("sales.note")} <a href="#business/sales">${t("sales.toBusiness")}</a></p>
   </details>`;
 }
 
@@ -243,7 +261,7 @@ export function systemInput(state) {
 
   const prod = (res?.rows ?? []).map((r) => {
     const daily = r.daily && typeof r.daily === "object"
-      ? dots(species.map((s) => `${speciesName(s)} ${fmt(r.daily[s], 1)}`)) : fmt(r.daily, 1);
+      ? dots(["sugi", "hinoki"].map((s) => `${speciesName(s)} ${fmt(r.daily[s], 1)}`)) : fmt(r.daily, 1);
     const unit = r.id === "road" ? t("unit.mPerDay") : r.id === "setup" ? "" : t("unit.m3PerDay");
     const basis = r.id === "setup" ? t("system.setupBasis", { n: r.geometry.lines, hours: fmt(r.geometry.hoursPerLine, 2) }) : `${daily} ${unit}`;
     return `<tr><th scope="row">${rowName(r.id)}</th><td>${basis}</td><td class="r">${days(r.days)}</td>
@@ -299,10 +317,12 @@ export function businessInput(state) {
   const g1000 = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`), scale: 1000 }));
   const ownedPanel = ownedInput(raw, owned, types, state);
   const mix = b.mix;
-  const ratioRows = species.map((s) => `<tr><th scope="row">${speciesName(s)}</th>
-    <td>${numberInput(`b:mix.${s}`, raw.mix?.[s], fmt(mix[s] * 100), { unit: "%", label: t("business.mixOf", { species: speciesName(s) }), width: "4rem" })}</td>
-    ${grades.map((gr) => `<td>${numberInput(`b:ratios.${s}.${gr}`, raw.ratios?.[s]?.[gr], fmt(b.ratios[s][gr] * 100), { unit: "%", label: t("sales.ratioOf", { species: speciesName(s), g: gr }), width: "3.8rem" })}
-      ${numberInput(`b:prices.${s}.${gr}`, raw.prices?.[s]?.[gr], b.prices[s][gr], { unit: t("unit.yenShort"), label: t("sales.priceOf", { species: speciesName(s), g: gr }), width: "5.4rem" })}</td>`).join("")}</tr>`).join("");
+  const productRows = [[t("sales.row.share"), (sp) => (sp === "sugi" ? `<span class="auto">${fmt(mix.sugi * 100, 1)}</span>`
+    : numberInput(`b:mix.${sp}`, raw.mix?.[sp], fmt(mix[sp] * 100), { label: t("business.mixOf", { species: speciesName(sp) }), width: "5.4rem" }))],
+  ...grades.flatMap((gr) => [
+    [t("sales.row.ratio", { g: gr }), (sp) => numberInput(`b:ratios.${sp}.${gr}`, raw.ratios?.[sp]?.[gr], fmt(b.ratios[sp][gr] * 100), { label: t("sales.ratioOf", { species: speciesName(sp), g: gr }), width: "5.4rem" })],
+    [t("sales.row.price", { g: gr }), (sp) => numberInput(`b:prices.${sp}.${gr}`, raw.prices?.[sp]?.[gr], b.prices[sp][gr], { label: t("sales.priceOf", { species: speciesName(sp), g: gr }), width: "5.4rem" })],
+  ])];
   const unset = (value) => (value === null ? t("subsidy.unset") : fmt(value * 100));
 
   return `<details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
@@ -334,7 +354,7 @@ export function businessInput(state) {
     </details>
     ${ownedPanel}
     <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
-      <div class="table-scroll"><table class="sales"><thead><tr><th></th><th>${t("business.col.mix")}</th>${grades.map((gr) => `<th>${t("business.col.grade", { g: gr })}</th>`).join("")}</tr></thead><tbody>${ratioRows}</tbody></table></div>
+      ${speciesTable(raw.otherName, productRows)}
       <div class="fields">
         ${g("ownerPayment", t("unit.yenPerM3"), b.ownerPayment)}
         ${g("delivery", t("unit.yenPerM3"), b.delivery)}
@@ -408,6 +428,7 @@ export function fieldLabel(path, saved = {}) {
     }
     if (p[1] === "field" && has(`system.${p[2]}`)) return t(`system.${p[2]}`);
     if (p[1] === "sugiShare") return t("district.hinokiShare");
+    if (p[1] === "otherShare") return t("business.mixOf", { species: speciesName("other") });
     if (has(`district.${p[1]}`)) return t(`district.${p[1]}`);
   }
   if (p[0] === "adjustments") return t("field.adjustment", { key: p.at(-1) });

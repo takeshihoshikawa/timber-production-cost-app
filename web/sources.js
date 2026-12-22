@@ -79,7 +79,7 @@ function stageItems(state, refs, only) {
     const s = stages[id];
     const text = (part, params = {}) => t(`source.${id}.${part}`, params);
     const r = rows.find((x) => x.id === id);
-    const value = r ? (typeof r.daily === "object" && r.daily ? dots(Object.entries(r.daily).map(([sp, v]) => `${speciesName(sp)} ${fmt(v, 1)}`)) : fmt(r.daily, 1)) : null;
+    const value = r ? (typeof r.daily === "object" && r.daily ? dots(Object.entries(r.daily).filter(([sp]) => sp !== "other").map(([sp, v]) => `${speciesName(sp)} ${fmt(v, 1)}`)) : fmt(r.daily, 1)) : null;
     const unit = id === "road" ? t("unit.mPerDay") : t("unit.m3PerDay");
     const limit = text("limit");
     return `<article class="source" id="sources-${id}" data-search="${esc(`${rowName(id)} ${text("aliases")}`)}">

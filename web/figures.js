@@ -1,7 +1,7 @@
 // 「図で比べる」の部品と、費目・工程を押すと右に重ねて出す内訳。
 // 項目の並びは固定し、比べる内容が変わっても図の位置を変えない。差は A − B。
 
-import { defaultMachines, rowOrder, species } from "../src/model/index.js";
+import { defaultMachines, rowOrder } from "../src/model/index.js";
 import { assetName, days, dots, esc, fmt, man, manPlain, rowName, signed, speciesName, t, workerNo, yen } from "./text.js";
 
 const result = (c) => c?.result?.district ?? null;
@@ -133,7 +133,8 @@ function stageDetail(state, id) {
     const d = row(r)?.daily;
     if (d === undefined || d === null) return null;
     if (typeof d !== "object") return d;
-    return Math.abs(d.sugi - d.hinoki) < 1e-9 ? d.sugi : dots(species.map((s) => `${speciesName(s)} ${fmt(d[s], 1)}`));
+    // 3つ目の樹種はスギと同じ値なので、並べるのはスギとヒノキだけ
+    return Math.abs(d.sugi - d.hinoki) < 1e-9 ? d.sugi : dots(["sugi", "hinoki"].map((s) => `${speciesName(s)} ${fmt(d[s], 1)}`));
   };
   const tree = state.cur.input?.district;
   const treeB = state.base?.input?.district;

@@ -10,7 +10,7 @@ import {
   blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
   isExamplePlan, load, loadsOld, newPlanFromType, removePlan, save, shownPlans,
 } from "./store.js";
-import { esc, t } from "./text.js";
+import { esc, setOtherName, t } from "./text.js";
 
 const app = document.querySelector("#app");
 // 説明を出すか（上部の「説明」。既定は出す）。画面だけの好みなので、保存データ・設定ファイルには入れない。
@@ -61,6 +61,8 @@ function applyInput(el) {
   else if (scope === "d") setPath(editableDistrict(state.saved), path, value);
   else if (scope === "b") {
     setPath(state.saved.business, path, value);
+    // 樹種比率はヒノキと3つ目を入れ、スギは残り。前の保存データのスギの値は消す
+    if (path.startsWith("mix.")) delete state.saved.business.mix?.sugi;
   } else if (scope === "p") {
     const plan = curPlan();
     if (path === "crewTypeId") applyCrewType(plan, value);
@@ -137,6 +139,7 @@ function focusKey(el) {
 }
 
 function render() {
+  setOtherName(state.saved.business?.otherName);
   const key = focusKey(document.activeElement);
   const scrollY = window.scrollY;
   // 幅の広い画面では左右の欄が別々にスクロールするので、描き直しの前後で欄ごとの位置も保つ

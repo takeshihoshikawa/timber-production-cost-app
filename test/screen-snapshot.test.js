@@ -158,8 +158,8 @@ test("A／B／C を一部だけ入れたときの残材は、計算に使う経�
   const plan = { ...structuredClone(userPlan), id: "p-part", districtId: "d-part" };
   const html = inputs.districtInput(stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-part" } }),
     { open: allOpen }));
-  assert.ok(html.includes("林地残材 20.0%（100 m³）。3つそろうまで経営体の比率で計算"));
-  assert.ok(!html.includes("林地残材 10"));
+  assert.ok(html.includes("<small>20.0%<br>100 m³</small>"));
+  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、経営体の比率で計算します。"));
 });
 
 // 内訳の機械ごと・作業者ごとの額は、足すと費目の額になる。

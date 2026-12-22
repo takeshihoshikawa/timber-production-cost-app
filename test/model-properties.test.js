@@ -292,3 +292,16 @@ test("架設・撤去は設計基準の人員を下限にし、人を足すと�
   near(three.days, three.geometry.days, "設計基準の人員なら設計基準の日数");
   assert.equal(setupDays(["C", "D"]).id, "setupCrewTooSmall");
 });
+
+test("3つ目の樹種は作業の日数を変えず、売上だけがその単価で変わる", () => {
+  const base = run(withOwned(() => {}));
+  const r = run(withOwned((s) => {
+    s.districts[0].sugiShare = 50;
+    s.districts[0].otherShare = 10;
+    s.districts[0].species.other = { ratios: null, prices: { A: 25000, B: 12000, C: 7000 } };
+  }));
+  near(r.district.hold.days, base.district.hold.days, "拘束日数");
+  near(r.district.volumes.perSpecies.other.standing, 100);
+  near(r.district.volumes.perSpecies.sugi.standing, 400);
+  near(r.district.money.sales - base.district.money.sales, 100 * 0.3 * 10000, "売上の差");
+});

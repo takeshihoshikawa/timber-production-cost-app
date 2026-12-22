@@ -184,7 +184,8 @@ function districtFacts(c) {
   const facts = [];
   facts.push([t("district.standingTotal"), m3(d.standingTotal), "district"],
     [t("changes.treeSize.label"), t("changes.treeSize.value", { dbh: fmt(d.dbh, 1), height: fmt(d.height, 1) }), "district"],
-    [t("district.hinokiShare"), t("unit.percentValue", { v: fmt(100 - d.sugiShare) }), "district"]);
+    [t("district.hinokiShare"), t("unit.percentValue", { v: fmt(100 - d.sugiShare) }), "sales"],
+    [t("business.mixOf", { species: speciesName("other") }), t("unit.percentValue", { v: fmt(d.otherShare) }), "sales"]);
   facts.push([t("district.distance"), t("unit.mValue", { v: fmt(d.distance) }), "district"],
     [t("district.roadLength"), t("unit.mValue", { v: fmt(d.roadLength) }), "district"],
     [t("district.area"), d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }), "district"]);

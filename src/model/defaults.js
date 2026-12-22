@@ -39,7 +39,8 @@ export const defaultMachines = {
     source: "author", priceSource: "maff2016sonryo", priceConfidence: null },
 };
 
-export const species = ["sugi", "hinoki"];
+// other は利用者が名前を付ける3つ目の樹種。作業（材積・生産性）はスギと同じに扱い、売上の比率と単価だけを別に持つ。
+export const species = ["sugi", "hinoki", "other"];
 export const grades = ["A", "B", "C"];
 
 export const defaultBusiness = {
@@ -62,10 +63,10 @@ export const defaultBusiness = {
   machines: defaultMachines,
   // 手持ち：null は「シナリオの班に合わせる」。入れるときは { workers, machines: { 種類: 台数 } }。
   owned: null,
-  mix: { sugi: 50, hinoki: 50 },
+  mix: { sugi: 50, hinoki: 50, other: 0 },
   // A＋B＋C は立木材積に対する割合。残りの 20% は林地残材。
-  ratios: { sugi: { A: 30, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } },
-  prices: { sugi: { A: 15000, B: 12000, C: 7000 }, hinoki: { A: 20000, B: 15000, C: 7000 } },
+  ratios: { sugi: { A: 30, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 }, other: { A: 30, B: 30, C: 20 } },
+  prices: { sugi: { A: 15000, B: 12000, C: 7000 }, hinoki: { A: 20000, B: 15000, C: 7000 }, other: { A: 15000, B: 12000, C: 7000 } },
   salesVolume: null,
   volumePerHectare: 80,
   ownerPayment: 1000,
@@ -109,10 +110,11 @@ export const defaultSubsidy = {
 export const exampleDistrict = {
   id: "example", name: null, example: true, // 名前は画面がつける（例の団地）
   area: 10,
-  standingTotal: 1000, sugiShare: null, dbh: null, height: null,
+  standingTotal: 1000, sugiShare: null, otherShare: null, dbh: null, height: null,
   species: {
     sugi: { ratios: null, prices: null },
     hinoki: { ratios: null, prices: null },
+    other: { ratios: null, prices: null },
   },
   distance: null, roadLength: null,
   field: {}, subsidy: { thinning: "selective", age: 10, thinningEligible: true },

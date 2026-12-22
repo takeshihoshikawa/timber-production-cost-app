@@ -3,7 +3,7 @@
       <input id="plan-name" data-path="p:name" data-type="text" value="例：車両系・機械造材"></div></div>
     
     <details class="panel"  data-open="conditions">
-      <summary>施業地の条件 <small>立木 1,000 m³（ヒノキ 50%）／販売材積 800 m³／片道 200 m</small></summary>
+      <summary>施業地の条件 <small>立木 1,000 m³／販売材積 800 m³／片道 200 m</small></summary>
       
       <div class="fields">
       <label>伐採する立木材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:standingTotal" value="1000"
@@ -12,8 +12,6 @@
     placeholder="25" step="any" min="0" aria-label="平均胸高直径" style="width:4.4rem"><small>cm</small></span></div>
       <label>平均樹高</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:height" value=""
     placeholder="21" step="any" min="0" aria-label="平均樹高" style="width:4.4rem"><small>m</small></span></div>
-      <label>ヒノキの割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:hinokiShare" value=""
-    placeholder="50" step="any" min="0" aria-label="ヒノキの割合" style="width:4.4rem"><small>%</small></span><div class="note">ほかの樹種はスギと同じ扱い</div></div>
       <label>単木材積 m³/本</label><div><span>0.500</span></div>
     </div>
       <div class="fields">
@@ -74,33 +72,29 @@
     
   </details><details class="panel"  data-open="sales">
     <summary>生産物 <small>平均単価 13,375 円/m³</small></summary>
-    <p class="note">立木材積に対する割合。残りは林地残材。空欄は経営体の値。</p>
-    <p class="note"><a href="#business/sales">経営体の単価を変える →</a></p>
-    <table class="sales"><thead><tr><th></th><th>比率</th><th>単価</th></tr></thead><tbody><tr class="species"><th colspan="3">スギほか <small>林地残材 20.0%（100 m³）</small></th></tr><tr><th class="grade" scope="row">A材</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.A" value=""
-    placeholder="30" step="any" min="0" aria-label="スギほかA材の比率" style="width:4.2rem"><small>%</small></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.A" value=""
-    placeholder="15000" step="any" min="0" aria-label="スギほかA材の単価" style="width:5.8rem"><small>円/m³</small></span></td></tr><tr><th class="grade" scope="row">B材</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.B" value=""
-    placeholder="30" step="any" min="0" aria-label="スギほかB材の比率" style="width:4.2rem"><small>%</small></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.B" value=""
-    placeholder="12000" step="any" min="0" aria-label="スギほかB材の単価" style="width:5.8rem"><small>円/m³</small></span></td></tr><tr><th class="grade" scope="row">C材</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.C" value=""
-    placeholder="20" step="any" min="0" aria-label="スギほかC材の比率" style="width:4.2rem"><small>%</small></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.C" value=""
-    placeholder="7000" step="any" min="0" aria-label="スギほかC材の単価" style="width:5.8rem"><small>円/m³</small></span></td></tr><tr class="species"><th colspan="3">ヒノキ <small>林地残材 20.0%（100 m³）</small></th></tr><tr><th class="grade" scope="row">A材</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.A" value=""
-    placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:4.2rem"><small>%</small></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.A" value=""
-    placeholder="20000" step="any" min="0" aria-label="ヒノキA材の単価" style="width:5.8rem"><small>円/m³</small></span></td></tr><tr><th class="grade" scope="row">B材</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.B" value=""
-    placeholder="30" step="any" min="0" aria-label="ヒノキB材の比率" style="width:4.2rem"><small>%</small></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.B" value=""
-    placeholder="15000" step="any" min="0" aria-label="ヒノキB材の単価" style="width:5.8rem"><small>円/m³</small></span></td></tr><tr><th class="grade" scope="row">C材</th>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.C" value=""
-    placeholder="20" step="any" min="0" aria-label="ヒノキC材の比率" style="width:4.2rem"><small>%</small></span></td>
-      <td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.C" value=""
-    placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:5.8rem"><small>円/m³</small></span></td></tr></tbody></table>
+    <div class="table-scroll"><table class="species-table"><thead><tr><th></th><th>スギ</th><th>ヒノキ</th><th><input class="species-name" data-path="b:otherName" data-type="text" value="" placeholder="その他" aria-label="3つ目の樹種の名前"></th></tr></thead><tbody><tr><th scope="row">割合 %</th><td><span class="auto">50.0</span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:hinokiShare" value=""
+    placeholder="50" step="any" min="0" aria-label="ヒノキの割合" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:otherShare" value=""
+    placeholder="0" step="any" min="0" aria-label="その他の樹種比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">A材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.A" value=""
+    placeholder="30" step="any" min="0" aria-label="スギA材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.A" value=""
+    placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.ratios.A" value=""
+    placeholder="30" step="any" min="0" aria-label="その他A材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">A材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.A" value=""
+    placeholder="15000" step="any" min="0" aria-label="スギA材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.A" value=""
+    placeholder="20000" step="any" min="0" aria-label="ヒノキA材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.A" value=""
+    placeholder="15000" step="any" min="0" aria-label="その他A材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">B材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.B" value=""
+    placeholder="30" step="any" min="0" aria-label="スギB材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.B" value=""
+    placeholder="30" step="any" min="0" aria-label="ヒノキB材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.ratios.B" value=""
+    placeholder="30" step="any" min="0" aria-label="その他B材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">B材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.B" value=""
+    placeholder="12000" step="any" min="0" aria-label="スギB材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.B" value=""
+    placeholder="15000" step="any" min="0" aria-label="ヒノキB材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.B" value=""
+    placeholder="12000" step="any" min="0" aria-label="その他B材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">C材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.C" value=""
+    placeholder="20" step="any" min="0" aria-label="スギC材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.C" value=""
+    placeholder="20" step="any" min="0" aria-label="ヒノキC材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.ratios.C" value=""
+    placeholder="20" step="any" min="0" aria-label="その他C材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">C材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.C" value=""
+    placeholder="7000" step="any" min="0" aria-label="スギC材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.C" value=""
+    placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.C" value=""
+    placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">残材</th><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>0 m³</small></td></tr></tbody></table></div>
+    
+    <p class="note">比率は立木材積に対する割合。空欄は経営体の値。 <a href="#business/sales">経営体の値を変える →</a></p>
   </details><details class="panel"  data-open="subsidy">
     <summary>補助金の条件 <small>見込額 476.0万円</small></summary>
     <div class="fields">
@@ -137,9 +131,9 @@
     <div class="panel"><h2>機械</h2>
       <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td>バックホウ1</td><td>5</td></tr><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・2</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>3</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" selected>プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" >チェーンソー（手造材）</option><option value="mixed-025" >併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>3</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" selected>フォワーダ 4 t</option><option value="forwarder-6t" >フォワーダ 6 t</option></select></td><td>4</td></tr></tbody></table></div>
     <div class="panel"><h2>工程ごとの生産性</h2>
-      <table><thead><tr><th>工程</th><th>日生産性（担当人数分）</th><th class="r">日数</th><th></th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>スギほか 52.5・ヒノキ 37.8 m³/日</td><td class="r">18.2 日</td>
+      <table><thead><tr><th>工程</th><th>日生産性（担当人数分）</th><th class="r">日数</th><th></th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>スギ 52.5・ヒノキ 37.8 m³/日</td><td class="r">18.2 日</td>
       <td><a href="#sources/fell">式と出典</a></td></tr><tr><th scope="row">木寄せ</th><td>27.8 m³/日</td><td class="r">2.9 日</td>
-      <td><a href="#sources/winch">式と出典</a></td></tr><tr><th scope="row">造材</th><td>スギほか 37.0・ヒノキ 37.0 m³/日</td><td class="r">21.6 日</td>
+      <td><a href="#sources/winch">式と出典</a></td></tr><tr><th scope="row">造材</th><td>スギ 37.0・ヒノキ 37.0 m³/日</td><td class="r">21.6 日</td>
       <td><a href="#sources/process">式と出典</a></td></tr><tr><th scope="row">集材</th><td>55.4 m³/日</td><td class="r">14.4 日</td>
       <td><a href="#sources/carry">式と出典</a></td></tr></tbody></table>
       
@@ -309,31 +303,27 @@
       <p class="note">指定しないときは、計算する班の分だけ：4人、チェーンソー 2台・グラップル 1台・ウインチ 1台・プロセッサ 0.25型 1台・フォワーダ 4 t 1台</p>
     </details>
     <details class="panel" open data-open="b-sales" id="business-sales"><summary>生産物</summary>
-      <div class="table-scroll"><table class="sales"><thead><tr><th></th><th>樹種比率</th><th>A材 比率・単価</th><th>B材 比率・単価</th><th>C材 比率・単価</th></tr></thead><tbody><tr><th scope="row">スギほか</th>
-    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.sugi" value=""
-    placeholder="50" step="any" min="0" aria-label="スギほかの樹種比率" style="width:4rem"><small>%</small></span></td>
-    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.A" value=""
-    placeholder="30" step="any" min="0" aria-label="スギほかA材の比率" style="width:3.8rem"><small>%</small></span>
-      <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.A" value=""
-    placeholder="15000" step="any" min="0" aria-label="スギほかA材の単価" style="width:5.4rem"><small>円</small></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.B" value=""
-    placeholder="30" step="any" min="0" aria-label="スギほかB材の比率" style="width:3.8rem"><small>%</small></span>
-      <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.B" value=""
-    placeholder="12000" step="any" min="0" aria-label="スギほかB材の単価" style="width:5.4rem"><small>円</small></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.C" value=""
-    placeholder="20" step="any" min="0" aria-label="スギほかC材の比率" style="width:3.8rem"><small>%</small></span>
-      <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.C" value=""
-    placeholder="7000" step="any" min="0" aria-label="スギほかC材の単価" style="width:5.4rem"><small>円</small></span></td></tr><tr><th scope="row">ヒノキ</th>
-    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.hinoki" value=""
-    placeholder="50" step="any" min="0" aria-label="ヒノキの樹種比率" style="width:4rem"><small>%</small></span></td>
-    <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.A" value=""
-    placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:3.8rem"><small>%</small></span>
-      <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.A" value=""
-    placeholder="20000" step="any" min="0" aria-label="ヒノキA材の単価" style="width:5.4rem"><small>円</small></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.B" value=""
-    placeholder="30" step="any" min="0" aria-label="ヒノキB材の比率" style="width:3.8rem"><small>%</small></span>
-      <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.B" value=""
-    placeholder="15000" step="any" min="0" aria-label="ヒノキB材の単価" style="width:5.4rem"><small>円</small></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.C" value=""
-    placeholder="20" step="any" min="0" aria-label="ヒノキC材の比率" style="width:3.8rem"><small>%</small></span>
-      <span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.C" value=""
-    placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:5.4rem"><small>円</small></span></td></tr></tbody></table></div>
+      <div class="table-scroll"><table class="species-table"><thead><tr><th></th><th>スギ</th><th>ヒノキ</th><th><input class="species-name" data-path="b:otherName" data-type="text" value="" placeholder="その他" aria-label="3つ目の樹種の名前"></th></tr></thead><tbody><tr><th scope="row">割合 %</th><td><span class="auto">50.0</span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.hinoki" value=""
+    placeholder="50" step="any" min="0" aria-label="ヒノキの樹種比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.other" value=""
+    placeholder="0" step="any" min="0" aria-label="その他の樹種比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">A材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.A" value=""
+    placeholder="30" step="any" min="0" aria-label="スギA材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.A" value=""
+    placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.other.A" value=""
+    placeholder="30" step="any" min="0" aria-label="その他A材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">A材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.A" value=""
+    placeholder="15000" step="any" min="0" aria-label="スギA材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.A" value=""
+    placeholder="20000" step="any" min="0" aria-label="ヒノキA材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.other.A" value=""
+    placeholder="15000" step="any" min="0" aria-label="その他A材の単価" style="width:5.4rem"></span></td></tr><tr><th scope="row">B材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.B" value=""
+    placeholder="30" step="any" min="0" aria-label="スギB材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.B" value=""
+    placeholder="30" step="any" min="0" aria-label="ヒノキB材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.other.B" value=""
+    placeholder="30" step="any" min="0" aria-label="その他B材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">B材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.B" value=""
+    placeholder="12000" step="any" min="0" aria-label="スギB材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.B" value=""
+    placeholder="15000" step="any" min="0" aria-label="ヒノキB材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.other.B" value=""
+    placeholder="12000" step="any" min="0" aria-label="その他B材の単価" style="width:5.4rem"></span></td></tr><tr><th scope="row">C材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.C" value=""
+    placeholder="20" step="any" min="0" aria-label="スギC材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.C" value=""
+    placeholder="20" step="any" min="0" aria-label="ヒノキC材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.other.C" value=""
+    placeholder="20" step="any" min="0" aria-label="その他C材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">C材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.C" value=""
+    placeholder="7000" step="any" min="0" aria-label="スギC材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.C" value=""
+    placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.other.C" value=""
+    placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:5.4rem"></span></td></tr></tbody></table></div>
       <div class="fields">
         <label>所有者返却金</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:ownerPayment" value=""
     placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span></div>
@@ -443,7 +433,7 @@
 <!-- detailDrawer -->
 <aside class="drawer" role="dialog" aria-label="内訳：伐倒">
     <div class="panel-head"><h2>内訳：伐倒</h2><button type="button" data-action="close-detail">閉じる</button></div>
-    <div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">工程の費用</th><td>108.7万円</td><td>121.4万円</td><td>−12.7万円</td></tr></tbody></table></div><h3>費用の内訳（万円）</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">作業した分の人件費・償却費</th><td>74.3万</td><td>74.3万</td><td>±0</td></tr><tr><th scope="row">修理・燃料・消耗品</th><td>8.5万</td><td>8.5万</td><td>±0</td></tr><tr><th scope="row">待ちの分</th><td>25.9万</td><td>38.6万</td><td>−12.7万</td></tr></tbody></table></div><h3>日数と生産性</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">日生産性（m³/日）</th><td>スギほか 52.5・ヒノキ 37.8</td><td>スギほか 52.5・ヒノキ 37.8</td><td></td></tr><tr><th scope="row">担当の人数</th><td>2</td><td>2</td><td>±0</td></tr><tr><th scope="row">作業日数</th><td>18.2</td><td>18.2</td><td>±0</td></tr></tbody></table></div><h3>立木</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">胸高直径・樹高</th><td>25.0 cm・21.0 m</td><td>25.0 cm・21.0 m</td><td></td></tr><tr><th scope="row">単木材積 m³/本</th><td>0.500</td><td>0.500</td><td>±0</td></tr></tbody></table></div><p class="note"><a href="#sources/fell">式と出典</a></p></aside>
+    <div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">工程の費用</th><td>108.7万円</td><td>121.4万円</td><td>−12.7万円</td></tr></tbody></table></div><h3>費用の内訳（万円）</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">作業した分の人件費・償却費</th><td>74.3万</td><td>74.3万</td><td>±0</td></tr><tr><th scope="row">修理・燃料・消耗品</th><td>8.5万</td><td>8.5万</td><td>±0</td></tr><tr><th scope="row">待ちの分</th><td>25.9万</td><td>38.6万</td><td>−12.7万</td></tr></tbody></table></div><h3>日数と生産性</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">日生産性（m³/日）</th><td>スギ 52.5・ヒノキ 37.8</td><td>スギ 52.5・ヒノキ 37.8</td><td></td></tr><tr><th scope="row">担当の人数</th><td>2</td><td>2</td><td>±0</td></tr><tr><th scope="row">作業日数</th><td>18.2</td><td>18.2</td><td>±0</td></tr></tbody></table></div><h3>立木</h3><div class="table-scroll"><table class="cmp"><thead><tr><th></th><th>A</th><th>B</th><th>差</th></tr></thead><tbody><tr><th scope="row">胸高直径・樹高</th><td>25.0 cm・21.0 m</td><td>25.0 cm・21.0 m</td><td></td></tr><tr><th scope="row">単木材積 m³/本</th><td>0.500</td><td>0.500</td><td>±0</td></tr></tbody></table></div><p class="note"><a href="#sources/fell">式と出典</a></p></aside>
 
 <!-- costBreakdown -->
 <section class="panel order-cost with-base"><div class="panel-head"><h2>費用の内訳</h2>
@@ -549,7 +539,7 @@
         <dt>適用条件</dt><dd>胸高直径 10〜35 cm で観測。伐倒方向は作業システムの詳細で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）</dd>
         <dt>選んだ理由</dt><dd>樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる</dd>
         <dt>限界</dt><dd>観測範囲を外れた直径は延ばして使い、注意を出す</dd>
-        <dt>今のシナリオの値</dt><dd>スギほか 52.5・ヒノキ 37.8 m³/日・18.2 日</dd></dl>
+        <dt>今のシナリオの値</dt><dd>スギ 52.5・ヒノキ 37.8 m³/日・18.2 日</dd></dl>
       <p class="note">変える場所：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
       <h3>木寄せ</h3>
       <dl><dt>式</dt><dd>2人以上：グラップルとウインチ併用区の平均から 5.81 m³/時。1人：佐久2の立木 5.8 m³/時 × 利用の割合（A＋B＋C）（または入力した日生産性）</dd>
@@ -565,7 +555,7 @@
         <dt>適用条件</dt><dd>手造材は造材積 0.08〜1.1 m³/本で観測</dd>
         <dt>選んだ理由</dt><dd>単木材積から1本あたりの時間を出せる式</dd>
         <dt>限界</dt><dd>併用（プロセッサ＋チェーンソー）の人の割り振りは作者の決めごと（計算仕様 2章）</dd>
-        <dt>今のシナリオの値</dt><dd>スギほか 37.0・ヒノキ 37.0 m³/日・21.6 日</dd></dl>
+        <dt>今のシナリオの値</dt><dd>スギ 37.0・ヒノキ 37.0 m³/日・21.6 日</dd></dl>
       <p class="note">変える場所：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-carry" data-search="集材 集材 フォワーダ 運材 搬出">
       <h3>集材</h3>
       <dl><dt>式</dt><dd>1往復 ＝ 空荷走行＋積込み＋積載走行＋荷下ろし。長野：7回 12,956 秒・31.39 m³・片道 259.01 m の時間の割合を距離で延ばす。三重：空荷 7.8・積載 6.7 km/時、積込み 146.2・荷下ろし 77.2 秒/m³。積載材積は最大積載質量の 90% ÷ 0.8 t/m³</dd>

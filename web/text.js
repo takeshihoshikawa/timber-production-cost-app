@@ -18,7 +18,10 @@ export const assetName = (asset) => {
 };
 // 作業者は画面では番号で呼ぶ（A・B はシナリオの呼び方とかぶるため）。id は A, B, … のまま
 export const workerNo = (id) => (/^[A-Z]$/.test(id) ? String(id.charCodeAt(0) - 64) : id);
-export const speciesName = (s) => t(`species.${s}`);
+// 3つ目の樹種の名前は利用者が付ける。画面を描くたびに main.js が渡す。
+let otherName = "";
+export const setOtherName = (name) => { otherName = (name ?? "").trim(); };
+export const speciesName = (s) => (s === "other" && otherName ? esc(otherName) : t(`species.${s}`));
 export const dots = (items) => items.join(t("list.dot"));
 export const commas = (items) => items.join(t("list.comma"));
 export const crewTypeName = (id) => (Object.hasOwn(table, `crewType.${id}`) ? t(`crewType.${id}`) : "");
