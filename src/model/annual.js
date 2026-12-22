@@ -53,10 +53,8 @@ export function annual(input, district) {
     labor: N * (business.salary + business.benefits),
     depreciation: sum(Object.entries(owned.machines).map(([type, count]) => count * rt.machines[type].depreciation)),
     management: business.managementTotal,
-    supplies: business.supplies,
-    transport: business.transport,
   };
-  fixed.total = fixed.labor + fixed.depreciation + fixed.management + fixed.supplies + fixed.transport;
+  fixed.total = fixed.labor + fixed.depreciation + fixed.management;
 
   // 売上は経営体の平均単価、作業と補助はこの団地の条件（計算仕様 9章）。
   const perM3 = (amount) => (vol.salesVolume > 0 ? amount / vol.salesVolume : null);
@@ -68,8 +66,10 @@ export function annual(input, district) {
     delivery: business.delivery,
     salesExpense: business.salesExpense,
     variable: perM3(variable),
+    // 回送費は施業地ごとの額なので、この施業地と同じ大きさの仕事を続けるとみなして 1 m³ あたりに直す。
+    transport: perM3(costs.haul.total),
   } : null;
-  if (margin) margin.total = margin.averagePrice + margin.subsidy - margin.owner - margin.delivery - margin.salesExpense - margin.variable;
+  if (margin) margin.total = margin.averagePrice + margin.subsidy - margin.owner - margin.delivery - margin.salesExpense - margin.variable - margin.transport;
 
   const needed = fixed.total + business.targetProfit;
   let required = null;
@@ -89,7 +89,7 @@ export function annual(input, district) {
     return {
       volume: V, sales, subsidy, revenue: sales + subsidy,
       ownerDelivery: V * (margin.owner + margin.delivery + margin.salesExpense),
-      variable: V * margin.variable,
+      variable: V * (margin.variable + margin.transport),
       fixed: fixed.total,
       profit,
       profitRate: sales + subsidy > 0 ? profit / (sales + subsidy) : null,

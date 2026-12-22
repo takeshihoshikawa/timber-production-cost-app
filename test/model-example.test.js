@@ -50,37 +50,37 @@ const expected = {
   mechanical: {
     stages: { fell: 36.3714, winch: 2.8736, process: 21.6481, carry: 14.441 },
     workers: { A: 36.3714, B: 24.5217, C: 14.441 }, H: 36.3714, bottleneck: [["stage", "fell"]],
-    costs: [2196412, 679976, 727819, 460197, 363042, 146960, 83805, 1977799, 1600000, 1600000, 8695837], rate: 0.5622, profit: 5964163,
+    costs: [2196412, 679976, 727819, 460197, 279237, 146960, 196791, 1977799, 1600000, 1600000, 8725018], rate: 0.5576, profit: 5934982,
     stageCosts: { fell: [743423, 0], winch: [348384, 269795], process: [925692, 323658], carry: [906731, 546720] },
-    perTeam: 4772.98, fixed: 30246633, margin: 13792.254, required: 2193.016,
+    perTeam: 4772.98, fixed: 29246633, margin: 13546.265, required: 2159.018,
   },
   manual: {
     stages: { fell: 36.3714, direct: 11.0051, winch: 2.8736, process: 27.6316, carry: 14.441 },
     workers: { A: 36.3714, B: 27.6316, C: 27.6316, D: 14.441 }, H: 36.3714, bottleneck: [["stage", "fell"]],
-    costs: [2928550, 793300, 471040, 284999, 310392, 194211, 83805, 1977799, 1600000, 1600000, 9165797], rate: 0.4959, profit: 5494203,
+    costs: [2928550, 793300, 471040, 284999, 226587, 194211, 118379, 1977799, 1600000, 1600000, 9116566], rate: 0.5021, profit: 5543434,
     stageCosts: { fell: [743423, 0], direct: [479880, 186506], winch: [150444, 71854], process: [1119112, 273220], carry: [906731, 546720] },
-    perTeam: 4772.98, fixed: 33082733, margin: 13799.003, required: 2397.473,
+    perTeam: 4772.98, fixed: 32082733, margin: 13651.028, required: 2350.206,
   },
   shared: {
     stages: { fell: 18.1857, direct: 11.0051, winch: 2.8736, process: 27.6316, carry: 14.441 },
     workers: { A: 18.1857, B: 18.1857, C: 27.6316, D: 27.6316, E: 14.441 }, H: 27.6316, bottleneck: [["stage", "process"]],
-    costs: [2781055, 645805, 366427, 180386, 290254, 194211, 63667, 1502550, 1600000, 1600000, 8398165], rate: 0.4066, profit: 6261835,
+    costs: [2781055, 645805, 366427, 180386, 226587, 194211, 118379, 1502550, 1600000, 1600000, 8389210], rate: 0.4076, profit: 6270790,
     stageCosts: { fell: [1129570, 386147], direct: [364569, 71195], winch: [114293, 35704], process: [850199, 4306], carry: [688851, 328840] },
-    perTeam: 6282.65, fixed: 37518167, margin: 13799.003, required: 2718.904,
+    perTeam: 6282.65, fixed: 36518167, margin: 13651.028, required: 2675.122,
   },
   moved: {
     stages: { fell: 25.125, direct: 11.0051, winch: 2.8736, process: 20.6923, carry: 14.441 },
     workers: { A: 25.125, B: 25.125, C: 20.6923, D: 20.6923, E: 14.441 }, H: 25.125, bottleneck: [["stage", "fell"]],
-    costs: [2528772, 393522, 333187, 147146, 284478, 194211, 57892, 1366246, 1600000, 1600000, 7964786], rate: 0.402, profit: 6695214,
+    costs: [2528772, 393522, 333187, 147146, 226587, 194211, 118379, 1366246, 1600000, 1600000, 7967382], rate: 0.4017, profit: 6692618,
     stageCosts: { fell: [747730, 4306], direct: [351593, 58219], winch: [109172, 30583], process: [1027101, 181209], carry: [626362, 266351] },
-    perTeam: 6909.44, fixed: 37518167, margin: 13799.003, required: 2718.904,
+    perTeam: 6909.44, fixed: 36518167, margin: 13651.028, required: 2675.122,
   },
   mechanical2: {
     stages: { fell: 18.1857, winch: 2.8736, process: 21.6481, carry: 14.441 },
     workers: { A: 18.1857, B: 18.1857, C: 24.5217, D: 14.441 }, H: 24.5217, bottleneck: [["worker", "C"]],
-    costs: [1974436, 457999, 498306, 230685, 335739, 146960, 56502, 1333437, 1600000, 1600000, 7545380], rate: 0.4427, profit: 7114620,
+    costs: [1974436, 457999, 498306, 230685, 279237, 146960, 196791, 1333437, 1600000, 1600000, 7629168], rate: 0.4307, profit: 7030832,
     stageCosts: { fell: [1002436, 259013], winch: [234882, 156292], process: [624104, 22070], carry: [611321, 251309] },
-    perTeam: 7079.45, fixed: 34682067, margin: 13792.254, required: 2514.605,
+    perTeam: 7079.45, fixed: 33682067, margin: 13546.265, required: 2486.447,
   },
 };
 
@@ -124,7 +124,7 @@ test("例の団地の5つのシナリオは、計算仕様 6.1 の手計算と�
     assert.deepEqual(d.hold.bottlenecks.map(({ kind, id }) => [kind, id]), want.bottleneck, key);
     const c = d.costs;
     const k = c.byCategory;
-    const rows = [k.labor, c.waiting.labor, k.depreciation, c.waiting.machines, k.repairSupplies, k.fuel, k.transport, k.overhead, k.delivery, k.salesExpense, c.total];
+    const rows = [k.labor, c.waiting.labor, k.depreciation, c.waiting.machines, k.repairWear, k.fuel, k.transport, k.overhead, k.delivery, k.salesExpense, c.total];
     rows.forEach((value, i) => yen(value, want.costs[i], `${key} 費用の行 ${i}`));
     // 工程別：作業した分 ＋ その工程に付けた待ちの分、うち待ち時間相当額
     for (const [id, [total, waiting]] of Object.entries(want.stageCosts)) {
@@ -153,7 +153,7 @@ test("費用は工程別・費目別のどちらで足しても、団地の費�
   for (const plan of Object.values(examplePlans())) {
     const c = run(plan).result.district.costs;
     const byRow = sum(c.rows.flatMap((r) => [r.labor, r.depreciation, r.waitingLabor, r.waitingDepreciation, r.repair, r.fuel, r.wear])) +
-      c.suppliesTransport.supplies + c.suppliesTransport.transport + c.overhead.amount + c.delivery + c.salesExpense;
+      c.haul.total + c.overhead.amount + c.delivery + c.salesExpense;
     assert.ok(Math.abs(byRow - c.total) < 1e-6);
     assert.ok(Math.abs(sum(Object.values(c.byCategory)) - c.total) < 1e-6);
   }
@@ -174,8 +174,6 @@ test("年間能力いっぱいの団地の費用に仕事のない日の費用�
       n * (workPersonDays + waitPersonDays) * d.rates.labor + a.idlePersonDays * d.rates.labor, "人件費");
     near(a.fixed.labor, n * (d.costs.work.labor + d.costs.waiting.labor) + a.idlePersonDays * d.rates.labor, "人件費（円）");
     near(a.fixed.management, n * d.costs.overhead.amount + a.idlePersonDays * d.rates.management, "管理費");
-    near(a.fixed.supplies + a.fixed.transport,
-      n * (d.costs.suppliesTransport.supplies + d.costs.suppliesTransport.transport) + a.idlePersonDays * (d.rates.supplies + d.rates.transport), "資材費・回送費");
     // 償却費：手持ちの機械の種類ごと
     let idleDepreciation = 0;
     for (const [type, idle] of Object.entries(a.idleMachineDays)) {

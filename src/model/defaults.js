@@ -58,8 +58,6 @@ export const defaultBusiness = {
     { id: "facilities", amount: 1000000 },
   ],
   overhead: { method: "daily", rate: null },
-  supplies: 500000,
-  transport: 500000,
   machines: defaultMachines,
   // 手持ち：null は「シナリオの班に合わせる」。入れるときは { workers, machines: { 種類: 台数 } }。
   owned: null,
@@ -98,6 +96,8 @@ export const vehicleMachineReach = 25;
 
 export const defaultDistrictConditions = {
   distance: 200, roadLength: 0,
+  // 機械の回送の片道距離（km）。根拠の無い作者の仮定値。
+  haulDistance: 20,
 };
 
 export const defaultSubsidy = {
@@ -116,7 +116,7 @@ export const exampleDistrict = {
     hinoki: { ratios: null, prices: null },
     other: { ratios: null, prices: null },
   },
-  distance: null, roadLength: null,
+  distance: null, roadLength: null, haulDistance: null,
   field: {}, subsidy: { thinning: "selective", standAge: 50, thinningEligible: true },
 };
 

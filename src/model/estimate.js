@@ -157,6 +157,12 @@ function rowDays(row, ctx) {
   }
 }
 
+// 機械1台を施業地へ搬入して搬出する費用。車種の無い機械は 0。
+export function haulCost(haul, type, distance) {
+  const truck = haul.trucks[haul.machines[type]];
+  return truck ? truck.hourly * (haul.beta * distance + truck.alpha) / 60 * haul.oversize * haul.trips : 0;
+}
+
 // N は手持ちの作業者の人数（手持ちをシナリオの班に合わせるときは、このシナリオの班の人数）。
 export function rates(business, N) {
   const personDay = (amount) => (N > 0 ? amount / (business.workDays * N) : 0);
@@ -173,8 +179,6 @@ export function rates(business, N) {
   return {
     labor: (business.salary + business.benefits) / business.workDays,
     management: personDay(business.managementTotal),
-    supplies: personDay(business.supplies),
-    transport: personDay(business.transport),
     machines,
   };
 }
@@ -363,11 +367,13 @@ export function estimate(input, plan) {
   const waitingLabor = sum(Object.values(hold.waitingWorkers)) * rt.labor;
   const waitingMachines = sum(Object.entries(hold.waitingMachines).map(([a, d]) => d * m(a).daily));
   const crewPersonDays = timberCrew * H + road.personDays;
-  const supplies = rt.supplies * crewPersonDays;
-  const transport = rt.transport * crewPersonDays;
+  // 回送費は日数によらず、班で使う機械1台につき施業地ごとに1回。
+  const haulItems = crewMachines.map((asset) => ({ asset, amount: haulCost(c.haul, machineType(asset), district.haulDistance) }))
+    .filter(({ amount }) => amount > 0);
+  const transport = sum(haulItems.map(({ amount }) => amount));
   const work = { labor: sum(costRows.map((r) => r.labor)), depreciation: sum(costRows.map((r) => r.depreciation)) };
   const running = { repair: sum(costRows.map((r) => r.repair)), fuel: sum(costRows.map((r) => r.fuel)), wear: sum(costRows.map((r) => r.wear)) };
-  const direct = work.labor + work.depreciation + waitingLabor + waitingMachines + running.repair + running.fuel + running.wear + supplies + transport;
+  const direct = work.labor + work.depreciation + waitingLabor + waitingMachines + running.repair + running.fuel + running.wear + transport;
   const overheadAmount = business.overhead.method === "rate" ? direct * business.overhead.rate : rt.management * crewPersonDays;
   const delivery = business.delivery * vol.salesVolume;
   const salesExpense = business.salesExpense * vol.salesVolume;
@@ -377,14 +383,15 @@ export function estimate(input, plan) {
     work,
     waiting: { labor: waitingLabor, machines: waitingMachines, workers: hold.waitingWorkers, assets: hold.waitingMachines },
     running,
-    suppliesTransport: { supplies, transport, personDays: crewPersonDays },
+    haul: { total: transport, distance: district.haulDistance, items: haulItems },
+    personDays: crewPersonDays,
     overhead: { method: business.overhead.method, amount: overheadAmount, rate: direct > 0 ? overheadAmount / direct : null },
     delivery, salesExpense,
     direct, total,
     // 費目別は、2つのシナリオの差を費目ごとに出すため（計算仕様 8章）。人件費と償却費は待ちの分を含む（うちの額は waiting）。
     byCategory: {
       labor: work.labor + waitingLabor, depreciation: work.depreciation + waitingMachines,
-      repairSupplies: running.repair + running.wear + supplies, fuel: running.fuel, transport,
+      repairWear: running.repair + running.wear, fuel: running.fuel, transport,
       overhead: overheadAmount, delivery, salesExpense,
     },
   };
@@ -416,7 +423,7 @@ export function estimate(input, plan) {
     hold,
     crew: { workers: crewWorkers, machines: crewMachines, timberWorkers: hold.timberWorkers },
     owned,
-    rates: { ...rt, crewDaily: (rt.management + rt.supplies + rt.transport) * timberCrew },
+    rates: rt,
     costs,
     subsidy,
     money,

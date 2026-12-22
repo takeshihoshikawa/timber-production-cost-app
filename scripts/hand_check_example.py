@@ -23,8 +23,17 @@ AREA = 10  # 施業面積 ha
 # 静岡県 令和7年度 標準単価表 表4（衛星通信なし）の車両系・定性間伐の列。ha あたり販売材積の 10 m³ 刻みの行（千円/ha）。
 # 10〜20 m³/ha の行から 80 m³/ha 以上の行まで。表から書き写した。
 TABLE4_VEHICLE_SELECTIVE = [180, 254, 329, 403, 477, 551, 626, 700]
-SUPPLIES = 500_000
-TRANSPORT = 500_000  # 年間の機械回送費
+# 機械の回送費（静岡県 令和8年度 設計単価表 表7）：1台片道 ＝ 1時間の運転費用 ×（4.8 × 片道 km ＋ α）÷ 60 × 特大割増 1.6、搬入と搬出で2回。
+# 車種：プロセッサ 15 t、フォワーダ 11 t、グラップルとバックホウ 6〜6.5 t。チェーンソーとウインチは数えない。
+HAUL_KM = 20  # 作者の仮定値
+TRUCKS = {"processor": (11_953, 27), "forwarder": (10_998, 21), "grapple": (8_329, 16), "backhoe": (8_329, 16)}
+
+
+def haul(kind_name):
+    if kind_name not in TRUCKS:
+        return 0
+    hourly, alpha = TRUCKS[kind_name]
+    return hourly * (4.8 * HAUL_KM + alpha) / 60 * 1.6 * 2
 OWNER_PAYMENT = 1_000  # 円/m³
 DELIVERY = 2_000  # 円/m³
 SALES_EXPENSE = 2_000  # 販売経費 円/m³（木材運搬費とは別）
@@ -164,8 +173,8 @@ PLANS = {
 
 # 日額（計算仕様 8章）
 LABOR_RATE = (SALARY + BENEFITS) / WORK_DAYS
-# 1人日あたりの管理費・資材費・回送費 ＝ 年額 ÷（勤務日数 × N）。N はシナリオの班の人数なので、シナリオごとに決まる。
-YEARLY = {"management": MANAGEMENT, "supplies": SUPPLIES, "transport": TRANSPORT}
+# 1人日あたりの管理費 ＝ 年額 ÷（勤務日数 × N）。N はシナリオの班の人数なので、シナリオごとに決まる。
+YEARLY = {"management": MANAGEMENT}
 
 
 def per_person_day(n_workers):
@@ -261,12 +270,11 @@ def evaluate(rows):
     wear = CHAINSAW_WEAR * SALES_VOLUME * sum(1 for row_id, _, _, _ in rows if row_id in ("fell", "handBuck"))
     running = repair + fuel + wear  # 変動費
     ppd = per_person_day(crew)  # 手持ちの人数 N ＝ 班の人数
-    supplies = ppd["supplies"] * crew * hold
-    transport = ppd["transport"] * crew * hold
+    transport = sum(haul(kind(m)) for m in assets)  # 使う機械1台につき施業地ごとに1回
     overhead = ppd["management"] * crew * hold
     delivery = DELIVERY * SALES_VOLUME
     sales_expense = SALES_EXPENSE * SALES_VOLUME
-    direct = labor + depreciation + repair + wear + supplies + fuel + transport
+    direct = labor + depreciation + repair + wear + fuel + transport
     cost = direct + overhead + delivery + sales_expense
     owner = OWNER_PAYMENT * SALES_VOLUME
     density = SALES_VOLUME / AREA
@@ -284,15 +292,15 @@ def evaluate(rows):
     per_team = SALES_VOLUME * limit_days / hold
     capacity = teams * per_team
     fixed = (crew * (SALARY + BENEFITS) + sum(owned[k] * machine(k)["depreciation"] for k in owned)
-             + MANAGEMENT + SUPPLIES + TRANSPORT)
-    margin = SALES / SALES_VOLUME + subsidy / SALES_VOLUME - OWNER_PAYMENT - DELIVERY - SALES_EXPENSE - running / SALES_VOLUME
+             + MANAGEMENT)
+    margin = SALES / SALES_VOLUME + subsidy / SALES_VOLUME - OWNER_PAYMENT - DELIVERY - SALES_EXPENSE - (running + transport) / SALES_VOLUME
     return {
         "stage": stage, "d_w": d_w, "d_m": d_m, "hold": hold, "crew": crew,
         # 人件費・償却費は待ちの分を含む。うち待ち時間相当額を別に持つ。工程別は 作業した分 ＋ その工程の待ちの分
         "stageCost": {k: {"total": stage_work[k] + stage_wait[k], "waiting": stage_wait[k]} for k in stage_work},
         "cost": {"labor": labor, "laborWaiting": waiting_labor, "depreciation": depreciation,
                  "depreciationWaiting": waiting_machines,
-                 "repairSupplies": repair + wear + supplies, "fuel": fuel, "transport": transport,
+                 "repairWear": repair + wear, "fuel": fuel, "transport": transport,
                  "overhead": overhead, "delivery": delivery, "salesExpense": sales_expense, "total": cost},
         "overheadRate": overhead / direct, "subsidy": subsidy, "profit": profit,
         "teams": teams, "limitDays": limit_days, "perTeam": per_team, "capacity": capacity,

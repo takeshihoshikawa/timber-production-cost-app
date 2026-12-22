@@ -4,7 +4,7 @@
 // 文は文言の表（web/text/ja.js）の source.* と sources.* に置き、式の数はここで係数から渡す。
 
 import {
-  calcVersion, coefficients, crewTypes, defaultBusiness, defaultMachines, pendingSources, standardHours,
+  calcVersion, coefficients, crewTypes, defaultBusiness, defaultDistrictConditions, defaultMachines, pendingSources, standardHours,
 } from "../src/model/index.js";
 import { commas, crewTypeName, days, dots, esc, fmt, machineName, managementLabel, rowName, speciesName, t } from "./text.js";
 import { full, isExamplePlan } from "./store.js";
@@ -106,7 +106,7 @@ function businessItems(refs) {
       t("sources.business.management.value", { amount: fmt(m.amount), note: m.id === "planner" ? t("sources.business.management.planner") : "" }),
       [], "#business/overhead", t("sources.business.management.aliases")]),
     item("thinningRate", { rate: b.subsidyRate }, ["shizuoka2026hojokinyoukou", "rinya-seibi-aramashi", "shizuoka2025hyojuntanka"], "#business/subsidy"),
-    item("suppliesTransport", { supplies: fmt(b.supplies), transport: fmt(b.transport) }, [], "#business/machines"),
+    item("haul", { distance: defaultDistrictConditions.haulDistance }, ["shizuoka2026tankahyo"], "#district/conditions"),
     item("prices", {}, [], "#business/sales"),
     item("volumePerHectare", { volume: b.volumePerHectare }, [], "#business/sales"),
     item("ownerPayment", { owner: fmt(b.ownerPayment) }, [], "#business/sales"),

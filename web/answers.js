@@ -163,7 +163,7 @@ export function profitChain(state) {
   const steps = [
     ["money.sales", b.money.sales - a.money.sales, "sales"], ["money.subsidy", b.money.subsidy - a.money.subsidy, "subsidy"],
     ["cost.labor", -(cb.labor - ca.labor), "labor"], ["cost.waiting", -(wb.labor - wa.labor), "labor", "sub"],
-    ["cost.depreciation", -(cb.depreciation - ca.depreciation), "depreciation"], ["cost.waiting", -(wb.machines - wa.machines), "depreciation", "sub"], ...["repairSupplies", "fuel", "transport"].map((id) => [`chain.${id}`, -(cb[id] - ca[id]), id]),
+    ["cost.depreciation", -(cb.depreciation - ca.depreciation), "depreciation"], ["cost.waiting", -(wb.machines - wa.machines), "depreciation", "sub"], ...["repairWear", "fuel", "transport"].map((id) => [`chain.${id}`, -(cb[id] - ca[id]), id]),
     ["cost.overhead", -(cb.overhead - ca.overhead), "overhead"], ["cost.delivery", -(cb.delivery - ca.delivery), "delivery"], ["cost.salesExpense", -(cb.salesExpense - ca.salesExpense), "salesExpense"],
     ["money.owner", -(b.money.owner - a.money.owner), "owner"],
   ];
@@ -187,6 +187,7 @@ function districtFacts(c) {
     [t("district.hinokiShare"), t("unit.percentValue", { v: fmt(100 - d.sugiShare) }), "sales"],
     [t("business.mixOf", { species: speciesName("other") }), t("unit.percentValue", { v: fmt(d.otherShare) }), "sales"]);
   facts.push([t("district.distance"), t("unit.mValue", { v: fmt(d.distance) }), "district"],
+    [t("district.haulDistance"), t("unit.kmValue", { v: fmt(d.haulDistance, 1) }), "district"],
     [t("district.roadLength"), t("unit.mValue", { v: fmt(d.roadLength) }), "district"],
     [t("district.area"), d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }), "district"]);
   const raw = c.district.species ?? {};
@@ -327,7 +328,7 @@ export function workerFigure(state) {
 }
 
 const overheadShare = (rate) => (rate === null || rate === undefined ? t("cost.overheadShareNone") : t("cost.overheadShare", { rate: fmt(rate * 100, 1) }));
-const costCategories = ["labor", "depreciation", "repairSupplies", "fuel", "transport", "overhead", "delivery", "salesExpense"];
+const costCategories = ["labor", "depreciation", "repairWear", "fuel", "transport", "overhead", "delivery", "salesExpense"];
 
 export function costBreakdown(state) {
   const c = state.cur?.result?.district;
@@ -342,7 +343,7 @@ export function costBreakdown(state) {
     if (view === "category") return costCategories.map((id) => [id, t(`cost.${id}`), k.byCategory[id], waitOf[id]]);
     return [...k.rows.map((r) => [`stage-${r.id}`, rowName(r.id), r.labor + r.depreciation + r.waitingLabor + r.waitingDepreciation,
       r.waitingLabor + r.waitingDepreciation]),
-      ...["repairSupplies", "fuel", "transport"].map((id) => [id, t(`cost.${id}`), k.byCategory[id]]),
+      ...["repairWear", "fuel", "transport"].map((id) => [id, t(`cost.${id}`), k.byCategory[id]]),
       ["overhead", t("cost.overhead"), k.overhead.amount], ["delivery", t("cost.delivery"), k.delivery], ["salesExpense", t("cost.salesExpense"), k.salesExpense]];
   };
   const view = byStage ? "stage" : "category";
@@ -391,14 +392,13 @@ export function costBreakdown(state) {
           <ul>${Object.entries(k.waiting.workers).filter(([, d]) => d > 1e-9).map(([w, d]) => `<li>${t("cost.basis.waitingWorker", { worker: workerNo(w), days: days(d), labor: yen(rt.labor) })}</li>`).join("")}</ul></li>
         <li><a href="#business/people">${t("cost.link.labor")}</a></li></ul>`;
     }
-    const perDay = (key, rate) => t(key, { rate: yen(rate), crew: c.crew.timberWorkers.length, days: days(c.hold.days), personDays: fmt(k.suppliesTransport.personDays, 1) });
-    if (id === "repairSupplies") return `<ul><li>${t("cost.basis.repairWear", { repair: man(k.running.repair), wear: man(k.running.wear) })}</li>
-      <li>${t("cost.basis.supplies", { amount: man(k.suppliesTransport.supplies), detail: perDay("cost.basis.perPersonDay", rt.supplies) })}</li>
+    if (id === "repairWear") return `<ul><li>${t("cost.basis.repairWear", { repair: man(k.running.repair), wear: man(k.running.wear) })}</li>
       <li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
     if (id === "fuel") return `<ul><li>${t("cost.basis.fuel", { fuel: man(k.running.fuel) })}</li><li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
-    if (id === "transport") return `<ul><li>${perDay("cost.basis.perPersonDay", rt.transport)}</li>
-      <li>${t("cost.basis.crewDaily", { daily: yen(rt.crewDaily) })}</li><li><a href="#business/machines">${t("cost.link.suppliesTransport")}</a></li></ul>`;
-    if (id === "overhead") return `<ul><li>${k.overhead.method === "daily" ? t("cost.basis.overheadDaily", { management: yen(rt.management), personDays: fmt(k.suppliesTransport.personDays, 1) }) : t("cost.basis.overheadRate")}</li>
+    if (id === "transport") return `<ul><li>${t("cost.basis.haul", { distance: fmt(k.haul.distance) })}</li>
+      ${k.haul.items.map(({ asset, amount }) => `<li>${t("cost.basis.haulMachine", { machine: assetName(asset), amount: man(amount) })}</li>`).join("")}
+      <li><a href="#sources/business">${t("sources.title")}</a></li></ul>`;
+    if (id === "overhead") return `<ul><li>${k.overhead.method === "daily" ? t("cost.basis.overheadDaily", { management: yen(rt.management), personDays: fmt(k.personDays, 1) }) : t("cost.basis.overheadRate")}</li>
       <li>${overheadShare(k.overhead.rate)}</li><li><a href="#business/overhead">${t("cost.link.overhead")}</a></li></ul>`;
     if (id === "delivery") return `<ul><li>${t("cost.basis.delivery", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.delivery")}</a></li></ul>`;
     if (id === "salesExpense") return `<ul><li>${t("cost.basis.salesExpense", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.salesExpense")}</a></li></ul>`;
@@ -481,9 +481,9 @@ export function annualPanel(state) {
     ${secured !== null && a.required ? `<p class="note">${t("annual.securedDiff", { diff: signed(secured - a.required.volume, m3) })}</p>` : ""}
     ${a.shortages.length ? `<p class="err">${t("annual.shortages", { list: commas(a.shortages.map(shortageText)) })}</p>` : ""}
     <h3>${t("annual.fixedTitle", { total: man(a.fixed.total) })}${beforeNote(state.before?.a.fixed, a.fixed.total, man)}</h3>
-    <p class="note">${t("annual.fixedItems", { labor: man(a.fixed.labor), depreciation: man(a.fixed.depreciation), management: man(a.fixed.management), supplies: man(a.fixed.supplies), transport: man(a.fixed.transport) })}</p>
+    <p class="note">${t("annual.fixedItems", { labor: man(a.fixed.labor), depreciation: man(a.fixed.depreciation), management: man(a.fixed.management) })}</p>
     ${m ? `<h3>${t("annual.marginTitle", { total: fmt(m.total) })}${beforeNote(state.before?.a.margin, m.total, perM3)}</h3>
-    <p class="note">${t("annual.marginItems", { price: fmt(m.averagePrice), subsidy: fmt(m.subsidy), owner: fmt(m.owner), delivery: fmt(m.delivery), salesExpense: fmt(m.salesExpense), variable: fmt(m.variable) })}
+    <p class="note">${t("annual.marginItems", { price: fmt(m.averagePrice), subsidy: fmt(m.subsidy), owner: fmt(m.owner), delivery: fmt(m.delivery), salesExpense: fmt(m.salesExpense), variable: fmt(m.variable), transport: fmt(m.transport) })}
       ${t("annual.marginNote")}</p>` : ""}
     <details class="more" ${state.open.annualMore ? "open" : ""} data-open="annualMore"><summary>${t("annual.more")}</summary>
     <h3>${t("annual.teamsTitle")}</h3>

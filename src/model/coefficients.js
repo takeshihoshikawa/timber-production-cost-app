@@ -2,11 +2,20 @@
 // 出典は refs（docs/refs.bib の key）で持つ。refs.bib に無い資料は pending（書誌と URL）に置く。
 // range は式の観測範囲。外れても計算は止めず、注意（notes）を出す。
 
-export const calcVersion = "2026-12-22"; // 同じ日に2度変えたときは .2 を付ける
+export const calcVersion = "2026-12-22.2"; // 同じ日に2度変えたときは .2 を付ける
 
 export const standardHours = 6;
 
 export const coefficients = {
+  // 機械の回送費（静岡県の設計単価表 表7 と設計基準の算定基準）。1台片道 ＝ 1時間の運転費用 ×（beta × 片道 km ＋ alpha）分 ÷ 60 × 特大割増。
+  // 搬入と搬出で trips 回。車種は設計基準の計算例の機械に合わせる。バックホウは作者がグラップルと同じ車種を当てた。
+  // ここに無い機械は回送費を数えない（チェーンソーとウインチは単独で運ばない。タワーヤーダは自走）。
+  haul: {
+    beta: 4.8, oversize: 1.6, trips: 2,
+    trucks: { t15: { hourly: 11953, alpha: 27 }, t11: { hourly: 10998, alpha: 21 }, t8: { hourly: 9315, alpha: 18 }, t6: { hourly: 8329, alpha: 16 } },
+    machines: { "processor-025": "t15", "processor-045": "t15", "forwarder-4t": "t11", "forwarder-6t": "t11", swing: "t8", grapple: "t6", backhoe: "t6" },
+    refs: [], pending: ["shizuoka2026tankahyo"],
+  },
   stemVolume: {
     refs: ["rinya1970rituboku", "hosoda2010zaiseki", "stemv2024"],
   },
@@ -83,6 +92,7 @@ export const pendingSources = {
   "jfic2025genboku": { title: "日本林業調査会「健全で持続可能な原木・製品輸送の発展に向けて」（林野庁補助事業、2025年3月）図5-2-2-13 運送事業者への距離別委託支払い運賃（p.77）",
     url: "https://www.j-fic.com/wp/wp-content/uploads/2025/06/900800f6db275080d65d2e51ac420552.pdf" },
   "author2026kikaikakaku": { title: "作者の試算：高性能林業機械の購入価格（2026年12月）", url: null },
+  "shizuoka2026tankahyo": { title: "静岡県 令和8年度県営林事業設計単価表（5月版）表7 トラック運転単価", url: null },
   "maff2016sonryo": { title: "農林水産省 土地改良事業等一般機械損料算定表 別表第1（2016年3月更新版）バックホウ標準型 0.28/0.2 m³ 第3次基準値の基礎価格", url: null },
   "ffpri-seika13": { title: "福井県の樹皮付きスギ丸太の生比重の試験（表1）",
     url: "https://www.ffpri.go.jp/pubs/documents/seika-13.pdf" },

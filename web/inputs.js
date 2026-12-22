@@ -69,6 +69,7 @@ export function districtInput(state) {
       <div class="fields">
         ${field(t("subsidy.method"), select("d:subsidy.thinning", d?.subsidy?.thinning ?? district.subsidy?.thinning, options("subsidyMethod", subsidyMethods), t("subsidy.method")))}
         ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}
+        ${field(t("district.haulDistance"), numberInput("d:haulDistance", district.haulDistance, d?.haulDistance, { unit: t("district.haulDistanceUnit"), label: t("district.haulDistance") }))}
         ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
         ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, d?.subsidy?.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
       </div>
@@ -89,7 +90,7 @@ function baseConditions(state) {
   const a = state.cur.input?.district;
   const b = state.base?.input?.district;
   if (!a || !b) return "";
-  const items = [["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["distance", "m"], ["roadLength", "m"]]
+  const items = [["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["distance", "m"], ["haulDistance", "km"], ["roadLength", "m"]]
     .map(([key, unit]) => [key, unit, a[key], b[key]])
     .filter(([, , x, y]) => x !== y).map(([key, unit, , y]) => t("fig.value", { name: t(`district.${key}`), value: `${fmt(y, 1)} ${unit}` }));
   if (a.subsidy.thinning !== b.subsidy.thinning) items.push(t("fig.value", { name: t("subsidy.method"), value: t(`subsidyMethod.${b.subsidy.thinning}`) }));
@@ -360,10 +361,6 @@ export function businessInput(state) {
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
         <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
         <tbody>${machineTable}</tbody></table></div>
-      <div class="fields">
-        ${g1000("supplies", t("unit.thousandYenPerYear"), b.supplies)}
-        ${g1000("transport", t("unit.thousandYenPerYear"), b.transport)}
-      </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     ${ownedPanel}

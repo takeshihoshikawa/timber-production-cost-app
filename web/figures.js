@@ -32,7 +32,7 @@ const amounts = {
   sales: (r) => r.money.sales, subsidy: (r) => r.money.subsidy,
   owner: (r) => r.money.owner,
 };
-export const costItems = ["sales", "subsidy", "labor", "depreciation", "repairSupplies", "fuel", "transport", "overhead", "delivery", "salesExpense", "owner"];
+export const costItems = ["sales", "subsidy", "labor", "depreciation", "repairWear", "fuel", "transport", "overhead", "delivery", "salesExpense", "owner"];
 const income = ["sales", "subsidy"];
 const amountOf = (r, id) => (amounts[id] ? amounts[id](r) : r.costs.byCategory[id]);
 const itemName = (id) => t({ sales: "money.sales", subsidy: "money.subsidy", owner: "money.owner" }[id] ?? `cost.${id}`);
@@ -112,16 +112,21 @@ function costDetail(state, id) {
   }, (v) => fmt(v, 1)]));
   if (id === "depreciation") return `${total}<h3>${t("fig.byMachine")}</h3>${perAsset("daily", true)}<h3>${t("fig.machineDays")}</h3>${dayRows}<p class="note">${t("fig.depreciationNote")}</p>`;
   if (id === "fuel") return `${total}<h3>${t("fig.byMachine")}</h3>${perAsset("fuelPerDay", false)}`;
-  if (id === "repairSupplies") return `${total}<h3>${t("fig.repairByMachine")}</h3>${perAsset("repairPerDay", false)}
-    <h3>${t("fig.others")}</h3>${compareRows(state, [[t("fig.wear"), (r) => r.costs.running.wear], [t("fig.supplies"), (r) => r.costs.suppliesTransport.supplies]])}`;
+  if (id === "repairWear") return `${total}<h3>${t("fig.repairByMachine")}</h3>${perAsset("repairPerDay", false)}
+    <h3>${t("fig.others")}</h3>${compareRows(state, [[t("fig.wear"), (r) => r.costs.running.wear]])}`;
   if (id === "labor") {
     const workers = [...new Set(all.flatMap((r) => Object.keys(workerPersonDays(r))))].sort();
     const money = (r, w) => { const d = workerPersonDays(r)[w]; return d ? (d.work + d.wait) * r.rates.labor : 0; };
     return `${total}<h3>${t("fig.byWorker")}</h3>${compareRows(state, workers.map((w) => [t("worker", { worker: workerNo(w) }), (r) => money(r, w)]))}
       <h3>${t("fig.ofWaiting")}</h3>${compareRows(state, [[t("cost.waiting"), (r) => r.costs.waiting.labor]])}`;
   }
-  if (id === "overhead" || id === "transport") {
-    return `${total}${compareRows(state, [[t("fig.personDays"), (r) => r.costs.suppliesTransport.personDays, (v) => fmt(v, 1)]])}`;
+  if (id === "overhead") {
+    return `${total}${compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)]])}`;
+  }
+  if (id === "transport") {
+    const amount = (r, m) => r.costs.haul.items.find((x) => x.asset === m)?.amount ?? 0;
+    const hauled = [...new Set(all.flatMap((r) => r.costs.haul.items.map((x) => x.asset)))].sort(assetOrder);
+    return `${total}<h3>${t("fig.byMachine")}</h3>${compareRows(state, hauled.map((m) => [assetName(m), (r) => amount(r, m)]))}`;
   }
   return `${total}${compareRows(state, [[t("table.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)]])}`;
 }

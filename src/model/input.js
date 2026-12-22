@@ -132,9 +132,6 @@ export function readBusiness(raw = {}) {
   const overheadRaw = pick("overhead");
   const overhead = { method: overheadRaw.method === "rate" ? "rate" : "daily", rate: null };
   if (overhead.method === "rate") overhead.rate = nonNegative("business.overhead.rate", overheadRaw.rate) / 100;
-  const supplies = nonNegative("business.supplies", pick("supplies"));
-  const transport = nonNegative("business.transport", pick("transport"));
-
   const machines = {};
   const rawMachines = raw.machines ?? {};
   for (const [type, base] of Object.entries(defaultBusiness.machines)) {
@@ -224,7 +221,7 @@ export function readBusiness(raw = {}) {
   return {
     business: {
       salary, benefits, benefitsRate: defaultBusiness.benefitsRate, workDays, management, managementTotal: sum(management.map(({ amount }) => amount)), overhead,
-      supplies, transport, machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery, salesExpense,
+      machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery, salesExpense,
       subsidyRate, targetProfit, averagePrice,
     },
     filled, errors,
@@ -294,6 +291,9 @@ export function readDistrict(raw, business) {
   const roadLength = blank(raw.roadLength) ? fromDefault("roadLength", defaultDistrictConditions.roadLength) : raw.roadLength;
   if (!isNumber(roadLength) || roadLength < 0) errors.push({ id: "invalidNumber", values: { path: path("roadLength") } });
 
+  const haulDistance = blank(raw.haulDistance) ? fromDefault("haulDistance", defaultDistrictConditions.haulDistance) : raw.haulDistance;
+  if (!isNumber(haulDistance) || haulDistance < 0) errors.push({ id: "invalidNumber", values: { path: path("haulDistance") } });
+
   const field = {};
   for (const [key, value] of Object.entries(defaultField)) {
     if (!blank(raw.field?.[key])) field[key] = raw.field[key];
@@ -314,7 +314,7 @@ export function readDistrict(raw, business) {
   if (area !== null && (!isNumber(area) || area <= 0)) errors.push({ id: "mustBePositive", values: { path: path("area") } });
 
   return {
-    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, standingTotal, sugiShare, otherShare, dbh, height, species: trees, field, subsidy },
+    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, haulDistance, standingTotal, sugiShare, otherShare, dbh, height, species: trees, field, subsidy },
     filled, errors,
   };
 }
