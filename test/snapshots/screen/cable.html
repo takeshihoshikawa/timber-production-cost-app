@@ -180,7 +180,7 @@
     placeholder="100" step="any" min="0" aria-label="業務費" ><small>千円/年</small></span></div><label>諸税負担金</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:management.4.amount" value="" data-scale="1000"
     placeholder="100" step="any" min="0" aria-label="諸税負担金" ><small>千円/年</small></span></div><label>施設費・雑費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:management.5.amount" value="" data-scale="1000"
     placeholder="1000" step="any" min="0" aria-label="施設費・雑費" ><small>千円/年</small></span></div>
-        <label>一般管理費の配り方</label><div><select data-path="b:overhead.method" aria-label="一般管理費の配り方"><option value="daily" selected>日額方式（1人日あたりの管理費 × 人日）</option><option value="rate" >率（直接費 × 率）</option></select></div>
+        <label>配賦方式</label><div><select data-path="b:overhead.method" aria-label="配賦方式"><option value="daily" selected>日額方式</option><option value="rate" >率方式</option></select></div>
         
       </div>
       <p class="note">管理費 9,063 円/人日</p>
@@ -192,7 +192,6 @@
         <label>年間の機械回送費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:transport" value="" data-scale="1000"
     placeholder="500" step="any" min="0" aria-label="年間の機械回送費" ><small>千円/年</small></span></div>
       </div>
-      <p class="note">資材費 384・回送費 384 円/人日</p>
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>機械</th><th>購入価格 千円</th><th>購入補助 千円</th><th>使用年数</th>
         <th>修理費率 %</th><th>修理費算出用の耐用時間</th><th>燃料油脂費 円/日</th><th>機械消耗品費 円/m³</th><th class="r">日額 円</th></tr></thead>
         <tbody><tr><th scope="row">チェーンソー</th>

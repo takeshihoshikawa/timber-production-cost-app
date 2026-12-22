@@ -334,7 +334,6 @@ export function businessInput(state) {
         ${g1000("supplies", t("unit.thousandYenPerYear"), b.supplies)}
         ${g1000("transport", t("unit.thousandYenPerYear"), b.transport)}
       </div>
-      <p class="note">${t("business.machinesNote", { supplies: rt ? fmt(rt.supplies) : "—", transport: rt ? fmt(rt.transport) : "—" })}</p>
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
         <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
         <tbody>${machineTable}</tbody></table></div>
