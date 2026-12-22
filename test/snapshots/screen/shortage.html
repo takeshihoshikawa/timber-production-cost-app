@@ -121,21 +121,41 @@
   </details>
 
 <!-- systemInput -->
-<div class="panel"><h2>現場の条件</h2>
-      <div class="fields">
+<details class="panel"  data-open="d-fell">
+    <summary>伐倒（どの作業システムでも）</summary>
+    <div class="fields">
+      
         <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方は150度分）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
         
+    </div></details>
+    <details class="panel"  data-open="d-winch">
+    <summary>ウインチで木寄せするとき</summary>
+    <div class="fields">
+      
         <label>ウインチの材積割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.winchShare" value=""
     placeholder="10" step="any" min="0" aria-label="ウインチの材積割合" ><small>%</small></span><div class="note">残りはグラップルで直取り</div></div>
         <label>ウインチを1人で使うとき</label><div><select data-path="d:field.soloWinch.source" aria-label="ウインチ1人"><option value="saku" selected>佐久2の観測値（立木 5.80 m³/時）</option><option value="input" >日生産性と出典を入れる</option></select></div>
         
+    </div></details>
+    <details class="panel"  data-open="d-carry">
+    <summary>フォワーダで集材するとき</summary>
+    <div class="fields">
+      
         <label>フォワーダの観測条件</label><div><select data-path="d:field.forwarderCondition" aria-label="フォワーダの観測条件"><option value="nagano" selected>長野県・信州新町（U-4BG）</option><option value="mie" >三重県・中型グラップル付き</option></select></div>
         <label>1回に積む材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value=""
     placeholder="4.500" step="any" min="0" aria-label="1回に積む材積" ><small>m³/回</small></span><div class="note">空欄は標準の 4.5 m³（最大積載 4 t × 90% ÷ 0.80 t/m³）</div></div>
+    </div></details>
+    <details class="panel"  data-open="d-cable">
+    <summary>架線で集材するとき</summary>
+    <div class="fields">
+      
+        <label>平均集材距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.cableDistance" value=""
+    placeholder="" step="any" min="0" aria-label="架線の平均集材距離" ><small>m</small></span></div>
+        <label>機械の横取り距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.machineReach" value=""
+    placeholder="" step="any" min="0" aria-label="機械の横取り距離" ><small>m</small></span></div>
         <label>伐倒で近づく距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.fellReach" value=""
     placeholder="15" step="any" min="0" aria-label="伐倒で近づく距離" ><small>m</small></span></div>
-        
-      </div></div>
+    </div></details>
     <div class="panel"><h2>機械</h2>
       <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td>バックホウ1</td><td>6</td></tr><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・2</td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル1</td><td>3</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>3</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" >プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" selected>チェーンソー（手造材）</option><option value="mixed-025" >併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>3・4</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" selected>フォワーダ 4 t</option><option value="forwarder-6t" >フォワーダ 6 t</option></select></td><td>5</td></tr></tbody></table></div>
     <div class="panel"><h2>工程ごとの生産性</h2>
