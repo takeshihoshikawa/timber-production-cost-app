@@ -307,6 +307,8 @@ export function readDistrict(raw, business) {
   field.winchShare /= 100;
   field.uphillShare /= 100;
   const subsidy = { ...defaultSubsidy, ...(raw.subsidy ?? {}) };
+  // 齢級は林齢（年）から求める（1齢級は5年）。林齢が無い保存データは、入っている齢級を使う。
+  if (!blank(subsidy.standAge)) subsidy.age = Math.ceil(subsidy.standAge / 5);
 
   const area = blank(raw.area) ? null : raw.area;
   if (area !== null && (!isNumber(area) || area <= 0)) errors.push({ id: "mustBePositive", values: { path: path("area") } });

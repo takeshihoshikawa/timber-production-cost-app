@@ -201,8 +201,9 @@ function districtFacts(c) {
   }
   const sub = d.subsidy;
   const checked = (value) => (value ? t("changes.eligible") : t("changes.unchecked"));
+  facts.push([t("subsidy.method"), t(`subsidyMethod.${sub.thinning}`), "district"], [t("subsidy.age"), sub.age ?? t("changes.noAge"), "district"]);
   facts.push([t("subsidy.title"), t("changes.subsidy", {
-    method: t(`subsidyMethod.${sub.thinning}`), age: sub.age ?? t("changes.noAge"), thinning: checked(sub.thinningEligible), road: checked(sub.roadEligible),
+    thinning: checked(sub.thinningEligible), road: checked(sub.roadEligible),
   }), "subsidy"]);
   const f = d.field;
   facts.push([t("system.direction"), directionName(f.direction), "system"], [t("system.winchShare"), `${fmt(f.winchShare * 100)}%`, "system"],

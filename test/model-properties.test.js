@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculate, calculateSaved } from "../src/model/index.js";
-import { exampleSaved, inputFromSaved } from "../src/model/input.js";
+import { exampleSaved, inputFromSaved, readBusiness, readDistrict } from "../src/model/input.js";
 import { fellOnePlan, fellOneSaved } from "./fixtures/fell-one.js";
 import { stemVolume } from "../src/model/stem-volume.js";
 
@@ -304,4 +304,15 @@ test("3つ目の樹種は作業の日数を変えず、売上だけがその単�
   near(r.district.volumes.perSpecies.other.standing, 100);
   near(r.district.volumes.perSpecies.sugi.standing, 400);
   near(r.district.money.sales - base.district.money.sales, 100 * 0.3 * 10000, "売上の差");
+});
+
+test("齢級は林齢から求める（1齢級は5年）。林齢が無ければ保存データの齢級を使う", () => {
+  const ageOf = (subsidy) => {
+    const saved = fellOneSaved();
+    Object.assign(saved.districts[0].subsidy, subsidy);
+    return readDistrict(saved.districts[0], readBusiness(saved.business).business).district.subsidy.age;
+  };
+  assert.equal(ageOf({ standAge: 35 }), 7);
+  assert.equal(ageOf({ standAge: 36 }), 8);
+  assert.equal(ageOf({ standAge: null, age: 9 }), 9);
 });

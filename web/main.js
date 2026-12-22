@@ -58,7 +58,12 @@ function applyInput(el) {
   const [scope, path] = el.dataset.path.split(/:(.*)/s);
   const value = readValue(el);
   if (scope === "d" && path === "hinokiShare") setPath(editableDistrict(state.saved), "sugiShare", typeof value === "number" ? Math.round((100 - value) * 1e6) / 1e6 : value);
-  else if (scope === "d") setPath(editableDistrict(state.saved), path, value);
+  else if (scope === "d") {
+    const district = editableDistrict(state.saved);
+    setPath(district, path, value);
+    // 林齢を入れ直したら、前の保存データの齢級は使わない
+    if (path === "subsidy.standAge") delete district.subsidy.age;
+  }
   else if (scope === "b") {
     setPath(state.saved.business, path, value);
     // 樹種比率はヒノキと3つ目を入れ、スギは残り。前の保存データのスギの値は消す

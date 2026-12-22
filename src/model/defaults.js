@@ -117,7 +117,7 @@ export const exampleDistrict = {
     other: { ratios: null, prices: null },
   },
   distance: null, roadLength: null,
-  field: {}, subsidy: { thinning: "selective", age: 10, thinningEligible: true },
+  field: {}, subsidy: { thinning: "selective", standAge: 50, thinningEligible: true },
 };
 
 // テンプレート（割り当ての初めの形）。名前は画面の文言の表に置く。行は工程（計算仕様 6章の i）。機械は「種類:番号」の1台ごと。
