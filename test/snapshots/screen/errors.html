@@ -19,6 +19,8 @@
     placeholder="200" step="any" min="0" aria-label="平均搬出距離" ><small>m（フォワーダ片道）</small></span></div>
         <label>作業道開設延長</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:roadLength" value=""
     placeholder="0" step="any" min="0" aria-label="作業道開設延長" ><small>m</small></span></div>
+        <label>作業道の地山傾斜</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.roadSlope" value=""
+    placeholder="15" step="any" min="0" aria-label="作業道の地山傾斜" ><small>度</small></span></div>
         <label>施業面積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:area" value="10"
     placeholder="" step="any" min="0" aria-label="施業面積" ><small>ha</small></span></div>
       </div>
@@ -80,8 +82,6 @@
       <label>衛星通信</label><div><label class="check"><input type="checkbox" data-path="d:subsidy.satellite" data-type="bool" >衛星通信あり</label></div>
       <label>間伐の補助</label><div><label class="check"><input type="checkbox" data-path="d:subsidy.thinningEligible" data-type="bool" checked>適用を確かめた</label></div>
       <label>作業道の補助</label><div><label class="check"><input type="checkbox" data-path="d:subsidy.roadEligible" data-type="bool" >適用を確かめた</label></div>
-      <label>作業道の地山傾斜</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.roadSlope" value=""
-    placeholder="15" step="any" min="0" aria-label="作業道の地山傾斜" ><small>度</small></span></div>
       <label>支障木の伐採</label><div><label class="check"><input type="checkbox" data-path="d:subsidy.obstacles" data-type="bool" checked>あり</label></div>
     </div>
     <p class="note">補助率 68%（経営体の値）。

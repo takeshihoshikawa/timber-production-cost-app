@@ -66,6 +66,7 @@ export function districtInput(state) {
       <div class="fields">
         ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}
         ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
+        ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, d?.subsidy?.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
         ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
           district.area === null || district.area === undefined ? t("district.areaBlank", { area: fmt(res?.area, 1) }) : "")}
       </div>
@@ -228,7 +229,6 @@ function subsidyInput(state) {
       ${field(t("subsidy.satellite"), check("d:subsidy.satellite", s.satellite, t("subsidy.satelliteCheck")))}
       ${field(t("subsidy.thinning"), check("d:subsidy.thinningEligible", s.thinningEligible, t("subsidy.eligible")))}
       ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.eligible")))}
-      ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, s.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
       ${field(t("subsidy.obstacles"), check("d:subsidy.obstacles", s.obstacles, t("subsidy.obstaclesCheck")))}
     </div>
     <p class="note">${t("subsidy.ratesNote", { rate })}
