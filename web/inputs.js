@@ -53,6 +53,9 @@ export function districtInput(state) {
   const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
   const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
   const trees = `<div class="fields">
+      ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
+          district.area === null || district.area === undefined ? t("district.areaBlank", { area: fmt(res?.area, 1) }) : "")}
+      ${field(t("subsidy.standAge"), numberInput("d:subsidy.standAge", district.subsidy?.standAge, "", { unit: t("unit.years"), label: t("subsidy.standAge"), step: 1, min: 1 }))}
       ${field(t("district.standingTotal"), numberInput("d:standingTotal", district.standingTotal, "0", { unit: "m³", label: t("district.standingTotal"), width: "5.4rem" }))}
       ${field(t("district.dbh"), numberInput("d:dbh", district.dbh, d?.dbh, { unit: "cm", label: t("district.dbh"), width: "4.4rem" }))}
       ${field(t("district.height"), numberInput("d:height", district.height, d?.height, { unit: "m", label: t("district.height"), width: "4.4rem" }))}
@@ -64,14 +67,10 @@ export function districtInput(state) {
       
       ${trees}
       <div class="fields">
+        ${field(t("subsidy.method"), select("d:subsidy.thinning", d?.subsidy?.thinning ?? district.subsidy?.thinning, options("subsidyMethod", subsidyMethods), t("subsidy.method")))}
         ${field(t("district.distance"), numberInput("d:distance", district.distance, d?.distance, { unit: t("district.distanceUnit"), label: t("district.distance") }))}
         ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
         ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, d?.subsidy?.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
-        ${field(t("subsidy.method"), select("d:subsidy.thinning", d?.subsidy?.thinning ?? district.subsidy?.thinning, options("subsidyMethod", subsidyMethods), t("subsidy.method")))}
-        ${field(t("subsidy.standAge"), numberInput("d:subsidy.standAge", district.subsidy?.standAge, "", { unit: t("unit.years"), label: t("subsidy.standAge"), step: 1, min: 1 }),
-          (d?.subsidy?.age ?? null) === null ? "" : t("subsidy.ageNote", { age: d.subsidy.age }))}
-        ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
-          district.area === null || district.area === undefined ? t("district.areaBlank", { area: fmt(res?.area, 1) }) : "")}
       </div>
     </details>`;
 

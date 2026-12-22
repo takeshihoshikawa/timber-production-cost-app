@@ -6,6 +6,10 @@
       <summary>施業地の条件 <small>立木 1,000 m³／販売材積 800 m³／片道 200 m</small></summary>
       
       <div class="fields">
+      <label>施業面積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:area" value="10"
+    placeholder="10.0" step="any" min="0" aria-label="施業面積" ><small>ha</small></span></div>
+      <label>林齢</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.standAge" value="50"
+    placeholder="" step="1" min="1" aria-label="林齢" ><small>年</small></span></div>
       <label>伐採する立木材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:standingTotal" value="1000"
     placeholder="0" step="any" min="0" aria-label="伐採する立木材積" style="width:5.4rem"><small>m³</small></span></div>
       <label>平均胸高直径</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:dbh" value=""
@@ -15,17 +19,13 @@
       <label>単木材積 m³/本</label><div><span>0.500</span></div>
     </div>
       <div class="fields">
+        <label>施業区分</label><div><select data-path="d:subsidy.thinning" aria-label="施業区分"><option value="selective" selected>定性間伐</option><option value="row" >列状間伐</option><option value="individual" >更新伐・個別林分型</option><option value="mosaic" >更新伐・モザイク林誘導型</option><option value="multi" >更新伐・面的複層林</option></select></div>
         <label>平均搬出距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:distance" value=""
     placeholder="200" step="any" min="0" aria-label="平均搬出距離" ><small>m（フォワーダ片道）</small></span></div>
         <label>作業道開設延長</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:roadLength" value=""
     placeholder="0" step="any" min="0" aria-label="作業道開設延長" ><small>m</small></span></div>
         <label>作業道の地山傾斜</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.roadSlope" value=""
     placeholder="15" step="any" min="0" aria-label="作業道の地山傾斜" ><small>度</small></span></div>
-        <label>施業区分</label><div><select data-path="d:subsidy.thinning" aria-label="施業区分"><option value="selective" selected>定性間伐</option><option value="row" >列状間伐</option><option value="individual" >更新伐・個別林分型</option><option value="mosaic" >更新伐・モザイク林誘導型</option><option value="multi" >更新伐・面的複層林</option></select></div>
-        <label>林齢</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.standAge" value="50"
-    placeholder="" step="1" min="1" aria-label="林齢" ><small>年</small></span><div class="note">10齢級。定性間伐は7齢級以下で列状の単価</div></div>
-        <label>施業面積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:area" value="10"
-    placeholder="10.0" step="any" min="0" aria-label="施業面積" ><small>ha</small></span></div>
       </div>
     </details><details class="panel" open data-open="crew">
     <summary>作業班 <small>車両系・手造材・6人</small></summary>

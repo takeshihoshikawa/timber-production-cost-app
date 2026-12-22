@@ -324,7 +324,6 @@ export const ja = {
   "subsidy.unset": "未設定",
   "subsidy.method": "施業区分",
   "subsidy.age": "齢級",
-  "subsidy.ageNote": "{age}齢級。定性間伐は7齢級以下で列状の単価",
   "subsidy.standAge": "林齢",
   "subsidy.satellite": "衛星通信",
   "subsidy.satelliteCheck": "衛星通信あり",
