@@ -3,7 +3,7 @@
 // 空欄は上の側の値（経営体の値・初期値）を薄い字（placeholder）で出して使う。
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
-import {
+import { coefficients,
   crewTypes, defaultBusiness, defaultMachines, grades, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
 } from "../src/model/index.js";
 import {
@@ -20,6 +20,14 @@ export function numberInput(path, value, placeholder, { unit = "", label = "", s
   return `<span class="inline"><input type="number" inputmode="decimal" data-path="${esc(path)}" value="${esc(shown)}"${scale !== 1 ? ` data-scale="${scale}"` : ""}
     placeholder="${esc(toScreen(placeholder) ?? "")}" step="${step}" min="${min}" aria-label="${esc(label)}" ${width ? `style="width:${width}"` : ""}>${unit ? `<small>${esc(unit)}</small>` : ""}</span>`;
 }
+
+// 積載材積の標準値 ＝ 最大積載質量 × 割合 ÷ 生比重
+const loadStandard = (plan) => {
+  const c = coefficients.forwarder;
+  const type = plan.rows.find((r) => r.id === "carry")?.machines[0]?.split(":")[0];
+  const payload = c.payloads[type] ?? c.payloads["forwarder-4t"];
+  return { v: fmt(payload * c.payloadShare / c.density, 1), t: payload, share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) };
+};
 
 // 保存はスギの割合で、画面ではヒノキの割合で入れる（ほかの樹種はスギと同じ扱い）。
 const hinokiOf = (sugi) => (typeof sugi === "number" ? Math.round((100 - sugi) * 1e6) / 1e6 : sugi);
@@ -71,10 +79,10 @@ export function districtInput(state) {
 
   // state.left があるときは、左の欄を「団地」「班」「材と売上」に分けて出す
   const show = (id) => !state.left || state.left === id;
-  const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
+  const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales", "detail"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${notice}${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}`;
+    ${notice}${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}${state.left === "detail" ? `<div class="detail-panel">${systemInput(state)}</div>` : ""}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -249,8 +257,7 @@ export function systemInput(state) {
   const kRows = Object.entries(k).filter(([, v]) => v !== null && v !== undefined && v !== 1)
     .map(([key, v]) => `<li>${t("system.adjustment", { key: esc(key), value: fmt(v, 2) })}</li>`).join("");
 
-  return `<div class="panel"><a class="go" href="#district">${t("nav.backToDistrict")}</a></div>
-    <div class="panel"><h2>${t("system.districtTitle")}</h2>
+  return `<div class="panel"><h2>${t("system.districtTitle")}</h2>
       <p class="note">${t("system.districtNote", { name: esc(district.name) })}</p>
       <div class="fields">
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
@@ -260,13 +267,12 @@ export function systemInput(state) {
         ${!isCable && f.soloWinch?.source === "input" ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDailyLabel") })) +
           field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidenceLabel")}">`) : ""}
         ${isCable ? "" : field(t("system.forwarderCondition"), select("d:field.forwarderCondition", f.forwarderCondition, options("forwarderConditionChoice", ["nagano", "mie"]), t("system.forwarderCondition")))}
-        ${isCable ? "" : field(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote"))}
+        ${isCable ? "" : field(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote", loadStandard(plan)))}
         ${field(t("system.fellReach"), numberInput("d:field.fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}
         ${isCable ? field(t("system.cableDistance"), numberInput("d:field.cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") })) +
           field(t("system.machineReach"), numberInput("d:field.machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") })) : ""}
       </div></div>
     <div class="panel"><h2>${t("system.machinesTitle")}</h2>
-      <p class="note">${t("system.machinesNote")}</p>
       <table><thead><tr><th>${t("col.stage")}</th><th>${t("col.machines")}</th><th>${t("col.workers")}</th></tr></thead><tbody>${machineRows}</tbody></table></div>
     <div class="panel"><h2>${t("system.productivityTitle")}</h2>
       <table><thead><tr><th>${t("col.stage")}</th><th>${t("system.col.daily")}</th><th class="r">${t("system.col.days")}</th><th></th></tr></thead><tbody>${prod}</tbody></table>

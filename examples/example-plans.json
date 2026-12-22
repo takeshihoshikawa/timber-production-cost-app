@@ -50,7 +50,7 @@
         {
           "id": "road",
           "workers": [
-            "A"
+            "E"
           ],
           "machines": [
             "backhoe:1"
@@ -59,8 +59,8 @@
         {
           "id": "fell",
           "workers": [
-            "B",
-            "C"
+            "A",
+            "B"
           ],
           "machines": [
             "chainsaw:1",
@@ -70,7 +70,7 @@
         {
           "id": "winch",
           "workers": [
-            "D"
+            "C"
           ],
           "machines": [
             "grapple:1",
@@ -80,7 +80,7 @@
         {
           "id": "process",
           "workers": [
-            "D"
+            "C"
           ],
           "machines": [
             "processor-025:1"
@@ -89,7 +89,7 @@
         {
           "id": "carry",
           "workers": [
-            "E"
+            "D"
           ],
           "machines": [
             "forwarder-4t:1"
@@ -114,7 +114,7 @@
         {
           "id": "road",
           "workers": [
-            "A"
+            "F"
           ],
           "machines": [
             "backhoe:1"
@@ -123,8 +123,8 @@
         {
           "id": "fell",
           "workers": [
-            "B",
-            "C"
+            "A",
+            "B"
           ],
           "machines": [
             "chainsaw:1",
@@ -134,7 +134,7 @@
         {
           "id": "direct",
           "workers": [
-            "D"
+            "C"
           ],
           "machines": [
             "grapple:1"
@@ -143,7 +143,7 @@
         {
           "id": "winch",
           "workers": [
-            "D"
+            "C"
           ],
           "machines": [
             "grapple:1",
@@ -153,8 +153,8 @@
         {
           "id": "process",
           "workers": [
-            "D",
-            "E"
+            "C",
+            "D"
           ],
           "machines": [
             "chainsaw:3",
@@ -164,7 +164,7 @@
         {
           "id": "carry",
           "workers": [
-            "F"
+            "E"
           ],
           "machines": [
             "forwarder-4t:1"
@@ -189,7 +189,7 @@
         {
           "id": "road",
           "workers": [
-            "A"
+            "F"
           ],
           "machines": [
             "backhoe:1"
@@ -198,8 +198,8 @@
         {
           "id": "fell",
           "workers": [
-            "B",
-            "C"
+            "A",
+            "B"
           ],
           "machines": [
             "chainsaw:1",
@@ -209,7 +209,7 @@
         {
           "id": "direct",
           "workers": [
-            "B"
+            "A"
           ],
           "machines": [
             "grapple:1"
@@ -218,7 +218,7 @@
         {
           "id": "winch",
           "workers": [
-            "B"
+            "A"
           ],
           "machines": [
             "grapple:1",
@@ -228,8 +228,8 @@
         {
           "id": "process",
           "workers": [
-            "D",
-            "E"
+            "C",
+            "D"
           ],
           "machines": [
             "chainsaw:3",
@@ -239,7 +239,7 @@
         {
           "id": "carry",
           "workers": [
-            "F"
+            "E"
           ],
           "machines": [
             "forwarder-4t:1"

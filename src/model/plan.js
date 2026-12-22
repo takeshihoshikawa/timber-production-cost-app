@@ -97,14 +97,15 @@ export function removeWorker(plan, worker = planWorkers(plan).at(-1)) {
 }
 
 // 作業者を、担当する最初の工程の順に並べ直し、文字を A から振り直す。
-// 作業道開設は工程の先頭なので、その担当者が作業者1になる。担当のない人は後ろ。同じ順位のあいだは今の並びのまま。並びか文字が変わったら true を返す。
+// 作業道開設だけの人、担当のない人は後ろ。同じ順位のあいだは今の並びのまま。並びか文字が変わったら true を返す。
 export function orderWorkers(plan) {
   const workers = planWorkers(plan);
-  const rows = ["road", ...systemRows(plan).filter((id) => id !== "road")];
+  const rows = systemRows(plan).filter((id) => id !== "road");
   const has = (id, w) => plan.rows.find((r) => r.id === id)?.workers.includes(w) ?? false;
   const rank = (w) => {
     const i = rows.findIndex((id) => has(id, w));
-    return i >= 0 ? i : rows.length;
+    if (i >= 0) return i;
+    return has("road", w) ? rows.length : rows.length + 1;
   };
   const sorted = [...workers].sort((a, b) => rank(a) - rank(b) || workers.indexOf(a) - workers.indexOf(b));
   const name = Object.fromEntries(sorted.map((w, i) => [w, String.fromCharCode(65 + i)]));

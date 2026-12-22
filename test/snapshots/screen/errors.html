@@ -47,7 +47,7 @@
     aria-label="作業者2を減らす" title="作業者2を減らす" >−</button></td><td></td><td></td></tr></tfoot></table></div>
     <div class="inline crew-actions"><a href="#system">機械を変える →</a></div>
     
-    <p class="note">テンプレート（車両系・手造材）から：作業道開設 1人 → 0人、作業道開設の機械 バックホウ1 → なし、伐倒 2人 → 1人、伐倒の機械 チェーンソー1・チェーンソー2 → チェーンソー1、木寄せ（直取り） 1人 → 0人、木寄せ（直取り）の機械 グラップル1 → なし、木寄せ 1人 → 0人、木寄せの機械 グラップル1・ウインチ1 → なし、造材 2人 → 0人、造材の機械 チェーンソー3・チェーンソー4 → なし、集材 6 → 2</p>
+    <p class="note">テンプレート（車両系・手造材）から：作業道開設 1人 → 0人、作業道開設の機械 バックホウ1 → なし、伐倒 2人 → 1人、伐倒の機械 チェーンソー1・チェーンソー2 → チェーンソー1、木寄せ（直取り） 1人 → 0人、木寄せ（直取り）の機械 グラップル1 → なし、木寄せ 1人 → 0人、木寄せの機械 グラップル1・ウインチ1 → なし、造材 2人 → 0人、造材の機械 チェーンソー3・チェーンソー4 → なし、集材 5 → 2</p>
     
   </details><details class="panel" open data-open="sales">
     <summary>生産物 <small>平均単価 —</small></summary>
@@ -96,8 +96,7 @@
   </details>
 
 <!-- systemInput -->
-<div class="panel"><a class="go" href="#district">← 団地の入力へ戻る</a></div>
-    <div class="panel"><h2>この団地の条件</h2>
+<div class="panel"><h2>現場の条件</h2>
       <p class="note">団地「例の団地」を使う全シナリオに効きます。</p>
       <div class="fields">
         <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方・下方を半々）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
@@ -107,14 +106,13 @@
         <label>ウインチを1人で使うとき</label><div><select data-path="d:field.soloWinch.source" aria-label="ウインチ1人"><option value="saku" selected>佐久2の観測値（立木 5.80 m³/時）</option><option value="input" >日生産性と出典を入れる</option></select></div>
         
         <label>フォワーダの観測条件</label><div><select data-path="d:field.forwarderCondition" aria-label="フォワーダの観測条件"><option value="nagano" selected>長野県・信州新町（U-4BG）</option><option value="mie" >三重県・中型グラップル付き</option></select></div>
-        <label>フォワーダの積載材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value=""
-    placeholder="" step="any" min="0" aria-label="フォワーダの積載材積" ><small>m³/回</small></span><div class="note">空欄は自動</div></div>
+        <label>1回に積む材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value=""
+    placeholder="" step="any" min="0" aria-label="1回に積む材積" ><small>m³/回</small></span><div class="note">空欄は標準の 4.5 m³（最大積載 4 t × 90% ÷ 0.80 t/m³）</div></div>
         <label>伐倒で近づく距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.fellReach" value=""
     placeholder="15" step="any" min="0" aria-label="伐倒で近づく距離" ><small>m</small></span></div>
         
       </div></div>
-    <div class="panel"><h2>シナリオAの機械</h2>
-      <p class="note">シナリオAだけに効きます。</p>
+    <div class="panel"><h2>機械</h2>
       <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">伐倒</th><td>チェーンソー1</td><td>1</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" selected>フォワーダ 4 t</option><option value="forwarder-6t" >フォワーダ 6 t</option></select></td><td>2</td></tr></tbody></table></div>
     <div class="panel"><h2>工程ごとの生産性</h2>
       <table><thead><tr><th>工程</th><th>日生産性（担当人数分）</th><th class="r">日数</th><th></th></tr></thead><tbody></tbody></table>
@@ -357,7 +355,7 @@
 
 <!-- changedConditions -->
 <section class="panel order-changes"><h2>変えた条件</h2>
-    <p class="changes-warn">団地が違う：A 例の団地／B 比率の誤り</p><div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">施業地の条件</th></tr><tr><th><a href="#district/conditions">伐採する立木材積</a></th><td>1,000 m³</td><td>100 m³</td></tr><tr><th><a href="#district/conditions">胸高直径・樹高</a></th><td>25.0 cm・21.0 m</td><td>40.0 cm・24.0 m</td></tr><tr><th><a href="#district/conditions">ヒノキの割合</a></th><td>50%</td><td>0%</td></tr><tr><th><a href="#district/conditions">平均搬出距離</a></th><td>200 m</td><td>350 m</td></tr><tr><th><a href="#district/conditions">作業道開設延長</a></th><td>0 m</td><td>120 m</td></tr><tr><th><a href="#district/conditions">施業面積</a></th><td>10.0 ha</td><td>空欄（販売材積から）</td></tr><tr class="group"><th colspan="3">作業班</th></tr><tr><th><a href="#district/crew">テンプレート</a></th><td>車両系・手造材</td><td>車両系・機械造材</td></tr><tr><th><a href="#district/crew">作業者2の担当</a></th><td>集材</td><td>木寄せ・造材・追加の椪積</td></tr><tr><th><a href="#district/crew">作業者3の担当</a></th><td>なし</td><td>木寄せ（直取り）・造材・集材</td></tr><tr><th><a href="#district/crew">作業者4の担当</a></th><td>なし</td><td>作業道開設・伐倒</td></tr><tr><th><a href="#district/crew">班の実人数</a></th><td>2人</td><td>4人</td></tr><tr class="group"><th colspan="3">生産物</th></tr><tr><th><a href="#district/sales">スギほかの A／B／C（残りは林地残材）</a></th><td>30:30:20</td><td>60:50:10</td></tr><tr class="group"><th colspan="3">補助金の条件</th></tr><tr><th><a href="#district/subsidy">補助金の条件</a></th><td>定性間伐・10・間伐適用・作業道未確認</td><td>列状間伐・6・間伐適用・作業道適用</td></tr><tr class="group"><th colspan="3">作業システムの詳細</th></tr><tr><th><a href="#system">伐倒方向</a></th><td>指定しない（上方・下方を半々）</td><td>混在</td></tr><tr><th><a href="#system">ウインチの材積割合</a></th><td>10%</td><td>20%</td></tr><tr><th><a href="#system">フォワーダの観測条件</a></th><td>長野県・信州新町</td><td>三重県</td></tr><tr><th><a href="#system">フォワーダの積載材積</a></th><td>空欄</td><td>3.00 m³</td></tr><tr><th><a href="#system">作業道開設の機械</a></th><td>なし</td><td>バックホウ1</td></tr><tr><th><a href="#system">伐倒の機械</a></th><td>チェーンソー1</td><td>チェーンソー1・チェーンソー2</td></tr><tr><th><a href="#system">木寄せ（直取り）の機械</a></th><td>なし</td><td>グラップル1</td></tr><tr><th><a href="#system">木寄せの機械</a></th><td>なし</td><td>グラップル1・ウインチ1</td></tr><tr><th><a href="#system">造材の機械</a></th><td>なし</td><td>プロセッサ 0.25型1・チェーンソー3</td></tr><tr><th><a href="#system">集材の機械</a></th><td>フォワーダ 4 t1</td><td>フォワーダ 6 t1</td></tr><tr><th><a href="#system">追加の椪積の機械</a></th><td>なし</td><td>グラップル1</td></tr></tbody></table></div></section>
+    <p class="changes-warn">団地が違う：A 例の団地／B 比率の誤り</p><div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">施業地の条件</th></tr><tr><th><a href="#district/conditions">伐採する立木材積</a></th><td>1,000 m³</td><td>100 m³</td></tr><tr><th><a href="#district/conditions">胸高直径・樹高</a></th><td>25.0 cm・21.0 m</td><td>40.0 cm・24.0 m</td></tr><tr><th><a href="#district/conditions">ヒノキの割合</a></th><td>50%</td><td>0%</td></tr><tr><th><a href="#district/conditions">平均搬出距離</a></th><td>200 m</td><td>350 m</td></tr><tr><th><a href="#district/conditions">作業道開設延長</a></th><td>0 m</td><td>120 m</td></tr><tr><th><a href="#district/conditions">施業面積</a></th><td>10.0 ha</td><td>空欄（販売材積から）</td></tr><tr class="group"><th colspan="3">作業班</th></tr><tr><th><a href="#district/crew">テンプレート</a></th><td>車両系・手造材</td><td>車両系・機械造材</td></tr><tr><th><a href="#district/crew">作業者2の担当</a></th><td>集材</td><td>木寄せ・造材・追加の椪積</td></tr><tr><th><a href="#district/crew">作業者3の担当</a></th><td>なし</td><td>木寄せ（直取り）・造材・集材</td></tr><tr><th><a href="#district/crew">作業者4の担当</a></th><td>なし</td><td>作業道開設・伐倒</td></tr><tr><th><a href="#district/crew">班の実人数</a></th><td>2人</td><td>4人</td></tr><tr class="group"><th colspan="3">生産物</th></tr><tr><th><a href="#district/sales">スギほかの A／B／C（残りは林地残材）</a></th><td>30:30:20</td><td>60:50:10</td></tr><tr class="group"><th colspan="3">補助金の条件</th></tr><tr><th><a href="#district/subsidy">補助金の条件</a></th><td>定性間伐・10・間伐適用・作業道未確認</td><td>列状間伐・6・間伐適用・作業道適用</td></tr><tr class="group"><th colspan="3">作業システムの詳細</th></tr><tr><th><a href="#system">伐倒方向</a></th><td>指定しない（上方・下方を半々）</td><td>混在</td></tr><tr><th><a href="#system">ウインチの材積割合</a></th><td>10%</td><td>20%</td></tr><tr><th><a href="#system">フォワーダの観測条件</a></th><td>長野県・信州新町</td><td>三重県</td></tr><tr><th><a href="#system">1回に積む材積</a></th><td>空欄</td><td>3.00 m³</td></tr><tr><th><a href="#system">作業道開設の機械</a></th><td>なし</td><td>バックホウ1</td></tr><tr><th><a href="#system">伐倒の機械</a></th><td>チェーンソー1</td><td>チェーンソー1・チェーンソー2</td></tr><tr><th><a href="#system">木寄せ（直取り）の機械</a></th><td>なし</td><td>グラップル1</td></tr><tr><th><a href="#system">木寄せの機械</a></th><td>なし</td><td>グラップル1・ウインチ1</td></tr><tr><th><a href="#system">造材の機械</a></th><td>なし</td><td>プロセッサ 0.25型1・チェーンソー3</td></tr><tr><th><a href="#system">集材の機械</a></th><td>フォワーダ 4 t1</td><td>フォワーダ 6 t1</td></tr><tr><th><a href="#system">追加の椪積の機械</a></th><td>なし</td><td>グラップル1</td></tr></tbody></table></div></section>
 
 <!-- stageFigure -->
 

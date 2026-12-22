@@ -4,7 +4,7 @@ import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, rem
 import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, profitChain, stageFigure, workerFigure } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
 import { detailDrawer, profitFigure, summaryBar, viewTabs } from "./figures.js";
-import { businessInput, districtInput, systemInput } from "./inputs.js";
+import { businessInput, districtInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
   blankSaved, clearShown, duplicateDistrict, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
@@ -89,8 +89,7 @@ function header() {
   const left = r === "business" ? "business" : "district";
   return `<header class="masthead"><div class="wrap masthead-inner">
     <div><h1>${t("app.title")} <small class="ver">ver. ${calcVersion}</small></h1></div>
-    <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources" && r !== "system"}">${t("nav.district")}</a>
-      <a href="#system" aria-current="${r === "system"}">${t("nav.system")}</a>
+    <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources"}">${t("nav.district")}</a>
       <a href="#business" aria-current="${left === "business"}">${t("nav.business")}</a></nav>
     <div class="tools">
       <div class="menu-wrap">
@@ -145,7 +144,7 @@ function render() {
   let main;
   if (route === "sources") main = `<main class="wrap single">${sourcesPage(state)}</main>`;
   else {
-    const left = route === "business" ? businessInput(state) : route === "system" ? systemInput(state) : districtInput(state);
+    const left = route === "business" ? businessInput(state) : districtInput(state);
     main = `<main class="wrap layout"><div class="col order-input" aria-label="${t("layout.input")}">${left}</div>
       <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn(route)}</div></main>`;
   }
@@ -157,7 +156,13 @@ function render() {
 }
 
 function go() {
-  const { route, section } = readHash();
+  let { route, section } = readHash();
+  // 作業システムの詳細は、団地の画面の左の区分の1つ
+  if (route === "system") {
+    route = "district";
+    state.left = "detail";
+    history.replaceState(null, "", "#district");
+  }
   if (route !== "plans") state.back = route;
   state.route = route;
   state.section = section;

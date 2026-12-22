@@ -63,7 +63,7 @@
     aria-label="作業者4を減らす" title="作業者4を減らす" >−</button></td><td></td><td></td></tr></tfoot></table></div>
     <div class="inline crew-actions"><a href="#system">機械を変える →</a></div>
     <p class="note">手持ち 6人のうち 4人。</p>
-    <p class="note">テンプレート（車両系・機械造材）から：作業道開設 1 → 4、伐倒 2・3 → 1・4、木寄せ（直取り） 0人 → 1人、木寄せ（直取り）の機械 なし → グラップル1、木寄せ 4 → 2、造材 1人 → 2人、造材の機械 プロセッサ 0.25型1 → プロセッサ 0.25型1・チェーンソー3、集材 5 → 3、集材の機械 フォワーダ 4 t1 → フォワーダ 6 t1、追加の椪積 0人 → 1人、追加の椪積の機械 なし → グラップル1</p>
+    <p class="note">テンプレート（車両系・機械造材）から：作業道開設 5 → 4、伐倒 1・2 → 1・4、木寄せ（直取り） 0人 → 1人、木寄せ（直取り）の機械 なし → グラップル1、木寄せ 3 → 2、造材 1人 → 2人、造材の機械 プロセッサ 0.25型1 → プロセッサ 0.25型1・チェーンソー3、集材 4 → 3、集材の機械 フォワーダ 4 t1 → フォワーダ 6 t1、追加の椪積 0人 → 1人、追加の椪積の機械 なし → グラップル1</p>
     
   </details><details class="panel" open data-open="sales">
     <summary>生産物 <small>平均単価 13,045 円/m³</small></summary>
@@ -112,8 +112,7 @@
   </details>
 
 <!-- systemInput -->
-<div class="panel"><a class="go" href="#district">← 団地の入力へ戻る</a></div>
-    <div class="panel"><h2>この団地の条件</h2>
+<div class="panel"><h2>現場の条件</h2>
       <p class="note">団地「急な団地」を使う全シナリオに効きます。</p>
       <div class="fields">
         <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" >指定しない（上方・下方を半々）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" selected>混在（上方の割合）</option></select></div>
@@ -125,14 +124,13 @@
         <label>1人の日生産性</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.soloWinch.daily" value="12"
     placeholder="" step="any" min="0" aria-label="ウインチ1人の日生産性" ><small>m³/日</small></span></div><label>その出典</label><div><input data-path="d:field.soloWinch.evidence" data-type="text" value="手元の記録" aria-label="ウインチ1人の出典"></div>
         <label>フォワーダの観測条件</label><div><select data-path="d:field.forwarderCondition" aria-label="フォワーダの観測条件"><option value="nagano" >長野県・信州新町（U-4BG）</option><option value="mie" selected>三重県・中型グラップル付き</option></select></div>
-        <label>フォワーダの積載材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value="3"
-    placeholder="3.000" step="any" min="0" aria-label="フォワーダの積載材積" ><small>m³/回</small></span><div class="note">空欄は自動</div></div>
+        <label>1回に積む材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value="3"
+    placeholder="3.000" step="any" min="0" aria-label="1回に積む材積" ><small>m³/回</small></span><div class="note">空欄は標準の 6.8 m³（最大積載 6 t × 90% ÷ 0.80 t/m³）</div></div>
         <label>伐倒で近づく距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.fellReach" value=""
     placeholder="15" step="any" min="0" aria-label="伐倒で近づく距離" ><small>m</small></span></div>
         
       </div></div>
-    <div class="panel"><h2>シナリオAの機械</h2>
-      <p class="note">シナリオAだけに効きます。</p>
+    <div class="panel"><h2>機械</h2>
       <table><thead><tr><th>工程</th><th>機械</th><th>担当</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td>バックホウ1</td><td>4</td></tr><tr><th scope="row">伐倒</th><td>チェーンソー1・チェーンソー2</td><td>1・4</td></tr><tr><th scope="row">木寄せ</th><td>グラップル1・ウインチ1</td><td>2</td></tr><tr><th scope="row">造材</th><td><select data-path="m:process" aria-label="造材の機械"><option value="processor-025" >プロセッサ 0.25型</option><option value="processor-045" >プロセッサ 0.45型</option><option value="chainsaw" >チェーンソー（手造材）</option><option value="mixed-025" selected>併用（プロセッサ 0.25型＋チェーンソー）</option></select></td><td>2・3</td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル1</td><td>3</td></tr><tr><th scope="row">集材</th><td><select data-path="m:carry" aria-label="集材の機械"><option value="forwarder-4t" >フォワーダ 4 t</option><option value="forwarder-6t" selected>フォワーダ 6 t</option></select></td><td>3</td></tr><tr><th scope="row">追加の椪積</th><td>グラップル1</td><td>2</td></tr></tbody></table></div>
     <div class="panel"><h2>工程ごとの生産性</h2>
       <table><thead><tr><th>工程</th><th>日生産性（担当人数分）</th><th class="r">日数</th><th></th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td>25.0 m/日</td><td class="r">4.8 日</td>
