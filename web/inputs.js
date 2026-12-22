@@ -21,6 +21,8 @@ export function numberInput(path, value, placeholder, { unit = "", label = "", s
     placeholder="${esc(toScreen(placeholder) ?? "")}" step="${step}" min="${min}" aria-label="${esc(label)}" ${width ? `style="width:${width}"` : ""}>${unit ? `<small>${esc(unit)}</small>` : ""}</span>`;
 }
 
+// 保存はスギの割合で、画面ではヒノキの割合で入れる（ほかの樹種はスギと同じ扱い）。
+const hinokiOf = (sugi) => (typeof sugi === "number" ? Math.round((100 - sugi) * 1e6) / 1e6 : sugi);
 const field = (label, control, note = "") => `<label>${esc(label)}</label><div>${control}${note ? `<div class="note">${note}</div>` : ""}</div>`;
 // 説明の注記を付けた欄（上部の「説明」で隠せる）
 
@@ -44,13 +46,13 @@ export function districtInput(state) {
        <button type="button" data-action="only-this">${t("district.onlyThis")}</button></div>` : "";
 
   const vol = res?.volumes;
-  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), share: fmt(d.sugiShare), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
+  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), share: fmt(100 - d.sugiShare), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
   const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
   const trees = `<div class="fields">
       ${field(t("district.standingTotal"), numberInput("d:standingTotal", district.standingTotal, "0", { unit: "m³", label: t("district.standingTotal"), width: "5.4rem" }))}
       ${field(t("district.dbh"), numberInput("d:dbh", district.dbh, d?.dbh, { unit: "cm", label: t("district.dbh"), width: "4.4rem" }))}
       ${field(t("district.height"), numberInput("d:height", district.height, d?.height, { unit: "m", label: t("district.height"), width: "4.4rem" }))}
-      ${field(t("district.sugiShare"), numberInput("d:sugiShare", district.sugiShare, d ? fmt(d.sugiShare) : "", { unit: "%", label: t("district.sugiShare"), width: "4.4rem" }), d ? t("district.hinokiShare", { share: fmt(100 - d.sugiShare) }) : "")}
+      ${field(t("district.hinokiShare"), numberInput("d:hinokiShare", hinokiOf(district.sugiShare), d ? fmt(100 - d.sugiShare) : "", { unit: "%", label: t("district.hinokiShare"), width: "4.4rem" }), t("district.otherSpecies"))}
       ${field(t("district.col.treeVolume"), `<span>${treeVolume}</span>`)}
     </div>`;
   const conditions = `
@@ -72,8 +74,7 @@ export function districtInput(state) {
   const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${notice}${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}
-    <div class="panel"><a class="go" href="#system">${t("district.toSystem")}</a></div>`;
+    ${notice}${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -83,8 +84,9 @@ function baseConditions(state) {
   const a = state.cur.input?.district;
   const b = state.base?.input?.district;
   if (!a || !b) return "";
-  const items = [["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["sugiShare", "%"], ["distance", "m"], ["roadLength", "m"]]
-    .filter(([key]) => a[key] !== b[key]).map(([key, unit]) => t("fig.value", { name: t(`district.${key}`), value: `${fmt(b[key], 1)} ${unit}` }));
+  const items = [["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["hinokiShare", "%"], ["distance", "m"], ["roadLength", "m"]]
+    .map(([key, unit]) => [key, unit, key === "hinokiShare" ? 100 - a.sugiShare : a[key], key === "hinokiShare" ? 100 - b.sugiShare : b[key]])
+    .filter(([, , x, y]) => x !== y).map(([key, unit, , y]) => t("fig.value", { name: t(`district.${key}`), value: `${fmt(y, 1)} ${unit}` }));
   return baseBlock(items);
 }
 
@@ -403,6 +405,7 @@ export function fieldLabel(path, saved = {}) {
       if (has(`district.${p[3]}Of`)) return t(`district.${p[3]}Of`, { species: sp });
     }
     if (p[1] === "field" && has(`system.${p[2]}`)) return t(`system.${p[2]}`);
+    if (p[1] === "sugiShare") return t("district.hinokiShare");
     if (has(`district.${p[1]}`)) return t(`district.${p[1]}`);
   }
   if (p[0] === "adjustments") return t("field.adjustment", { key: p.at(-1) });

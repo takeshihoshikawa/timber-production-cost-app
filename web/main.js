@@ -57,7 +57,8 @@ const curPlan = () => editablePlan(state.saved, state.saved.selection.planId);
 function applyInput(el) {
   const [scope, path] = el.dataset.path.split(/:(.*)/s);
   const value = readValue(el);
-  if (scope === "d") setPath(editableDistrict(state.saved), path, value);
+  if (scope === "d" && path === "hinokiShare") setPath(editableDistrict(state.saved), "sugiShare", typeof value === "number" ? Math.round((100 - value) * 1e6) / 1e6 : value);
+  else if (scope === "d") setPath(editableDistrict(state.saved), path, value);
   else if (scope === "b") {
     setPath(state.saved.business, path, value);
   } else if (scope === "p") {
@@ -88,7 +89,8 @@ function header() {
   const left = r === "business" ? "business" : "district";
   return `<header class="masthead"><div class="wrap masthead-inner">
     <div><h1>${t("app.title")} <small class="ver">ver. ${calcVersion}</small></h1></div>
-    <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources"}">${t("nav.district")}</a>
+    <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources" && r !== "system"}">${t("nav.district")}</a>
+      <a href="#system" aria-current="${r === "system"}">${t("nav.system")}</a>
       <a href="#business" aria-current="${left === "business"}">${t("nav.business")}</a></nav>
     <div class="tools">
       <div class="menu-wrap">
@@ -97,7 +99,6 @@ function header() {
           <label class="menu-item file-open">${t("nav.openFile")}<input type="file" accept=".json,application/json" data-action="import"></label>
           <button type="button" class="menu-item" data-action="export">${t("nav.saveFile")}</button>
           <small role="status" class="menu-status ${state.importMessage?.error || !state.saveOk ? "err" : ""}">${state.importMessage ? esc(state.importMessage.text) : state.saveOk ? t("app.saved") : t("app.saveFailed")}</small>
-          <button type="button" class="menu-item" data-action="clear-shown">${t("nav.clearShown")}</button>
           <button type="button" class="menu-item" data-action="clear-all">${t("nav.clearAll")}</button>
           <a href="#plans" class="menu-item" aria-current="${state.route === "plans"}">${t("nav.plans")}</a>
           <a href="#sources" class="menu-item" aria-current="${r === "sources"}">${t("nav.sources")}</a>

@@ -11,17 +11,24 @@ const days = (actual, expected, label) => assert.ok(Math.abs(actual - expected) 
 const yen = (actual, expected, label) => assert.ok(Math.abs(actual - expected) <= 0.5, `${label}: ${actual} ≠ ${expected}`);
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 
+// 6.1 の表は作業道開設の担当を除いて作業者を数える。テンプレートは作業道だけの1人が先頭（A）なので、外して詰める。
+const down = (w) => String.fromCharCode(w.charCodeAt(0) - 1);
+function withoutRoad(plan) {
+  const rows = plan.rows.map((r) => (r.id === "road" ? { ...r, workers: [], machines: [] } : { ...r, workers: r.workers.map(down) }));
+  return { ...plan, workers: plan.workers.slice(1).map(down), rows };
+}
+
 function examplePlans() {
   // (1)・(2) は伐倒1人の班。(5)・(3) がテンプレート。
   const mechanical = fellOnePlan("mechanical");
   const manual = fellOnePlan("manual");
   // (5) 機械造材＋伐倒2人：A・B 伐倒、C が木寄せと造材を兼務、D 集材
-  const mechanical2 = { ...planFromCrewType("mechanical"), id: "mechanical2" };
+  const mechanical2 = { ...withoutRoad(planFromCrewType("mechanical")), id: "mechanical2" };
   // (3) 手造材＋伐倒2人：A・B 伐倒、C が木寄せと造材を兼務、D 造材、E 集材
   const shared = {
     id: "fell2-yard-buck", name: "手造材＋伐倒2人", districtId: "example", crewTypeId: "manual",
     rows: [
-      { id: "road", workers: ["E"], machines: ["backhoe:1"] },
+      { id: "road", workers: [], machines: [] },
       { id: "fell", workers: ["A", "B"], machines: ["chainsaw:1", "chainsaw:2"] },
       { id: "direct", workers: ["C"], machines: ["grapple:1"] },
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
@@ -101,8 +108,11 @@ test("工程のボトルネックと作業者のボトルネックを分けて�
 
 test("車両系のテンプレートは、計算仕様 6.1 の (5) と (3) の割り当て", () => {
   const { mechanical2, shared } = examplePlans();
-  assert.deepEqual(planFromCrewType("manual").rows, shared.rows);
-  assert.deepEqual(planFromCrewType("mechanical").rows, mechanical2.rows);
+  for (const [type, want] of [["manual", shared], ["mechanical", mechanical2]]) {
+    const template = planFromCrewType(type);
+    assert.deepEqual(template.rows[0], { id: "road", workers: ["A"], machines: ["backhoe:1"] }, type);
+    assert.deepEqual(withoutRoad(template).rows.slice(1), want.rows.slice(1), type);
+  }
 });
 
 test("例の団地の5つのシナリオは、計算仕様 6.1 の手計算と一致する", () => {

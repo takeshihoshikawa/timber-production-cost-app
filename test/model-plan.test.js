@@ -79,10 +79,10 @@ test("集材と架線集材の機械を替える。架線は架設・撤去の�
 
 test("架線の行に担当を入れ直すと、もう一方の行のヤーダを使う", () => {
   const plan = planFromCrewType("swing");
-  for (const w of ["A", "B", "C", "D", "E"]) toggleWorker(plan, "setup", w);
+  for (const w of ["B", "C", "D", "E", "F"]) toggleWorker(plan, "setup", w);
   assert.deepEqual(row(plan, "setup").machines, []);
   // 架設・撤去は設計基準の人員（スイングヤーダ 3人）から組める
-  for (const w of ["A", "B", "E"]) toggleWorker(plan, "setup", w);
+  for (const w of ["B", "C", "F"]) toggleWorker(plan, "setup", w);
   assert.deepEqual(row(plan, "setup").machines, ["swing:1"]);
   calculates(plan);
 });
@@ -92,7 +92,7 @@ test("テンプレートを替えると、割り当てをテンプレートに�
   toggleWorker(plan, "fell", "B");
   applyCrewType(plan, "manual");
   assert.deepEqual(plan.rows, planFromCrewType("manual").rows);
-  assert.deepEqual(plan.workers, ["A", "B", "C", "D", "E"]);
+  assert.deepEqual(plan.workers, ["A", "B", "C", "D", "E", "F"]);
   assert.equal(plan.crewTypeId, "manual");
   assert.equal(plan.id, "p1");
 });
@@ -123,7 +123,7 @@ test("どの作業者でも減らせる。最後の1人は減らせない", () =
   assert.deepEqual(planWorkers(one), ["C"]);
 });
 
-test("作業者を担当する最初の工程の順に並べ直し、A から振り直す（作業道開設だけの人と担当のない人は後ろ）", () => {
+test("作業者を担当する最初の工程の順に並べ直し、A から振り直す（作業道開設が先頭、担当のない人は後ろ）", () => {
   const plan = fellOnePlan("manual"); // A 伐倒、B 木寄せ・造材、C 造材、D 集材
   addWorker(plan);
   toggleWorker(plan, "fell", "E"); // 2人目の伐倒が集材の D より右にいる
@@ -132,10 +132,10 @@ test("作業者を担当する最初の工程の順に並べ直し、A から振
   toggleWorker(plan, "road", "G"); // 作業道開設だけ
   assert.equal(orderWorkers(plan), true);
   assert.deepEqual(planWorkers(plan), ["A", "B", "C", "D", "E", "F", "G"]);
-  assert.deepEqual(row(plan, "fell").workers, ["A", "B"]);
-  assert.deepEqual(row(plan, "process").workers, ["C", "D"]);
-  assert.deepEqual(row(plan, "carry").workers, ["E"]);
-  assert.deepEqual(row(plan, "road").workers, ["F"]);
+  assert.deepEqual(row(plan, "road").workers, ["A"]);
+  assert.deepEqual(row(plan, "fell").workers, ["B", "C"]);
+  assert.deepEqual(row(plan, "process").workers, ["D", "E"]);
+  assert.deepEqual(row(plan, "carry").workers, ["F"]);
   // 並びが変わらなければ何もしない
   assert.equal(orderWorkers(plan), false);
   assert.equal(orderWorkers(planFromCrewType("tower")), false);
@@ -156,17 +156,18 @@ test("工程の行は、車両系と架線系で分ける", () => {
 test("車両系のテンプレートは伐倒2人で始め、組み替えた順の規則にも合う", () => {
   for (const id of ["mechanical", "manual"]) {
     const plan = planFromCrewType(id);
-    assert.deepEqual(row(plan, "fell").workers, ["A", "B"], id);
+    assert.deepEqual(row(plan, "road").workers, ["A"], id);
+    assert.deepEqual(row(plan, "fell").workers, ["B", "C"], id);
     assert.deepEqual(row(plan, "fell").machines, ["chainsaw:1", "chainsaw:2"], id);
     assert.equal(orderWorkers(plan), false, `${id} は担当する最初の工程の順に並んでいる`);
     calculates(plan);
   }
-  assert.deepEqual(planWorkers(planFromCrewType("mechanical")), ["A", "B", "C", "D"]);
-  assert.deepEqual(planWorkers(planFromCrewType("manual")), ["A", "B", "C", "D", "E"]);
+  assert.deepEqual(planWorkers(planFromCrewType("mechanical")), ["A", "B", "C", "D", "E"]);
+  assert.deepEqual(planWorkers(planFromCrewType("manual")), ["A", "B", "C", "D", "E", "F"]);
 });
 
 test("作業者ごとの受け持つ工程は、工程の並びの順で出る（工程の日数の行の名前に使う）", () => {
   const roles = (type) => workerRoles(planFromCrewType(type), { road: false }).map((x) => [x.worker, x.rows.join("+")]);
-  assert.deepEqual(roles("mechanical"), [["A", "fell"], ["B", "fell"], ["C", "winch+process"], ["D", "carry"]]);
-  assert.deepEqual(roles("manual"), [["A", "fell"], ["B", "fell"], ["C", "direct+winch+process"], ["D", "process"], ["E", "carry"]]);
+  assert.deepEqual(roles("mechanical"), [["A", ""], ["B", "fell"], ["C", "fell"], ["D", "winch+process"], ["E", "carry"]]);
+  assert.deepEqual(roles("manual"), [["A", ""], ["B", "fell"], ["C", "fell"], ["D", "direct+winch+process"], ["E", "process"], ["F", "carry"]]);
 });

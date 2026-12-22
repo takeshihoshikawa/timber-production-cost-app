@@ -142,17 +142,19 @@ function stageDetail(state, id) {
   const running = (r) => { const c = cost(r); return c ? c.repair + c.fuel + c.wear : 0; };
   const wait = (r) => { const c = cost(r); return c ? c.waitingLabor + c.waitingDepreciation : 0; };
   const size = (d) => (d ? t("changes.treeSize.value", { dbh: fmt(d.dbh, 1), height: fmt(d.height, 1) }) : "—");
-  return compareRows(state, [
-    [t("changes.treeSize.label"), (r) => size(r === result(state.cur) ? tree : treeB)],
-    [t("district.col.treeVolume"), (r) => state.treeVolume("sugi", r === result(state.cur) ? tree : treeB), (v) => fmt(v, 3)],
-    [t("fig.daily"), daily, one],
-    [t("fig.crew"), (r) => row(r)?.workers.length ?? 0, (v) => fmt(v)],
-    [t("fig.stageDays"), (r) => row(r)?.days ?? 0, one],
-    [t("fig.stageWork"), work],
-    [t("fig.stageRunning"), running],
-    [t("fig.stageWait"), wait],
-    [t("fig.stageCost"), (r) => work(r) + running(r) + wait(r)],
-  ]) + `<p class="note"><a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
+  const part = (title, lines) => `<h3>${title}</h3>${compareRows(state, lines)}`;
+  return compareRows(state, [[t("fig.stageCost"), (r) => work(r) + running(r) + wait(r), man]])
+    + part(t("fig.stageBreakdown"), [[t("fig.stageWork"), work], [t("fig.stageRunning"), running], [t("fig.stageWait"), wait]])
+    + part(t("fig.stageDaysTitle"), [
+      [t("fig.daily"), daily, one],
+      [t("fig.crew"), (r) => row(r)?.workers.length ?? 0, (v) => fmt(v)],
+      [t("fig.stageDays"), (r) => row(r)?.days ?? 0, one],
+    ])
+    + part(t("fig.tree"), [
+      [t("changes.treeSize.label"), (r) => size(r === result(state.cur) ? tree : treeB)],
+      [t("district.col.treeVolume"), (r) => state.treeVolume("sugi", r === result(state.cur) ? tree : treeB), (v) => fmt(v, 3)],
+    ])
+    + `<p class="note"><a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
 }
 
 export function detailDrawer(state) {

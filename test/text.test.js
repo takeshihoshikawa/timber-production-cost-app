@@ -94,7 +94,7 @@ test("誤りの文に出す入力欄の名前は、保存データの場所か�
     "business.management.0": ja["management.planner"],
     "business.management.1": "車両費",
     "business.overhead.rate": "一般管理費の率",
-    "business.prices.sugi.A": "スギA材の単価",
+    "business.prices.sugi.A": "スギほかA材の単価",
     "business.ratios.hinoki": "ヒノキの A／B／C",
     "business.subsidyRate": "補助率（標準経費に対して）",
     "district.dbh": "平均胸高直径",

@@ -48,7 +48,8 @@ export function compareHead(state) {
     <select id="base-select" data-action="select-base" aria-label="${t("compare.base")}" class="${baseId ? "" : "empty"}">
       <option value="" ${baseId ? "" : "selected"}>${t("compare.chooseBase")}</option>${options(baseId, planId)}</select>
     <button type="button" data-action="swap" title="${t("compare.swap")}" aria-label="${t("compare.swap")}" ${baseId ? "" : "disabled"}>${t("compare.swapMark")}</button>
-    <button type="button" class="primary" data-action="duplicate" title="${t("compare.duplicate")}">${t("compare.duplicateShort")}</button></section>`;
+    <button type="button" class="primary" data-action="duplicate" title="${t("compare.duplicate")}">${t("compare.duplicateShort")}</button>
+    <button type="button" data-action="clear-shown">${t("nav.clearShown")}</button></section>`;
 }
 
 // 別の欄は置かず、比較表と年間の経営の値の下に、直前の入力で変わる前の値を小さく添える。
@@ -175,7 +176,7 @@ function districtFacts(c) {
   const facts = [];
   facts.push([t("district.standingTotal"), m3(d.standingTotal), "district"],
     [t("changes.treeSize.label"), t("changes.treeSize.value", { dbh: fmt(d.dbh, 1), height: fmt(d.height, 1) }), "district"],
-    [t("district.sugiShare"), t("unit.percentValue", { v: fmt(d.sugiShare) }), "district"]);
+    [t("district.hinokiShare"), t("unit.percentValue", { v: fmt(100 - d.sugiShare) }), "district"]);
   facts.push([t("district.distance"), t("unit.mValue", { v: fmt(d.distance) }), "district"],
     [t("district.roadLength"), t("unit.mValue", { v: fmt(d.roadLength) }), "district"],
     [t("district.area"), d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }), "district"]);
