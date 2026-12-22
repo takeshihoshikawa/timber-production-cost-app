@@ -291,7 +291,7 @@ export function businessInput(state) {
       ${cell("purchasePrice", def.purchasePrice, "6rem", 1000)}${cell("purchaseSubsidy", def.purchaseSubsidy, "5.4rem", 1000)}
       ${cell("lifeYears", def.lifeYears, "3.6rem")}
       ${cell("repairRate", def.repairRate, "3.8rem")}${cell("ratedHours", def.ratedHours, "4.6rem")}
-      ${cell("fuelPerDay", m.fuelPerDay, "5rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
+      ${cell("fuelPerDay", m.fuelPerDay, "5.8rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
       <td class="r">${rt ? fmt(rt.machines[type].daily) : "—"}</td></tr>`;
   }).join("");
   const mgmt = b.management;
