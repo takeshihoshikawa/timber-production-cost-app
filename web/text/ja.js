@@ -685,7 +685,7 @@ export const ja = {
   "fig.tab.figures": "図の比較",
   "fig.tab.tables": "数値",
   "fig.profit": "利益の差の内訳（A − B、万円）",
-  "fig.profitNote": "青は A が有利。費目や工程名を押すと内訳。",
+  "fig.profitNote": "右の緑は A が有利、左の赤は B が有利。費目や工程名を押すと内訳。",
   "fig.costs": "費用の費目（万円）",
   "fig.costsNote": "B を選ぶと差の図になる。費目や工程名を押すと内訳。",
   "fig.byMachine": "機械ごと（万円）",

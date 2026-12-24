@@ -285,6 +285,8 @@ main.wrap { padding-top: 1rem; }
 .dtrack { position: relative; height: .8rem; }
 .dtrack.mid::before { content: ""; position: absolute; left: 50%; top: -.4rem; bottom: -.4rem; border-left: 1px solid var(--border); }
 .dbar { position: absolute; top: 0; bottom: 0; background: var(--blue); border-radius: .15rem; }
+/* 青はシナリオAの色なので、A が有利かどうかは緑と赤で示す（左右の向きと符号でも分かる） */
+.dbar.up { background: var(--green); }
 .dbar.down { background: var(--red); }
 /* 工程の行も費目の行も、行全体が内訳を開くボタン。押せることは名前の後の印で示す */
 .gantt .grow { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: inherit; align-items: center; border: 0; border-radius: .2rem; background: transparent; padding: 0; min-height: 0; font: inherit; color: inherit; text-align: left; }
