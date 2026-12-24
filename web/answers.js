@@ -65,7 +65,7 @@ const beforeNote = (prev, now, render) => (prev === null || prev === undefined |
   ? "" : `<br><small class="before">${t("before.value", { v: render(prev) })}</small>`);
 
 // 狭い画面では答えが入力から遠いので、入力の近くにシナリオAの利益を出す
-function miniAfter(state) {
+export function miniAfter(state) {
   const b = state.before;
   const now = state.cur?.result?.district.money.profit;
   if (!b || b.a.profit === null || now === undefined || Math.abs(b.a.profit - now) < 1e-6) return "";
@@ -142,7 +142,7 @@ export function comparisonTable(state) {
   </section>${miniAfter(state)}`;
 }
 
-function notesBlock(state) {
+export function notesBlock(state) {
   const notes = [state.cur, state.base].filter(Boolean).flatMap((c) => c.notes ?? []);
   const unique = [...new Set(notes.map((n) => message(n)))];
   return unique.length ? `<ul class="notes">${unique.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "";

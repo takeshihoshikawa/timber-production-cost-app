@@ -216,6 +216,7 @@ main.wrap { padding-top: 1rem; }
 .chain th { font-weight: 400; color: inherit; }
 .chain td { text-align: right; white-space: nowrap; }
 .chain tr.end th, .chain tr.end td { font-weight: 700; }
+.figs .notes { grid-column: 1 / -1; margin-top: 0; }
 .notes { margin: .6rem 0 0; padding-left: 1.1rem; font-size: .84rem; color: var(--amber); }
 .mini-after { display: none; }
 @media (max-width: 919.98px) {

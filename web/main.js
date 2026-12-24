@@ -1,9 +1,9 @@
 // 状態は保存データ（saved）と、画面だけの状態（開いている欄・前→後の値など）に分ける。
 
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
-import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, planPicker, profitChain, stageFigure, workerFigure } from "./answers.js";
+import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, planPicker, profitChain } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
-import { detailDrawer, profitFigure, summaryBar, viewTabs } from "./figures.js";
+import { detailDrawer, figuresView, summaryBar, viewTabs } from "./figures.js";
 import { businessInput, districtInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
@@ -127,7 +127,7 @@ function answersColumn() {
   const body = state.view === "tables" ? [comparisonTable(state), profitChain(state), costBreakdown(state), changedConditions(state), memo(state)]
     // 計算できないときは、比較表に理由が出る
     : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
-      : [`<div class="figs">${profitFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div></div>`];
+      : [figuresView(state)];
   return [compareHead(state), summaryBar(state), viewTabs(state), ...body].join("");
 }
 

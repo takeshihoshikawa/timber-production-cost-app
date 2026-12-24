@@ -2,6 +2,7 @@
 // 項目の並びは固定し、比べる内容が変わっても図の位置を変えない。差は A − B。
 
 import { defaultMachines, rowOrder } from "../src/model/index.js";
+import { miniAfter, notesBlock, stageFigure, workerFigure } from "./answers.js";
 import { assetName, days, dots, esc, fmt, man, manPlain, rowName, signed, speciesName, t, workerNo, yen } from "./text.js";
 
 const result = (c) => c?.result?.district ?? null;
@@ -55,6 +56,11 @@ export function profitFigure(state) {
   }).join("");
   return `<section class="panel order-fig"><h2>${b ? t("fig.profit") : t("fig.costs")}</h2>${rows}
     <p class="note">${b ? t("fig.profitNote") : t("fig.costsNote")}</p></section>`;
+}
+
+// 初めに開くのは図なので、式の範囲外などの注意と、狭い画面の下に出す利益の変化は、比較表だけでなくここにも出す。
+export function figuresView(state) {
+  return `<div class="figs">${profitFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div>${notesBlock(state)}</div>${miniAfter(state)}`;
 }
 
 // ---- 内訳 ----

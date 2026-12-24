@@ -186,3 +186,12 @@ test("左の欄は、選んだ区分だけを出し、Bで違う値を添える"
   const crew = inputs.districtInput(stateOf(saved, { left: "crew" }));
   assert.ok(crew.includes("シナリオBの班") && !crew.includes('data-path="d:standingTotal"'));
 });
+
+test("図の比較にも、式の範囲外の注意と、狭い画面の下に出す利益の変化を出す", () => {
+  const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" } });
+  const now = snapshot(saved);
+  const html = figures.figuresView(stateOf(saved, { before: { a: { ...now.a, profit: now.a.profit - 123456 }, b: now.b } }));
+  assert.match(html, /胸高直径 40 cm は範囲の外/);
+  assert.match(html, /class="mini-after"/);
+  assert.doesNotMatch(figures.figuresView(stateOf(savedWith({}))), /class="notes"|class="mini-after"/);
+});
