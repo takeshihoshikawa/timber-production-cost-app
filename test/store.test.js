@@ -6,7 +6,7 @@ import {
   blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, loadsOld, newPlanFromType,
   removePlan, save, uniqueName,
 } from "../web/store.js";
-import { upgradeSaved } from "../src/model/index.js";
+import { treeVolume, upgradeSaved } from "../src/model/index.js";
 import { compute } from "../web/compute.js";
 
 const memory = () => {
@@ -163,7 +163,7 @@ test("v3 の保存データは、直径・樹高・構成比を1組にして開�
   assert.equal(loadsOld(storage), true);
   const saved = load(storage);
   const d = saved.districts[0];
-  assert.deepEqual([saved.version, d.standingTotal, d.sugiShare, d.dbh, d.height], [4, 1000, 75, 28.1, null]);
+  assert.deepEqual([saved.version, d.standingTotal, d.sugiShare, d.dbh, d.height], [4, 1000, 75, 27.4, null]);
   assert.deepEqual(d.species.hinoki.ratios, { A: 10, B: 10, C: 10 });
   save(saved, storage);
   assert.equal(storage.getItem("timber-production-cost:v3"), old);
@@ -189,4 +189,21 @@ test("v3 で経営体の単価・比率が1樹種だけでも、残りは標準�
     assert.deepEqual([input.business.prices.hinoki.A, input.business.prices.sugi.A], [18000, 15000]);
     assert.ok(Number.isFinite(result.district.money.profit));
   }
+});
+// 材積で重み付けした平均だと、太さが大きく違うときに本数が半分ほどになり、日数が短く出る。
+test("v3 で樹種の太さが違っても、1組にまとめた木で総本数が変わらない", () => {
+  const stems = (volume, dbh, height) => volume / treeVolume("sugi", { dbh, height });
+  for (const [sugi, hinoki] of [[[500, 40, 26], [500, 18, 15]], [[100, 18, 14], [900, 40, 24]], [[300, 30, 22], [700, 24, 20]], [[500, 20, 28], [500, 22, 12]]]) {
+    const tree = ([standing, dbh, height]) => ({ standing, dbh, height });
+    const d = upgradeSaved({ format: "timber-production-cost", version: 3,
+      districts: [{ id: "d1", species: { sugi: tree(sugi), hinoki: tree(hinoki) } }], plans: [] }).districts[0];
+    const before = stems(...sugi) + stems(...hinoki);
+    // 直径・樹高を小数1桁に丸めるので、1% まで許す
+    assert.ok(Math.abs(stems(d.standingTotal, d.dbh, d.height) / before - 1) < 0.01, `${d.dbh} cm・${d.height} m`);
+  }
+});
+test("v3 で1樹種だけの団地は、入れた直径・樹高のまま", () => {
+  const d = upgradeSaved({ format: "timber-production-cost", version: 3,
+    districts: [{ id: "d1", species: { sugi: { standing: 0, dbh: 40, height: 26 }, hinoki: { standing: 800, dbh: 21.8, height: 20 } } }], plans: [] }).districts[0];
+  assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [800, 0, 21.8, 20]);
 });

@@ -9,6 +9,7 @@ import {
   exampleDistrict, grades, planFromCrewType, species, vehicleMachineReach,
 } from "./defaults.js";
 import { sum } from "./math.js";
+import { stemVolume } from "./stem-volume.js";
 
 export const formatName = "timber-production-cost";
 export const formatVersion = 4;
@@ -39,10 +40,32 @@ const renameKeys = (obj) => (obj && typeof obj === "object"
   ? Object.fromEntries(Object.entries(obj).map(([key, value]) => [renamedMachines[key] ?? key, value])) : obj);
 
 // v3 は団地の立木材積・直径・樹高を樹種ごとに持っていた。v4 は1組と、スギの割合（%）で持つ。
-// 直径・樹高は立木材積で重み付けした平均にする（片方が空欄なら v3 の標準値を使う）。両方空欄なら空欄のまま。
+// 片方の樹種の直径・樹高が空欄なら v3 の標準値を使い、両方空欄なら空欄のまま。1樹種だけなら入れた値のまま。
 const v3Species = ["sugi", "hinoki"];
 const v3Trees = { sugi: { dbh: 28, height: 21 }, hinoki: { dbh: 22.4, height: 21 } };
 const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
+
+// 2樹種を1組にまとめる。樹高は本数の平均、直径は平均単木材積（総材積 ÷ 総本数）に合う値にする。
+// 材積で重み付けして平均すると、太い木に寄って本数が少なく出て、造材などの日数が短くなりすぎる。
+function combineTrees(trees) {
+  const used = trees.filter(({ weight }) => weight > 0);
+  if (used.length === 1) return { dbh: used[0].dbh, height: used[0].height };
+  const stems = used.map(({ weight, dbh, height }) => weight / stemVolume("sugi", dbh, height)); // 計算と同じく東京スギの表で求める
+  const total = sum(stems);
+  // 材積を求められない値が混じるときは空欄に戻し、標準値で計算する
+  if (!Number.isFinite(total) || !(total > 0)) return { dbh: null, height: null };
+  const height = sum(used.map((tree, i) => stems[i] * tree.height)) / total;
+  const target = sum(used.map(({ weight }) => weight)) / total;
+  // 細い木のほうが高いと、合う直径が2つの直径の外に出ることがあるので、幅を取って探す
+  let low = Math.min(...used.map(({ dbh }) => dbh)) / 2;
+  let high = Math.max(...used.map(({ dbh }) => dbh)) * 2;
+  for (let i = 0; i < 40; i += 1) {
+    const middle = (low + high) / 2;
+    if (stemVolume("sugi", middle, height) < target) low = middle;
+    else high = middle;
+  }
+  return { dbh: high, height };
+}
 
 function upgradeDistrict(district, mix) {
   if (!district?.species) return district;
@@ -52,10 +75,12 @@ function upgradeDistrict(district, mix) {
   const total = given ? sum(v3Species.map(standing)) : district.standingTotal ?? null;
   const sugiShare = given && total > 0 ? round(standing("sugi") / total * 100, 6) : null;
   const weight = (s) => (given && total > 0 ? standing(s) / total : (mix?.[s] ?? 50) / 100);
-  const average = (key) => (v3Species.every((s) => blank(old(s)[key])) ? null
-    : round(sum(v3Species.map((s) => weight(s) * (blank(old(s)[key]) ? v3Trees[s][key] : old(s)[key]))), 1));
+  const combined = combineTrees(v3Species.map((s) => ({
+    weight: weight(s), dbh: blank(old(s).dbh) ? v3Trees[s].dbh : old(s).dbh, height: blank(old(s).height) ? v3Trees[s].height : old(s).height,
+  })));
+  const value = (key) => (combined[key] === null || v3Species.every((s) => blank(old(s)[key])) ? null : round(combined[key], 1));
   return {
-    ...district, standingTotal: total, sugiShare, dbh: average("dbh"), height: average("height"),
+    ...district, standingTotal: total, sugiShare, dbh: value("dbh"), height: value("height"),
     species: Object.fromEntries(species.map((s) => [s, { ratios: old(s).ratios ?? null, prices: old(s).prices ?? null }])),
   };
 }
