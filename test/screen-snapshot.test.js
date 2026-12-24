@@ -84,7 +84,7 @@ const parts = {
   districtInput: inputs.districtInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
   compareHead: answers.compareHead, planPicker: answers.planPicker, comparisonTable: answers.comparisonTable,
   profitChain: answers.profitChain, changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
-  summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, profitFigure: figures.profitFigure, detailDrawer: figures.detailDrawer,
+  summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, profitFigure: figures.profitFigure, detailWindow: figures.detailWindow, conditionBanner: figures.conditionBanner,
   costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel, memo: answers.memo,
   sourcesPage: sources.sourcesPage, plansOverlay: sources.plansOverlay,
 };
@@ -162,8 +162,8 @@ test("A／B／C を一部だけ入れたときの残材は、計算に使う経�
   assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、経営体の比率で計算します。"));
 });
 
-// 内訳の機械ごと・作業者ごとの額は、足すと費目の額になる。
-test("内訳の機械ごと・作業者ごとの額の合計は、費目の額に一致する", () => {
+// 内訳の機械ごと・工程ごとの額は、足すと費目の額になる。
+test("内訳の機械ごと・工程ごとの額の合計は、費目の額に一致する", () => {
   for (const make of Object.values(scenarios)) {
     for (const c of [make().cur, make().base]) {
       const r = c?.result?.district;
@@ -174,7 +174,7 @@ test("内訳の機械ごと・作業者ごとの額の合計は、費目の額�
       near(by("daily", true), r.costs.byCategory.depreciation, "償却費");
       near(by("fuelPerDay", false), r.costs.byCategory.fuel, "燃料");
       near(by("repairPerDay", false), r.costs.running.repair, "修理費");
-      near(Object.values(figures.workerPersonDays(r)).reduce((sum, d) => sum + (d.work + d.wait) * r.rates.labor, 0), r.costs.byCategory.labor, "人件費");
+      near(r.costs.rows.reduce((sum, x) => sum + x.labor + x.waitingLabor, 0), r.costs.byCategory.labor, "人件費");
     }
   }
 });
@@ -194,4 +194,49 @@ test("図の比較にも、式の範囲外の注意と、狭い画面の下に�
   assert.match(html, /胸高直径 40 cm は範囲の外/);
   assert.match(html, /class="mini-after"/);
   assert.doesNotMatch(figures.figuresView(stateOf(savedWith({}))), /class="notes"|class="mini-after"/);
+});
+
+test("施業地の条件が A と B で違うときだけ、違う項目を並べた警告を出す", () => {
+  const same = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));
+  assert.equal(figures.conditionBanner(same), "", "班だけが違うときは出さない");
+  assert.equal(figures.conditionBanner(stateOf(savedWith({}))), "", "B が無いときは出さない");
+  const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: "example-mechanical", planId: "p-user" } });
+  const html = figures.conditionBanner(stateOf(saved));
+  assert.match(html, /A と B で条件が違います：.*胸高直径・樹高/);
+  assert.match(html, /ほか\d+項目/);
+});
+
+test("費目の内訳の差は、図と同じく利益の差で出す", () => {
+  const state = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));
+  const figure = figures.profitFigure(state);
+  for (const id of figures.costItems) {
+    const inFigure = figure.match(new RegExp(`data-id="${id}">[\\s\\S]*?class="amt[^"]*">([^<]*)<`))[1];
+    const html = figures.detailWindow({ ...state, detail: { kind: "cost", id } });
+    const inDetail = html.match(/<tbody><tr>.*?<td class="[^"]*">([^<]*)<\/td><\/tr>/)[1];
+    assert.equal(inDetail.replace(/円$/, ""), inFigure, id);
+  }
+});
+
+test("工程の内訳の1人あたりは、作業量を延べ人日で割った値で、作業道開設は m/日 で出す", () => {
+  const state = stateOf(savedWith({ selection: { baseId: null, planId: "example-manual" } }));
+  const r = state.cur.result.district;
+  for (const row of r.rows.filter((x) => x.id !== "road" && x.daily)) {
+    assert.ok(Math.abs(figures.perPersonDay(row) * row.personDays - row.volume) < 1e-6, row.id);
+  }
+  const road = figures.detailWindow({ ...state, detail: { kind: "stage", id: "road" } });
+  assert.ok(road.includes("m/日") && road.includes("m/人日") && !road.includes("m³/日") && !road.includes("立木"));
+});
+
+test("年間の結果は A と B を並べ、仕事の量が能力を超える側は利益を出さない", () => {
+  const selection = { baseId: "example-manual", planId: "example-mechanical" };
+  const { cur, base } = stateOf(savedWith({ selection }));
+  const [x, y] = [cur, base].map((c) => c.result.annual.capacity);
+  const between = (x + y) / 2;
+  const html = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: between } })));
+  assert.equal(html.match(/こなせない（能力/g)?.length, 1, "能力の小さい側だけ");
+  const profit = html.match(/<tr class="profit">.*?<\/tr>/)[0];
+  assert.equal(profit.includes("こなせない"), true);
+  const over = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: Math.max(x, y) * 2 } })));
+  assert.equal(over.match(/こなせない（能力/g).length, 2);
+  assert.ok(html.includes('data-path="b:salesVolume"') && !inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
 });

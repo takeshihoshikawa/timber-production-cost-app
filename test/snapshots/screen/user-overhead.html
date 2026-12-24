@@ -3,7 +3,7 @@
       <input id="plan-name" data-path="p:name" data-type="text" value="機械造材＋作業道"></div></div>
     
     <details class="panel" open data-open="conditions">
-      <summary>施業地の条件 <small>立木 1,200 m³／販売材積 1,005 m³／片道 350 m</small></summary>
+      <summary>施業地の条件 <small>立木 1,200 m³・ヒノキ 25%／販売材積 1,005 m³／片道 350 m</small></summary>
       
       <div class="fields">
       <label>施業面積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:area" value=""
@@ -32,39 +32,39 @@
     </details><details class="panel" open data-open="crew">
     <summary>作業班 <small>車両系・機械造材・4人</small></summary>
     <div class="fields"><label>テンプレート</label><div><select data-path="p:crewTypeId" aria-label="テンプレート"><option value="mechanical" selected>車両系・機械造材</option><option value="manual" >車両系・手造材</option><option value="tower" >架線系・タワーヤーダ</option><option value="swing" >架線系・スイングヤーダ</option></select></div></div>
-    <div class="table-scroll"><table class="crew"><thead><tr><th>工程</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="作業者を足す" title="作業者を足す">＋</button></th><th>機械</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="A"
+    <div class="table-scroll"><table class="crew"><thead><tr><th>工程（下は機械）</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="作業者を足す" title="作業者を足す">＋</button></th></tr></thead><tbody><tr><th scope="row">作業道開設<small>バックホウ1</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="A"
       aria-label="作業道開設：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="B"
       aria-label="作業道開設：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="C"
       aria-label="作業道開設：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="D"
-      aria-label="作業道開設：作業者4" checked></td><td></td><td class="machines">バックホウ1</td></tr><tr><th scope="row">伐倒</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="A"
+      aria-label="作業道開設：作業者4" checked></td><td></td></tr><tr><th scope="row">伐倒<small>チェーンソー1・チェーンソー2</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="A"
       aria-label="伐倒：作業者1" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="B"
       aria-label="伐倒：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="C"
       aria-label="伐倒：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="fell" data-worker="D"
-      aria-label="伐倒：作業者4" checked></td><td></td><td class="machines">チェーンソー1・チェーンソー2</td></tr><tr><th scope="row">木寄せ（直取り）</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="direct" data-worker="A"
+      aria-label="伐倒：作業者4" checked></td><td></td></tr><tr><th scope="row">木寄せ（直取り）<small>グラップル1</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="direct" data-worker="A"
       aria-label="木寄せ（直取り）：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="direct" data-worker="B"
       aria-label="木寄せ（直取り）：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="direct" data-worker="C"
       aria-label="木寄せ（直取り）：作業者3" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="direct" data-worker="D"
-      aria-label="木寄せ（直取り）：作業者4" ></td><td></td><td class="machines">グラップル1</td></tr><tr><th scope="row">木寄せ</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="winch" data-worker="A"
+      aria-label="木寄せ（直取り）：作業者4" ></td><td></td></tr><tr><th scope="row">木寄せ<small>グラップル1・ウインチ1</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="winch" data-worker="A"
       aria-label="木寄せ：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="winch" data-worker="B"
       aria-label="木寄せ：作業者2" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="winch" data-worker="C"
       aria-label="木寄せ：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="winch" data-worker="D"
-      aria-label="木寄せ：作業者4" ></td><td></td><td class="machines">グラップル1・ウインチ1</td></tr><tr><th scope="row">造材</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="process" data-worker="A"
+      aria-label="木寄せ：作業者4" ></td><td></td></tr><tr><th scope="row">造材<small>プロセッサ 0.25型1・チェーンソー3</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="process" data-worker="A"
       aria-label="造材：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="process" data-worker="B"
       aria-label="造材：作業者2" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="process" data-worker="C"
       aria-label="造材：作業者3" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="process" data-worker="D"
-      aria-label="造材：作業者4" ></td><td></td><td class="machines">プロセッサ 0.25型1・チェーンソー3</td></tr><tr><th scope="row">集材</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="A"
+      aria-label="造材：作業者4" ></td><td></td></tr><tr><th scope="row">集材<small>フォワーダ 6 t1</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="A"
       aria-label="集材：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="B"
       aria-label="集材：作業者2" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="C"
       aria-label="集材：作業者3" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="carry" data-worker="D"
-      aria-label="集材：作業者4" ></td><td></td><td class="machines">フォワーダ 6 t1</td></tr><tr><th scope="row">追加の椪積</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="A"
+      aria-label="集材：作業者4" ></td><td></td></tr><tr><th scope="row">追加の椪積<small>グラップル1</small></th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="A"
       aria-label="追加の椪積：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="B"
       aria-label="追加の椪積：作業者2" checked></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="C"
       aria-label="追加の椪積：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="D"
-      aria-label="追加の椪積：作業者4" ></td><td></td><td class="machines">グラップル1</td></tr></tbody><tfoot><tr class="crew-remove"><th></th><td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="A"
+      aria-label="追加の椪積：作業者4" ></td><td></td></tr></tbody><tfoot><tr class="crew-remove"><th></th><td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="A"
     aria-label="作業者1を減らす" title="作業者1を減らす" >−</button></td><td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="B"
     aria-label="作業者2を減らす" title="作業者2を減らす" >−</button></td><td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="C"
     aria-label="作業者3を減らす" title="作業者3を減らす" >−</button></td><td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="D"
-    aria-label="作業者4を減らす" title="作業者4を減らす" >−</button></td><td></td><td></td></tr></tfoot></table></div>
+    aria-label="作業者4を減らす" title="作業者4を減らす" >−</button></td><td></td></tr></tfoot></table></div>
     <div class="inline crew-actions"><a href="#system">機械を変える →</a></div>
     <p class="note">保有 6人のうち 4人。</p>
     <p class="note">テンプレート（車両系・機械造材）から：作業道開設 5 → 4、伐倒 1・2 → 1・4、木寄せ（直取り） 0人 → 1人、木寄せ（直取り）の機械 なし → グラップル1、木寄せ 3 → 2、造材 1人 → 2人、造材の機械 プロセッサ 0.25型1 → プロセッサ 0.25型1・チェーンソー3、集材 4 → 3、集材の機械 フォワーダ 4 t1 → フォワーダ 6 t1、追加の椪積 0人 → 1人、追加の椪積の機械 なし → グラップル1</p>
@@ -211,7 +211,7 @@
     placeholder="30" step="any" min="0" aria-label="プロセッサ 0.25型の修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.ratedHours" value=""
     placeholder="7225" step="any" min="0" aria-label="プロセッサ 0.25型の修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.fuelPerDay" value=""
-    placeholder="1992.6000000000001" step="any" min="0" aria-label="プロセッサ 0.25型の燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.wearPerM3" value=""
+    placeholder="1992.6" step="any" min="0" aria-label="プロセッサ 0.25型の燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-025.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="プロセッサ 0.25型の機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">5,435</td></tr><tr><th scope="row">プロセッサ 0.45型</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.purchasePrice" value="" data-scale="1000"
@@ -223,7 +223,7 @@
     placeholder="30" step="any" min="0" aria-label="プロセッサ 0.45型の修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.ratedHours" value=""
     placeholder="7225" step="any" min="0" aria-label="プロセッサ 0.45型の修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.fuelPerDay" value=""
-    placeholder="3769.2000000000003" step="any" min="0" aria-label="プロセッサ 0.45型の燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.wearPerM3" value=""
+    placeholder="3769.2" step="any" min="0" aria-label="プロセッサ 0.45型の燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.processor-045.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="プロセッサ 0.45型の機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">11,232</td></tr><tr><th scope="row">グラップル</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.purchasePrice" value="" data-scale="1000"
@@ -235,7 +235,7 @@
     placeholder="40" step="any" min="0" aria-label="グラップルの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.ratedHours" value=""
     placeholder="8500" step="any" min="0" aria-label="グラップルの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.fuelPerDay" value=""
-    placeholder="2256.6000000000004" step="any" min="0" aria-label="グラップルの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.wearPerM3" value=""
+    placeholder="2256.6" step="any" min="0" aria-label="グラップルの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.grapple.wearPerM3" value=""
     placeholder="0" step="any" min="0" aria-label="グラップルの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">6,159</td></tr><tr><th scope="row">フォワーダ 4 t</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.forwarder-4t.purchasePrice" value="" data-scale="1000"
@@ -271,7 +271,7 @@
     placeholder="27" step="any" min="0" aria-label="タワーヤーダの修理費率 %" style="width:3.8rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.ratedHours" value=""
     placeholder="6300" step="any" min="0" aria-label="タワーヤーダの修理費算出用の耐用時間" style="width:4.6rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.fuelPerDay" value=""
-    placeholder="3426.6000000000004" step="any" min="0" aria-label="タワーヤーダの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.wearPerM3" value=""
+    placeholder="3426.6" step="any" min="0" aria-label="タワーヤーダの燃料油脂費 円/日" style="width:6.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.tower.wearPerM3" value=""
     placeholder="86" step="any" min="0" aria-label="タワーヤーダの機械消耗品費 円/m³" style="width:4rem"></span></td>
       <td class="r">11,594</td></tr><tr><th scope="row">スイングヤーダ</th>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:machines.swing.purchasePrice" value="" data-scale="1000"
@@ -373,8 +373,6 @@
     </details>
     <details class="panel" open data-open="b-volume" id="business-volume"><summary>事業量と目標</summary>
       <div class="fields">
-        <label>年間の販売材積（確保済みの事業量）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salesVolume" value="5000"
-    placeholder="" step="any" min="0" aria-label="年間の販売材積（確保済みの事業量）" ><small>m³/年</small></span></div>
         <label>ha あたり販売材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:volumePerHectare" value=""
     placeholder="80" step="any" min="0" aria-label="ha あたり販売材積" ><small>m³/ha</small></span></div>
         <label>目標利益</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:targetProfit" value="3000" data-scale="1000"
@@ -419,10 +417,10 @@
 
 
 <!-- stageFigure -->
-<section class="panel order-fig"><h2>工程ごとの日数</h2><div class="gantt"><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="fell">伐倒</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:24.643886477863894%"></span></div><div class="days">9.0</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="direct">木寄せ（直取り）</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:8.898630485497511%"></span></div><div class="days">3.3</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="winch">木寄せ</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:45.75052405595046%" title="ボトルネック（A）"></span></div><div class="days">16.8</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="process">造材</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:23.749126573415893%"></span></div><div class="days">8.7</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="carry">集材</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:43.200278138855374%"></span></div><div class="days">15.8</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="stack">追加の椪積</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:30.50034937063364%"></span></div><div class="days">11.2</div><div class="sep">拘束に含めない</div><div class="label"><button type="button" class="link" data-action="detail" data-kind="stage" data-id="road">作業道開設</button></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:13.110597938421625%"></span></div><div class="days">4.8</div></div></section>
+<section class="panel order-fig"><h2>工程ごとの日数</h2><div class="gantt"><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="fell"><span class="label">伐倒</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:24.643886477863894%"></span></span><span class="days">9.0</span></button><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="direct"><span class="label">木寄せ（直取り）</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:8.898630485497511%"></span></span><span class="days">3.3</span></button><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="winch"><span class="label">木寄せ</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:45.75052405595046%" title="ボトルネック（A）"></span></span><span class="days">16.8</span></button><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="process"><span class="label">造材</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:23.749126573415893%"></span></span><span class="days">8.7</span></button><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="carry"><span class="label">集材</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:43.200278138855374%"></span></span><span class="days">15.8</span></button><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="stack"><span class="label">追加の椪積</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:30.50034937063364%"></span></span><span class="days">11.2</span></button><div class="sep">拘束に含めない</div><button type="button" class="grow" data-action="detail" data-kind="stage" data-id="road"><span class="label">作業道開設</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:13.110597938421625%"></span></span><span class="days">4.8</span></button></div></section>
 
 <!-- workerFigure -->
-<section class="panel order-fig"><h2>作業者ごとの日数</h2><div class="gantt"><div class="label">作業者1<span class="roles" title="伐倒">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:24.643886477863894%"></span></div><div class="days">9.0</div><div class="label">作業者2<span class="roles" title="木寄せ・造材・追加の椪積">木寄せ・造材・追加の椪積</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:100%" title="ボトルネック（A）"></span></div><div class="days">36.6</div><div class="label">作業者3<span class="roles" title="木寄せ（直取り）・造材・集材">木寄せ（直取り）・造材・集材</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:75.84803519776878%"></span></div><div class="days">27.8</div><div class="label">作業者4<span class="roles" title="伐倒">伐倒</span></div><div class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:24.643886477863894%"></span></div><div class="days">9.0</div></div><div class="legend"><span><span class="swatch sw-cur"></span>A</span>
+<section class="panel order-fig"><h2>作業者ごとの日数</h2><div class="gantt"><span class="label">作業者1<span class="roles" title="伐倒">伐倒</span></span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:24.643886477863894%"></span></span><span class="days">9.0</span><span class="label">作業者2<span class="roles" title="木寄せ・造材・追加の椪積">木寄せ・造材・追加の椪積</span></span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only bn" style="width:100%" title="ボトルネック（A）"></span></span><span class="days">36.6</span><span class="label">作業者3<span class="roles" title="木寄せ（直取り）・造材・集材">木寄せ（直取り）・造材・集材</span></span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:75.84803519776878%"></span></span><span class="days">27.8</span><span class="label">作業者4<span class="roles" title="伐倒">伐倒</span></span><span class="track"><span class="vline cur" style="left:100%"></span><span class="bar cur only" style="width:24.643886477863894%"></span></span><span class="days">9.0</span></div><div class="legend"><span><span class="swatch sw-cur"></span>A</span>
       
       <span><span class="swatch sw-bn"></span>ボトルネック</span>
       <span><span class="dash"></span>班の拘束日数</span></div></section>
@@ -449,7 +447,10 @@
       <span class="dtrack "><span class="dbar" style="left:0;width:31.57646154228952%"></span></span><span class="amt ">100.5万</span></button>
     <p class="note">B を選ぶと差の図になる。費目や工程名を押すと内訳。</p></section>
 
-<!-- detailDrawer -->
+<!-- detailWindow -->
+
+
+<!-- conditionBanner -->
 
 
 <!-- costBreakdown -->
@@ -534,27 +535,29 @@
   </section>
 
 <!-- annualPanel -->
-<section class="panel annual"><h2>年間の経営</h2>
-    <div class="gantt annual-bars"><div class="label">必要な年間事業量</div><div class="track"><span class="bar base only" style="width:64.089445777178%"></span></div><div class="days">4,046</div><div class="label">年間の生産能力</div><div class="track"><span class="bar cur only" style="width:100%"></span></div><div class="days">6,314</div><div class="label">年間の販売材積（確保済み）</div><div class="track"><span class="bar base only" style="width:79.19446783530032%"></span></div><div class="days">5,000</div></div>
+<section class="panel annual-input"><div class="fields"><label>年間の販売材積（確保済みの事業量）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salesVolume" value="5000"
+    placeholder="" step="any" min="0" aria-label="年間の販売材積（確保済みの事業量）" ><small>m³/年</small></span></div></div></section><section class="panel annual"><h2>年間の経営</h2>
+    <div class="gantt annual-bars"><span class="label">必要な年間事業量</span>
+    <span class="track"><span class="vline cur" style="left:79.19446783530032%"></span><span class="bar cur only" style="width:64.089445777178%"></span></span>
+    <span class="days">4,046</span><span class="label">年間の生産能力</span>
+    <span class="track"><span class="vline cur" style="left:79.19446783530032%"></span><span class="bar cur only" style="width:100%"></span></span>
+    <span class="days">6,314</span></div><div class="legend"><span><span class="swatch sw-cur"></span>A</span>
     
-    <p class="note">確保済みは必要量より ＋954 m³。</p>
+    <span><span class="dash"></span>確保済み 5,000 m³</span></div>
     
-    <h3>年間の固定費 4,474.6万円</h3>
-    <p class="note">人件費 2,904.0万円・償却費 580.6万円・管理費 990.0万円</p>
-    <h3>限界利益 11,800 円/m³</h3>
-    <p class="note">平均単価 12,954 ＋ 補助 4,692 − 所有者返却金 1,000 − 木材運搬費 2,000 − 販売経費 2,000 − 変動費 601 − 回送費 245。
-      売上は経営体の平均単価、作業と補助はこのシナリオの条件。回送費は、この施業地と同じ大きさの仕事を続けるとみなして 1 m³ あたりに直しています。</p>
-    <details class="more"  data-open="annualMore"><summary>組める班と年間の売上</summary>
-    <h3>組める班と年間能力</h3>
-    <ul><li>保有で組める班 1班（班 4人、保有 6人）</li>
-      <li>班1つの年間能力 6,314 m³/年。拘束日数を決めたもの：作業者2（木寄せ・造材・追加の椪積、36.6 日）。日数を決めたもの：勤務日数 230日（機械も班と同じ日数で数える）</li>
-      <li>班に入らない作業者 2人、使わない機械：チェーンソー 1台（給与と償却費は固定費に残ります）</li></ul>
-    <h3>年間の売上と利益</h3>
-    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th>確保済みで働くと</th><th>能力いっぱいで働くと</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>5,000 m³/年</td><td>6,314 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>6,477.0万円</td><td>8,178.6万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>2,346.2万円</td><td>2,962.6万円</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>8,823.2万円</td><td>11,141.2万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>2,500.0万円</td><td>3,156.8万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費・回送費</th><td>423.3万円</td><td>534.5万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>4,474.6万円</td><td>4,474.6万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>1,425.3万円</td><td>2,975.3万円</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>16.2%</td><td>26.7%</td></tr></tbody></table></div>
-    
-    <h3>一般管理費（率）</h3><p class="note">この率で回収できる額 357.0万円、管理費の年額 990.0万円、差 −633.0万。</p>
-    </details>
-  </section>
+    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>必要な年間事業量</th><td>4,046 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>年間の生産能力</th><td>6,314 m³/年</td></tr></tbody></table></div></section>
+    <section class="panel annual"><h2>確保済みで働くと</h2>
+    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>5,000 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>6,477.0万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>2,346.2万円</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>8,823.2万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>2,500.0万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費・回送費</th><td>423.3万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>4,474.6万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>1,425.3万円</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>16.2%</td></tr></tbody></table></div></section>
+    <section class="panel annual"><h2>固定費と限界利益</h2>
+    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class="sum"><th scope="row"><span class="op"></span>年間の固定費</th><td>4,474.6万円</td></tr><tr class="part"><th scope="row"><span class="op"></span>人件費</th><td>2,904.0万円</td></tr><tr class="part"><th scope="row"><span class="op"></span>償却費</th><td>580.6万円</td></tr><tr class="part"><th scope="row"><span class="op"></span>管理費</th><td>990.0万円</td></tr><tr class="sum"><th scope="row"><span class="op"></span>限界利益（円/m³）</th><td>11,800</td></tr><tr class="part"><th scope="row"><span class="op"></span>平均単価</th><td>12,954</td></tr><tr class="part"><th scope="row"><span class="op">＋</span>補助</th><td>4,692</td></tr><tr class="part"><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>5,000</td></tr><tr class="part"><th scope="row"><span class="op">−</span>変動費</th><td>601</td></tr><tr class="part"><th scope="row"><span class="op">−</span>回送費</th><td>245</td></tr></tbody></table></div>
+    <p class="note">売上は経営体の平均単価、作業と補助はこのシナリオの条件。回送費は、この施業地と同じ大きさの仕事を続けるとみなして 1 m³ あたりに直しています。</p></section>
+    <section class="panel annual"><details class="more"  data-open="annualMore"><summary>組める班と、能力いっぱいで働くとき</summary>
+      <ul><li>保有で組める班 1班（班 4人、保有 6人）
+      班1つの年間能力 6,314 m³/年。拘束日数を決めたもの：作業者2（木寄せ・造材・追加の椪積、36.6 日）。日数を決めたもの：勤務日数 230日（機械も班と同じ日数で数える）
+      班に入らない作業者 2人、使わない機械：チェーンソー 1台（給与と償却費は固定費に残ります）</li></ul>
+      <h3>能力いっぱいで働くと</h3><div class="table-scroll"><table class="cmp year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>6,314 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>8,178.6万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>2,962.6万円</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>11,141.2万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>3,156.8万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費・回送費</th><td>534.5万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>4,474.6万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>2,975.3万円</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>26.7%</td></tr></tbody></table></div>
+      <h3>一般管理費（率）</h3><ul><li>この率で回収できる額 357.0万円、管理費の年額 990.0万円、差 −633.0万円。</li></ul>
+    </details></section>
 
 <!-- memo -->
 <section class="panel order-memo"><h2><label for="memo">メモ</label></h2>

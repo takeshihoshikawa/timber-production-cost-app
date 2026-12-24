@@ -3,7 +3,7 @@
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
 import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, planPicker, profitChain } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
-import { detailDrawer, figuresView, summaryBar, viewTabs } from "./figures.js";
+import { detailWindow, figuresView, resultHead, viewTabs } from "./figures.js";
 import { businessInput, districtInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
@@ -118,9 +118,11 @@ function header() {
 function businessPage() {
   const tabs = ["input", "result"].map((id) => `<button type="button" data-action="biz-view" data-view="${id}" aria-pressed="${state.bizView === id}">${t(`biz.${id}`)}</button>`).join("");
   // 計算できないときは、理由を比較表で出す
-  const errors = state.cur?.result ? "" : comparisonTable(state);
-  const body = state.bizView === "result" ? annualPanel(state) : `<div class="business-inputs">${businessInput(state)}</div>`;
-  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div>${planPicker(state)}</div>${errors}${body}</main>`;
+  const result = state.bizView === "result";
+  const failed = !state.cur?.result || (result && state.base && !state.base.result);
+  const errors = failed ? comparisonTable(state) : "";
+  const body = result ? annualPanel(state) : `<div class="business-inputs">${businessInput(state)}</div>`;
+  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div>${result ? "" : planPicker(state)}</div>${result ? compareHead(state, { plansOnly: true }) : ""}${errors}${body}</main>`;
 }
 
 function answersColumn() {
@@ -128,7 +130,7 @@ function answersColumn() {
     // 計算できないときは、比較表に理由が出る
     : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
       : [figuresView(state)];
-  return [compareHead(state), summaryBar(state), viewTabs(state), ...body].join("");
+  return [compareHead(state), resultHead(state), viewTabs(state), ...body].join("");
 }
 
 function focusKey(el) {
@@ -163,7 +165,7 @@ function render() {
     main = `<main class="wrap layout"><div class="col order-input" aria-label="${t("layout.input")}">${left}</div>
       <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn()}</div></main>`;
   }
-  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (route === "district" ? detailDrawer(state) : "") + (state.route === "plans" ? plansOverlay(state) : "");
+  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (route === "district" ? detailWindow(state) : "") + (state.route === "plans" ? plansOverlay(state) : "");
   app.querySelectorAll(".layout > .col").forEach((c, i) => { c.scrollTop = colScroll[i] ?? 0; });
   if (state.route === "sources" && state.query) filterSources(state.query);
   const target = key && app.querySelector(key);
@@ -287,7 +289,23 @@ app.addEventListener("toggle", (e) => {
   else if (el.id?.startsWith("cost-")) state.openCost = el.open ? el.id.slice(5) : state.openCost === el.id.slice(5) ? null : state.openCost;
 }, true);
 
+// 閉じたら、内訳を開いた行へフォーカスを戻す
+function closeDetail() {
+  const { kind, id } = state.detail ?? {};
+  state.detail = null;
+  render();
+  app.querySelector(`[data-action="detail"][data-kind="${kind}"][data-id="${id}"]`)?.focus({ preventScroll: true });
+}
+
 app.addEventListener("click", (e) => {
+  if (e.target.closest('a[href="#changes"]')) {
+    e.preventDefault();
+    state.view = "tables";
+    state.open.changes = true;
+    render();
+    app.querySelector(".order-changes")?.scrollIntoView({ block: "center" });
+    return;
+  }
   const link = e.target.closest('a[href^="#cost-"], a[href^="#ref-"]');
   if (link) {
     e.preventDefault();
@@ -306,6 +324,7 @@ app.addEventListener("click", (e) => {
     if (menuLink.getAttribute("href") === location.hash) render();
     return;
   }
+  if (e.target.classList.contains("detail-overlay")) return closeDetail();
   const el = e.target.closest("button[data-action]");
   settleCrew(e.target);
   if (!el) return;
@@ -327,8 +346,13 @@ app.addEventListener("click", (e) => {
     case "biz-view": state.bizView = el.dataset.view; window.scrollTo(0, 0); return render();
     case "view": state.view = el.dataset.view; return render();
     case "left": state.left = el.dataset.view; return render();
-    case "detail": state.detail = { kind: el.dataset.kind, id: el.dataset.id }; return render();
-    case "close-detail": state.detail = null; return render();
+    case "detail": {
+      state.detail = { kind: el.dataset.kind, id: el.dataset.id };
+      render();
+      return app.querySelector('[data-action="close-detail"]')?.focus();
+    }
+    case "detail-pick": state.detail = { kind: el.dataset.kind, id: el.dataset.id }; return render();
+    case "close-detail": return closeDetail();
     case "close-upgraded": state.upgraded = false; return render();
     case "add-worker": addWorker(curPlan()); state.crewDirty = true; return commit();
     case "remove-worker": {
@@ -385,7 +409,7 @@ app.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.menuOpen) { state.menuOpen = false; render(); app.querySelector(".menu-btn")?.focus(); return; }
   if (e.key === "Escape" && state.route === "plans") location.hash = state.back;
-  else if (e.key === "Escape" && state.detail) { state.detail = null; render(); }
+  else if (e.key === "Escape" && state.detail) closeDetail();
 });
 
 window.addEventListener("hashchange", () => { settleCrew(null); state.menuOpen = false; go(); });

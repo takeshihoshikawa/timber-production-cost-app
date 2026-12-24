@@ -31,7 +31,7 @@ const loadStandard = (plan) => {
 
 // 保存はスギの割合で、画面ではヒノキの割合で入れる（ほかの樹種はスギと同じ扱い）。
 const hinokiOf = (sugi) => (typeof sugi === "number" ? Math.round((100 - sugi) * 1e6) / 1e6 : sugi);
-const field = (label, control, note = "") => `<label>${esc(label)}</label><div>${control}${note ? `<div class="note">${note}</div>` : ""}</div>`;
+export const field = (label, control, note = "") => `<label>${esc(label)}</label><div>${control}${note ? `<div class="note">${note}</div>` : ""}</div>`;
 // 説明の注記を付けた欄（上部の「説明」で隠せる）
 
 const select = (path, value, options, label) => `<select data-path="${esc(path)}" aria-label="${esc(label)}">${options
@@ -50,7 +50,9 @@ export function districtInput(state) {
   const res = cur.result?.district;
 
   const vol = res?.volumes;
-  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
+  // 樹種の割合は生産物の区分で入れるので、入れ忘れに気づけるよう施業地の見出しにも出す
+  const shareGiven = !(district.sugiShare === null || district.sugiShare === undefined);
+  const summary = d ? t("district.summary", { standing: fmt(d.standingTotal), hinoki: `${fmt(100 - d.sugiShare)}%${shareGiven ? "" : t("district.shareFromBusiness")}`, sales: fmt(vol?.salesVolume), distance: fmt(d.distance) }) : "";
   const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
   const trees = `<div class="fields">
       ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
@@ -129,12 +131,12 @@ function crewInput(state) {
   const head = workers.map((w) => `<th class="c">${esc(workerNo(w))}</th>`).join("")
     + `<th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="${esc(t("crew.addWorker"))}" title="${esc(t("crew.addWorker"))}">${t("crew.addMark")}</button></th>`;
   const foot = `<tr class="crew-remove"><th></th>${workers.map((w) => `<td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="${esc(w)}"
-    aria-label="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" title="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" ${workers.length <= 1 ? "disabled" : ""}>${t("crew.removeMark")}</button></td>`).join("")}<td></td><td></td></tr>`;
+    aria-label="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" title="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" ${workers.length <= 1 ? "disabled" : ""}>${t("crew.removeMark")}</button></td>`).join("")}<td></td></tr>`;
   const body = rows.map((id) => {
     const row = byId[id] ?? { workers: [], machines: [] };
     const cells = workers.map((w) => `<td class="c"><input type="checkbox" data-action="toggle-worker" data-row="${id}" data-worker="${esc(w)}"
       aria-label="${esc(t("crew.cell", { row: rowName(id), worker: workerNo(w) }))}" ${row.workers.includes(w) ? "checked" : ""}></td>`).join("");
-    return `<tr><th scope="row">${rowName(id)}</th>${cells}<td></td><td class="machines">${dots(row.machines.map(assetName)) || "—"}</td></tr>`;
+    return `<tr><th scope="row">${rowName(id)}${row.machines.length ? `<small>${dots(row.machines.map(assetName))}</small>` : ""}</th>${cells}<td></td></tr>`;
   }).join("");
   const typeName = crewTypeName(plan.crewTypeId);
   const res = state.cur.result;
@@ -148,7 +150,7 @@ function crewInput(state) {
   return `<details class="panel" ${(state.open.crew ?? !state.narrow) ? "open" : ""} data-open="crew">
     <summary>${t("crew.title")} <small>${t("crew.summary", { type: esc(typeName), n: crewSize })}</small></summary>
     <div class="fields">${field(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
-    <div class="table-scroll"><table class="crew"><thead><tr><th>${t("col.stage")}</th>${head}<th>${t("col.machines")}</th></tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
+    <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
     <div class="inline crew-actions"><a href="#system">${t("crew.toMachines")}</a></div>
     ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: crewSize })}</p>` : ""}
     ${diff.length ? `<p class="note">${t("crew.fromType", { type: esc(typeName), diff: esc(commas(diff)) })}</p>` : ""}
@@ -324,7 +326,7 @@ export function businessInput(state) {
       ${cell("purchasePrice", def.purchasePrice, "6rem", 1000)}${cell("purchaseSubsidy", def.purchaseSubsidy, "5.4rem", 1000)}
       ${cell("lifeYears", def.lifeYears, "3.6rem")}
       ${cell("repairRate", def.repairRate, "3.8rem")}${cell("ratedHours", def.ratedHours, "4.6rem")}
-      ${cell("fuelPerDay", m.fuelPerDay, "6.6rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
+      ${cell("fuelPerDay", Math.round(m.fuelPerDay * 10) / 10, "6.6rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
       <td class="r">${rt ? fmt(rt.machines[type].daily) : "—"}</td></tr>`;
   }).join("");
   const mgmt = b.management;
@@ -375,7 +377,6 @@ export function businessInput(state) {
     </details>
     <details class="panel" ${(state.open["b-volume"] ?? !state.narrow) ? "open" : ""} data-open="b-volume" id="business-volume"><summary>${t("business.volume")}</summary>
       <div class="fields">
-        ${g("salesVolume", t("unit.m3PerYear"), "")}
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
       </div>

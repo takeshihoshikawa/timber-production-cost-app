@@ -3,7 +3,7 @@
 // 2つのシナリオは シナリオA（編集中、state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
 
 import { crewTypes, grades, rowOrder, species, workerRoles } from "../src/model/index.js";
-import { fieldLabel, shortageText } from "./inputs.js";
+import { field, fieldLabel, numberInput, shortageText } from "./inputs.js";
 import {
   assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, manPlain, message, rowName, signed, speciesName, t, workerNo, yen,
 } from "./text.js";
@@ -46,7 +46,8 @@ export function planPicker(state) {
     <select id="plan-select" data-action="select-plan">${planOptions(state, planId, null)}</select></div>`;
 }
 
-export function compareHead(state) {
+// plansOnly：年間の結果で使う。比べる2つを選ぶだけで、複製とクリアは出さない。
+export function compareHead(state, { plansOnly = false } = {}) {
   const { baseId, planId } = state.saved.selection;
   // 1行にまとめる。B を選んでいないときは B の欄を目立たせる。
   return `<section class="panel order-compare compare-bar" aria-label="${t("compare.title")}">
@@ -56,8 +57,8 @@ export function compareHead(state) {
     <select id="base-select" data-action="select-base" aria-label="${t("compare.base")}" class="${baseId ? "" : "empty"}">
       <option value="" ${baseId ? "" : "selected"}>${t("compare.chooseBase")}</option>${planOptions(state, baseId, planId)}</select>
     <button type="button" data-action="swap" title="${t("compare.swap")}" aria-label="${t("compare.swap")}" ${baseId ? "" : "disabled"}>${t("compare.swapMark")}</button>
-    <button type="button" class="primary" data-action="duplicate" title="${t("compare.duplicate")}">${t("compare.duplicateShort")}</button>
-    <button type="button" data-action="clear-shown">${t("nav.clearShown")}</button></section>`;
+    ${plansOnly ? "" : `<button type="button" class="primary" data-action="duplicate" title="${t("compare.duplicate")}">${t("compare.duplicateShort")}</button>
+    <button type="button" data-action="clear-shown">${t("nav.clearShown")}</button>`}</section>`;
 }
 
 // 別の欄は置かず、比較表と年間の経営の値の下に、直前の入力で変わる前の値を小さく添える。
@@ -213,6 +214,13 @@ function districtFacts(c) {
   return facts;
 }
 
+// A と B で違う施業地・生産物の条件の名前。班や機械の違いは比べる目的そのものなので入れない。
+export function differentConditions(state) {
+  if (!state.cur?.result || !state.base?.result) return [];
+  const theirs = Object.fromEntries(districtFacts(state.base).map(([k, v]) => [k, v]));
+  return districtFacts(state.cur).filter(([k, v, g]) => ["district", "sales", "subsidy"].includes(g) && theirs[k] !== v).map(([k]) => k);
+}
+
 export function changedConditions(state) {
   if (!state.base) return "";
   const a = state.base;
@@ -282,8 +290,9 @@ function gantt(state) {
     // 日数は棒と同じ並び（上段がシナリオA、下段がシナリオB）で書く
     const order = cols.map((c, i) => i);
     const nums = order.map((i) => (both && cls(cols[i]) === "cur" ? `<strong>${fmt(values[i] ?? 0, 1)}</strong>` : fmt(values[i] ?? 0, 1))).join("<br>");
-    const name = kind === "stage" || kind === "road" ? `<button type="button" class="link" data-action="detail" data-kind="stage" data-id="${id}">${esc(label)}</button>` : esc(label);
-    return `<div class="label">${name}${extra}</div><div class="track">${vlines}${bars}</div><div class="days">${nums}</div>`;
+    const cells = `<span class="label">${esc(label)}${extra}</span><span class="track">${vlines}${bars}</span><span class="days">${nums}</span>`;
+    // 工程の行は、費目の図と同じく行全体を押すと内訳が開く
+    return kind === "stage" || kind === "road" ? `<button type="button" class="grow" data-action="detail" data-kind="stage" data-id="${id}">${cells}</button>` : cells;
   };
   // 車両系の5つの工程は、どちらにも無くても出す（図の位置を変えない）。
   const fixed = cols.some((c) => c.result.district.system === "vehicle") ? ["fell", "direct", "winch", "process", "carry"] : [];
@@ -427,7 +436,7 @@ export function costBreakdown(state) {
     <span class="seg" role="group" aria-label="${t("cost.viewLabel")}"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="${byStage}">${t("cost.byStage")}</button>
       <button type="button" data-action="cost-view" data-view="category" aria-pressed="${!byStage}">${t("cost.byCategory")}</button></span>`;
   const rest = `
-    <div class="cost-head"><span>${t("cost.col.row")}</span><span></span><span>${t("col.a")}</span>${theirs ? `<span>${t("col.b")}</span><span>${t("col.diff")}</span>` : ""}</div>
+    <div class="cost-head"><span>${t("cost.col.row")}</span><span></span><span>${t("col.a")}</span>${theirs ? `<span>${t("col.b")}</span><span>${t("cost.col.diff")}</span>` : ""}</div>
     <div class="cost-rows">${rows}</div>
     <div class="cost-total"><span>${t("table.cost")}</span><span></span><span>${manPlain(c.costs.total)}</span>${theirs ? `<span>${manPlain(base.costs.total)}</span><span>${signed(c.costs.total - base.costs.total, manPlain)}</span>` : ""}</div>
   `;
@@ -439,61 +448,98 @@ export function costBreakdown(state) {
     <div class="panel-head">${share}</div>${rest}</details>`;
 }
 
-// 年間の売上と利益。確保済みの販売材積と年間の生産能力いっぱいの2列。目標利益を決める手がかり。
-function yearTable(a, business) {
-  const cols = [["secured", a.year.secured], ["capacity", a.year.capacity]];
-  const cell = (y, pick, render) => `<td>${y ? render(pick(y)) : "—"}</td>`;
-  const pct = (x) => (x === null ? "—" : t("unit.percent", { v: fmt(x * 100, 1) }));
-  const rows = [
-    [t("annual.yearVolume"), (y) => y.volume, perYear],
-    [t("annual.yearSales"), (y) => y.sales, man],
-    [t("annual.yearSubsidy"), (y) => y.subsidy, man, t("op.plus")],
-    [t("annual.yearRevenue"), (y) => y.revenue, man, t("op.equals"), "sum"],
-    [t("annual.yearOwner"), (y) => y.ownerDelivery, man, t("op.minus")],
-    [t("annual.yearVariable"), (y) => y.variable, man, t("op.minus")],
-    [t("annual.yearFixed"), (y) => y.fixed, man, t("op.minus")],
-    [t("annual.yearProfit"), (y) => y.profit, man, t("op.equals"), "profit"],
-    [t("annual.yearRate"), (y) => y.profitRate, pct],
-  ].map(([label, pick, render, op = "", cls = ""]) => `<tr class="${cls}"><th scope="row"><span class="op">${op}</span>${label}</th>${cols.map(([, y]) => cell(y, pick, render)).join("")}</tr>`).join("");
-  const missing = !a.margin ? [t("annual.yearNoMargin")] : [
-    a.year.secured ? null : t("annual.yearNoSecured"),
-    a.year.capacity ? null : t("annual.yearNoCapacity"),
-  ].filter(Boolean);
-  return `<h3>${t("annual.yearTitle")}</h3>
-    <div class="table-scroll"><table class="cmp year"><thead><tr><th></th>${cols.map(([k]) => `<th>${t(`annual.year.${k}`)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${missing.length ? `<p class="note">${missing.join(" ")}</p>` : ""}`;
-}
-
+// 年間の結果。A と B を並べ、確保済みの販売材積（仕事の量）もここで入れる。
+// 仕事の量が年間の生産能力を超えるときは、その利益は得られないので額を出さない。
 export function annualPanel(state) {
-  const r = state.cur?.result;
-  if (!r) return "";
-  const a = r.annual;
-  const b = state.cur.input.business;
-  const secured = b.salesVolume;
-  const scale = Math.max(1, a.required?.volume ?? 0, a.capacity, secured ?? 0);
-  const bar = (label, value, cls) => `<div class="label">${label}</div><div class="track"><span class="bar ${cls} only" style="width:${((value ?? 0) / scale) * 100}%"></span></div><div class="days">${value === null ? "—" : fmt(value)}</div>`;
-  const limit = commas(a.limitedBy.map((l) => t("annual.limitWorkDays", { days: l.days })));
-  const unusedM = commas(Object.entries(a.unusedMachines).map(([type, n]) => t("annual.machineCount", { machine: machineName(type), n })));
-  const m = a.margin;
-  return `<section class="panel annual"><h2>${t("annual.title")}</h2>
-    <div class="gantt annual-bars">${bar(t("annual.required"), a.required?.volume ?? null, "base")}${bar(t("annual.capacity"), a.capacity, "cur")}${bar(t("annual.secured"), secured, "base")}</div>
-    ${a.required ? "" : `<p class="note">${t("table.requiredReason", { reasons: t(`required.${a.requiredReason}`) })}</p>`}
-    ${secured !== null && a.required ? `<p class="note">${t("annual.securedDiff", { diff: signed(secured - a.required.volume, m3) })}</p>` : ""}
-    ${a.shortages.length ? `<p class="err">${t("annual.shortages", { list: commas(a.shortages.map(shortageText)) })}</p>` : ""}
-    <h3>${t("annual.fixedTitle", { total: man(a.fixed.total) })}${beforeNote(state.before?.a.fixed, a.fixed.total, man)}</h3>
-    <p class="note">${t("annual.fixedItems", { labor: man(a.fixed.labor), depreciation: man(a.fixed.depreciation), management: man(a.fixed.management) })}</p>
-    ${m ? `<h3>${t("annual.marginTitle", { total: fmt(m.total) })}${beforeNote(state.before?.a.margin, m.total, perM3)}</h3>
-    <p class="note">${t("annual.marginItems", { price: fmt(m.averagePrice), subsidy: fmt(m.subsidy), owner: fmt(m.owner), delivery: fmt(m.delivery), salesExpense: fmt(m.salesExpense), variable: fmt(m.variable), transport: fmt(m.transport) })}
-      ${t("annual.marginNote")}</p>` : ""}
-    <details class="more" ${state.open.annualMore ? "open" : ""} data-open="annualMore"><summary>${t("annual.more")}</summary>
-    <h3>${t("annual.teamsTitle")}</h3>
-    <ul><li>${a.owned.mode === "plan" ? t("annual.teamsPlan", { crew: a.crewSize }) : t("annual.teams", { teams: a.teams, crew: a.crewSize, owned: a.owned.workers })}</li>
-      <li>${t("annual.perTeam", { perTeam: fmt(a.perTeam), bottleneck: esc(bottleneckText(r)), limit: esc(limit || "—") })}</li>
-      ${a.owned.mode === "entered" ? `<li>${t("annual.unused", { workers: a.unusedWorkers, machines: unusedM ? t("annual.unusedMachines", { machines: esc(unusedM) }) : "" })}</li>` : ""}</ul>
-    ${yearTable(a, b)}
-    ${a.overheadRecovery ? `<h3>${t("annual.overheadTitle")}</h3><p class="note">${t("annual.overhead", { recovered: man(a.overheadRecovery.recovered), management: man(a.overheadRecovery.management), diff: signed(a.overheadRecovery.difference, manPlain) })}</p>` : ""}
-    </details>
-  </section>`;
+  const raw = state.saved.business?.salesVolume;
+  const input = `<section class="panel annual-input"><div class="fields">${field(t("business.salesVolume"),
+    numberInput("b:salesVolume", raw, "", { unit: t("unit.m3PerYear"), label: t("business.salesVolume") }))}</div></section>`;
+  const cols = [state.cur, state.base].filter(Boolean);
+  if (!cols.length || cols.some((c) => !c.result)) return input;
+  const prev = [state.before?.a, state.before?.b];
+  const [a, b] = cols.map((c) => c.result.annual);
+  const both = Boolean(b);
+  const each = (fn) => cols.map((c, i) => fn(c.result.annual, c, i));
+  const secured = a.salesVolume;
+
+  const scale = Math.max(1, secured ?? 0, ...each((x) => Math.max(x.required?.volume ?? 0, x.capacity)));
+  const width = (v) => `${((v ?? 0) / scale) * 100}%`;
+  const only = both ? "" : "only";
+  const line = secured === null ? "" : `<span class="vline cur" style="left:${width(secured)}"></span>`;
+  const bars = [["annual.required", (x) => x.required?.volume ?? null], ["annual.capacity", (x) => x.capacity]].map(([key, get]) => `<span class="label">${t(key)}</span>
+    <span class="track">${line}${each((x, _, i) => `<span class="bar ${i ? "base" : "cur"} ${only}" style="width:${width(get(x))}"></span>`).join("")}</span>
+    <span class="days">${each((x, _, i) => { const v = get(x) === null ? "—" : fmt(get(x)); return both && !i ? `<strong>${v}</strong>` : v; }).join("<br>")}</span>`).join("");
+  const legend = `<div class="legend"><span><span class="swatch sw-cur"></span>${both ? t("gantt.legendCurrent") : t("gantt.legendOnly")}</span>
+    ${both ? `<span><span class="swatch sw-base"></span>${t("gantt.legendBase")}</span>` : ""}
+    ${secured === null ? "" : `<span><span class="dash"></span>${t("annual.securedLine", { v: m3(secured) })}</span>`}</div>`;
+
+  const head = `<thead><tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th><th>${t("col.diff")}</th>` : ""}</tr></thead>`;
+  const row = (label, get, render, { op = "", cls = "", goodUp = null, key = null } = {}) => {
+    const values = each(get);
+    const cells = values.map((v, i) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? v : render(v)}${key && typeof v === "number" ? beforeNote(prev[i]?.[key], v, render) : ""}</td>`).join("");
+    const numbers = values.every((v) => typeof v === "number");
+    const diff = !both ? "" : !numbers ? "<td></td>" : goodUp === null ? `<td>${signed(values[0] - values[1], render)}</td>` : diffCell(values[1], values[0], render, goodUp);
+    return `<tr class="${cls}"><th scope="row"><span class="op">${op}</span>${label}</th>${cells}${diff}</tr>`;
+  };
+  const table = (rows) => `<div class="table-scroll"><table class="cmp year">${head}<tbody>${rows.join("")}</tbody></table></div>`;
+  const pct = (x) => t("unit.percent", { v: fmt(x * 100, 1) });
+  const margin = (pick) => (x) => (x.margin ? pick(x.margin) : null);
+  const yearRows = (yearOf, blocked = () => null) => {
+    const of = (pick) => (x) => (blocked(x) || !yearOf(x) ? null : pick(yearOf(x)));
+    return [
+      row(t("annual.yearVolume"), (x) => yearOf(x)?.volume ?? null, perYear),
+      row(t("annual.yearSales"), of((y) => y.sales), man),
+      row(t("annual.yearSubsidy"), of((y) => y.subsidy), man, { op: t("op.plus") }),
+      row(t("annual.yearRevenue"), of((y) => y.revenue), man, { op: t("op.equals"), cls: "sum" }),
+      row(t("annual.yearOwner"), of((y) => y.ownerDelivery), man, { op: t("op.minus") }),
+      row(t("annual.yearVariable"), of((y) => y.variable), man, { op: t("op.minus") }),
+      row(t("annual.yearFixed"), of((y) => y.fixed), man, { op: t("op.minus") }),
+      row(t("annual.yearProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : yearOf(x)?.profit ?? null), man, { op: t("op.equals"), cls: "profit", goodUp: true }),
+      row(t("annual.yearRate"), of((y) => y.profitRate), pct),
+    ];
+  };
+  const blocked = (x) => (x.shortages.length ? t("annual.blockedShortage")
+    : secured > x.capacity + 1e-6 ? t("annual.blocked", { capacity: m3(x.capacity) }) : null);
+  const list = (fn) => each(fn).map((text, i) => (text ? `<li>${both ? t("annual.of", { name: t(i ? "col.b" : "col.a"), text }) : text}</li>` : "")).join("");
+  const reasons = list((x) => (x.required ? "" : t("table.requiredReason", { reasons: t(`required.${x.requiredReason}`) })));
+  const shortages = list((x) => (x.shortages.length ? t("annual.shortages", { list: commas(x.shortages.map(shortageText)) }) : ""));
+  const teams = list((x, c) => {
+    const unused = commas(Object.entries(x.unusedMachines).map(([type, n]) => t("annual.machineCount", { machine: machineName(type), n })));
+    return `${x.owned.mode === "plan" ? t("annual.teamsPlan", { crew: x.crewSize }) : t("annual.teams", { teams: x.teams, crew: x.crewSize, owned: x.owned.workers })}
+      ${t("annual.perTeam", { perTeam: fmt(x.perTeam), bottleneck: esc(bottleneckText(c.result)), limit: esc(commas(x.limitedBy.map((l) => t("annual.limitWorkDays", { days: l.days }))) || "—") })}
+      ${x.owned.mode === "entered" ? t("annual.unused", { workers: x.unusedWorkers, machines: unused ? t("annual.unusedMachines", { machines: esc(unused) }) : "" }) : ""}`;
+  });
+  const recovery = list((x) => (x.overheadRecovery ? t("annual.overhead", {
+    recovered: man(x.overheadRecovery.recovered), management: man(x.overheadRecovery.management), diff: signed(x.overheadRecovery.difference, man) }) : ""));
+  const yen1 = (v) => fmt(v);
+  return `${input}<section class="panel annual"><h2>${t("annual.title")}</h2>
+    <div class="gantt annual-bars">${bars}</div>${legend}
+    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}
+    ${table([
+      row(t("annual.required"), (x) => x.required?.volume ?? null, perYear, { goodUp: false, key: "required" }),
+      row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
+    ])}</section>
+    <section class="panel annual"><h2>${t("annual.year.secured")}</h2>
+    ${secured === null ? `<p class="note">${t("annual.yearNoSecured")}</p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
+    <section class="panel annual"><h2>${t("annual.partsTitle")}</h2>
+    ${table([
+      row(t("annual.fixed"), (x) => x.fixed.total, man, { cls: "sum", goodUp: false, key: "fixed" }),
+      row(t("annual.part.labor"), (x) => x.fixed.labor, man, { cls: "part" }),
+      row(t("annual.part.depreciation"), (x) => x.fixed.depreciation, man, { cls: "part" }),
+      row(t("annual.part.management"), (x) => x.fixed.management, man, { cls: "part" }),
+      row(t("annual.marginPerM3"), margin((m) => m.total), yen1, { cls: "sum", goodUp: true, key: "margin" }),
+      row(t("annual.part.price"), margin((m) => m.averagePrice), yen1, { cls: "part" }),
+      row(t("annual.part.subsidy"), margin((m) => m.subsidy), yen1, { cls: "part", op: t("op.plus") }),
+      row(t("annual.yearOwner"), margin((m) => m.owner + m.delivery + m.salesExpense), yen1, { cls: "part", op: t("op.minus") }),
+      row(t("annual.part.variable"), margin((m) => m.variable), yen1, { cls: "part", op: t("op.minus") }),
+      row(t("annual.part.transport"), margin((m) => m.transport), yen1, { cls: "part", op: t("op.minus") }),
+    ])}
+    <p class="note">${t("annual.marginNote")}</p></section>
+    <section class="panel annual"><details class="more" ${state.open.annualMore ? "open" : ""} data-open="annualMore"><summary>${t("annual.more")}</summary>
+      <ul>${teams}</ul>
+      <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}
+      ${recovery ? `<h3>${t("annual.overheadTitle")}</h3><ul>${recovery}</ul>` : ""}
+    </details></section>`;
 }
 
 export function memo(state) {

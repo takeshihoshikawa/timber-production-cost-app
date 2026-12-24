@@ -1,9 +1,9 @@
-// 「図で比べる」の部品と、費目・工程を押すと右に重ねて出す内訳。
+// 「図の比較」の部品と、費目・工程を押すと浮いて出る内訳。
 // 項目の並びは固定し、比べる内容が変わっても図の位置を変えない。差は A − B。
 
 import { defaultMachines, rowOrder } from "../src/model/index.js";
-import { miniAfter, notesBlock, stageFigure, workerFigure } from "./answers.js";
-import { assetName, days, dots, esc, fmt, man, manPlain, rowName, signed, speciesName, t, workerNo, yen } from "./text.js";
+import { differentConditions, miniAfter, notesBlock, stageFigure, workerFigure } from "./answers.js";
+import { assetName, days, dots, esc, fmt, man, manPlain, rowName, signed, speciesName, t, yen } from "./text.js";
 
 const result = (c) => c?.result?.district ?? null;
 const pair = (state) => [result(state.cur), result(state.base)];
@@ -37,6 +37,18 @@ export const costItems = ["sales", "subsidy", "labor", "depreciation", "repairWe
 const income = ["sales", "subsidy"];
 const amountOf = (r, id) => (amounts[id] ? amounts[id](r) : r.costs.byCategory[id]);
 const itemName = (id) => t({ sales: "money.sales", subsidy: "money.subsidy", owner: "money.owner" }[id] ?? `cost.${id}`);
+
+// 条件が違うまま比べると、班の違いによる差と見分けられないので、結果のすぐ下に出す。長くなるときは先頭だけを書く。
+const shownConditions = 5;
+export function conditionBanner(state) {
+  const items = differentConditions(state);
+  if (!items.length) return "";
+  const rest = items.length - shownConditions;
+  const list = `${dots(items.slice(0, shownConditions).map(esc))}${rest > 0 ? t("fig.moreConditions", { n: rest }) : ""}`;
+  return `<div class="banner order-diff" role="status">${t("fig.differentConditions", { list })} <a href="#changes">${t("fig.toConditions")}</a></div>`;
+}
+
+export const resultHead = (state) => `<div class="result-head">${summaryBar(state)}${conditionBanner(state)}</div>`;
 
 // 2つあるときは、利益の差が費目ごとにいくら出たか（右が A に有利）。1つのときは、費用の費目ごとの額。
 export function profitFigure(state) {
@@ -81,34 +93,37 @@ export function machineDays(r) {
   return out;
 }
 
-export function workerPersonDays(r) {
-  const out = {};
-  const of = (w) => (out[w] ??= { work: 0, wait: 0 });
-  for (const row of r.rows) for (const w of row.workers) of(w).work += row.shares?.[w] ?? row.days;
-  for (const [w, d] of Object.entries(r.costs.waiting.workers)) of(w).wait += d;
-  return out;
-}
-
 const table = (head, rows) => `<div class="table-scroll"><table class="cmp"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 
 // 行ごとに A、B、差。値が無いシナリオは 0 とする。
-function compareRows(state, lines) {
+// sign を渡すと、差を「利益の差」にする（費用は −1、収入は 1）。図の符号とそろえるため。
+function compareRows(state, lines, { sign = null } = {}) {
   const [a, b] = pair(state);
-  const head = ["", t("col.a"), ...(b ? [t("col.b"), t("col.diff")] : [])];
+  const head = ["", t("col.a"), ...(b ? [t("col.b"), t(sign === null ? "col.diff" : "fig.profitDiff")] : [])];
   const rows = lines.map(([label, get, render = manPlain, diff = true]) => {
     const x = get(a);
     const y = b ? get(b) : null;
-    const cell = (v) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? esc(v) : render(v)}</td>`;
-    return `<tr><th scope="row">${label}</th>${cell(x)}${b ? `${cell(y)}<td>${diff && typeof x === "number" && typeof y === "number" ? signed(x - y, render) : ""}</td>` : ""}</tr>`;
+    const cell = (v) => `<td${typeof v === "string" ? ' class="text"' : ""}>${v === null || v === undefined ? "—" : typeof v === "string" ? esc(v) : render(v)}</td>`;
+    const d = diff && typeof x === "number" && typeof y === "number" ? (x - y) * (sign ?? 1) : null;
+    const tone = sign === null || d === null || Math.abs(d) < 0.5 ? "" : d > 0 ? "pos" : "neg";
+    return `<tr><th scope="row">${label}</th>${cell(x)}${b ? `${cell(y)}<td class="${tone}">${d === null ? "" : signed(d, render)}</td>` : ""}</tr>`;
   }).join("");
   return table(head, rows);
 }
 
+const part = (title, body) => `<div><h3>${title}</h3>${body}</div>`;
+const grid = (...parts) => `<div class="detail-grid">${parts.join("")}</div>`;
+
 function costDetail(state, id) {
-  const all = pair(state).filter(Boolean);
-  const total = compareRows(state, [[itemName(id), (r) => amountOf(r, id), man]]);
+  const [a, b] = pair(state);
+  const all = [a, b].filter(Boolean);
+  const sign = income.includes(id) ? 1 : -1;
+  const money = (lines) => compareRows(state, lines, { sign });
+  const gap = b ? amountOf(a, id) - amountOf(b, id) : 0;
+  const lead = !b || Math.abs(gap) < 0.5 ? "" : `<p>${t(gap > 0 ? "fig.leadMore" : "fig.leadLess", { name: itemName(id), v: man(Math.abs(gap)), profit: signed(gap * sign, man) })}</p>`;
+  const total = `${lead}${money([[itemName(id), (r) => amountOf(r, id), man]])}`;
   const assets = [...new Set(all.flatMap((r) => Object.keys(machineDays(r))))].sort(assetOrder);
-  const perAsset = (rate, waiting) => compareRows(state, assets.map((m) => [assetName(m), (r) => {
+  const perAsset = (rate, waiting) => money(assets.map((m) => [assetName(m), (r) => {
     const d = machineDays(r)[m];
     return d ? (d.work + (waiting ? d.wait : 0)) * r.rates.machines[m.split(":")[0]][rate] : 0;
   }]));
@@ -116,25 +131,36 @@ function costDetail(state, id) {
     const d = machineDays(r)[m];
     return d ? d.work + d.wait : 0;
   }, (v) => fmt(v, 1)]));
-  if (id === "depreciation") return `${total}<h3>${t("fig.byMachine")}</h3>${perAsset("daily", true)}<h3>${t("fig.machineDays")}</h3>${dayRows}<p class="note">${t("fig.depreciationNote")}</p>`;
-  if (id === "fuel") return `${total}<h3>${t("fig.byMachine")}</h3>${perAsset("fuelPerDay", false)}`;
-  if (id === "repairWear") return `${total}<h3>${t("fig.repairByMachine")}</h3>${perAsset("repairPerDay", false)}
-    <h3>${t("fig.others")}</h3>${compareRows(state, [[t("fig.wear"), (r) => r.costs.running.wear]])}`;
+  if (id === "depreciation") return `${total}${grid(part(t("fig.byMachine"), perAsset("daily", true)), part(t("fig.machineDays"), dayRows))}<p class="note">${t("fig.depreciationNote")}</p>`;
+  if (id === "fuel") return `${total}${part(t("fig.byMachine"), perAsset("fuelPerDay", false))}`;
+  if (id === "repairWear") return `${total}${grid(part(t("fig.repairByMachine"), perAsset("repairPerDay", false)),
+    part(t("fig.others"), money([[t("fig.wear"), (r) => r.costs.running.wear]])))}`;
   if (id === "labor") {
-    const workers = [...new Set(all.flatMap((r) => Object.keys(workerPersonDays(r))))].sort();
-    const money = (r, w) => { const d = workerPersonDays(r)[w]; return d ? (d.work + d.wait) * r.rates.labor : 0; };
-    return `${total}<h3>${t("fig.byWorker")}</h3>${compareRows(state, workers.map((w) => [t("worker", { worker: workerNo(w) }), (r) => money(r, w)]))}
-      <h3>${t("fig.ofWaiting")}</h3>${compareRows(state, [[t("cost.waiting"), (r) => r.costs.waiting.labor]])}`;
+    // 作業者の番号はシナリオごとに振り直すので、番号どうしでは違う仕事の人を比べてしまう。工程で比べる。
+    const stages = rowOrder.filter((s) => all.some((r) => r.costs.rows.some((x) => x.id === s)));
+    const by = (key, ids) => money(ids.map((s) => [rowName(s), (r) => r.costs.rows.find((x) => x.id === s)?.[key] ?? 0]));
+    return `${total}${compareRows(state, [[t("fig.crewSize"), (r) => r.crew.workers.length, (v) => fmt(v)]])}
+      ${grid(part(t("fig.laborWork"), by("labor", stages)), part(t("fig.laborWait"), by("waitingLabor", stages.filter((s) => s !== "road"))))}
+      <p class="note">${t("fig.laborWaitNote")}</p>`;
   }
   if (id === "overhead") {
-    return `${total}${compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)]])}`;
+    const rate = all.some((r) => r.costs.overhead.method === "rate");
+    return `${total}${rate ? compareRows(state, [[t("fig.direct"), (r) => r.costs.direct, man], [t("business.overheadRate"), (r) => (r.costs.overhead.rate ?? 0) * 100, (v) => t("unit.percent", { v: fmt(v, 1) })]])
+      : `${compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)], [t("fig.managementPerDay"), (r) => r.rates.management, (v) => fmt(v)]])}
+      <p class="note">${t("fig.managementNote")}</p>`}`;
   }
   if (id === "transport") {
     const amount = (r, m) => r.costs.haul.items.find((x) => x.asset === m)?.amount ?? 0;
     const hauled = [...new Set(all.flatMap((r) => r.costs.haul.items.map((x) => x.asset)))].sort(assetOrder);
-    return `${total}<h3>${t("fig.byMachine")}</h3>${compareRows(state, hauled.map((m) => [assetName(m), (r) => amount(r, m)]))}`;
+    return `${total}${part(t("fig.byMachine"), money(hauled.map((m) => [assetName(m), (r) => amount(r, m)])))}`;
   }
   return `${total}${compareRows(state, [[t("table.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)]])}`;
+}
+
+// 延べ人日1人日あたりの量。兼務や2人での分担があると、日生産性（担当全員）だけでは作業の速さを比べられない。
+export function perPersonDay(row) {
+  if (!row || row.daily === undefined || row.daily === null || !(row.personDays > 0)) return null;
+  return (row.id === "road" ? row.daily * row.days : row.volume) / row.personDays;
 }
 
 function stageDetail(state, id) {
@@ -154,28 +180,36 @@ function stageDetail(state, id) {
   const running = (r) => { const c = cost(r); return c ? c.repair + c.fuel + c.wear : 0; };
   const wait = (r) => { const c = cost(r); return c ? c.waitingLabor + c.waitingDepreciation : 0; };
   const size = (d) => (d ? t("changes.treeSize.value", { dbh: fmt(d.dbh, 1), height: fmt(d.height, 1) }) : "—");
-  const part = (title, lines) => `<h3>${title}</h3>${compareRows(state, lines)}`;
-  return compareRows(state, [[t("fig.stageCost"), (r) => work(r) + running(r) + wait(r), man]])
-    + part(t("fig.stageBreakdown"), [[t("fig.stageWork"), work], [t("fig.stageRunning"), running], [t("fig.stageWait"), wait]])
-    + part(t("fig.stageDaysTitle"), [
-      [t("fig.daily"), daily, one],
-      [t("fig.crew"), (r) => row(r)?.workers.length ?? 0, (v) => fmt(v)],
-      [t("fig.stageDays"), (r) => row(r)?.days ?? 0, one],
-    ])
-    + part(t("fig.tree"), [
-      [t("changes.treeSize.label"), (r) => size(r === result(state.cur) ? tree : treeB)],
-      [t("district.col.treeVolume"), (r) => state.treeVolume("sugi", r === result(state.cur) ? tree : treeB), (v) => fmt(v, 3)],
-    ])
-    + `<p class="note"><a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
+  const unit = t(id === "road" ? "unit.mPerDay" : "unit.m3PerDay");
+  const days1 = part(t("fig.stageDaysTitle"), compareRows(state, [
+    [t("fig.daily", { unit }), daily, one],
+    [t("fig.crew"), (r) => row(r)?.workers.length ?? 0, (v) => fmt(v)],
+    [t("fig.stagePersonDays"), (r) => row(r)?.personDays ?? 0, one],
+    [t(id === "road" ? "fig.perPersonRoad" : "fig.perPerson"), (r) => perPersonDay(row(r)), one],
+    [t("fig.stageDays"), (r) => row(r)?.days ?? 0, one],
+  ]));
+  const costs = part(t("fig.stageBreakdown"), compareRows(state, [[t("fig.stageWork"), work], [t("fig.stageRunning"), running], [t("fig.stageWait"), wait],
+    [t("fig.stageCost"), (r) => work(r) + running(r) + wait(r)]]));
+  // 作業道開設の日数は木の大きさによらない
+  const trees = id === "road" ? "" : part(t("fig.tree"), compareRows(state, [
+    [t("changes.treeSize.label"), (r) => size(r === result(state.cur) ? tree : treeB)],
+    [t("district.col.treeVolume"), (r) => state.treeVolume("sugi", r === result(state.cur) ? tree : treeB), (v) => fmt(v, 3)],
+  ]));
+  return `${grid(days1, costs, trees)}<p class="note">${t("fig.perPersonNote")} <a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
 }
 
-export function detailDrawer(state) {
+// 図の配置を動かさないように、内訳は図の上に浮かせて出す。閉じずに次を見られるように、上に費目と工程を並べる。
+export function detailWindow(state) {
   const d = state.detail;
   if (!d || !result(state.cur)) return "";
+  const stages = rowOrder.filter((id) => pair(state).some((r) => r?.rows.some((x) => x.id === id)));
+  const items = pair(state)[1] ? costItems : costItems.filter((id) => !income.includes(id));
   const known = d.kind === "cost" ? costItems.includes(d.id) : rowOrder.includes(d.id);
   if (!known) return "";
   const title = d.kind === "cost" ? itemName(d.id) : rowName(d.id);
-  return `<aside class="drawer" role="dialog" aria-label="${esc(t("fig.detailTitle", { name: title }))}">
+  const picks = (kind, ids, name) => ids.map((id) => `<button type="button" data-action="detail-pick" data-kind="${kind}" data-id="${id}" aria-pressed="${d.kind === kind && d.id === id}">${name(id)}</button>`).join("");
+  return `<div class="overlay detail-overlay"><div class="overlay-box detail-box" role="dialog" aria-modal="true" aria-label="${esc(t("fig.detailTitle", { name: title }))}">
     <div class="panel-head"><h2>${t("fig.detailTitle", { name: esc(title) })}</h2><button type="button" data-action="close-detail">${t("fig.close")}</button></div>
-    ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}</aside>`;
+    <nav class="detail-picks"><div><span>${t("fig.pickCost")}</span>${picks("cost", items, itemName)}</div><div><span>${t("fig.pickStage")}</span>${picks("stage", stages, rowName)}</div></nav>
+    ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}</div></div>`;
 }
