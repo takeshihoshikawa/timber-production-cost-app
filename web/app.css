@@ -12,7 +12,8 @@
 body { margin: 0; line-height: 1.55; background: #f5f7fa; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 1.35rem; letter-spacing: -.02em; }
-h1 .ver { font-size: .75rem; font-weight: 400; letter-spacing: 0; opacity: .75; white-space: nowrap; }
+/* small の灰色のままだと、紺の見出しの上で読めない */
+h1 .ver { color: inherit; font-size: .75rem; font-weight: 400; letter-spacing: 0; opacity: .75; white-space: nowrap; }
 h2 { font-size: 1.05rem; }
 a { color: var(--blue); }
 button, input, select, textarea { font: inherit; color: inherit; border: 1px solid var(--border); border-radius: .4rem; }
@@ -72,7 +73,7 @@ small, .muted { color: var(--muted); font-size: .84rem; }
 @media (max-width: 919.98px) {
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
   .col { display: contents; }
-  .order-compare { order: 1; } .order-input > * { order: 2; } .order-summary { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
+  .order-compare { order: 1; } .order-input > *, .detail-panel > * { order: 2; } .order-summary { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
   .order-chain { order: 6; } .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; } .order-memo { order: 10; }
 }
 .panel { background: white; border: 1px solid var(--border); border-radius: .65rem; padding: .9rem 1rem; min-width: 0; }
@@ -221,6 +222,9 @@ main.wrap { padding-top: 1rem; }
   .mini-after { display: block; position: sticky; bottom: 0; order: 99; background: #132846; color: white; padding: .4rem .8rem; border-radius: .4rem; font-weight: 700; }
 }
 .crew td.c, .crew th.c, .sales td.c, .sales th.c { text-align: center; }
+/* 作業者の列を詰め、横にスクロールしなくても減らすボタンが見えるようにする */
+.crew td.c, .crew th.c { padding-inline: .1rem; }
+.crew .icon { width: 1.9rem; padding-inline: 0; }
 .crew-actions { margin-top: .6rem; }
 .trees input[type="number"] { width: 5rem; }
 .machines-table input[type="number"] { min-height: 2.2rem; }
@@ -229,12 +233,14 @@ main.wrap { padding-top: 1rem; }
 .source dl { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .25rem .8rem; margin: .4rem 0 0; font-size: .88rem; }
 .source dt { color: var(--muted); }
 .source dd { margin: 0; }
+.source-table th:last-child, .source-table td:last-child { white-space: nowrap; }
 .sources-page h3 { margin-top: 1.3rem; margin-bottom: .4rem; }
 .search { display: flex; gap: .6rem; align-items: center; margin-top: .8rem; flex-wrap: wrap; }
 .search input { flex: 1 1 16rem; max-width: 28rem; }
 .refs { font-size: .86rem; padding-left: 1.4rem; }
 .refs li { margin-bottom: .3rem; overflow-wrap: anywhere; }
-.overlay { position: fixed; inset: 0; background: rgb(18 38 66 / .45); display: grid; place-items: start center; overflow: auto; padding: 2rem 1rem; z-index: 10; }
+/* 列の幅を画面に収めないと、中の表の幅まで広がって「閉じる」が画面の外に出る */
+.overlay { position: fixed; inset: 0; background: rgb(18 38 66 / .45); display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; overflow: auto; padding: 2rem 1rem; z-index: 10; }
 .overlay-box { background: white; border-radius: .7rem; padding: 1rem 1.2rem; width: min(100%, 860px); }
 .overlay-box h3 { margin: 1rem 0 .4rem; }
 .overlay-box td.actions { white-space: nowrap; text-align: right; }
@@ -305,6 +311,11 @@ button.link { border: 0; background: transparent; padding: 0; min-height: 0; fon
 .compare-bar select { flex: 1 1 9rem; min-width: 0; }
 .compare-bar select.empty { border: 2px dashed var(--blue); background: var(--blue-light); }
 .summary em { margin-left: .4rem; }
+@media (max-width: 599.98px) {
+  /* A・B の印と選ぶ欄を同じ行に置く */
+  .compare-bar select { flex-basis: calc(100% - 4rem); }
+  .overlay-box td.actions { white-space: normal; }
+}
 .fig-days { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 @media (min-width: 920px) {
   :root { --control: 2.1rem; }
@@ -392,6 +403,8 @@ button.link { border: 0; background: transparent; padding: 0; min-height: 0; fon
 .species-table th, .species-table td { padding: .2rem .25rem; }
 .species-table thead th { text-align: left; vertical-align: bottom; }
 .species-table th[scope="row"] { white-space: nowrap; font-weight: 600; }
+/* 左の欄では3つ目の樹種まで収める（欄の幅は入力欄の style にあるので、上限で狭める） */
+.order-input .species-table input { max-width: 4.6rem; }
 .species-table .species-name { width: 5.4rem; padding: .2rem .4rem; }
 .species-table .auto { display: inline-block; padding: 0 .5rem; color: var(--muted); }
 .business .species-table { width: auto; min-width: 30rem; }

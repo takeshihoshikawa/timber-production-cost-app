@@ -7,6 +7,7 @@ import {
   removePlan, save, uniqueName,
 } from "../web/store.js";
 import { upgradeSaved } from "../src/model/index.js";
+import { compute } from "../web/compute.js";
 
 const memory = () => {
   const items = new Map();
@@ -174,4 +175,18 @@ test("v3 で直径・樹高が空欄、合計材積だけの団地は、空欄�
   const d = upgradeSaved({ format: "timber-production-cost", version: 3,
     districts: [{ id: "d1", standingTotal: 600, species: { sugi: {}, hinoki: {} } }], plans: [] }).districts[0];
   assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [600, null, null, null]);
+});
+// 前の版は、経営体の単価か比率を1樹種だけ変えると画面が止まり、そのままブラウザに残った。その保存データも開けるようにする。
+test("v3 で経営体の単価・比率が1樹種だけでも、残りは標準値で計算する", () => {
+  const storage = memory();
+  storage.setItem("timber-production-cost:v3", JSON.stringify({ format: "timber-production-cost", version: 3, calcVersion: "2026-12-21",
+    business: { prices: { hinoki: { A: 18000 } }, ratios: { hinoki: { A: 35, B: 30, C: 15 } } },
+    districts: [], plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: "example-manual" } }));
+  const saved = load(storage);
+  for (const id of ["example-mechanical", "example-manual"]) {
+    const { errors, input, result } = compute(saved, id);
+    assert.deepEqual(errors, []);
+    assert.deepEqual([input.business.prices.hinoki.A, input.business.prices.sugi.A], [18000, 15000]);
+    assert.ok(Number.isFinite(result.district.money.profit));
+  }
 });
