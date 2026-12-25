@@ -370,7 +370,7 @@ function volumeChart(cols, secured, target) {
   const crowded = ends.some(({ p }) => Math.abs(py(p) - py(target)) < 10);
   const goalAt = goal.length ? Math.min(...goal.map(({ v }) => v)) : null;
   const marks = `${zero.map(({ cls, v }) => dot(cls, v, 0)).join("")}${zero.length ? label("under", t("annual.breakEven"), Math.max(...zero.map(({ v }) => v)), 0) : ""}
-      ${target ? `<span class="goal-line" style="top:${py(target)}%"></span>` : ""}${goal.map(({ cls, v }) => dot(cls, v, target)).join("")}
+      ${target ? `<span class="goal-line" style="top:${py(target)}%"></span>` : ""}${goal.map(({ cls, v }) => dot(`${cls} goal`, v, target)).join("")}
       ${!target ? "" : goalAt === null ? label("start", t("annual.goal"), 0, target) : label(crowded ? "over shift" : "over", t("annual.goal"), goalAt, target)}
       ${ends.map(({ cls, name, v, p }, i) => dot(cls, v, p) + label(above(i) ? "over" : "below", `${both ? `${name} ` : ""}${t("annual.capacityShort")}`, v, p)).join("")}
       ${secured === null ? "" : `<span class="vline cur" style="left:${px(secured)}%"></span><span class="pt secured ${px(secured) > 65 ? "left" : ""}" style="left:${px(secured)}%">${t("annual.secured")}</span>`}`;

@@ -431,6 +431,8 @@ main.wrap { padding-top: 1rem; }
 .volume-chart svg line { stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .volume-chart svg .cur { stroke: var(--blue); }
 .volume-chart svg .base { stroke: var(--blue-pale); }
+/* 線の太さの中心を値の位置に合わせる（上端で合わせると、点が線から外れて見える） */
+.volume-chart .grid, .volume-chart .goal-line { transform: translateY(-50%); }
 .volume-chart .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
 .volume-chart .grid.zero { border-top: 2px solid var(--muted); }
 .volume-chart .ytick { position: absolute; right: 100%; padding-right: .4rem; transform: translateY(-50%); color: var(--muted); font-size: .78rem; white-space: nowrap; }
@@ -439,6 +441,9 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .dot { position: absolute; width: .7rem; height: .7rem; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px white; }
 .volume-chart .dot.cur { background: var(--blue); z-index: 1; }
 .volume-chart .dot.base { background: var(--blue-pale); }
+/* 目標利益が小さいと損益分岐点の点と重なるので、中を白く抜いて見分ける */
+.volume-chart .dot.goal { background: white; border: 2.5px solid var(--blue); }
+.volume-chart .dot.goal.base { border-color: var(--blue-pale); }
 /* 線に重なっても読めるように、文字を白で縁取る */
 .volume-chart .pt { position: absolute; font-size: .82rem; white-space: nowrap; z-index: 1; text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 3px white; }
 .volume-chart .pt.over { transform: translate(-100%, -130%); }
