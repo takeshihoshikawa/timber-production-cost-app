@@ -116,8 +116,7 @@
     placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">残材</th><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>0 m³</small></td></tr></tbody></table></div>
     
     <div class="fields">
-      <label>所有者返却金</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:ownerPayment" value=""
-    placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span></div><label>木材運搬費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:delivery" value=""
+      <label>木材運搬費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:delivery" value=""
     placeholder="2000" step="any" min="0" aria-label="木材運搬費" ><small>円/m³</small></span></div>
     </div>
     <p class="note">比率は立木材積に対する割合。グレーの数字は初期値。 <a href="#business/sales">→経営体の設定で変更する</a></p>
@@ -128,7 +127,11 @@
       <label>作業道の補助</label><div><label class="check"><input type="checkbox" data-path="d:subsidy.roadEligible" data-type="bool" checked>受ける</label></div>
     </div>
     <p class="note">補助率 68%。 <a href="#business/subsidy">→経営体の設定で変更する</a></p>
-  </details>
+  </details><section class="panel" id="district-owner"><h2>所有者返却金</h2>
+    <span class="inline"><input type="number" inputmode="decimal" data-path="d:ownerPayment" value=""
+    placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span>
+    <p class="note"><a href="#business/sales">→経営体の設定で変更する</a></p>
+  </section>
 
 <!-- systemInput -->
 <details class="panel crew-detail"  data-open="detail"><summary>詳細</summary>

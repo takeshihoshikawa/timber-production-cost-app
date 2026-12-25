@@ -164,13 +164,13 @@ function districtFacts(c) {
         ? t("changes.businessPrice", { price: fmt(d.species[s].prices[g]) }) : perM3(given), "sales"]);
     }
   }
-  facts.push(...["ownerPayment", "delivery"].map((key) => [t(`business.${key}`), perM3(d[key]), "sales"]));
+  facts.push([t("business.delivery"), perM3(d.delivery), "sales"]);
   const sub = d.subsidy;
   const checked = (value) => (value ? t("changes.eligible") : t("changes.unchecked"));
   facts.push([t("subsidy.method"), t(`subsidyMethod.${sub.thinning}`), "district"], [t("subsidy.age"), sub.age ?? t("changes.noAge"), "district"]);
   facts.push([t("subsidy.title"), t("changes.subsidy", {
     thinning: checked(sub.thinningEligible), road: checked(sub.roadEligible),
-  }), "subsidy"]);
+  }), "subsidy"], [t("business.ownerPayment"), perM3(d.ownerPayment), "owner"]);
   const f = d.field;
   facts.push([t("system.direction"), directionName(f.direction), "system"], [t("system.winchShare"), `${fmt(f.winchShare * 100)}%`, "system"]);
   return facts;
@@ -180,7 +180,7 @@ function districtFacts(c) {
 export function differentConditions(state) {
   if (!state.cur?.result || !state.base?.result) return [];
   const theirs = Object.fromEntries(districtFacts(state.base).map(([k, v]) => [k, v]));
-  return districtFacts(state.cur).filter(([k, v, g]) => ["district", "sales", "subsidy"].includes(g) && theirs[k] !== v).map(([k]) => k);
+  return districtFacts(state.cur).filter(([k, v, g]) => ["district", "sales", "subsidy", "owner"].includes(g) && theirs[k] !== v).map(([k]) => k);
 }
 
 export function changedConditions(state) {
@@ -190,8 +190,8 @@ export function changedConditions(state) {
   const items = [];
   const fa = Object.fromEntries(districtFacts(a).map(([k, v, g]) => [k, [v, g]]));
   const fb = districtFacts(b);
-  const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), system: t("system.title") };
-  const changed = { district: [], crew: [], sales: [], subsidy: [], system: [] };
+  const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), owner: t("business.ownerPayment"), system: t("system.title") };
+  const changed = { district: [], crew: [], sales: [], subsidy: [], owner: [], system: [] };
   for (const [k, v, g] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v]);
   if (a.plan.crewTypeId !== b.plan.crewTypeId) changed.crew.push([t("crew.type"), crewTypeName(a.plan.crewTypeId), crewTypeName(b.plan.crewTypeId)]);
   const crewA = new Set(a.plan.rows.flatMap((r) => r.workers)).size;

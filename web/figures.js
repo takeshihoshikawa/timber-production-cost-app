@@ -232,5 +232,5 @@ export function detailWindow(state) {
     <nav class="detail-picks"><div><span>${t("fig.pickCost")}</span>${picks("cost", items, itemName)}</div><div><span>${t("fig.pickStage")}</span>${picks("stage", stages, rowName)}</div></nav>
     ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}
     ${basisFold(state, d.kind === "cost" ? d.id : `stage-${d.id}`)}
-    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}${d.kind === "cost" && inSales.includes(d.id) ? `<p class="note"><a href="#district/sales">${t("link.sales")}</a></p>` : ""}</div></div>`;
+    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}${d.kind === "cost" && inSales.includes(d.id) ? `<p class="note"><a href="#district/${d.id === "owner" ? "owner" : "sales"}">${t("link.sales")}</a></p>` : ""}</div></div>`;
 }
