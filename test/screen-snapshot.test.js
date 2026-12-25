@@ -250,8 +250,9 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
   assert.equal(high.match(/目標利益に届かない/g).length, 2);
   assert.match(high, /class="pt start"[^>]*>目標利益</, "届かないときは点がないので、線の左端に出す");
-  assert.equal(high.match(/class="pt under"[^>]*>損益分岐点</g).length, 1, "損益分岐点は目標利益によらず、文字は1つだけ出す");
-  assert.match(html, /class="pt secured[^>]*>確保済み事業量</);
+  assert.equal(high.match(/class="pt foot[^>]*>損益分岐点</g).length, 1, "損益分岐点は目標利益によらず、文字は1つだけ出す");
+  assert.match(html, /class="pt foot secured[^>]*>確保済み事業量</);
+  assert.equal(html.match(/class="drop /g).length, 2, "損益分岐点から横軸まで縦線を下ろす");
   assert.ok(!/class="pt [^>]*>[^<]*\d/.test(html), "図の文字に数字を入れない");
   assert.ok(!html.includes("目標利益"), "目標利益が 0 なら行を出さない");
 });

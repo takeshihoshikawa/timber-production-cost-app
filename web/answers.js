@@ -369,11 +369,17 @@ function volumeChart(cols, secured, target) {
   // 目標利益が生産能力いっぱいの利益に近いときは、生産能力の文字にぶつからないように線に沿って左へずらす。
   const crowded = ends.some(({ p }) => Math.abs(py(p) - py(target)) < 10);
   const goalAt = goal.length ? Math.min(...goal.map(({ v }) => v)) : null;
-  const marks = `${zero.map(({ cls, v }) => dot(cls, v, 0)).join("")}${zero.length ? label("under", t("annual.breakEven"), Math.max(...zero.map(({ v }) => v)), 0) : ""}
+  // 読み取るのは事業量なので、点から横軸まで縦線を下ろす。損益分岐点の文字は、折れ線の通らない縦線の下の端に置く。
+  const drop = (cls, v, p) => `<span class="drop ${cls}" style="left:${px(v)}%;top:${py(p)}%"></span>`;
+  const foot = (cls, text, v, left) => `<span class="pt foot ${cls} ${left ? "left" : ""}" style="left:${px(v)}%">${text}</span>`;
+  const zeroAt = zero.map(({ v }) => v);
+  const zeroLabel = !zero.length ? "" : px(Math.min(...zeroAt)) > 28 ? foot("", t("annual.breakEven"), Math.min(...zeroAt), true) : foot("", t("annual.breakEven"), Math.max(...zeroAt), false);
+  const marks = `${zero.map(({ cls, v }) => drop(cls, v, 0)).join("")}${goal.map(({ cls, v }) => drop(`${cls} goal`, v, target)).join("")}
+      ${zero.map(({ cls, v }) => dot(cls, v, 0)).join("")}${zeroLabel}
       ${target ? `<span class="goal-line" style="top:${py(target)}%"></span>` : ""}${goal.map(({ cls, v }) => dot(`${cls} goal`, v, target)).join("")}
       ${!target ? "" : goalAt === null ? label("start", t("annual.goal"), 0, target) : label(crowded ? "over shift" : "over", t("annual.goal"), goalAt, target)}
       ${ends.map(({ cls, name, v, p }, i) => dot(cls, v, p) + label(above(i) ? "over" : "below", `${both ? `${name} ` : ""}${t("annual.capacityShort")}`, v, p)).join("")}
-      ${secured === null ? "" : `<span class="vline cur" style="left:${px(secured)}%"></span><span class="pt secured ${px(secured) > 65 ? "left" : ""}" style="left:${px(secured)}%">${t("annual.secured")}</span>`}`;
+      ${secured === null ? "" : `<span class="vline secured-line" style="left:${px(secured)}%"></span>${foot("secured", t("annual.secured"), secured, px(secured) > 32)}`}`;
   const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.fixed.total)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
   return `<div class="volume-chart"><div class="axis-name">${t("annual.axisProfit")}</div>
     <div class="plot">

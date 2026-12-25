@@ -438,6 +438,11 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .ytick { position: absolute; right: 100%; padding-right: .4rem; transform: translateY(-50%); color: var(--muted); font-size: .78rem; white-space: nowrap; }
 .volume-chart .xtick { position: absolute; top: 100%; padding-top: .2rem; transform: translateX(-50%); color: var(--muted); font-size: .78rem; }
 .volume-chart .goal-line { position: absolute; left: 0; right: 0; border-top: 2px dotted var(--muted); }
+.volume-chart .drop { position: absolute; bottom: 0; border-left: 2px solid var(--blue); transform: translateX(-50%); }
+.volume-chart .drop.base { border-color: var(--blue-pale); }
+.volume-chart .drop.goal { border-left-style: dotted; }
+/* 確保済み事業量は A と B に共通なので、どちらの色も使わない */
+.volume-chart .secured-line { border-color: var(--muted); transform: translateX(-50%); }
 .volume-chart .dot { position: absolute; width: .7rem; height: .7rem; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px white; }
 .volume-chart .dot.cur { background: var(--blue); z-index: 1; }
 .volume-chart .dot.base { background: var(--blue-pale); }
@@ -449,10 +454,11 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .pt.over { transform: translate(-100%, -130%); }
 .volume-chart .pt.over.shift { transform: translate(calc(-100% - 7rem), -115%); }
 .volume-chart .pt.start { transform: translate(.4rem, -115%); }
-.volume-chart .pt.under { transform: translate(.4rem, 35%); }
 .volume-chart .pt.below { transform: translate(-50%, 90%); }
-.volume-chart .pt.secured { bottom: .3rem; transform: translateX(.4rem); }
-.volume-chart .pt.secured.left { transform: translateX(calc(-100% - .4rem)); }
+.volume-chart .pt.foot { bottom: .3rem; transform: translateX(.4rem); }
+/* 下の端は損益分岐点と目標利益の縦線が通るので、確保済み事業量の文字は上の端に置く */
+.volume-chart .pt.foot.secured { top: .1rem; bottom: auto; }
+.volume-chart .pt.foot.left { transform: translateX(calc(-100% - .4rem)); }
 @media (max-width: 599.98px) { .volume-chart .plot { height: 15rem; margin-left: 3rem; }
   .volume-chart .xtick.odd { display: none; }
 }
