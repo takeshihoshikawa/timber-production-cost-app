@@ -196,13 +196,13 @@ test("図の比較にも、式の範囲外の注意と、狭い画面の下に�
   assert.doesNotMatch(figures.figuresView(stateOf(savedWith({}))), /class="notes"|class="mini-after"/);
 });
 
-test("施業地の条件が A と B で違うときだけ、違う項目を並べた警告を出す", () => {
+test("施業地の条件が A と B で違うときだけ、違う項目を並べて出す", () => {
   const same = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));
   assert.equal(figures.conditionBanner(same), "", "班だけが違うときは出さない");
   assert.equal(figures.conditionBanner(stateOf(savedWith({}))), "", "B が無いときは出さない");
   const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: "example-mechanical", planId: "p-user" } });
   const html = figures.conditionBanner(stateOf(saved));
-  assert.match(html, /A と B で条件が違います：.*胸高直径・樹高/);
+  assert.match(html, /作業班以外の違い：.*胸高直径・樹高/);
   assert.match(html, /ほか\d+項目/);
 });
 

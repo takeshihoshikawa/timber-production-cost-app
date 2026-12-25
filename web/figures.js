@@ -42,14 +42,14 @@ const income = ["sales", "subsidy"];
 const amountOf = (r, id) => (amounts[id] ? amounts[id](r) : r.costs.byCategory[id]);
 const itemName = (id) => t({ sales: "money.sales", subsidy: "money.subsidy", owner: "money.owner" }[id] ?? `cost.${id}`);
 
-// 条件が違うまま比べると、班の違いによる差と見分けられないので、結果のすぐ下に出す。長くなるときは先頭だけを書く。
+// 施業地などの条件の違いは、班の違いによる差と見分けられないので、結果のすぐ下に出す。わざと変えて比べる人もいるので、注意の色にはしない。長くなるときは先頭だけを書く。
 const shownConditions = 5;
 export function conditionBanner(state) {
   const items = differentConditions(state);
   if (!items.length) return "";
   const rest = items.length - shownConditions;
   const list = `${dots(items.slice(0, shownConditions).map(esc))}${rest > 0 ? t("fig.moreConditions", { n: rest }) : ""}`;
-  return `<div class="banner order-diff" role="status">${t("fig.differentConditions", { list })} <a href="#changes">${t("fig.toConditions")}</a></div>`;
+  return `<div class="banner plain order-diff" role="status">${t("fig.differentConditions", { list })} <a href="#changes">${t("fig.toConditions")}</a></div>`;
 }
 
 export const resultHead = (state) => `<div class="result-head">${summaryBar(state)}${conditionBanner(state)}</div>`;

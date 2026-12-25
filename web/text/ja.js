@@ -628,7 +628,7 @@ export const ja = {
   "annual.part.subsidy": "間伐の補助",
   "annual.part.variable": "燃料油脂費・修理費・機械消耗品費",
   "annual.part.transport": "回送費",
-  "fig.differentConditions": "A と B で条件が違います：{list}",
+  "fig.differentConditions": "作業班以外の違い：{list}",
   "fig.moreConditions": "・ほか{n}項目",
   "fig.toConditions": "違いを見る",
   "fig.laborWork": "作業した分（万円）",
