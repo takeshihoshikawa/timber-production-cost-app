@@ -136,7 +136,7 @@
     </div></details>
 
 <!-- businessInput -->
-<p class="note business-scope">ここの値は、すべてのシナリオに使う。「生産物」でシナリオごとに入れた値は、そちらを優先する。</p>
+<p class="note business-scope">ここの値は、すべてのシナリオに使う。樹種・材種の比率と単価、所有者返却金、木材運搬費は、シナリオごとに入れた値を優先する。</p>
     <details class="panel" open data-open="b-people" id="business-people"><summary>作業者人件費</summary>
       <div class="fields">
         <label>給与</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salary" value="" data-scale="1000"
@@ -425,15 +425,14 @@
     <div class="plot">
       <span class="grid " style="top:97.15669751328466%"></span><span class="ytick" style="top:97.15669751328466%">-4,000</span><span class="grid " style="top:79.77749910467638%"></span><span class="ytick" style="top:79.77749910467638%">-2,000</span><span class="grid zero" style="top:62.39830069606812%"></span><span class="ytick" style="top:62.39830069606812%">0</span><span class="grid " style="top:45.01910228745986%"></span><span class="ytick" style="top:45.01910228745986%">2,000</span><span class="grid " style="top:27.63990387885159%"></span><span class="ytick" style="top:27.63990387885159%">4,000</span><span class="grid " style="top:10.260705470243323%"></span><span class="ytick" style="top:10.260705470243323%">6,000</span>
       <span class="xtick " style="left:0%">0</span><span class="xtick odd" style="left:13.582108932956954%">1,000</span><span class="xtick " style="left:27.16421786591391%">2,000</span><span class="xtick odd" style="left:40.74632679887086%">3,000</span><span class="xtick " style="left:54.32843573182782%">4,000</span><span class="xtick odd" style="left:67.91054466478477%">5,000</span><span class="xtick " style="left:81.49265359774172%">6,000</span><span class="xtick odd" style="left:95.07476253069868%">7,000</span>
-      
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="cur" x1="0" y1="91.66666666666667" x2="96.15384615384616" y2="8.333333333333332"/></svg>
-      <i class="dot cur" style="left:33.77119150453679%;top:62.39830069606812%"></i><span class="pt cur " style="left:33.77119150453679%;top:62.39830069606812%">損益分岐点 2,486</span>
+      <i class="dot cur" style="left:33.77119150453679%;top:62.39830069606812%"></i><span class="pt under" style="left:33.77119150453679%;top:62.39830069606812%">損益分岐点</span>
       
-      <i class="dot cur" style="left:96.15384615384616%;top:8.333333333333332%"></i><span class="pt cur left" style="left:96.15384615384616%;top:8.333333333333332%">生産能力 7,079</span>
+      
+      <i class="dot cur" style="left:96.15384615384616%;top:8.333333333333332%"></i><span class="pt over" style="left:96.15384615384616%;top:8.333333333333332%">生産能力</span>
+      
     </div>
     <div class="axis-name x">事業量（m³/年）</div></div>
-    <div class="legend"><span><span class="swatch sw-cur"></span>A</span>
-      </div>
     
     <div class="table-scroll"><table class="cmp even year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>損益分岐点（利益が 0 になる事業量）</th><td>2,486 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>年間の生産能力（1年にこなせる事業量）</th><td>7,079 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>生産能力いっぱいのときの利益</th><td>6,221.8万円</td></tr></tbody></table></div>
     <p class="note"><a href="#business/terms">→「年間の販売材積」を入れると、その事業量の利益も出る</a></p>
@@ -441,21 +440,18 @@
       
       <h3>生産能力いっぱいのとき</h3><div class="table-scroll"><table class="cmp even year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>販売材積</th><td>7,079 m³/年</td></tr><tr class=""><th scope="row"><span class="op"></span>木材売上</th><td>9,468.8万円</td></tr><tr class=""><th scope="row"><span class="op">＋</span>補助金</th><td>4,212.3万円</td></tr><tr class="sum"><th scope="row"><span class="op">＝</span>収入（木材売上＋補助金）</th><td>13,681.0万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>3,539.7万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>変動費・回送費</th><td>551.3万円</td></tr><tr class=""><th scope="row"><span class="op">−</span>固定費</th><td>3,368.2万円</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>利益</th><td>6,221.8万円</td></tr><tr class=""><th scope="row"><span class="op"></span>収入に対する利益</th><td>45.5%</td></tr></tbody></table></div>
     </details></section>
-    <section class="panel annual"><h2>損益分岐点の内訳</h2>
+    <section class="panel annual"><h2>損益分岐点の求め方</h2>
     <div class="table-scroll"><table class="cmp even year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class="sum"><th scope="row"><span class="op"></span>年間の固定費</th><td>3,368.2万円</td></tr><tr class="part"><th scope="row"><span class="op"></span>人件費</th><td>1,747.2万円</td></tr><tr class="part"><th scope="row"><span class="op"></span>償却費</th><td>441.0万円</td></tr><tr class="part"><th scope="row"><span class="op"></span>管理費</th><td>1,180.0万円</td></tr><tr class="sum"><th scope="row"><span class="op">÷</span>限界利益（円/m³）</th><td>13,546</td></tr><tr class="part"><th scope="row"><span class="op"></span>平均単価</th><td>13,375</td></tr><tr class="part"><th scope="row"><span class="op">＋</span>補助</th><td>5,950</td></tr><tr class="part"><th scope="row"><span class="op">−</span>所有者返却金・木材運搬費・販売経費</th><td>5,000</td></tr><tr class="part"><th scope="row"><span class="op">−</span>変動費</th><td>533</td></tr><tr class="part"><th scope="row"><span class="op">−</span>回送費</th><td>246</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>損益分岐点</th><td>2,486 m³/年</td></tr></tbody></table></div>
-    <p class="note">固定費は、仕事が無くても毎年出ていく額。限界利益は、1 m³ 増えるごとに増える利益。</p>
-    <p class="note">売上は経営体の平均単価、作業と補助はこのシナリオの条件。回送費は、この施業地と同じ大きさの仕事を続けるとみなして 1 m³ あたりに直しています。</p></section>
-    <section class="panel annual"><details class="more"  data-open="annualMore"><summary>組める班</summary>
-      <ul><li>この班だけを持つとして（1班、4人）。
-      班1つの年間能力 7,079 m³/年。拘束日数を決めたもの：作業者3（木寄せ・造材、24.5 日）。日数を決めたもの：勤務日数 217日（機械も班と同じ日数で数える）
-      </li></ul>
-      
-    </details></section>
+    <ul class="note plain"><li>固定費：仕事が無くても毎年出ていく額。</li><li>限界利益：1 m³ 増えるごとに増える利益。</li><li>平均単価・所有者返却金・木材運搬費・販売経費：経営体の値。</li><li>補助・変動費・回送費：このシナリオの値。回送費は、この施業地と同じ大きさの仕事を続けるとみなす。</li></ul></section>
+    <section class="panel annual"><h2>年間の生産能力の求め方</h2>
+    <div class="table-scroll"><table class="cmp even year"><thead><tr><th></th><th><span class="swatch sw-cur"></span>A</th></tr></thead><tbody><tr class=""><th scope="row"><span class="op"></span>年間の勤務日数</th><td>217.0 日</td></tr><tr class=""><th scope="row"><span class="op">÷</span>班の拘束日数（この施業地1か所）</th><td>24.5 日</td></tr><tr class=""><th scope="row"><span class="op">×</span>この施業地の販売材積</th><td>800 m³</td></tr><tr class="profit"><th scope="row"><span class="op">＝</span>年間の生産能力</th><td>7,079 m³/年</td></tr></tbody></table></div>
+    <ul class="note plain"><li>勤務日数 ÷ 拘束日数：同じ条件の施業地を、1年に何か所こなせるか。</li><li>拘束日数：作業道開設の日数は含めない。</li></ul></section>
+    
 
 <!-- sourcesPage -->
 <div class="panel sources-page">
     <div class="panel-head"><h2>値と出典</h2><a href="#district">← シナリオの入力へ戻る</a></div>
-    <p class="note">計算の版 2026-12-25。係数のデータから表を作るので、計算と同じ値です。</p>
+    <p class="note">計算の版 2026-12-25。係数のデータから表を作るので、計算と同じ値。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
     <label class="check"><input type="checkbox" data-action="all-sources" >すべての工程を見る（今のシナリオで使わないものも）</label>

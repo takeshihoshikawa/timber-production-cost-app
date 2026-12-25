@@ -158,7 +158,7 @@ test("A／B／C を一部だけ入れたときの残材は、計算に使う経�
   const html = inputs.districtInput(stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-part" } }),
     { open: allOpen }));
   assert.ok(html.includes("<small>20.0%<br>100 m³</small>"));
-  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、初期値で計算します。"));
+  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、初期値で計算する。"));
 });
 
 // 内訳の機械ごと・工程ごとの額は、足すと費目の額になる。
@@ -249,10 +249,10 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   assert.match(inputs.businessInput(stateOf(savedWith({ business: { targetProfit: 5e6 } }))), /data-path="b:targetProfit" value="500" data-scale="10000"/, "目標利益は万円で入れ、円で保存する");
   const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
   assert.equal(high.match(/目標利益に届かない/g).length, 2);
-  assert.match(high, /class="goal [^]*?A 届かない／B 届かない/, "届かないときは図のラベルに書く");
-  const small = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e6 } })));
-  assert.match(small, /class="goal [^]*?A [\d,]+／B [\d,]+<\/span>/, "目標利益が小さくてもラベルを出す");
-  assert.equal(high.match(/class="pt [^>]*>[^<]*損益分岐点/g).length, 2, "損益分岐点は目標利益によらず出す");
+  assert.match(high, /class="pt start"[^>]*>目標利益</, "届かないときは点がないので、線の左端に出す");
+  assert.equal(high.match(/class="pt under"[^>]*>損益分岐点</g).length, 1, "損益分岐点は目標利益によらず、文字は1つだけ出す");
+  assert.match(html, /class="pt secured[^>]*>確保済み事業量</);
+  assert.ok(!/class="pt [^>]*>[^<]*\d/.test(html), "図の文字に数字を入れない");
   assert.ok(!html.includes("目標利益"), "目標利益が 0 なら行を出さない");
 });
 

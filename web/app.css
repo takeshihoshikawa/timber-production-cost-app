@@ -436,18 +436,23 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .ytick { position: absolute; right: 100%; padding-right: .4rem; transform: translateY(-50%); color: var(--muted); font-size: .78rem; white-space: nowrap; }
 .volume-chart .xtick { position: absolute; top: 100%; padding-top: .2rem; transform: translateX(-50%); color: var(--muted); font-size: .78rem; }
 .volume-chart .goal-line { position: absolute; left: 0; right: 0; border-top: 2px dotted var(--muted); }
-.volume-chart .goal { position: absolute; left: .4rem; transform: translateY(-105%); font-size: .82rem; line-height: 1.35; white-space: nowrap; z-index: 1; text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 3px white; }
-.volume-chart .goal.under { transform: translateY(5%); }
 .volume-chart .dot { position: absolute; width: .7rem; height: .7rem; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px white; }
 .volume-chart .dot.cur { background: var(--blue); z-index: 1; }
 .volume-chart .dot.base { background: var(--blue-pale); }
 /* 線に重なっても読めるように、文字を白で縁取る */
 .volume-chart .pt { position: absolute; font-size: .82rem; white-space: nowrap; z-index: 1; text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 3px white; }
-.volume-chart .pt.cur { font-weight: 700; transform: translate(-100%, -130%); }
-.volume-chart .pt.base { transform: translate(.5rem, 35%); }
-.volume-chart .pt.base.left { transform: translate(-65%, 75%); }
+.volume-chart .pt.over { transform: translate(-100%, -130%); }
+.volume-chart .pt.over.shift { transform: translate(calc(-100% - 7rem), -115%); }
+.volume-chart .pt.start { transform: translate(.4rem, -115%); }
+.volume-chart .pt.under { transform: translate(.4rem, 35%); }
+.volume-chart .pt.below { transform: translate(-50%, 90%); }
+.volume-chart .pt.secured { bottom: .3rem; transform: translateX(.4rem); }
+.volume-chart .pt.secured.left { transform: translateX(calc(-100% - .4rem)); }
 @media (max-width: 599.98px) { .volume-chart .plot { height: 15rem; margin-left: 3rem; }
   .volume-chart .xtick.odd { display: none; }
 }
+/* 言葉の説明は「言葉：説明。」を1行ずつ並べる */
+.note.plain { list-style: none; padding: 0; }
+.note.plain li { margin: .25rem 0; }
 /* 計算の記号を使わない表では、記号の幅を空けない */
 .cmp.year:not(:has(.op:not(:empty))) .op { display: none; }

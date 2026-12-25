@@ -112,7 +112,7 @@
     </div></details>
 
 <!-- businessInput -->
-<p class="note business-scope">ここの値は、すべてのシナリオに使う。「生産物」でシナリオごとに入れた値は、そちらを優先する。</p>
+<p class="note business-scope">ここの値は、すべてのシナリオに使う。樹種・材種の比率と単価、所有者返却金、木材運搬費は、シナリオごとに入れた値を優先する。</p>
     <details class="panel" open data-open="b-people" id="business-people"><summary>作業者人件費</summary>
       <div class="fields">
         <label>給与</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salary" value="" data-scale="1000"
@@ -366,7 +366,7 @@
 <!-- sourcesPage -->
 <div class="panel sources-page">
     <div class="panel-head"><h2>値と出典</h2><a href="#district">← シナリオの入力へ戻る</a></div>
-    <p class="note">計算の版 2026-12-25。係数のデータから表を作るので、計算と同じ値です。</p>
+    <p class="note">計算の版 2026-12-25。係数のデータから表を作るので、計算と同じ値。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
     <label class="check"><input type="checkbox" data-action="all-sources" checked>すべての工程を見る（今のシナリオで使わないものも）</label>
