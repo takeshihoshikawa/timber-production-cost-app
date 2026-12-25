@@ -358,6 +358,8 @@ function volumeChart(cols, secured, target) {
   const both = lines.length > 1;
   // 図の文字は名前だけにし、数字は下の表で読む。折れ線は左下から右上へ通るので、点の左上と右下に置けば線に重ならない。
   const label = (cls, text, v, p) => `<span class="pt ${cls}" style="${at(v, p)}">${text}</span>`;
+  // 狭い画面では、無くても線の見分けがつく部分の文字を出さない。
+  const wide = (text) => `<span class="wide-only">${text}</span>`;
   const within = (get) => lines.map(({ x, cls }) => ({ cls, v: get(x)?.volume, cap: x.capacity })).filter(({ v, cap }) => v !== undefined && v <= cap);
   const zero = within((x) => x.breakEven);
   const goal = target ? within((x) => x.required) : [];
@@ -378,8 +380,8 @@ function volumeChart(cols, secured, target) {
       ${zero.map(({ cls, v }) => dot(cls, v, 0)).join("")}${zeroLabel}
       ${target ? `<span class="goal-line" style="top:${py(target)}%"></span>` : ""}${goal.map(({ cls, v }) => dot(`${cls} goal`, v, target)).join("")}
       ${!target ? "" : goalAt === null ? label("start", t("annual.goal"), 0, target) : label(crowded ? "over shift" : "over", t("annual.goal"), goalAt, target)}
-      ${ends.map(({ cls, name, v, p }, i) => dot(cls, v, p) + label(above(i) ? "over" : "below", `${both ? `${name} ` : ""}${t("annual.capacityShort")}`, v, p)).join("")}
-      ${secured === null ? "" : `<span class="vline secured-line" style="left:${px(secured)}%"></span>${foot("secured", t("annual.secured"), secured, px(secured) > 32)}`}`;
+      ${ends.map(({ cls, name, v, p }, i) => dot(cls, v, p) + label(above(i) ? "over" : "below", both ? `${name}${wide(` ${t("annual.capacityShort")}`)}` : t("annual.capacityShort"), v, p)).join("")}
+      ${secured === null ? "" : `<span class="vline secured-line" style="left:${px(secured)}%"></span>${foot("secured", `${t("annual.securedShort")}${wide(t("annual.securedRest"))}`, secured, px(secured) > 32)}`}`;
   const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.fixed.total)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
   return `<div class="volume-chart"><div class="axis-name">${t("annual.axisProfit")}</div>
     <div class="plot">

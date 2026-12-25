@@ -460,7 +460,7 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .pt.foot.secured { top: .1rem; bottom: auto; }
 .volume-chart .pt.foot.left { transform: translateX(calc(-100% - .4rem)); }
 @media (max-width: 599.98px) { .volume-chart .plot { height: 15rem; margin-left: 3rem; }
-  .volume-chart .xtick.odd { display: none; }
+  .volume-chart .xtick.odd, .volume-chart .wide-only { display: none; }
 }
 /* 言葉の説明は「言葉：説明。」を1行ずつ並べる */
 .note.plain { list-style: none; padding: 0; }
