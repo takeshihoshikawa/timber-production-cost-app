@@ -395,7 +395,7 @@ export function annualPanel(state) {
       row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
     ])}</section>
     <section class="panel annual"><h2>${t("annual.year.secured")}</h2>
-    ${secured === null ? `<p class="note"><a href="#business/volume">${t("annual.yearNoSecured")}</a></p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
+    ${secured === null ? `<p class="note"><a href="#business/terms">${t("annual.yearNoSecured")}</a></p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
     <section class="panel annual"><h2>${t("annual.partsTitle")}</h2>
     ${table([
       row(t("annual.fixed"), (x) => x.fixed.total, man, { cls: "sum", goodUp: false, key: "fixed" }),

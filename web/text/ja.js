@@ -395,8 +395,7 @@ export const ja = {
   "business.delivery": "木材運搬費",
   "business.salesExpense": "販売経費",
   "business.salesNote": "平均単価 {price} 円/m³",
-  "business.volume": "事業量と目標",
-  "business.subsidy": "補助",
+  "business.terms": "事業の条件",
   "business.subsidyRate": "補助率（標準経費に対して）",
   "business.targetProfit": "目標利益",
 

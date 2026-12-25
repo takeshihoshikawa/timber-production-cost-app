@@ -381,6 +381,7 @@ main.wrap { padding-top: 1rem; }
 /* スマートフォンでは、経営体の長い名前の欄を2段にして画面の幅に収める */
 @media (max-width: 599.98px) {
   #business-productivity .fields { grid-template-columns: minmax(0, 1fr); }
+  #business-terms .fields { grid-template-columns: minmax(0, 1fr) 9.5rem; }
 }
 .order-input .fields > div { min-width: 0; }
 .order-input .fields select { max-width: 100%; min-width: 0; }
@@ -391,7 +392,7 @@ main.wrap { padding-top: 1rem; }
 .biz-bar .tabs { border-bottom: 0; }
 .business > .panel { margin-bottom: .8rem; }
 .business-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .8rem; align-items: start; }
-#business-machines, #business-sales { grid-column: 1 / -1; }
+#business-machines { grid-column: 1 / -1; }
 .annual h3 { margin-top: 1rem; }
 .annual .table-scroll { margin-top: .8rem; }
 .even tr.part th, .even tr.part td { font-size: .82rem; color: var(--muted); }

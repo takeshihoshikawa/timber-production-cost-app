@@ -119,7 +119,7 @@ function perM3Input(state, key) {
   const theirs = !a || !b || a[key] === b[key] ? [] : [t("fig.value", { name, value: t("unit.yenPerM3Value", { v: fmt(b[key]) }) })];
   return `<section class="panel" id="district-${key}"><h2>${name}</h2>
     ${numberInput(`d:${key}`, state.cur.district[key], a?.[key], { unit: t("unit.yenPerM3"), label: name })}
-    <p class="note"><a href="#business/sales">${t("link.business")}</a></p>
+    <p class="note"><a href="#business/terms">${t("link.business")}</a></p>
   </section>${baseBlock(theirs)}`;
 }
 
@@ -249,7 +249,7 @@ function subsidyInput(state) {
       ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.receive"))
         + (s.roadEligible && roadSlope < 15 ? check("d:subsidy.obstacles", s.obstacles, t("subsidy.obstaclesCheck")) : ""))}
     </div>
-    <p class="note">${t("subsidy.ratesNote", { rate })} <a href="#business/subsidy">${t("link.business")}</a></p>
+    <p class="note">${t("subsidy.ratesNote", { rate })} <a href="#business/terms">${t("link.business")}</a></p>
   </details>`;
 }
 
@@ -366,23 +366,17 @@ export function businessInput(state) {
     </details>
     <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
       ${speciesTable(raw.otherName, productRows)}
+      <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
+    </details>
+    <details class="panel" ${(state.open["b-terms"] ?? !state.narrow) ? "open" : ""} data-open="b-terms" id="business-terms"><summary>${t("business.terms")}</summary>
       <div class="fields">
         ${g("ownerPayment", t("unit.yenPerM3"), b.ownerPayment)}
         ${g("delivery", t("unit.yenPerM3"), b.delivery)}
         ${g("salesExpense", t("unit.yenPerM3"), b.salesExpense)}
-      </div>
-      <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
-    </details>
-    <details class="panel" ${(state.open["b-volume"] ?? !state.narrow) ? "open" : ""} data-open="b-volume" id="business-volume"><summary>${t("business.volume")}</summary>
-      <div class="fields">
+        ${g("subsidyRate", "%", unset(b.subsidyRate))}
         ${g("salesVolume", t("unit.m3PerYear"), "")}
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
-      </div>
-    </details>
-    <details class="panel" ${(state.open["b-subsidy"] ?? !state.narrow) ? "open" : ""} data-open="b-subsidy" id="business-subsidy"><summary>${t("business.subsidy")}</summary>
-      <div class="fields">
-        ${g("subsidyRate", "%", unset(b.subsidyRate))}
       </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>`;

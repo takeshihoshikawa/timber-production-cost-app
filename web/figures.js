@@ -166,7 +166,7 @@ function costDetail(state, id) {
 }
 
 // 費目ごとに、前提の値を変えられる経営体の区分。生産物で変えられる費目は、生産物へのリンクにする
-const settingsOf = { labor: "people", depreciation: "machines", repairWear: "machines", fuel: "machines", overhead: "overhead", salesExpense: "sales" };
+const settingsOf = { labor: "people", depreciation: "machines", repairWear: "machines", fuel: "machines", overhead: "overhead", salesExpense: "terms" };
 const inSales = { sales: "sales", owner: "ownerPayment", delivery: "delivery" };
 
 // 計算の過程。A と B を並べる。売上・補助金・所有者返却金には、過程の文が無い。
