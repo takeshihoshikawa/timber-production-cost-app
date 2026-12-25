@@ -184,7 +184,7 @@ export function readBusiness(raw = {}) {
   const benefits = nonNegative("business.benefits", benefitsGiven ? raw.benefits : salary * defaultBusiness.benefitsRate);
   if (!benefitsGiven) filled.push({ path: "business.benefits", value: benefits, from: "salary × benefitsRate" });
   const workDays = positive("business.workDays", pick("workDays"));
-  // 管理費は費目ごと。空欄の費目は標準値の同じ費目の年額を使う。
+  // 一般管理費は費目ごと。空欄の費目は標準値の同じ費目の年額を使う。
   const managementRaw = Array.isArray(raw.management) ? raw.management : [];
   const managementBase = defaultBusiness.management;
   const management = Array.from({ length: Math.max(managementRaw.length, managementBase.length) }, (_, i) => {

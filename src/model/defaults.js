@@ -48,7 +48,7 @@ export const defaultBusiness = {
   benefits: null, // 空欄なら 給与 × benefitsRate（input.js）
   benefitsRate: 0.21, // 法定の事業主負担の率の合計 21.0%（費用データと出典）
   workDays: 217,
-  // 管理費は作者の計算表（Excel）の6費目（作者の仮定値）。管理人件費はプランナー1人分。
+  // 一般管理費は作者の計算表（Excel）の6費目（作者の仮定値）。管理人件費はプランナー1人分。
   management: [
     { id: "planner", amount: 10000000 },
     { id: "travel", amount: 500000 },

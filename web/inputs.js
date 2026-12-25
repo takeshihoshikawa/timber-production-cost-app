@@ -447,7 +447,7 @@ function ownedInput(raw, types, state) {
 }
 
 // 誤りの文に出す入力欄の名前。計算が返す保存データの場所（business.salary など）から、入力欄と同じ名前を作る。
-// 管理費の費目は、利用者が付けた名前を saved から引く。名前を作れない場所はそのまま出す。
+// 一般管理費の費目は、利用者が付けた名前を saved から引く。名前を作れない場所はそのまま出す。
 export function fieldLabel(path, saved = {}) {
   const p = path.split(".");
   const has = (key) => t(key) !== key;

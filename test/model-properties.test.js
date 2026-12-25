@@ -19,7 +19,7 @@ function run(edit = () => {}, planId = "example-mechanical") {
   return calculateSaved(saved, planId);
 }
 
-test("保有する人と機械をシナリオの班に合わせる（初期）：機械を替えても不足は出ず、班1日あたりの管理費は班の人数によらない", () => {
+test("保有する人と機械をシナリオの班に合わせる（初期）：機械を替えても不足は出ず、班1日あたりの一般管理費は班の人数によらない", () => {
   const mechanical = run();
   const a = mechanical.annual;
   assert.equal(a.owned.mode, "plan");
@@ -37,11 +37,11 @@ test("保有する人と機械をシナリオの班に合わせる（初期）�
   assert.deepEqual(swapped.errors, []);
   assert.deepEqual(swapped.annual.shortages, []);
   assert.equal(swapped.annual.owned.machines["processor-045"], 1);
-  // 班1日あたりの管理費 ＝ 年額 ÷ 勤務日数（3人の班も4人の班も同じ）
+  // 班1日あたりの一般管理費 ＝ 年額 ÷ 勤務日数（3人の班も4人の班も同じ）
   const manual = run(() => {}, "example-manual");
   const b = inputFromSaved(exampleSaved(), "example-mechanical").input.business;
   for (const r of [mechanical, manual]) {
-    near(r.district.rates.management * r.annual.owned.workers, b.managementTotal / b.workDays, "班1日あたりの管理費");
+    near(r.district.rates.management * r.annual.owned.workers, b.managementTotal / b.workDays, "班1日あたりの一般管理費");
   }
   // 架線系の班も、保有する人と機械に合わせるので年間の値が出る
   const tower = run(() => {}, "example-tower").annual;
@@ -244,7 +244,7 @@ test("架線系の例のシナリオ（スイングヤーダ）も計算でき�
   assert.equal(result.district.system, "cable");
 });
 
-test("一般管理費を率で配ると、直接費 × 率 になり、年間では回収できる額と管理費の差を出す", () => {
+test("一般管理費を率で配ると、直接費 × 率 になり、年間では回収できる額と一般管理費の差を出す", () => {
   const result = run((s) => { s.business.overhead = { method: "rate", rate: 20 }; });
   const c = result.district.costs;
   near(c.overhead.amount, c.direct * 0.2);
@@ -366,7 +366,7 @@ test("所有者返却金と木材運搬費は、施業地で入れた値を使�
   assert.equal(calculateSaved(saved, "example-mechanical").errors[0].id, "invalidNumber");
 });
 
-test("作業道開設だけの担当者は、管理費を割る人数に入れない。道を少し開設しても1人日あたりの管理費は変わらない", () => {
+test("作業道開設だけの担当者は、一般管理費を割る人数に入れない。道を少し開設しても1人日あたりの一般管理費は変わらない", () => {
   const of = (roadLength) => { const s = exampleSaved(); s.districts[0].roadLength = roadLength; return calculateSaved(s, "example-mechanical"); };
   const [none, short] = [of(0), of(1)];
   assert.equal(short.district.crew.workers.length, none.district.crew.workers.length + 1, "例では作業道の専任が1人いる前提");

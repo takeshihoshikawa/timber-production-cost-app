@@ -173,7 +173,7 @@ test("年間能力いっぱいの施業地の費用に仕事のない日の費�
     near(a.owned.workers * b.workDays * d.rates.labor,
       n * (workPersonDays + waitPersonDays) * d.rates.labor + a.idlePersonDays * d.rates.labor, "人件費");
     near(a.fixed.labor, n * (d.costs.work.labor + d.costs.waiting.labor) + a.idlePersonDays * d.rates.labor, "人件費（円）");
-    near(a.fixed.management, n * d.costs.overhead.amount + a.idlePersonDays * d.rates.management, "管理費");
+    near(a.fixed.management, n * d.costs.overhead.amount + a.idlePersonDays * d.rates.management, "一般管理費");
     // 償却費：保有する機械の種類ごと
     let idleDepreciation = 0;
     for (const [type, idle] of Object.entries(a.idleMachineDays)) {

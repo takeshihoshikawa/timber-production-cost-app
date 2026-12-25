@@ -132,7 +132,7 @@ export function annual(input, district) {
   };
   const year = { secured: yearAt(business.salesVolume), capacity: shortages.length ? null : yearAt(capacity) };
 
-  // 一般管理費を率で配るとき：その率で年間の管理費を回収できるか（一致させず、差を出す）。
+  // 一般管理費を率で配るとき：その率で年間の一般管理費を回収できるか（一致させず、差を出す）。
   let overheadRecovery = null;
   if (business.overhead.method === "rate") {
     const volume = business.salesVolume ?? capacity;

@@ -128,7 +128,7 @@
       <p class="note">人の日額 — 円/人日
         <a href="#sources/business">値と出典</a></p>
     </details>
-    <details class="panel" open data-open="b-overhead" id="business-overhead"><summary>管理費・一般管理費</summary>
+    <details class="panel" open data-open="b-overhead" id="business-overhead"><summary>一般管理費</summary>
       <div class="fields">
         <label>管理人件費（プランナーを含む）</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:management.0.amount" value="" data-scale="1000"
     placeholder="10000" step="any" min="0" aria-label="管理人件費（プランナーを含む）" ><small>千円/年</small></span></div><label>交通費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:management.1.amount" value="" data-scale="1000"
@@ -140,7 +140,7 @@
         <label>配賦方式</label><div><select data-path="b:overhead.method" aria-label="配賦方式"><option value="daily" selected>日額方式</option><option value="rate" >率方式</option></select></div>
         
       </div>
-      <p class="note">管理費の合計 11,800 千円/年。1人日あたり：合計 ÷ 勤務日数 217日 ÷ 保有する人数（指定しないときは、作業道開設だけの担当を除いた班の人数）。</p>
+      <p class="note">一般管理費の合計 11,800 千円/年。1人日あたり：合計 ÷ 勤務日数 217日 ÷ 保有する人数（指定しないときは、作業道開設だけの担当を除いた班の人数）。</p>
     </details>
     <details class="panel" open data-open="b-machines" id="business-machines"><summary>機械</summary>
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>機械</th><th>購入価格 千円</th><th>購入補助 千円</th><th>使用年数</th>
@@ -496,12 +496,12 @@
     <div class="table-scroll"><table class="source-table"><thead><tr><th>名称</th><th>初期値</th><th>出典</th><th></th></tr></thead><tbody><tr data-search="給与 人件費 賃金"><th scope="row">給与</th>
     <td>3,610,000 円/人・年</td><td><a href="#ref-rinya2025hakusho">林野庁「令和7年度 森林・林業白書」資料2-19 全産業と林業従事者の年間平均給与</a></td><td><a href="#business/people">変更</a></td></tr><tr data-search="社会保険（事業主負担） 人件費 保険料"><th scope="row">社会保険（事業主負担）</th>
     <td>入れなければ 給与 × 21.0%（法定の事業主負担の率の合計。給与 3,610,000 円なら 758,100 円）</td><td><a href="#ref-kyoukaikenpo2026">協会けんぽ 令和8年度 都道府県単位保険料率（静岡支部）</a>、<a href="#ref-mhlw-rousai2025">厚生労働省 労災保険率（令和7・8年度）</a>、<a href="#ref-yamagata-koyou2026">山形労働局 令和8年度の雇用保険料率</a></td><td><a href="#business/people">変更</a></td></tr><tr data-search="勤務日数 稼働日 出勤"><th scope="row">勤務日数</th>
-    <td>217 日/年（伐出の日給から逆算）</td><td><a href="#ref-nca2025chingin">全国農業会議所「農作業料金・農業労賃に関する調査結果 令和7年（概要）」表15</a></td><td><a href="#business/people">変更</a></td></tr><tr data-search="管理費：管理人件費（プランナーを含む） 一般管理費 事務所 人件費 プランナー"><th scope="row">管理費：管理人件費（プランナーを含む）</th>
-    <td>10,000,000 円/年（作者の仮定値。作者の計算表（Excel）の費目、プランナー1人分の 1,000万円は作者の値）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="管理費：交通費 一般管理費 事務所 人件費 プランナー"><th scope="row">管理費：交通費</th>
-    <td>500,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="管理費：事務費 一般管理費 事務所 人件費 プランナー"><th scope="row">管理費：事務費</th>
-    <td>100,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="管理費：業務費 一般管理費 事務所 人件費 プランナー"><th scope="row">管理費：業務費</th>
-    <td>100,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="管理費：諸税負担金 一般管理費 事務所 人件費 プランナー"><th scope="row">管理費：諸税負担金</th>
-    <td>100,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="管理費：施設費・雑費 一般管理費 事務所 人件費 プランナー"><th scope="row">管理費：施設費・雑費</th>
+    <td>217 日/年（伐出の日給から逆算）</td><td><a href="#ref-nca2025chingin">全国農業会議所「農作業料金・農業労賃に関する調査結果 令和7年（概要）」表15</a></td><td><a href="#business/people">変更</a></td></tr><tr data-search="一般管理費：管理人件費（プランナーを含む） 一般管理費 事務所 人件費 プランナー"><th scope="row">一般管理費：管理人件費（プランナーを含む）</th>
+    <td>10,000,000 円/年（作者の仮定値。作者の計算表（Excel）の費目、プランナー1人分の 1,000万円は作者の値）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="一般管理費：交通費 一般管理費 事務所 人件費 プランナー"><th scope="row">一般管理費：交通費</th>
+    <td>500,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="一般管理費：事務費 一般管理費 事務所 人件費 プランナー"><th scope="row">一般管理費：事務費</th>
+    <td>100,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="一般管理費：業務費 一般管理費 事務所 人件費 プランナー"><th scope="row">一般管理費：業務費</th>
+    <td>100,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="一般管理費：諸税負担金 一般管理費 事務所 人件費 プランナー"><th scope="row">一般管理費：諸税負担金</th>
+    <td>100,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="一般管理費：施設費・雑費 一般管理費 事務所 人件費 プランナー"><th scope="row">一般管理費：施設費・雑費</th>
     <td>1,000,000 円/年（作者の仮定値。作者の計算表（Excel）の費目）</td><td>作者の仮定値</td><td><a href="#business/overhead">変更</a></td></tr><tr data-search="補助率（間伐・作業道） 補助 補助率 査定"><th scope="row">補助率（間伐・作業道）</th>
     <td>68%（静岡県の林業関係事業補助金交付要綱で、森林環境保全直接支援事業は間伐・森林作業道とも事業費の 4/10（林野庁の資料では国 3/10、県 1/10）。事業費は標準経費 × 査定係数 ÷ 100 で、森林経営計画に基づく間伐の査定係数は 170 なので、標準経費の 68%。市町村の上乗せは別で、市町村ごとに違う）</td><td><a href="#ref-shizuoka2026hojokinyoukou">静岡県 林業関係事業補助金交付要綱（令和8年3月31日改正）別表 森林環境保全直接支援事業</a>、<a href="#ref-rinya-seibi-aramashi">林野庁「森林整備事業のあらまし」（国の補助率 3/10、査定係数 170）</a>、<a href="#ref-shizuoka2025hyojuntanka">静岡県 令和7年度 森林整備事業 標準単価表（表4・5）</a></td><td><a href="#business/terms">変更</a></td></tr><tr data-search="機械の回送費 機械運搬費 運搬"><th scope="row">機械の回送費</th>
     <td>県の運賃の式（トラック運転単価 × 時間、特大割増 1.6、搬入と搬出）を使う機械1台ごとに足す。片道 20 km は作者の仮定値。タワーヤーダは自走、チェーンソーとウインチは数えない。バックホウはグラップルと同じ車種</td><td><a href="#ref-shizuoka2026tankahyo">静岡県 令和8年度県営林事業設計単価表（5月版）表7 トラック運転単価</a></td><td><a href="#district/conditions">変更</a></td></tr><tr data-search="材の単価・比率 木材価格 材価 単価"><th scope="row">材の単価・比率</th>

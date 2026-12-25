@@ -358,7 +358,7 @@ export function estimate(input, plan) {
     ? { mode: "entered", workers: business.owned.workers, machines: business.owned.machines }
     : { mode: "plan", workers: crewWorkers.length, machines: countTypes(crewMachines) };
 
-  // 管理費を割る人数。作業道開設だけの担当者を入れると、道を少し開設するだけで1人日あたりの管理費が下がり、利益が増えてしまう。
+  // 一般管理費を割る人数。作業道開設だけの担当者を入れると、道を少し開設するだけで1人日あたりの一般管理費が下がり、利益が増えてしまう。
   const rt = rates(business, owned.mode === "plan" ? timberCrew : owned.workers);
   const m = (asset) => rt.machines[machineType(asset)];
   const costRows = rows.map((row) => {

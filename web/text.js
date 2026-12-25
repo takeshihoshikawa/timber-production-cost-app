@@ -27,7 +27,7 @@ export const speciesName = (s) => (s === "other" && otherName ? otherName : t(`s
 export const dots = (items) => items.join(t("list.dot"));
 export const commas = (items) => items.join(t("list.comma"));
 export const crewTypeName = (id) => (Object.hasOwn(table, `crewType.${id}`) ? t(`crewType.${id}`) : "");
-// 管理費の費目名：利用者が付けた名前、標準値の費目、足した費目（管理費 n）の順。
+// 一般管理費の費目名：利用者が付けた名前、標準値の費目、足した費目（一般管理費 n）の順。
 export const managementLabel = (item, i) => item.label ?? (item.id ? t(`management.${item.id}`) : t("management.extra", { n: i + 1 }));
 
 // 誤り・注意・止めた理由（{ id, values }）を文にする。labelOf は保存データの場所から入力欄の名前を作る関数。
