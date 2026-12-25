@@ -16,7 +16,7 @@ export function compute(saved, planId) {
     filled: [...filled, ...result.filled], result: result.district ? result : null };
 }
 
-// 変更前の値として比較表と年間の経営に添える値。a はシナリオA（編集中）、b はシナリオB。
+// 変更前の値として比較表と事業量と利益に添える値。a はシナリオA（編集中）、b はシナリオB。
 export function snapshot(saved) {
   const of = (c) => ({
     profit: c?.result?.district.money.profit ?? null,

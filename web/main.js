@@ -114,7 +114,7 @@ function header() {
   </div></header>`;
 }
 
-// 経営体の画面は、結果を見ながら入力するものではないので、入力と年間の結果を分けて幅いっぱいに出す
+// 経営体の画面は、結果を見ながら入力するものではないので、入力と事業量と利益を分けて幅いっぱいに出す
 function businessPage() {
   const tabs = ["input", "result"].map((id) => `<button type="button" data-action="biz-view" data-view="${id}" aria-pressed="${state.bizView === id}">${t(`biz.${id}`)}</button>`).join("");
   // 計算できないときは、理由を比較表で出す

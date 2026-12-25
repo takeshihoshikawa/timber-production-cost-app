@@ -421,3 +421,30 @@ main.wrap { padding-top: 1rem; }
   .detail-picks div { flex-wrap: nowrap; overflow-x: auto; }
   .detail-picks button, .detail-picks span { flex: none; white-space: nowrap; }
 }
+
+/* 事業量と利益の折れ線 */
+.volume-chart { margin: .8rem 0 .4rem; }
+.volume-chart .axis-name { color: var(--muted); font-size: .8rem; }
+.volume-chart .axis-name.x { text-align: right; margin-top: 1.4rem; }
+.volume-chart .plot { position: relative; height: 19rem; margin: .3rem 0 0 3.6rem; }
+.volume-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.volume-chart svg line { stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.volume-chart svg .cur { stroke: var(--blue); }
+.volume-chart svg .base { stroke: var(--blue-pale); }
+.volume-chart .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); }
+.volume-chart .grid.zero { border-top: 2px solid var(--muted); }
+.volume-chart .ytick { position: absolute; right: 100%; padding-right: .4rem; transform: translateY(-50%); color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.volume-chart .xtick { position: absolute; top: 100%; padding-top: .2rem; transform: translateX(-50%); color: var(--muted); font-size: .78rem; }
+.volume-chart .dot { position: absolute; width: .7rem; height: .7rem; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px white; }
+.volume-chart .dot.cur { background: var(--blue); z-index: 1; }
+.volume-chart .dot.base { background: var(--blue-pale); }
+/* 線に重なっても読めるように、文字を白で縁取る */
+.volume-chart .pt { position: absolute; font-size: .82rem; white-space: nowrap; z-index: 1; text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 3px white; }
+.volume-chart .pt.cur { font-weight: 700; transform: translate(-100%, -130%); }
+.volume-chart .pt.base { transform: translate(.5rem, 35%); }
+.volume-chart .pt.base.left { transform: translate(-65%, 75%); }
+@media (max-width: 599.98px) { .volume-chart .plot { height: 15rem; margin-left: 3rem; }
+  .volume-chart .xtick.odd { display: none; }
+}
+/* 計算の記号を使わない表では、記号の幅を空けない */
+.cmp.year:not(:has(.op:not(:empty))) .op { display: none; }

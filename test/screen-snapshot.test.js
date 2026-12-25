@@ -233,18 +233,22 @@ test("工程の内訳の1人あたりは、作業量を延べ人日で割った�
   assert.ok(road.includes("m/日") && road.includes("m/人日") && !road.includes("m³/日") && !road.includes("立木"));
 });
 
-test("年間の結果は A と B を並べ、仕事の量が能力を超える側は利益を出さない", () => {
+test("事業量と利益は A と B を並べ、確保済みの事業量が最大を超える側は利益を出さない", () => {
   const selection = { baseId: "example-manual", planId: "example-mechanical" };
   const { cur, base } = stateOf(savedWith({ selection }));
   const [x, y] = [cur, base].map((c) => c.result.annual.capacity);
   const between = (x + y) / 2;
   const html = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: between } })));
-  assert.equal(html.match(/こなせない（能力/g)?.length, 1, "能力の小さい側だけ");
+  assert.equal(html.match(/こなせない（最大/g)?.length, 2, "最大の小さい側だけ、上の表と内訳の表に出す");
+  assert.equal(html.match(/<line /g).length, 2, "A と B の線");
   const profit = html.match(/<tr class="profit">.*?<\/tr>/)[0];
   assert.equal(profit.includes("こなせない"), true);
   const over = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: Math.max(x, y) * 2 } })));
-  assert.equal(over.match(/こなせない（能力/g).length, 2);
+  assert.equal(over.match(/こなせない（最大/g).length, 4);
   assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
+  const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
+  assert.equal(high.match(/目標利益に届かない/g).length, 2);
+  assert.ok(!/class="pt [^>]*>[^<]*最小/.test(high), "届かないときは図に最小の点を出さない");
 });
 
 test("補助は間伐・作業道とも受けるものとして始まり、支障木は効くときだけ欄を出す", () => {
