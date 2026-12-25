@@ -48,7 +48,7 @@ const readValue = (el) => {
   if (el.value.trim() === "") return null;
   const n = Number(el.value);
   if (!Number.isFinite(n)) return null;
-  // 計算は円で受け取るので、千円で入れる欄も円に直して保存する（data-scale）
+  // 計算は円で受け取るので、千円や万円で入れる欄も円に直して保存する（data-scale）
   return el.dataset.scale ? Math.round(n * Number(el.dataset.scale)) : n;
 };
 

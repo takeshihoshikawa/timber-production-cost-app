@@ -250,6 +250,7 @@ export const ja = {
   "unit.yenPerYear": "円/年",
   "unit.yenPerPersonYear": "円/人・年",
   "unit.thousandYenPerYear": "千円/年",
+  "unit.manYenPerYear": "万円/年",
   "unit.thousandYenPerPersonYear": "千円/人・年",
   "unit.thousandYen": "{v} 千円",
   "unit.percent": "{v}%",

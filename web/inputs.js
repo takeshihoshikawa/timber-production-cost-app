@@ -12,7 +12,7 @@ import {
 
 const get = (object, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), object);
 
-// scale：画面の単位と保存データの単位の比（千円で入れる欄は 1000。保存データと計算は円のまま）。
+// scale：画面の単位と保存データの単位の比（千円で入れる欄は 1000、万円で入れる欄は 10000。保存データと計算は円のまま）。
 export function numberInput(path, value, placeholder, { unit = "", label = "", step = "any", min = 0, width = "", scale = 1 } = {}) {
   const toScreen = (v) => (typeof v === "number" && scale !== 1 ? Number((v / scale).toFixed(3)) : v);
   const shown = value === null || value === undefined ? "" : toScreen(value);
@@ -326,6 +326,8 @@ export function businessInput(state) {
   const mgmt = b.management;
   const g = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`) }));
   const g1000 = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`), scale: 1000 }));
+  // 目標利益は結果の利益と見比べるので、結果と同じ万円で入れる。
+  const targetProfit = field(t("business.targetProfit"), numberInput("b:targetProfit", get(raw, "targetProfit"), b.targetProfit, { unit: t("unit.manYenPerYear"), label: t("business.targetProfit"), scale: 10000 }));
   const ownedPanel = ownedInput(raw, types, state);
   const mix = b.mix;
   const productRows = [[t("sales.row.share"), (sp) => (sp === "sugi" ? `<span class="auto">${fmt(mix.sugi * 100, 1)}</span>`
@@ -376,7 +378,7 @@ export function businessInput(state) {
         ${g("subsidyRate", "%", unset(b.subsidyRate))}
         ${g("salesVolume", t("unit.m3PerYear"), "")}
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
-        ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
+        ${targetProfit}
       </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>`;

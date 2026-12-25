@@ -246,6 +246,7 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   const over = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: Math.max(x, y) * 2 } })));
   assert.equal(over.match(/こなせない（能力/g).length, 4);
   assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
+  assert.match(inputs.businessInput(stateOf(savedWith({ business: { targetProfit: 5e6 } }))), /data-path="b:targetProfit" value="500" data-scale="10000"/, "目標利益は万円で入れ、円で保存する");
   const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
   assert.equal(high.match(/目標利益に届かない/g).length, 2);
   assert.match(high, /class="goal [^]*?A 届かない／B 届かない/, "届かないときは図のラベルに書く");
