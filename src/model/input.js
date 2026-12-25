@@ -85,6 +85,32 @@ function upgradeDistrict(district, mix) {
   };
 }
 
+// フォワーダの出典と1回に積む材積は、施業地ごとの値から経営体の値に移した（2026-12-25）。
+// 施業地で違う値が入っていたら、選んでいるシナリオA の値を優先し、無ければ初めに見つかった値にする。
+function moveForwarder(saved) {
+  const districts = Array.isArray(saved.districts) ? saved.districts : [];
+  const has = (d) => d?.field && ("forwarderCondition" in d.field || "forwarderLoad" in d.field);
+  if (!districts.some(has)) return saved;
+  const plans = Array.isArray(saved.plans) ? saved.plans : [];
+  const current = plans.find((p) => p?.id === saved.selection?.planId);
+  const order = [current, ...plans].filter(Boolean).map((p) => [districts.find((d) => d?.id === p.districtId), p]).filter(([d]) => has(d));
+  const forwarder = { ...(saved.business?.forwarder ?? {}) };
+  const loads = { ...(forwarder.loads ?? {}) };
+  for (const [{ field }, plan] of order) {
+    if (blank(forwarder.condition) && !blank(field.forwarderCondition)) forwarder.condition = field.forwarderCondition;
+    const type = plan.rows?.find((r) => r.id === "carry")?.machines?.[0]?.split(":")[0];
+    if (type && blank(loads[type]) && !blank(field.forwarderLoad)) loads[type] = field.forwarderLoad;
+  }
+  return {
+    ...saved, business: { ...(saved.business ?? {}), forwarder: { ...forwarder, loads } },
+    districts: districts.map((d) => {
+      if (!has(d)) return d;
+      const { forwarderCondition, forwarderLoad, ...field } = d.field;
+      return { ...d, field };
+    }),
+  };
+}
+
 export function upgradeSaved(saved) {
   if (!saved || typeof saved !== "object") return saved;
   const out = { ...saved };
@@ -102,7 +128,7 @@ export function upgradeSaved(saved) {
     out.version = formatVersion;
     if (Array.isArray(saved.districts)) out.districts = saved.districts.map((d) => upgradeDistrict(d, saved.business?.mix));
   }
-  return out;
+  return moveForwarder(out);
 }
 
 // 保存データの形を確かめる。版が v4 でなければ読まない（v3 は upgradeSaved を通してから渡す）。
@@ -238,6 +264,10 @@ export function readBusiness(raw = {}) {
     : !blank(raw.subsidyRates?.thinning) ? raw.subsidyRates.thinning : defaultBusiness.subsidyRate;
   const subsidyRate = blank(rateRaw) ? null : rateRaw / 100;
   const targetProfit = nonNegative("business.targetProfit", pick("targetProfit"));
+  const forwarder = { condition: raw.forwarder?.condition ?? defaultBusiness.forwarder.condition, loads: {} };
+  for (const [type, load] of Object.entries(raw.forwarder?.loads ?? {})) {
+    if (!blank(load)) forwarder.loads[type] = positive(`business.forwarder.loads.${type}`, load);
+  }
 
   // 平均単価：販売材積 1 m³ あたり。混交比 × 樹種ごとの A／B／C × 経営体の材種の単価を、販売に回る割合で割る（計算仕様 9章）
   const soldShare = sum(species.flatMap((s) => grades.map((g) => mix[s] * ratios[s][g])));
@@ -247,7 +277,7 @@ export function readBusiness(raw = {}) {
     business: {
       salary, benefits, benefitsRate: defaultBusiness.benefitsRate, workDays, management, managementTotal: sum(management.map(({ amount }) => amount)), overhead,
       machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery, salesExpense,
-      subsidyRate, targetProfit, averagePrice,
+      subsidyRate, targetProfit, averagePrice, forwarder,
     },
     filled, errors,
   };

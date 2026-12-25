@@ -75,6 +75,8 @@ export const defaultBusiness = {
   // 事業費 ＝ 標準経費 × 査定係数 170/100 なので標準経費の 68%。市町村の上乗せは別（含めない）
   subsidyRate: 68,
   targetProfit: 0,
+  // フォワーダの走行と積み下ろしの速さの出典、1回に積む材積（m³、機械の種類ごと。空欄は最大積載質量から）
+  forwarder: { condition: "nagano", loads: {} },
 };
 
 // 団地の条件の標準値（空欄を埋める値）。
@@ -85,7 +87,6 @@ export const defaultField = {
   direction: "standard", uphillShare: 42,
   winchShare: 10,
   soloWinch: { source: "saku", daily: null, evidence: "" },
-  forwarderCondition: "nagano", forwarderLoad: null,
   roadSpacing: 40, slope: null, roadGrade: null, shortSegment: false,
   fellReach: 15, cableDistance: null, machineReach: null, access: null, landing: null,
 };

@@ -71,6 +71,9 @@ const refList = (ids, refs) => commas(ids.map((id) => {
   return p ? `<a href="#ref-${esc(id)}">${esc(p.title)}</a>` : esc(id);
 }));
 
+// 「詳細」に条件がある工程
+const inDetail = ["fell", "direct", "winch", "setup"];
+
 function stageItems(state, refs, only) {
   const rows = state.cur?.result?.district.rows ?? [];
   const used = new Set(rows.map((r) => r.id));
@@ -90,7 +93,7 @@ function stageItems(state, refs, only) {
         <dt>${t("sources.reason")}</dt><dd>${esc(text("reason"))}</dd>
         ${limit ? `<dt>${t("sources.limit")}</dt><dd>${esc(limit)}</dd>` : ""}
         ${r ? `<dt>${t("sources.current")}</dt><dd>${id === "setup" ? t("sources.lines", { n: r.geometry.lines }) : `${value} ${unit}`}${t("list.dot")}${days(r.days)}</dd>` : ""}</dl>
-      <p class="note">${t("sources.changeAt")}<a href="#system">${t("sources.system")}</a>${id === "setup" ? "" : `${t("list.dot")}<a href="#business/productivity">${t("adjust.title")}</a>`}</p></article>`;
+      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#system">${t("sources.system")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
   }).join("");
 }
 

@@ -23,7 +23,6 @@ const diffCell = (a, b, render, goodUp = true) => {
 };
 const directionIds = ["standard", "downhill", "uphill", "mixed"];
 const directionName = (id) => (directionIds.includes(id) ? t(`direction.${id}`) : id);
-const conditionName = (id) => (id === "nagano" || id === "mie" ? t(`forwarderCondition.${id}`) : id);
 const m3 = (v) => t("unit.m3Value", { v: fmt(v) });
 const perM3 = (v) => t("unit.yenPerM3Value", { v: fmt(v) });
 const perYear = (v) => t("unit.m3PerYearValue", { v: fmt(v) });
@@ -172,9 +171,7 @@ function districtFacts(c) {
     thinning: checked(sub.thinningEligible), road: checked(sub.roadEligible),
   }), "subsidy"]);
   const f = d.field;
-  facts.push([t("system.direction"), directionName(f.direction), "system", "d-fell"], [t("system.winchShare"), `${fmt(f.winchShare * 100)}%`, "system", "d-winch"],
-    [t("system.forwarderCondition"), conditionName(f.forwarderCondition), "system", "d-carry"],
-    [t("system.forwarderLoad"), f.forwarderLoad === null ? t("changes.blank") : t("unit.m3Value", { v: fmt(f.forwarderLoad, 2) }), "system", "d-carry"]);
+  facts.push([t("system.direction"), directionName(f.direction), "system"], [t("system.winchShare"), `${fmt(f.winchShare * 100)}%`, "system"]);
   return facts;
 }
 
@@ -194,7 +191,7 @@ export function changedConditions(state) {
   const fb = districtFacts(b);
   const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), system: t("fig.left.detail") };
   const changed = { district: [], crew: [], sales: [], subsidy: [], system: [] };
-  for (const [k, v, g, panel] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v, panel && `#system/${panel}`]);
+  for (const [k, v, g] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v]);
   if (a.plan.crewTypeId !== b.plan.crewTypeId) changed.crew.push([t("crew.type"), crewTypeName(a.plan.crewTypeId), crewTypeName(b.plan.crewTypeId)]);
   const crewA = new Set(a.plan.rows.flatMap((r) => r.workers)).size;
   const crewB = new Set(b.plan.rows.flatMap((r) => r.workers)).size;
@@ -217,7 +214,7 @@ export function changedConditions(state) {
     const target = g === "system" ? "#system" : `#district/${g === "district" ? "conditions" : g}`;
     items.push(`<tr class="group"><th colspan="3">${groups[g]}</th></tr>`);
     // x はシナリオB、y はシナリオA の値。列はシナリオA、シナリオB の順
-    for (const [k, x, y, href] of list) items.push(`<tr><th><a href="${href || target}">${esc(k)}</a></th><td>${esc(y)}</td><td>${esc(x)}</td></tr>`);
+    for (const [k, x, y] of list) items.push(`<tr><th><a href="${target}">${esc(k)}</a></th><td>${esc(y)}</td><td>${esc(x)}</td></tr>`);
   }
   const head = `<thead><tr><th>${t("changes.item")}</th><th>${t("col.a")}</th><th>${t("col.b")}</th></tr></thead>`;
   const table = items.length ? `<div class="table-scroll"><table class="changes">${head}<tbody>${items.join("")}</tbody></table></div>` : "";
@@ -403,7 +400,7 @@ export function annualPanel(state) {
       row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
     ])}</section>
     <section class="panel annual"><h2>${t("annual.year.secured")}</h2>
-    ${secured === null ? `<p class="note">${t("annual.yearNoSecured")} <a href="#business/volume">${t("link.business")}</a></p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
+    ${secured === null ? `<p class="note"><a href="#business/volume">${t("annual.yearNoSecured")}</a></p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
     <section class="panel annual"><h2>${t("annual.partsTitle")}</h2>
     ${table([
       row(t("annual.fixed"), (x) => x.fixed.total, man, { cls: "sum", goodUp: false, key: "fixed" }),

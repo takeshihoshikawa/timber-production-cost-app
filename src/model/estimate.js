@@ -46,7 +46,7 @@ export function volumes(district) {
 }
 
 function rowDays(row, ctx) {
-  const { c, district, vol, k, measured } = ctx;
+  const { c, district, vol, k, measured, forwarder } = ctx;
   const { field } = district;
   const types = row.machines.map(machineType);
   const n = row.workers.length;
@@ -124,7 +124,7 @@ function rowDays(row, ctx) {
     case "carry": {
       const type = types[0];
       if (!n || types.length !== 1 || !type.startsWith("forwarder-")) return fail("carryNeedsForwarder");
-      const r = unit(type, "forwarder", forwarderDaily(c, type, district.distance, field.forwarderCondition, field.forwarderLoad, k.forwarder));
+      const r = unit(type, "forwarder", forwarderDaily(c, type, district.distance, forwarder.condition, forwarder.loads[type] ?? null, k.forwarder));
       if (!r) return fail("carryNeedsForwarder");
       notes.push(...r.notes);
       return out(vol.salesVolume / r.daily, vol.salesVolume, { units, daily: r.daily, cycle: r.cycle, notes });
@@ -286,7 +286,7 @@ export function estimate(input, plan) {
   const vol = volumes(district);
   const area = district.area ?? vol.salesVolume / business.volumePerHectare;
   if (district.area === null) filled.push({ path: "district.area", value: area, from: "salesVolume/volumePerHectare" });
-  const ctx = { c, district, vol, k: adjustments.k, measured: adjustments.measured, area };
+  const ctx = { c, district, vol, k: adjustments.k, measured: adjustments.measured, forwarder: business.forwarder, area };
 
   // 造材を先に求め、直取りの材積（手造材の分だけ）に使う。
   const byId = Object.fromEntries(plan.rows.map((row) => [row.id, row]));

@@ -330,3 +330,17 @@ test("齢級は林齢から求める（1齢級は5年）。林齢が無ければ
   assert.equal(ageOf({ standAge: 36 }), 8);
   assert.equal(ageOf({ standAge: null, age: 9 }), 9);
 });
+
+test("施業地ごとに入れてあったフォワーダの値は、経営体の設定に移し、選んでいるシナリオの結果は変わらない", () => {
+  const old = fellOneSaved();
+  const district = { ...structuredClone(old.districts[0]), id: "d-old", field: { forwarderCondition: "mie", forwarderLoad: 3, winchShare: 20 } };
+  old.districts.push(district);
+  old.plans.push({ ...structuredClone(old.plans.find((p) => p.id === "example-mechanical")), id: "p-old", districtId: "d-old" });
+  old.selection = { baseId: null, planId: "p-old" };
+  const { input } = inputFromSaved(old, "p-old");
+  assert.deepEqual(input.business.forwarder, { condition: "mie", loads: { "forwarder-4t": 3 } });
+  assert.equal(input.district.field.winchShare, 0.2);
+  assert.equal(row(calculateSaved(old, "p-old"), "carry").cycle.volume, 3);
+  assert.equal(old.districts.at(-1).field.forwarderLoad, 3, "元のデータは書き換えない");
+  assert.equal(calculateSaved({ ...old, business: { forwarder: { loads: { "forwarder-4t": 0 } } } }, "example-mechanical").errors[0].id, "mustBePositive");
+});

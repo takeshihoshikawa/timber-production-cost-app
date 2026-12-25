@@ -19,7 +19,7 @@ const app = document.querySelector("#app");
 const upgraded = loadsOld();
 const state = {
   // 左の欄は区分で切り替えるので、中の欄は初めから開いておく
-  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true, "d-fell": true }, costView: "stage", before: null, pending: null,
+  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true }, costView: "stage", before: null, pending: null,
   view: "figures", bizView: "input", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
@@ -177,7 +177,6 @@ function go() {
   const toDetail = route === "system";
   // 作業システムの詳細は、団地の画面の左の区分の1つ
   if (route === "system") {
-    if (section) state.open[section] = true;
     state.left = "detail";
     route = "district";
     history.replaceState(null, "", "#district");

@@ -26,8 +26,7 @@ const userDistrict = {
     hinoki: { ratios: { A: 30, B: 30 }, prices: null },
   },
   distance: 350, roadLength: 120,
-  field: { direction: "mixed", uphillShare: 30, winchShare: 20, soloWinch: { source: "input", daily: 12, evidence: "手元の記録" },
-    forwarderCondition: "mie", forwarderLoad: 3 },
+  field: { direction: "mixed", uphillShare: 30, winchShare: 20, soloWinch: { source: "input", daily: 12, evidence: "手元の記録" } },
   subsidy: { thinning: "row", age: 6, thinningEligible: true, roadEligible: true, roadSlope: 20, satellite: true, obstacles: true },
 };
 
@@ -62,7 +61,7 @@ const richBusiness = {
   machines: { "processor-025": { purchasePrice: 20000000, lifeYears: 8 }, "forwarder-6t": { fuelLitersPerDay: 30, fuelPrice: 150 } },
   owned: { workers: 6, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-6t": 1, backhoe: 1, chainsaw: 4 } },
   mix: { sugi: 70, hinoki: 30 }, ratios: { sugi: { A: 40, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 } },
-  subsidyRate: 60, targetProfit: 3000000,
+  subsidyRate: 60, targetProfit: 3000000, forwarder: { condition: "mie", loads: { "forwarder-6t": 3 } },
 };
 
 function savedWith(changes) {
@@ -159,7 +158,7 @@ test("A／B／C を一部だけ入れたときの残材は、計算に使う経�
   const html = inputs.districtInput(stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-part" } }),
     { open: allOpen }));
   assert.ok(html.includes("<small>20.0%<br>100 m³</small>"));
-  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、経営体の比率で計算します。"));
+  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、初期値で計算します。"));
 });
 
 // 内訳の機械ごと・工程ごとの額は、足すと費目の額になる。

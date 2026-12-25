@@ -377,6 +377,10 @@ main.wrap { padding-top: 1rem; }
 .detail-panel tbody th { white-space: normal; min-width: 4.5em; }
 
 /* 左の欄の選択肢は欄の幅に収める */
+/* スマートフォンでは、経営体の長い名前の欄を2段にして画面の幅に収める */
+@media (max-width: 599.98px) {
+  #business-productivity .fields { grid-template-columns: minmax(0, 1fr); }
+}
 .order-input .fields > div { min-width: 0; }
 .order-input .fields select { max-width: 100%; min-width: 0; }
 

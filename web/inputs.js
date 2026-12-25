@@ -1,6 +1,6 @@
 // 左の入力：団地・作業システムの詳細・経営体。
 // 入力欄は data-path で保存データの場所を指す（d: このシナリオの団地、b: 経営体、p: このシナリオ、k: 補正）。
-// 空欄は上の側の値（経営体の値・初期値）を薄い字（placeholder）で出して使う。
+// 入れていない欄は、使う値（経営体の値・初期値）をグレーの字（placeholder）で出す。
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
 import { coefficients,
@@ -21,11 +21,9 @@ export function numberInput(path, value, placeholder, { unit = "", label = "", s
 }
 
 // 積載材積の標準値 ＝ 最大積載質量 × 割合 ÷ 生比重
-const loadStandard = (plan) => {
+const loadStandard = (type) => {
   const c = coefficients.forwarder;
-  const type = plan.rows.find((r) => r.id === "carry")?.machines[0]?.split(":")[0];
-  const payload = c.payloads[type] ?? c.payloads["forwarder-4t"];
-  return { v: fmt(payload * c.payloadShare / c.density, 1), t: payload, share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) };
+  return fmt(c.payloads[type] * c.payloadShare / c.density, 2);
 };
 
 // 保存はスギの割合で、画面ではヒノキの割合で入れる（ほかの樹種はスギと同じ扱い）。
@@ -55,7 +53,7 @@ export function districtInput(state) {
   const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
   const trees = `<div class="fields">
       ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
-          district.area === null || district.area === undefined ? t("district.areaBlank", { area: fmt(res?.area, 1) }) : "")}
+          district.area === null || district.area === undefined ? t("district.areaBlank", { volume: fmt(cur.input?.business.volumePerHectare) }) : "")}
       ${field(t("subsidy.standAge"), numberInput("d:subsidy.standAge", district.subsidy?.standAge, "", { unit: t("unit.years"), label: t("subsidy.standAge"), step: 1, min: 1 }))}
       ${field(t("district.standingTotal"), numberInput("d:standingTotal", district.standingTotal, "0", { unit: "m³", label: t("district.standingTotal"), width: "5.4rem" }))}
       ${field(t("district.dbh"), numberInput("d:dbh", district.dbh, d?.dbh, { unit: "cm", label: t("district.dbh"), width: "4.4rem" }))}
@@ -255,23 +253,25 @@ function adjustInput(state) {
     return `<tr><th scope="row">${name}</th><td>${given(measured[id]) ? "—" : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name }), width: "4rem" })}</td>
       <td>${numberInput(`a:measured.${id}`, measured[id], shown, { unit: t(`adjust.unit.${["fell", "handBuck"].includes(id) ? "person" : id === "road" ? "road" : "machine"}`), label: t("adjust.measuredOf", { name }), width: "7rem" })}</td></tr>`;
   }).join("");
+  const f = state.saved.business?.forwarder ?? {};
+  const types = Object.keys(coefficients.forwarder.payloads).filter((type) => units[type] || given(f.loads?.[type]));
+  const c = coefficients.forwarder;
+  const forwarder = types.length ? `<div class="fields">
+      ${field(t("business.forwarder.condition"), select("b:forwarder.condition", f.condition ?? defaultBusiness.forwarder.condition, options("forwarderConditionChoice", ["nagano", "mie"]), t("business.forwarder.condition")))}
+      ${types.map((type) => { const label = t("business.forwarder.loadOf", { machine: machineName(type) }); return field(label, numberInput(`b:forwarder.loads.${type}`, f.loads?.[type], loadStandard(type), { unit: t("unit.m3PerTrip"), label })); }).join("")}
+    </div>
+    <p class="note">${t("business.forwarder.note", { share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) })}</p>` : "";
   return `<p class="note">${t("adjust.note")}</p>
-    <table class="adjust"><thead><tr><th>${t("col.stage")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <table class="adjust"><thead><tr><th>${t("col.stage")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
 }
 
+// 「詳細」：施業地や作業のしかたで決まり、シナリオごとに変わる条件だけを置く。人と機械の力で決まる値は経営体に置く。
 export function systemInput(state) {
   const { plan, district } = state.cur;
   const d = state.cur.input?.district;
   const f = { ...(d?.field ?? {}) };
   const raw = district.field ?? {};
-  const res = state.cur.result?.district;
   const isCable = plan.rows.some((r) => r.id === "cable");
-  // 使わない作業システムでも欄は出し、いつ使うかは見出しで示す。
-  const group = (key, fields) => `<details class="panel" ${state.open[`d-${key}`] ? "open" : ""} data-open="d-${key}">
-    <summary>${t(`system.group.${key}`)}</summary>
-    <div class="fields">
-      ${fields}
-    </div></details>`;
   const fellFields = `
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
         ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}`;
@@ -281,19 +281,14 @@ export function systemInput(state) {
         ${field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }))}
         ${oldSolo ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDaily") }))
           + field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidence")}">`) : ""}`;
-  const carryFields = `
-        ${field(t("system.forwarderCondition"), select("d:field.forwarderCondition", f.forwarderCondition, options("forwarderConditionChoice", ["nagano", "mie"]), t("system.forwarderCondition")))}
-        ${field(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote", loadStandard(plan)))}`;
   const cableFields = `
         ${field(t("system.cableDistance"), numberInput("d:field.cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") }))}
-        ${field(t("system.machineReach"), numberInput("d:field.machineReach", raw.machineReach, isCable ? f.machineReach : "", { unit: "m", label: t("system.machineReach") }))}
+        ${field(t("system.machineReach"), numberInput("d:field.machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") }))}
         ${field(t("system.fellReach"), numberInput("d:field.fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}`;
 
-  return `${group("fell", fellFields)}
-    ${group("winch", winchFields)}
-    ${group("carry", carryFields)}
-    ${group("cable", cableFields)}
-`;
+  // 効く欄だけを出す（ウインチの材積割合は車両系、距離は架線系だけに効く）
+  return `<div class="panel"><div class="fields">${fellFields}${isCable ? cableFields : winchFields}
+    </div></div>`;
 }
 
 export function businessInput(state) {
@@ -413,6 +408,7 @@ export function fieldLabel(path, saved = {}) {
       const i = Number(p[2]);
       return managementLabel({ id: defaultBusiness.management[i]?.id ?? null, label: saved.business?.management?.[i]?.label ?? null }, i);
     }
+    if (p[1] === "forwarder") return t("business.forwarder.loadOf", { machine: machineName(p[3]) });
     if (p[1] === "overhead") return t("business.overheadRate");
     if (p[1] === "prices") return t("sales.priceOf", { species: speciesName(p[2]), g: p[3] });
     if (p[1] === "ratios") return t("field.ratiosOf", { species: speciesName(p[2]) });
