@@ -128,7 +128,6 @@ table.sales .grade { padding-left: 1.2rem; font-weight: 400; color: inherit; fon
 .swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: .15rem; vertical-align: -.05rem; margin-right: .3rem; flex: none; }
 .sw-base { background: var(--blue-pale); }
 .sw-cur { background: var(--blue); }
-.sw-bn { background: linear-gradient(to right, var(--bn) 50%, var(--bn-light) 50%); }
 
 /* 狭い画面でもページ全体の幅を画面より広げず、項目名を見たまま値を追えるようにする */
 .table-scroll { overflow-x: auto; max-width: 100%; }
@@ -305,6 +304,12 @@ main.wrap { padding-top: 1rem; }
 .compare-bar select { flex: 1 1 9rem; min-width: 0; }
 .compare-bar select.empty { border-style: dashed; color: var(--muted); font-weight: 400; }
 .summary em { margin-left: .4rem; }
+/* 3つの金額を横に並べるので、狭い画面では B の値を下の段に送り、金額の途中で折り返さない */
+@media (max-width: 599.98px) {
+  .summary strong { font-size: 1rem; white-space: nowrap; }
+  .summary strong small { display: block; margin-left: 0; font-size: .72rem; }
+  .summary em { margin-left: 0; font-size: .72rem; }
+}
 @media (max-width: 599.98px) {
   /* A・B の印と選ぶ欄を同じ行に置く */
   .compare-bar select { flex-basis: calc(100% - 4rem); }

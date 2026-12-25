@@ -277,12 +277,7 @@ function gantt(state) {
     ...workerIds.map((w) => row(t("worker", { worker: workerNo(w) }), (c) => c.result.district.hold.workerDays[w] ?? 0, "worker", w, roles(w))),
     ...(shared.length ? [`<div class="sep">${t("gantt.sharedMachines")}</div>`, ...shared.map((m) => row(assetName(m), (c) => c.result.district.hold.machineDays[m] ?? 0, "machine", m))] : []),
   ].join("");
-  const sameH = both && Math.abs(cols[0].result.district.hold.days - cols[1].result.district.hold.days) < 1e-9;
-  const legend = `<div class="legend"><span><span class="swatch sw-cur"></span>${both ? t("gantt.legendCurrent") : t("gantt.legendOnly")}</span>
-      ${both ? `<span><span class="swatch sw-base"></span>${t("gantt.legendBase")}</span>` : ""}
-      <span><span class="swatch sw-bn"></span>${t("gantt.legendBottleneck")}</span>
-      <span><span class="dash"></span>${t("gantt.legendHolding")}${sameH ? t("gantt.shared") : ""}</span></div>`;
-  return { stages, workers, legend };
+  return { stages, workers };
 }
 
 export function stageFigure(state) {
@@ -292,7 +287,7 @@ export function stageFigure(state) {
 
 export function workerFigure(state) {
   const g = gantt(state);
-  return g ? `<section class="panel order-fig"><h2>${t("fig.workerDays")}</h2><div class="gantt">${g.workers}</div>${g.legend}</section>` : "";
+  return g ? `<section class="panel order-fig"><h2>${t("fig.workerDays")}</h2><div class="gantt">${g.workers}</div></section>` : "";
 }
 
 const costCategories = ["labor", "depreciation", "repairWear", "fuel", "transport", "overhead", "delivery", "salesExpense"];

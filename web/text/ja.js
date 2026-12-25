@@ -455,6 +455,7 @@ export const ja = {
   "table.holding": "班の拘束日数",
   "table.salesVolume": "販売材積",
   "table.noSubsidy": "（補助なしで試算）",
+  "table.income": "収入",
   "table.cost": "費用",
   "table.profit": "利益",
   "table.costPerM3": "1 m³ あたりの費用",
@@ -492,7 +493,6 @@ export const ja = {
   "gantt.summaryBoth": "拘束 A {a}日／B {b}日",
   "gantt.stages": "工程別",
   "gantt.bottleneck": "ボトルネック（{name}）",
-  "gantt.legendBottleneck": "ボトルネック",
   "gantt.workers": "作業者別",
   "gantt.workerRoles": "A {a}／B {b}",
   "gantt.sharedMachines": "兼用する機械",
@@ -500,8 +500,6 @@ export const ja = {
   "gantt.legendBase": "下＝B",
   "gantt.legendCurrent": "上＝A",
   "gantt.legendOnly": "A",
-  "gantt.legendHolding": "班の拘束日数",
-  "gantt.shared": "（両シナリオ共通）",
 
   // 費用の内訳（answers.js）
   "cost.title": "費用の内訳（万円）",

@@ -4,7 +4,7 @@
 import { defaultMachines, rowOrder } from "../src/model/index.js";
 import { differentConditions, miniAfter, notesBlock, stageFigure, workerFigure } from "./answers.js";
 import { costBasis } from "./basis.js";
-import { assetName, days, dots, esc, fmt, man, rowName, signed, speciesName, t, tenThousand } from "./text.js";
+import { assetName, dots, esc, fmt, man, rowName, signed, speciesName, t, tenThousand } from "./text.js";
 
 const result = (c) => c?.result?.district ?? null;
 const pair = (state) => [result(state.cur), result(state.base)];
@@ -22,7 +22,7 @@ export function summaryBar(state) {
   };
   return `<section class="panel summary order-summary" aria-label="${t("fig.summary")}">
     ${card(t("table.profit"), (r) => r.money.profit, man, true)}
-    ${card(t("table.holding"), (r) => r.hold.days, days, false)}
+    ${card(t("table.income"), (r) => r.money.sales + r.money.subsidy, man, true)}
     ${card(t("table.cost"), (r) => r.costs.total, man, false)}</section>`;
 }
 
