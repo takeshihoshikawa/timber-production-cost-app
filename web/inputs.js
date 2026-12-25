@@ -1,5 +1,5 @@
-// 左の入力：団地・作業班とその詳細・経営体。
-// 入力欄は data-path で保存データの場所を指す（d: このシナリオの団地、b: 経営体、p: このシナリオ、k: 補正）。
+// 左の入力：施業地・作業班とその詳細・経営体。
+// 入力欄は data-path で保存データの場所を指す（d: このシナリオの施業地、b: 経営体、p: このシナリオ、k: 補正）。
 // 入れていない欄は、使う値（経営体の値・初期値）をグレーの字（placeholder）で出す。
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
@@ -80,7 +80,7 @@ export function districtInput(state) {
       </div>
     </details>`;
 
-  // state.left があるときは、左の欄を「団地」「班」「材と売上」に分けて出す
+  // state.left があるときは、左の欄を「施業地」「班」「材と売上」に分けて出す
   const show = (id) => !state.left || state.left === id;
   const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
@@ -416,7 +416,7 @@ export function businessInput(state) {
     </details>`;
 }
 
-// 手持ち（計算仕様 2章）：初めは「シナリオの班に合わせる」。「手持ちを入れる」のときだけ人数と台数の欄を出す。
+// 保有する人と機械（計算仕様 2章）：初めは「シナリオの班に合わせる」。「保有する人数と台数を指定する」のときだけ人数と台数の欄を出す。
 function ownedInput(raw, types, state) {
   const mode = raw.owned ? "entered" : "plan";
   const chooser = `<label class="check"><input type="checkbox" data-action="owned-mode" ${mode === "entered" ? "checked" : ""}>${t("business.ownedMode")}</label>`;

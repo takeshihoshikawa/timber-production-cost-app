@@ -6,7 +6,7 @@
   "districts": [
     {
       "id": "d-handout",
-      "name": "入力例の団地",
+      "name": "入力例の施業地",
       "example": false,
       "area": 10,
       "standingTotal": 1000,

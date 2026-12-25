@@ -8,7 +8,7 @@ import { stemVolume } from "../src/model/stem-volume.js";
 const near = (actual, expected, label = "") => assert.ok(Math.abs(actual - expected) < 1e-7, `${label} ${actual} ≠ ${expected}`);
 const row = (result, id) => result.district.rows.find((r) => r.id === id);
 
-// 「手持ちを入れる」の例：5人と車両系の機械。
+// 「保有する人数と台数を指定する」の例：5人と車両系の機械。
 const entered = () => ({ workers: 5, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-4t": 1, backhoe: 1, chainsaw: 4 } });
 const withOwned = (edit = () => {}) => (s) => { s.business.owned = entered(); edit(s); };
 
@@ -19,7 +19,7 @@ function run(edit = () => {}, planId = "example-mechanical") {
   return calculateSaved(saved, planId);
 }
 
-test("手持ちをシナリオの班に合わせる（初期）：機械を替えても不足は出ず、班1日あたりの管理費は班の人数によらない", () => {
+test("保有する人と機械をシナリオの班に合わせる（初期）：機械を替えても不足は出ず、班1日あたりの管理費は班の人数によらない", () => {
   const mechanical = run();
   const a = mechanical.annual;
   assert.equal(a.owned.mode, "plan");
@@ -43,13 +43,13 @@ test("手持ちをシナリオの班に合わせる（初期）：機械を替�
   for (const r of [mechanical, manual]) {
     near(r.district.rates.management * r.annual.owned.workers, b.managementTotal / b.workDays, "班1日あたりの管理費");
   }
-  // 架線系の班も、手持ちに合わせるので年間の値が出る
+  // 架線系の班も、保有する人と機械に合わせるので年間の値が出る
   const tower = run(() => {}, "example-tower").annual;
   assert.deepEqual(tower.shortages, []);
   assert.ok(tower.required.volume > 0);
 });
 
-test("手持ちを入れたときの余り：機械造材では2人が班に入らず、手造材ではプロセッサを使わない（計算仕様 9章）", () => {
+test("保有する人数と台数を指定したときの余り：機械造材では2人が班に入らず、手造材ではプロセッサを使わない（計算仕様 9章）", () => {
   const mechanical = run(withOwned()).annual;
   assert.equal(mechanical.owned.mode, "entered");
   assert.equal(mechanical.unusedWorkers, 2);
@@ -61,7 +61,7 @@ test("手持ちを入れたときの余り：機械造材では2人が班に入�
   assert.equal(mechanical.fixed.total, manual.fixed.total);
 });
 
-test("手持ちの不足：割り当てが手持ちを超えたら団地の費用は出し、組める班 0・年間能力 0、必要量は出さない", () => {
+test("保有数の不足：割り当てが保有数を超えたら施業地の費用は出し、組める班 0・年間能力 0、必要量は出さない", () => {
   const result = run(withOwned(), "example-tower");
   assert.deepEqual(result.errors, []);
   assert.ok(result.district.costs.total > 0);
@@ -75,7 +75,7 @@ test("手持ちの不足：割り当てが手持ちを超えたら団地の費�
     { kind: "machine", type: "tower", needed: 1, owned: 0 },
     { kind: "machine", type: "processor-045", needed: 1, owned: 0 },
   ]);
-  // 作業者を増やしても、手持ちの台数が足りない機械があれば 0 のまま
+  // 作業者を増やしても、保有する台数が足りない機械があれば 0 のまま
   const more = run((s) => { s.business.owned = { workers: 6, machines: { chainsaw: 2, "processor-045": 1 } }; }, "example-tower").annual;
   assert.deepEqual(more.shortages, [{ kind: "machine", type: "tower", needed: 1, owned: 0 }]);
 });
@@ -105,7 +105,7 @@ test("林地残材：A＋B＋C の残りは搬出せず、売上と材積に比�
 });
 
 test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と同じになる", () => {
-  // 手持ち5人。計算を変えてこの値が動いたら、動いた理由を確かめる。
+  // 保有5人。計算を変えてこの値が動いたら、動いた理由を確かめる。
   const r = run(withOwned((s) => {
     for (const sp of ["sugi", "hinoki"]) s.districts[0].species[sp].ratios = { A: 32, B: 32, C: 16 };
     s.business.ratios = { sugi: { A: 32, B: 32, C: 16 }, hinoki: { A: 32, B: 32, C: 16 } };
@@ -230,7 +230,7 @@ test("作業道開設は拘束日数に入れず、施業地で開設しても�
   assert.equal(run((s) => { s.districts[0].roadLength = 250; }).errors[0].id, "roadNeedsBackhoe");
 });
 
-test("作業道の延長が 0 なら、担当があってもバックホウを手持ちに入れない", () => {
+test("作業道の延長が 0 なら、担当があってもバックホウを保有する人と機械に入れない", () => {
   const result = run();
   assert.ok(result.district.crew.machines.every((a) => !a.startsWith("backhoe")));
   assert.equal(result.district.road.days, 0);

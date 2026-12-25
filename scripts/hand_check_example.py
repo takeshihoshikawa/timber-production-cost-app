@@ -1,4 +1,4 @@
-"""例の団地の5つのシナリオの確かめる値を、実装（src/）とは別に手で計算する。
+"""例の施業地の5つのシナリオの確かめる値を、実装（src/）とは別に手で計算する。
 
 計算仕様（docs/calculation-model.md）の式と、費用データと出典（docs/data-provenance.md）の標準値を使い、
 src/ のコードは呼ばない。結果は計算仕様 6章の「確かめる値」に書き、test/model-example.test.js で
@@ -14,10 +14,10 @@ import math
 SALARY = 3_610_000  # 円/人・年
 BENEFITS = SALARY * 0.21  # 社会保険（事業主負担）：空欄なので 給与 × 21.0%
 WORK_DAYS = 217
-# 手持ちは「シナリオの班に合わせる」：手持ちの人数 N と機械の台数は、シナリオごとにその班の人と機械そのもの。
+# 保有する人と機械は「シナリオの班に合わせる」：保有する人数 N と機械の台数は、シナリオごとにその班の人と機械そのもの。
 # 管理費の年額：作者の計算表（Excel）の6費目。管理人件費だけプランナー1人分の 1,000万円
 MANAGEMENT = 10_000_000 + 500_000 + 100_000 + 100_000 + 100_000 + 1_000_000
-# 補助金：補助率 68%（間伐・作業道で共通。事業費の4/10、査定係数170）。例の団地は定性間伐・10齢級・衛星通信なし。作業道は開設しない。
+# 補助金：補助率 68%（間伐・作業道で共通。事業費の4/10、査定係数170）。例の施業地は定性間伐・10齢級・衛星通信なし。作業道は開設しない。
 THINNING_RATE = 0.68
 AREA = 10  # 施業面積 ha
 # 静岡県 令和7年度 標準単価表 表4（衛星通信なし）の車両系・定性間伐の列。ha あたり販売材積の 10 m³ 刻みの行（千円/ha）。
@@ -56,11 +56,11 @@ MACHINES = {
 # チェーンソーの機械損耗品費 20 円/m³（設計基準 別表1）。伐倒と手造材の材積に掛ける（台数では掛けない）。
 CHAINSAW_WEAR = 20
 
-# 材種の単価と比率（経営体の値。例の団地は空欄なのでこれを使う）
+# 材種の単価と比率（経営体の値。例の施業地は空欄なのでこれを使う）
 PRICES = {"sugi": {"A": 15_000, "B": 12_000, "C": 7_000}, "hinoki": {"A": 20_000, "B": 15_000, "C": 7_000}}
 RATIO = {"A": 0.3, "B": 0.3, "C": 0.2}  # 立木材積に対する割合。残りの 20% は林地残材
 
-# 例の団地（計算仕様 3章）
+# 例の施業地（計算仕様 3章）
 STANDING = {"sugi": 500, "hinoki": 500}  # 伐採する立木材積 m³
 USED = sum(RATIO.values())  # 利用の割合（A＋B＋C）。換算率の欄の代わり
 TREE = {s: (25, 21) for s in ("sugi", "hinoki")}  # 胸高直径 cm, 樹高 m（樹種を分けず1組）
@@ -266,10 +266,10 @@ def evaluate(rows):
     waiting = waiting_labor + waiting_machines
     repair = sum(d * sum(machine(kind(m))["repair"] for m in ms) for _, _, ms, d in rows)
     fuel = sum(d * sum(machine(kind(m))["fuel"] for m in ms) for _, _, ms, d in rows)
-    # 伐倒も手造材も、例の団地では全量（販売材積）を扱う
+    # 伐倒も手造材も、例の施業地では全量（販売材積）を扱う
     wear = CHAINSAW_WEAR * SALES_VOLUME * sum(1 for row_id, _, _, _ in rows if row_id in ("fell", "handBuck"))
     running = repair + fuel + wear  # 変動費
-    ppd = per_person_day(crew)  # 手持ちの人数 N ＝ 班の人数
+    ppd = per_person_day(crew)  # 保有する人数 N ＝ 班の人数
     transport = sum(haul(kind(m)) for m in assets)  # 使う機械1台につき施業地ごとに1回
     overhead = ppd["management"] * crew * hold
     delivery = DELIVERY * SALES_VOLUME
@@ -286,7 +286,7 @@ def evaluate(rows):
     used = {}
     for m in assets:
         used[kind(m)] = used.get(kind(m), 0) + 1
-    owned = dict(used)  # 手持ちの機械 ＝ 班で使う台数
+    owned = dict(used)  # 保有する機械 ＝ 班で使う台数
     teams = min([crew // crew] + [owned[k] // n for k, n in used.items()])  # いつも 1
     limit_days = WORK_DAYS  # 機械は班と一緒に動くとみなし、勤務日数で数える
     per_team = SALES_VOLUME * limit_days / hold

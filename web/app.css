@@ -232,6 +232,7 @@ main.wrap { padding-top: 1rem; }
 .gantt .sep { grid-column: 1 / -1; font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: .5rem; border-top: 1px solid var(--border); padding-top: .3rem; }
 .gantt .sep.first { margin-top: 0; border-top: 0; padding-top: 0; }
 .cmp small.sub-value { display: block; color: var(--muted); font-weight: 400; font-size: .78rem; }
+.sub-value + br { display: none; }
 .cmp small.before { color: var(--muted); font-weight: 400; font-size: .78rem; }
 .cmp.year tr.sum th, .cmp.year tr.sum td { font-weight: 700; border-bottom: 1px solid var(--border); }
 

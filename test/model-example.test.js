@@ -109,7 +109,7 @@ test("車両系のテンプレートは、計算仕様 6.1 の (5) と (3) の�
   }
 });
 
-test("例の団地の5つのシナリオは、計算仕様 6.1 の手計算と一致する", () => {
+test("例の施業地の5つのシナリオは、計算仕様 6.1 の手計算と一致する", () => {
   const plans = examplePlans();
   for (const [key, want] of Object.entries(expected)) {
     const { result } = run(plans[key]);
@@ -138,7 +138,7 @@ test("例の団地の5つのシナリオは、計算仕様 6.1 の手計算と�
     assert.equal(a.teams, 1);
     assert.ok(Math.abs(a.perTeam - want.perTeam) < 0.005, `${key} 年間能力 ${a.perTeam}`);
     assert.deepEqual(a.limitedBy, [{ kind: "workDays", days: 217 }]);
-    // 手持ちはシナリオの班に合わせる（班そのもの）ので、余りも不足も無い。
+    // 保有する人と機械はシナリオの班に合わせる（班そのもの）ので、余りも不足も無い。
     assert.equal(a.owned.mode, "plan");
     assert.equal(a.unusedWorkers, 0);
     assert.deepEqual(a.unusedMachines, {});
@@ -149,7 +149,7 @@ test("例の団地の5つのシナリオは、計算仕様 6.1 の手計算と�
   }
 });
 
-test("費用は工程別・費目別のどちらで足しても、団地の費用に一致する", () => {
+test("費用は工程別・費目別のどちらで足しても、施業地の費用に一致する", () => {
   for (const plan of Object.values(examplePlans())) {
     const c = run(plan).result.district.costs;
     const byRow = sum(c.rows.flatMap((r) => [r.labor, r.depreciation, r.waitingLabor, r.waitingDepreciation, r.repair, r.fuel, r.wear])) +
@@ -159,13 +159,13 @@ test("費用は工程別・費目別のどちらで足しても、団地の費�
   }
 });
 
-// 計算仕様 8章「団地の費用と年間の費用の一致」。手持ちに収まる・日額方式・団地の数は年間能力いっぱい。
-test("年間能力いっぱいの団地の費用に仕事のない日の費用を足すと、費目ごとに年間の費用に一致する", () => {
+// 計算仕様 8章「施業地の費用と年間の費用の一致」。保有する人と機械に収まる・日額方式・施業地の数は年間能力いっぱい。
+test("年間能力いっぱいの施業地の費用に仕事のない日の費用を足すと、費目ごとに年間の費用に一致する", () => {
   for (const plan of Object.values(examplePlans())) {
     const { input, result } = run(plan);
     const { district: d, annual: a } = result;
     const b = input.business;
-    const n = a.districtsPerYear; // 年間に伐出する団地の数（端数のまま）
+    const n = a.districtsPerYear; // 年間に伐出する施業地の数（端数のまま）
     const near = (left, right, label) => assert.ok(Math.abs(left - right) < 1e-4, `${plan.id} ${label}: ${left} ≠ ${right}`);
     assert.ok(a.idlePersonDays >= -1e-9);
     const workPersonDays = sum(d.rows.map((row) => row.personDays));
@@ -174,7 +174,7 @@ test("年間能力いっぱいの団地の費用に仕事のない日の費用�
       n * (workPersonDays + waitPersonDays) * d.rates.labor + a.idlePersonDays * d.rates.labor, "人件費");
     near(a.fixed.labor, n * (d.costs.work.labor + d.costs.waiting.labor) + a.idlePersonDays * d.rates.labor, "人件費（円）");
     near(a.fixed.management, n * d.costs.overhead.amount + a.idlePersonDays * d.rates.management, "管理費");
-    // 償却費：手持ちの機械の種類ごと
+    // 償却費：保有する機械の種類ごと
     let idleDepreciation = 0;
     for (const [type, idle] of Object.entries(a.idleMachineDays)) {
       assert.ok(idle >= -1e-9, `${plan.id} ${type} の仕事のない日 ${idle}`);

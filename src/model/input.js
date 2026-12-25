@@ -1,6 +1,6 @@
 // 保存データ（v4）から計算の入力を作る変換と検査（計算仕様 2章）。
 // 画面と同じ単位（比率は %）で受け取り、小数への換算はここだけで行う。
-// 空欄は 団地 → 経営体の設定 → 公開版の標準値 の順で埋め、埋めた値と出どころを filled に残す。
+// 空欄は 施業地 → 経営体の設定 → 公開版の標準値 の順で埋め、埋めた値と出どころを filled に残す。
 // 誤りは { id, values } で返し、日本語の文は画面の側に置く。
 
 import { calcVersion, coefficients } from "./coefficients.js";
@@ -18,7 +18,7 @@ export const formatVersion = 4;
 const blank = (value) => value === null || value === undefined || value === "";
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 
-// 公開版の標準値だけで作った保存データ（例の団地と、テンプレートごとの例のシナリオ）。
+// 公開版の標準値だけで作った保存データ（例の施業地と、テンプレートごとの例のシナリオ）。
 export function exampleSaved() {
   return {
     format: formatName, version: formatVersion, calcVersion,
@@ -40,7 +40,7 @@ const renameAsset = (asset) => {
 const renameKeys = (obj) => (obj && typeof obj === "object"
   ? Object.fromEntries(Object.entries(obj).map(([key, value]) => [renamedMachines[key] ?? key, value])) : obj);
 
-// v3 は団地の立木材積・直径・樹高を樹種ごとに持っていた。v4 は1組と、スギの割合（%）で持つ。
+// v3 は施業地の立木材積・直径・樹高を樹種ごとに持っていた。v4 は1組と、スギの割合（%）で持つ。
 // 片方の樹種の直径・樹高が空欄なら v3 の標準値を使い、両方空欄なら空欄のまま（2樹種を合わせると今の標準値に近い）。
 // 1樹種だけなら、入れた値か、空欄なら v3 のその樹種の標準値。
 const v3Species = ["sugi", "hinoki"];
@@ -233,8 +233,8 @@ export function readBusiness(raw = {}) {
     };
   }
 
-  // 手持ち：書かない（null）なら「シナリオの班に合わせる」で、計算のたびにこのシナリオの班から作る（計算仕様 2章）。
-  // 書いてあれば「手持ちを入れる」。
+  // 保有する人と機械：書かない（null）なら「シナリオの班に合わせる」で、計算のたびにこのシナリオの班から作る（計算仕様 2章）。
+  // 書いてあれば「保有する人数と台数を指定する」。
   let owned = null;
   if (!blank(raw.owned)) {
     owned = { workers: raw.owned.workers, machines: { ...(raw.owned.machines ?? {}) } };

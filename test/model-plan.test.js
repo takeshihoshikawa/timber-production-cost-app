@@ -12,7 +12,7 @@ import { fellOnePlan } from "./fixtures/fell-one.js";
 
 const row = (plan, id) => plan.rows.find((r) => r.id === id);
 
-// シナリオを例の団地で計算し、誤りが無いことを確かめる。
+// シナリオを例の施業地で計算し、誤りが無いことを確かめる。
 function calculates(plan) {
   const saved = exampleSaved();
   saved.plans = [plan];

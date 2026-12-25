@@ -1,4 +1,4 @@
-// 公開版の標準値（費用データと出典、計算仕様 3章）。経営体の設定・例の団地・テンプレート。
+// 公開版の標準値（費用データと出典、計算仕様 3章）。経営体の設定・例の施業地・テンプレート。
 // 画面と同じ単位（比率は %）で持つ。小数への換算は input.js だけで行う。
 
 import { standardHours } from "./coefficients.js";
@@ -59,7 +59,7 @@ export const defaultBusiness = {
   ],
   overhead: { method: "daily", rate: null },
   machines: defaultMachines,
-  // 手持ち：null は「シナリオの班に合わせる」。入れるときは { workers, machines: { 種類: 台数 } }。
+  // 保有する人と機械：null は「シナリオの班に合わせる」。指定するときは { workers, machines: { 種類: 台数 } }。
   owned: null,
   mix: { sugi: 50, hinoki: 50, other: 0 },
   // A＋B＋C は立木材積に対する割合。残りの 20% は林地残材。
@@ -82,7 +82,7 @@ export const defaultBusiness = {
   forwarder: { condition: "nagano", loads: {} },
 };
 
-// 団地の条件の標準値（空欄を埋める値）。
+// 施業地の条件の標準値（空欄を埋める値）。
 // 樹種を分けず1組（2026-12-21）。
 export const defaultTree = { dbh: 25, height: 21 };
 
@@ -109,10 +109,10 @@ export const defaultSubsidy = {
   thinningEligible: true, roadEligible: true, roadSlope: 15, roadNarrow: false, narrowEligible: false, obstacles: true,
 };
 
-// 例の団地（作者の仮定）。
+// 例の施業地（作者の仮定）。
 // 補助金の条件：定性間伐、10齢級（補助対象の8齢級以上から作者が選んだ値）。
 export const exampleDistrict = {
-  id: "example", name: null, example: true, // 名前は画面がつける（例の団地）
+  id: "example", name: null, example: true, // 名前は画面がつける（例の施業地）
   area: 10,
   standingTotal: 1000, sugiShare: null, otherShare: null, dbh: null, height: null,
   species: {
@@ -126,7 +126,7 @@ export const exampleDistrict = {
 
 // テンプレート（割り当ての初めの形）。名前は画面の文言の表に置く。行は工程（計算仕様 6章の i）。機械は「種類:番号」の1台ごと。
 // 作業道開設には班の1人とバックホウを初めから割り当てる（開設延長が 0 なら計算に入れない）。
-// 車両系の木寄せは、木寄せ（直取り、direct）と木寄せ（winch）の2行。ウインチの材積割合は団地の現場条件。
+// 車両系の木寄せは、木寄せ（直取り、direct）と木寄せ（winch）の2行。ウインチの材積割合は施業地の現場条件。
 // 機械造材では、直取りの分をプロセッサが伐倒位置から掴む（造材に含める）ので、直取りの行を置かない。
 export const crewTypes = {
   // 車両系の2つのテンプレートは伐倒を2人にする。伐倒1人ではどちらのシナリオも伐倒が詰まり、造材の方法を

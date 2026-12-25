@@ -1,6 +1,6 @@
 // 年間の経営（計算仕様 8章「固定費と変動費」・9章）。
-// 手持ちの人と機械がシナリオの班の組み方で、この団地と同じ条件の仕事を1年続けたら、として出す。
-// 作業道開設だけは、この団地の値を使わない。延長は既設の有無と面積、生産性は傾斜で団地ごとに大きく変わり、1年分に広げられないため、
+// 保有する人と機械がシナリオの班の組み方で、この施業地と同じ条件の仕事を1年続けたら、として出す。
+// 作業道開設だけは、この施業地の値を使わない。延長は既設の有無と面積、生産性は傾斜で施業地ごとに大きく変わり、1年分に広げられないため、
 // 経営体の年間の開設延長から求める。
 
 import { countTypes, machineType } from "./estimate.js";
@@ -24,7 +24,7 @@ export function annual(input, district) {
   const roadOnlyAssets = roadAssets.filter((a) => !timberAssets.includes(a));
   const workers = [...crew.timberWorkers, ...roadOnlyWorkers];
 
-  // 手持ち：シナリオの班に合わせるときは班そのもの（組める班は1つ、余りも不足も出ない）。入れたときは入れた人と機械。
+  // 保有する人と機械：シナリオの班に合わせるときは班そのもの（組める班は1つ、余りも不足も出ない）。指定したときはその人数と台数。
   const owned = business.owned
     ? { mode: "entered", workers: business.owned.workers, machines: business.owned.machines }
     : { mode: "plan", workers: workers.length, machines: countTypes([...timberAssets, ...roadOnlyAssets]) };
@@ -52,13 +52,13 @@ export function annual(input, district) {
   const limitedBy = H > 0 ? [{ kind: "workDays", days: business.workDays }] : [];
   const perTeam = vol.salesVolume * minRatio;
   const capacity = teams * perTeam;
-  const districtsPerYear = teams * minRatio; // 年間に伐出する団地の数（年間能力いっぱい）
+  const districtsPerYear = teams * minRatio; // 年間に伐出する施業地の数（年間能力いっぱい）
 
   const unusedWorkers = N - teams * teamSize - (teams ? roadOnlyWorkers.length : 0);
   const unusedMachines = Object.fromEntries(Object.entries(owned.machines)
     .map(([type, have]) => [type, have - teams * (teamUse[type] ?? 0) - (teams ? roadUse[type] ?? 0 : 0)]).filter(([, count]) => count > 0));
 
-  // 仕事のない人日・機械日（年間能力いっぱいのとき）。団地の費用と年間の費用の一致に使う（計算仕様 8章）。
+  // 仕事のない人日・機械日（年間能力いっぱいのとき）。施業地の費用と年間の費用の一致に使う（計算仕様 8章）。
   const idlePersonDays = N * business.workDays - districtsPerYear * teamSize * H - roadDays * roadWorkers.length;
   const idleMachineDays = {};
   for (const [type, have] of Object.entries(owned.machines)) {
@@ -82,8 +82,8 @@ export function annual(input, district) {
   };
   fixed.total = fixed.labor + fixed.depreciation + fixed.management + fixed.road;
 
-  // 売上・所有者返却金・木材運搬費は経営体の値（この団地だけの値を1年分に広げない）、作業と間伐の補助はこの団地の条件（計算仕様 9章）。
-  // この団地の作業道開設の費用・補助と、バックホウの回送費は入れない。
+  // 売上・所有者返却金・木材運搬費は経営体の値（この施業地だけの値を1年分に広げない）、作業と間伐の補助はこの施業地の条件（計算仕様 9章）。
+  // この施業地の作業道開設の費用・補助と、バックホウの回送費は入れない。
   const perM3 = (amount) => (vol.salesVolume > 0 ? amount / vol.salesVolume : null);
   const roadRow = costs.rows.find(({ id }) => id === "road");
   const roadRunning = roadRow ? roadRow.repair + roadRow.fuel + roadRow.wear : 0;

@@ -1,4 +1,4 @@
-// 団地の見積（計算仕様 3章・4章・6章・8章）。
+// 施業地の見積（計算仕様 3章・4章・6章・8章）。
 
 import { standardHours as hours } from "./coefficients.js";
 import { grades, species } from "./defaults.js";
@@ -171,7 +171,7 @@ export function haulCost(haul, type, distance) {
   return truck ? truck.hourly * (haul.beta * distance + truck.alpha) / 60 * haul.oversize * haul.trips : 0;
 }
 
-// N は手持ちの作業者の人数（手持ちをシナリオの班に合わせるときは、このシナリオの素材生産の班の人数）。
+// N は保有する作業者の人数（保有する人と機械をシナリオの班に合わせるときは、このシナリオの素材生産の班の人数）。
 export function rates(business, N) {
   const personDay = (amount) => (N > 0 ? amount / (business.workDays * N) : 0);
   const machines = {};
@@ -327,7 +327,7 @@ export function estimate(input, plan) {
   const crewMachines = [...new Set(rows.flatMap(({ machines }) => machines))];
   const timberCrew = hold.timberWorkers.length;
 
-  // 手持ちを書いていなければ、このシナリオの班の人と機械そのもの（計算仕様 2章）。
+  // 保有する人と機械を書いていなければ、このシナリオの班の人と機械そのもの（計算仕様 2章）。
   const owned = business.owned
     ? { mode: "entered", workers: business.owned.workers, machines: business.owned.machines }
     : { mode: "plan", workers: crewWorkers.length, machines: countTypes(crewMachines) };

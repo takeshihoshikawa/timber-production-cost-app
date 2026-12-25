@@ -3,7 +3,7 @@
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
 import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
-import { detailWindow, figuresView, resultHead, viewTabs } from "./figures.js";
+import { conditionBanner, detailWindow, figuresView, resultHead, viewTabs } from "./figures.js";
 import { businessInput, districtInput } from "./inputs.js";
 import { plansOverlay, sourcesPage } from "./sources.js";
 import {
@@ -120,7 +120,7 @@ function businessPage() {
   const failed = !state.cur?.result || (result && state.base && !state.base.result);
   const errors = failed ? comparisonTable(state) : "";
   const body = result ? annualPanel(state) : `<div class="business-inputs">${businessInput(state)}</div>`;
-  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div></div>${result ? compareHead(state, { plansOnly: true }) : ""}${errors}${body}</main>`;
+  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div></div>${result ? compareHead(state, { plansOnly: true }) + conditionBanner(state) : ""}${errors}${body}</main>`;
 }
 
 function answersColumn() {
@@ -228,7 +228,7 @@ app.addEventListener("change", (e) => {
     return commit();
   }
   if (action === "owned-mode") {
-    // 手持ちを入れるに切り替えたら、その時点のこのシナリオの班を初期値にする（答えは変わらない）。シナリオの班に合わせるなら消す。
+    // 「保有する人数と台数を指定する」に切り替えたら、その時点のこのシナリオの班を初期値にする（答えは変わらない）。シナリオの班に合わせるなら消す。
     state.before = snapshot(state.saved);
     const owned = state.cur?.result?.annual?.owned;
     if (el.checked) {
@@ -293,6 +293,11 @@ app.addEventListener("click", (e) => {
     e.preventDefault();
     state.view = "tables";
     state.open.changes = true;
+    // 違いの表は施業の画面にだけある。経営体の画面からは、戻れるように履歴を残して移る。
+    if (state.route !== "district") {
+      history.pushState(null, "", "#district");
+      Object.assign(state, readHash());
+    }
     render();
     app.querySelector(".order-changes")?.scrollIntoView({ block: "center" });
     return;

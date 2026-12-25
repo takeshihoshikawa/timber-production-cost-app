@@ -1,4 +1,4 @@
-// 保存データの読み書き（web/store.js）。例のシナリオと例の団地は書き換えず、複製に移る。
+// 保存データの読み書き（web/store.js）。例のシナリオと例の施業地は書き換えず、複製に移る。
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -80,7 +80,7 @@ test("同じ名前には（2）（3）を付ける", () => {
   assert.equal(uniqueName("シナリオ（2）", ["シナリオ（2）"]), "シナリオ（3）");
 });
 
-test("書き出して読み込むと、団地とシナリオを新しい id で足し、シナリオは読み込んだ団地を指す", () => {
+test("書き出して読み込むと、施業地とシナリオを新しい id で足し、シナリオは読み込んだ施業地を指す", () => {
   const from = blankSaved();
   from.business.salary = 4000000;
   from.adjustments.k.fell = 0.85;
@@ -106,7 +106,7 @@ test("書き出して読み込むと、団地とシナリオを新しい id で�
   assert.equal(full(to).districts.length, 3);
 });
 
-test("例の団地を使うシナリオは、開き直しても消えない", () => {
+test("例の施業地を使うシナリオは、開き直しても消えない", () => {
   const saved = blankSaved();
   duplicatePlan(saved, "example-mechanical");
   const storage = new Map();
@@ -116,7 +116,7 @@ test("例の団地を使うシナリオは、開き直しても消えない", ()
   assert.equal(loaded.plans[0].districtId, "example");
 });
 
-test("例の団地を使うシナリオは、書き出して読み込める", () => {
+test("例の施業地を使うシナリオは、書き出して読み込める", () => {
   const from = blankSaved();
   duplicatePlan(from, "example-mechanical");
   const to = blankSaved();
@@ -138,10 +138,10 @@ test("名前を付けたシナリオの複製は（2）を付ける", () => {
   assert.equal(duplicatePlan(saved, plan.id).name, "手造材（2）");
 });
 
-test("表示中のシナリオのクリアは、AとBとそれだけが使う団地を消し、ほかは残す", () => {
+test("表示中のシナリオのクリアは、AとBとそれだけが使う施業地を消し、ほかは残す", () => {
   const saved = blankSaved();
   saved.business.salary = 4000000;
-  const other = duplicatePlan(saved, "example-manual"); // 例の団地を使う、表示していないシナリオ
+  const other = duplicatePlan(saved, "example-manual"); // 例の施業地を使う、表示していないシナリオ
   const district = editableDistrict(saved);
   assert.equal(saved.selection.baseId, null);
   clearShown(saved);
@@ -154,7 +154,7 @@ test("表示中のシナリオのクリアは、AとBとそれだけが使う団
 test("v3 の保存データは、直径・樹高・構成比を1組にして開き、元の保存先は残す", () => {
   const storage = memory();
   const v3 = { format: "timber-production-cost", version: 3, calcVersion: "2026-12-21", business: {},
-    districts: [{ id: "d1", name: "団地1", species: {
+    districts: [{ id: "d1", name: "施業地1", species: {
       sugi: { standing: 750, dbh: 30, height: null, ratios: null, prices: null },
       hinoki: { standing: 250, dbh: null, height: null, ratios: { A: 10, B: 10, C: 10 }, prices: null } }, standingTotal: null }],
     plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: null } };
@@ -171,7 +171,7 @@ test("v3 の保存データは、直径・樹高・構成比を1組にして開�
   assert.deepEqual(load(storage), saved);
 });
 
-test("v3 で直径・樹高が空欄、合計材積だけの団地は、空欄のまま合計を引き継ぐ", () => {
+test("v3 で直径・樹高が空欄、合計材積だけの施業地は、空欄のまま合計を引き継ぐ", () => {
   const d = upgradeSaved({ format: "timber-production-cost", version: 3,
     districts: [{ id: "d1", standingTotal: 600, species: { sugi: {}, hinoki: {} } }], plans: [] }).districts[0];
   assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [600, null, null, null]);
@@ -202,7 +202,7 @@ test("v3 で樹種の太さが違っても、1組にまとめた木で総本数�
     assert.ok(Math.abs(stems(d.standingTotal, d.dbh, d.height) / before - 1) < 0.01, `${d.dbh} cm・${d.height} m`);
   }
 });
-test("v3 で1樹種だけの団地は、入れた直径・樹高のまま", () => {
+test("v3 で1樹種だけの施業地は、入れた直径・樹高のまま", () => {
   const d = upgradeSaved({ format: "timber-production-cost", version: 3,
     districts: [{ id: "d1", species: { sugi: { standing: 0, dbh: 40, height: 26 }, hinoki: { standing: 800, dbh: 21.8, height: 20 } } }], plans: [] }).districts[0];
   assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [800, 0, 21.8, 20]);

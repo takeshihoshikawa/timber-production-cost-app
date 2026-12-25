@@ -13,7 +13,7 @@ export function loadsOld(storage = globalThis.localStorage) {
   try { return !storage?.getItem(KEY) && Boolean(storage?.getItem(OLD_KEY)); } catch { return false; }
 }
 
-// 例の団地と例のシナリオ。名前は文言の表から付ける（計算は名前を持たない）。
+// 例の施業地と例のシナリオ。名前は文言の表から付ける（計算は名前を持たない）。
 export const examples = () => {
   const base = exampleSaved();
   return {
@@ -139,7 +139,7 @@ export function removePlan(saved, planId) {
 // 画面に出ている（シナリオAとBに選んでいる）保存したシナリオ。
 export const shownPlans = (saved) => saved.plans.filter((p) => p.id === saved.selection.planId || p.id === saved.selection.baseId);
 
-// 画面に出ているシナリオと、それだけが使っていた団地を消し、最初の選び方に戻す。ほかのシナリオと経営体の設定は残す。
+// 画面に出ているシナリオと、それだけが使っていた施業地を消し、最初の選び方に戻す。ほかのシナリオと経営体の設定は残す。
 export function clearShown(saved) {
   const shown = shownPlans(saved);
   saved.plans = saved.plans.filter((p) => !shown.includes(p));
@@ -190,7 +190,7 @@ export function importFile(saved, original, options = {}) {
   }
 }
 
-// 読み込んだ団地・シナリオは今のものを上書きせずに足す。ファイルの id は今の id と重なりうるので付け替える。
+// 読み込んだ施業地・シナリオは今のものを上書きせずに足す。ファイルの id は今の id と重なりうるので付け替える。
 // useBusiness なら経営体の設定と補正も読み込んだ値にする（「ファイルの経営体の設定を使う」）。
 function addFile(saved, original, { useBusiness = false } = {}) {
   const file = upgradeSaved(original);

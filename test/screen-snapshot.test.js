@@ -20,7 +20,7 @@ const dir = new URL("./snapshots/screen/", import.meta.url);
 const refs = parseBib(readFileSync(new URL("../docs/refs.bib", import.meta.url), "utf8"));
 
 const userDistrict = {
-  id: "d-user", name: "急な団地", example: false, area: null,
+  id: "d-user", name: "急な施業地", example: false, area: null,
   standingTotal: 1200, sugiShare: 75, dbh: 40, height: 24,
   species: {
     sugi: { ratios: { A: 35, B: 30, C: 20 }, prices: { A: 16000 } },
