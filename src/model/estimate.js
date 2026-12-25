@@ -55,8 +55,8 @@ function rowDays(row, ctx) {
   const out = (days, volume, extra = {}) => ({ days, volume, ...extra });
   const fail = (id, values = {}) => ({ error: { id, values: { row: row.id, ...values } } });
   const notes = [];
-  // units は、補正の欄に出す1人・1台あたりの日生産性（id は実測値の key、k は倍率の key）。
-  // 実測値があれば式の代わりにそのまま使い、倍率も式の適用範囲の注意も掛けない。
+  // units は、補正の欄に出す1人・1台あたりの日生産性（id は実測値の key、k は調整係数の key）。
+  // 実測値があれば式の代わりにそのまま使い、調整係数も式の適用範囲の注意も掛けない。
   const units = {};
   const unit = (id, key, r, s = "all") => {
     const used = measured[id] === null ? r : { ...r, daily: measured[id], notes: [] };

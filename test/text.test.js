@@ -101,7 +101,7 @@ test("誤りの文に出す入力欄の名前は、保存データの場所か�
     "district.species.hinoki.prices.B": "ヒノキB材の単価",
     "district.distance": "平均搬出距離",
     "district.field.winchShare": "ウインチの材積割合",
-    "adjustments.k.fell": "伐倒の倍率",
+    "adjustments.k.fell": "伐倒の調整係数",
     "adjustments.measured.forwarder-4t": "集材（フォワーダ 4 t）の実測値",
   };
   for (const [path, label] of Object.entries(cases)) assert.equal(fieldLabel(path, saved), label, path);

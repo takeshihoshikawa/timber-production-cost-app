@@ -287,9 +287,9 @@ test("生産性の補正の欄は、使っていない機械も含めて全部�
   const html = (adjustments) => inputs.businessInput(stateOf(savedWith({ adjustments, selection: { baseId: "example-manual", planId: "example-mechanical" } })));
   const shown = html({ k: {} });
   for (const id of ["fell", "processor-025", "handBuck", "forwarder-4t", "tower"]) assert.ok(shown.includes(`data-path="a:measured.${id}"`), id);
-  assert.equal(shown.split('data-path="a:k.forwarder"').length, 2, "倍率が共通の行は、欄を1つにまとめる");
+  assert.equal(shown.split('data-path="a:k.forwarder"').length, 2, "調整係数が共通の行は、欄を1つにまとめる");
   assert.ok(html({ k: {}, measured: { fell: -1 } }).includes('data-path="a:measured.fell"'));
-  assert.ok(!html({ k: { fell: 0.9 }, measured: { fell: 20 } }).includes('data-path="a:k.fell"'), "実測値があるときは倍率を出さない");
+  assert.ok(!html({ k: { fell: 0.9 }, measured: { fell: 20 } }).includes('data-path="a:k.fell"'), "実測値があるときは調整係数を出さない");
 });
 
 test("班の人数は計算と同じ数え方で、作業道を開設しないときは専任の担当を入れず、その理由を出す", () => {

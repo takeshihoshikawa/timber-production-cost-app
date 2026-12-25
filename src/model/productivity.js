@@ -1,6 +1,6 @@
 // 工程の日生産性（計算仕様 4章・5章・7章）。材積はすべて販売材積の基準（m³）。
 // 引数 used は利用の割合（A＋B＋C、立木材積に対する割合）。立木材積の観測値に掛けて販売材積の基準に直す。
-// 戻り値の daily は補正係数 k を掛けた後の値、base は掛ける前の式の値。注意は { id, values } で返す。
+// 戻り値の daily は調整係数 k を掛けた後の値、base は掛ける前の式の値。注意は { id, values } で返す。
 
 import { stemVolume } from "./stem-volume.js";
 import { standardHours as hours } from "./coefficients.js";

@@ -26,7 +26,7 @@ const loadStandard = (type) => {
   return fmt(c.payloads[type] * c.payloadShare / c.density, 2);
 };
 
-// 作業道開設の日生産性：経営体の実測値、無ければ式の値 × 倍率
+// 作業道開設の日生産性：経営体の実測値、無ければ式の値 × 調整係数
 const roadStandard = (saved) => saved.adjustments?.measured?.road ?? coefficients.road.metersPerDay * (saved.adjustments?.k?.road ?? 1);
 
 // 保存はスギの割合で、画面ではヒノキの割合で入れる（ほかの樹種はスギと同じ扱い）。
@@ -280,18 +280,18 @@ function subsidyInput(state) {
   </details>`;
 }
 
-// 生産性の補正：A か B で使う工程と、値を入れてある工程だけを出す。実測値の薄い字は、式（× 倍率）の値。
+// 生産性の表：シナリオで使うかによらず、全部の工程と機械を出す。
 function adjustInput(state) {
   const { k = {}, measured = {} } = state.saved.adjustments ?? {};
   const given = (v) => v !== null && v !== undefined;
-  // 計算値は、倍率と実測値を使う前の値。シナリオA の施業地の条件で求める。
+  // 計算値は、調整係数と実測値を使う前の値。シナリオA の施業地の条件で求める。
   const units = { ...(state.cur?.input ? unitProductivity({ ...state.cur.input, adjustments: readAdjustments().adjustments }) : {}),
     road: { daily: { all: coefficients.road.metersPerDay } } };
   const keyOf = Object.fromEntries(measuredKeys);
   const rows = unitRows.map(({ id, row, machines, workers }) => {
     const name = t(`adjust.${id}`);
     const key = keyOf[id];
-    // 倍率が共通の行（木寄せの人数違い、フォワーダの大きさ違い）は、欄を1つにまとめる。
+    // 調整係数が共通の行（木寄せの人数違い、フォワーダの大きさ違い）は、欄を1つにまとめる。
     const shared = unitRows.filter((r) => keyOf[r.id] === key).map((r) => r.id);
     const k1 = shared[0] !== id ? "" : `<td${shared.length > 1 ? ` rowspan="${shared.length}"` : ""}>${shared.every((x) => given(measured[x])) ? "—"
       : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name: t(`adjust.${key}`) }), width: state.narrow ? "3.2rem" : "4rem" })}</td>`;

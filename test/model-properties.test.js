@@ -154,7 +154,7 @@ test("値を出せない入力は止め、理由を id で返す", () => {
   assert.deepEqual(broken.errors, [{ id: "chainsawPerWorker", values: { row: "fell" } }]);
 });
 
-test("補正係数 k は式の日生産性に掛ける（計算仕様 5章）", () => {
+test("調整係数 k は式の日生産性に掛ける（計算仕様 5章）", () => {
   const base = run();
   const slow = run((s) => { s.adjustments.k.fell = 0.5; });
   near(row(slow, "fell").days, 2 * row(base, "fell").days);
@@ -162,7 +162,7 @@ test("補正係数 k は式の日生産性に掛ける（計算仕様 5章）", 
   assert.equal(run((s) => { s.adjustments.k.fell = 0; }).errors[0].id, "mustBePositive");
 });
 
-test("実測値を入れた工程は、式と倍率の代わりにその値を使い、ほかの工程は変わらない（計算仕様 5章）", () => {
+test("実測値を入れた工程は、式と調整係数の代わりにその値を使い、ほかの工程は変わらない（計算仕様 5章）", () => {
   const base = run();
   const set = (edit) => run((s) => { s.adjustments.measured = {}; edit(s.adjustments); });
   const volume = base.district.volumes.salesVolume;

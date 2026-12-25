@@ -444,9 +444,9 @@ export function readPlan(raw) {
   };
 }
 
-// 会社ごとの補正（計算仕様 5章）。倍率の空欄は 1、実測値の空欄は null（式を使う）。
+// 会社ごとの補正（計算仕様 5章）。調整係数の空欄は 1、実測値の空欄は null（式を使う）。
 export const adjustmentKeys = ["fell", "handBuck", "processor-025", "processor-045", "direct", "winch", "forwarder", "tower", "swing", "road", "stack"];
-// 実測値は生産性そのものなので、倍率と違って機械の大きさと人数ごとに分ける。[実測値の key, 倍率の key]
+// 実測値は生産性そのものなので、調整係数と違って機械の大きさと人数ごとに分ける。[実測値の key, 調整係数の key]
 export const measuredKeys = [["road", "road"], ["fell", "fell"], ["direct", "direct"], ["winch", "winch"], ["winchPair", "winch"], ["tower", "tower"], ["swing", "swing"],
   ["processor-025", "processor-025"], ["processor-045", "processor-045"], ["handBuck", "handBuck"], ["forwarder-4t", "forwarder"], ["forwarder-6t", "forwarder"], ["stack", "stack"]];
 
