@@ -383,7 +383,7 @@ export function estimate(input, plan) {
   const running = { repair: sum(costRows.map((r) => r.repair)), fuel: sum(costRows.map((r) => r.fuel)), wear: sum(costRows.map((r) => r.wear)) };
   const direct = work.labor + work.depreciation + waitingLabor + waitingMachines + running.repair + running.fuel + running.wear + transport;
   const overheadAmount = business.overhead.method === "rate" ? direct * business.overhead.rate : rt.management * crewPersonDays;
-  const delivery = business.delivery * vol.salesVolume;
+  const delivery = district.delivery * vol.salesVolume;
   const salesExpense = business.salesExpense * vol.salesVolume;
   const total = direct + overheadAmount + delivery + salesExpense;
   const costs = {
@@ -411,7 +411,7 @@ export function estimate(input, plan) {
     thinningRate: business.subsidyRate,
     roadRate: business.subsidyRate,
   }, system, { area, volume: vol.salesVolume, road: district.roadLength });
-  const owner = business.ownerPayment * vol.salesVolume;
+  const owner = district.ownerPayment * vol.salesVolume;
   const money = {
     sales: vol.sales, subsidy: subsidy.amount, cost: total, owner,
     profit: vol.sales + subsidy.amount - total - owner,

@@ -160,11 +160,14 @@ function costDetail(state, id) {
     const hauled = [...new Set(all.flatMap((r) => r.costs.haul.items.map((x) => x.asset)))].sort(assetOrder);
     return `${total}${grid(part(t("fig.byMachine"), money(hauled.map((m) => [assetName(m), (r) => amount(r, m)]))))}`;
   }
-  return `${total}${grid(compareRows(state, [[t("fig.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)]]))}`;
+  const volume = [t("fig.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)];
+  const unitPrice = [t("fig.unitPrice"), (r) => (r.volumes.salesVolume > 0 ? amountOf(r, id) / r.volumes.salesVolume : null), (v) => fmt(v)];
+  return `${total}${grid(compareRows(state, ["owner", "delivery", "salesExpense"].includes(id) ? [unitPrice, volume] : [volume]))}`;
 }
 
-// 費目ごとに、前提の値を変えられる経営体の区分
-const settingsOf = { labor: "people", depreciation: "machines", repairWear: "machines", fuel: "machines", overhead: "overhead", delivery: "sales", salesExpense: "sales", owner: "sales" };
+// 費目ごとに、前提の値を変えられる経営体の区分。生産物で変えられる費目は、生産物へのリンクにする
+const settingsOf = { labor: "people", depreciation: "machines", repairWear: "machines", fuel: "machines", overhead: "overhead", salesExpense: "sales" };
+const inSales = ["sales", "owner", "delivery"];
 
 // 計算の過程。A と B を並べる。売上・補助金・所有者返却金には、過程の文が無い。
 function basisFold(state, id) {
@@ -229,5 +232,5 @@ export function detailWindow(state) {
     <nav class="detail-picks"><div><span>${t("fig.pickCost")}</span>${picks("cost", items, itemName)}</div><div><span>${t("fig.pickStage")}</span>${picks("stage", stages, rowName)}</div></nav>
     ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}
     ${basisFold(state, d.kind === "cost" ? d.id : `stage-${d.id}`)}
-    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}</div></div>`;
+    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}${d.kind === "cost" && inSales.includes(d.id) ? `<p class="note"><a href="#district/sales">${t("link.sales")}</a></p>` : ""}</div></div>`;
 }

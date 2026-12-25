@@ -108,7 +108,9 @@ function baseSales(state) {
     ...(a.species[s].ratios[g] === b.species[s].ratios[g] ? [] : [t("fig.value", { name: t("sales.ratioOf", { species: speciesName(s), g }), value: t("unit.percentValue", { v: fmt(b.species[s].ratios[g] * 100) }) })]),
     ...(a.species[s].prices[g] === b.species[s].prices[g] ? [] : [t("fig.value", { name: t("sales.priceOf", { species: speciesName(s), g }), value: t("unit.yenPerM3Value", { v: fmt(b.species[s].prices[g]) }) })]),
   ]));
-  return baseBlock([...shareItems, ...items]);
+  const perM3 = ["ownerPayment", "delivery"].filter((key) => a[key] !== b[key])
+    .map((key) => t("fig.value", { name: t(`business.${key}`), value: t("unit.yenPerM3Value", { v: fmt(b[key]) }) }));
+  return baseBlock([...shareItems, ...items, ...perM3]);
 }
 
 const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
@@ -215,6 +217,9 @@ function salesInput(state) {
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
     ${speciesTable(state.saved.business?.otherName, rows)}
     ${partial.length ? `<p class="note">${t("sales.partial", { species: dots(partial.map(speciesName)) })}</p>` : ""}
+    <div class="fields">
+      ${["ownerPayment", "delivery"].map((key) => field(t(`business.${key}`), numberInput(`d:${key}`, district[key], d?.[key], { unit: t("unit.yenPerM3"), label: t(`business.${key}`) }))).join("")}
+    </div>
     <p class="note">${t("sales.note")} <a href="#business/sales">${t("link.business")}</a></p>
   </details>`;
 }
@@ -425,6 +430,7 @@ export function fieldLabel(path, saved = {}) {
     if (p[1] === "field" && has(`system.${p[2]}`)) return t(`system.${p[2]}`);
     if (p[1] === "sugiShare") return t("district.hinokiShare");
     if (p[1] === "otherShare") return t("business.mixOf", { species: speciesName("other") });
+    if (p[1] === "ownerPayment" || p[1] === "delivery") return t(`business.${p[1]}`);
     if (has(`district.${p[1]}`)) return t(`district.${p[1]}`);
   }
   if (p[0] === "adjustments") return t(p[1] === "k" ? "adjust.kOf" : "adjust.measuredOf", { name: t(`adjust.${p[2]}`) });

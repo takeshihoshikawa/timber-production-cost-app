@@ -180,6 +180,7 @@ function go() {
     section = "detail";
     history.replaceState(null, "", "#district");
   }
+  if (section) state.detail = null; // 内訳のリンクから移るとき、内訳を閉じる
   if (route !== "plans") state.back = route;
   state.route = route;
   state.section = section;

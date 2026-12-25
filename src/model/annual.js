@@ -56,7 +56,7 @@ export function annual(input, district) {
   };
   fixed.total = fixed.labor + fixed.depreciation + fixed.management;
 
-  // 売上は経営体の平均単価、作業と補助はこの団地の条件（計算仕様 9章）。
+  // 売上・所有者返却金・木材運搬費は経営体の値（この団地だけの値を1年分に広げない）、作業と補助はこの団地の条件（計算仕様 9章）。
   const perM3 = (amount) => (vol.salesVolume > 0 ? amount / vol.salesVolume : null);
   const variable = costs.running.repair + costs.running.fuel + costs.running.wear;
   const margin = vol.salesVolume > 0 ? {

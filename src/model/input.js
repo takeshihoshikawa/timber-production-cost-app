@@ -349,6 +349,14 @@ export function readDistrict(raw, business) {
   const haulDistance = blank(raw.haulDistance) ? fromDefault("haulDistance", defaultDistrictConditions.haulDistance) : raw.haulDistance;
   if (!isNumber(haulDistance) || haulDistance < 0) errors.push({ id: "invalidNumber", values: { path: path("haulDistance") } });
 
+  // 所有者返却金と木材運搬費は施業地ごとに変えられる。入れなければ経営体の値。
+  const perM3 = {};
+  for (const key of ["ownerPayment", "delivery"]) {
+    perM3[key] = blank(raw[key]) ? business[key] : raw[key];
+    if (blank(raw[key])) filled.push({ path: path(key), value: business[key], from: "business" });
+    else if (!isNumber(raw[key]) || raw[key] < 0) errors.push({ id: "invalidNumber", values: { path: path(key) } });
+  }
+
   const field = {};
   for (const [key, value] of Object.entries(defaultField)) {
     if (!blank(raw.field?.[key])) field[key] = raw.field[key];
@@ -369,7 +377,7 @@ export function readDistrict(raw, business) {
   if (area !== null && (!isNumber(area) || area <= 0)) errors.push({ id: "mustBePositive", values: { path: path("area") } });
 
   return {
-    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, haulDistance, standingTotal, sugiShare, otherShare, dbh, height, species: trees, field, subsidy },
+    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, haulDistance, ...perM3, standingTotal, sugiShare, otherShare, dbh, height, species: trees, field, subsidy },
     filled, errors,
   };
 }

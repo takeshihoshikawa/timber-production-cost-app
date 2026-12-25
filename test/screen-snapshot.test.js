@@ -25,7 +25,7 @@ const userDistrict = {
     sugi: { ratios: { A: 35, B: 30, C: 20 }, prices: { A: 16000 } },
     hinoki: { ratios: { A: 30, B: 30 }, prices: null },
   },
-  distance: 350, roadLength: 120,
+  distance: 350, roadLength: 120, ownerPayment: 1500, delivery: null,
   field: { direction: "mixed", uphillShare: 30, winchShare: 20, soloWinch: { source: "input", daily: 12, evidence: "手元の記録" } },
   subsidy: { thinning: "row", age: 6, thinningEligible: true, roadEligible: true, roadSlope: 20, satellite: true, obstacles: true },
 };

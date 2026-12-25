@@ -164,6 +164,7 @@ function districtFacts(c) {
         ? t("changes.businessPrice", { price: fmt(d.species[s].prices[g]) }) : perM3(given), "sales"]);
     }
   }
+  facts.push(...["ownerPayment", "delivery"].map((key) => [t(`business.${key}`), perM3(d[key]), "sales"]));
   const sub = d.subsidy;
   const checked = (value) => (value ? t("changes.eligible") : t("changes.unchecked"));
   facts.push([t("subsidy.method"), t(`subsidyMethod.${sub.thinning}`), "district"], [t("subsidy.age"), sub.age ?? t("changes.noAge"), "district"]);

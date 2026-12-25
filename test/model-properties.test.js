@@ -344,3 +344,17 @@ test("施業地ごとに入れてあったフォワーダの値は、経営体�
   assert.equal(old.districts.at(-1).field.forwarderLoad, 3, "元のデータは書き換えない");
   assert.equal(calculateSaved({ ...old, business: { forwarder: { loads: { "forwarder-4t": 0 } } } }, "example-mechanical").errors[0].id, "mustBePositive");
 });
+
+test("所有者返却金と木材運搬費は、施業地で入れた値を使い、入れなければ経営体の値。年間は経営体の値で計算する", () => {
+  const saved = fellOneSaved();
+  const before = calculateSaved(saved, "example-mechanical");
+  const volume = before.district.volumes.salesVolume;
+  Object.assign(saved.districts[0], { ownerPayment: 0, delivery: 3500 });
+  const after = calculateSaved(saved, "example-mechanical");
+  assert.equal(after.district.money.owner, 0, "0 も入れた値として扱う");
+  near(after.district.costs.delivery, 3500 * volume, "木材運搬費");
+  near(after.district.money.profit - before.district.money.profit, (1000 - 1500) * volume, "利益の差");
+  near(after.annual.required.volume, before.annual.required.volume, "必要な年間事業量");
+  saved.districts[0].delivery = -1;
+  assert.equal(calculateSaved(saved, "example-mechanical").errors[0].id, "invalidNumber");
+});

@@ -117,7 +117,7 @@ export const exampleDistrict = {
     hinoki: { ratios: null, prices: null },
     other: { ratios: null, prices: null },
   },
-  distance: null, roadLength: null, haulDistance: null,
+  distance: null, roadLength: null, haulDistance: null, ownerPayment: null, delivery: null,
   field: {}, subsidy: { thinning: "selective", standAge: 50, thinningEligible: true },
 };
 

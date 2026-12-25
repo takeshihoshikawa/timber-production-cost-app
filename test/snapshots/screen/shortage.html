@@ -115,6 +115,11 @@
     placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.C" value=""
     placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">残材</th><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>0 m³</small></td></tr></tbody></table></div>
     
+    <div class="fields">
+      <label>所有者返却金</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:ownerPayment" value=""
+    placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span></div><label>木材運搬費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:delivery" value=""
+    placeholder="2000" step="any" min="0" aria-label="木材運搬費" ><small>円/m³</small></span></div>
+    </div>
     <p class="note">比率は立木材積に対する割合。グレーの数字は初期値。 <a href="#business/sales">「経営体」の設定で変更</a></p>
   </details><details class="panel" open data-open="subsidy">
     <summary>補助金の条件 <small>見込額 476.0万円</small></summary>
@@ -136,7 +141,7 @@
     </div></details>
 
 <!-- businessInput -->
-<p class="note business-scope">ここの値は、すべてのシナリオに使う。「生産物」でシナリオごとに入れた割合・比率・単価は、そちらを優先する。</p>
+<p class="note business-scope">ここの値は、すべてのシナリオに使う。「生産物」でシナリオごとに入れた値は、そちらを優先する。</p>
     <details class="panel" open data-open="b-people" id="business-people"><summary>作業者人件費</summary>
       <div class="fields">
         <label>給与</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salary" value="" data-scale="1000"
