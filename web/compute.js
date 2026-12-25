@@ -20,6 +20,7 @@ export function compute(saved, planId) {
 export function snapshot(saved) {
   const of = (c) => ({
     profit: c?.result?.district.money.profit ?? null,
+    breakEven: c?.result?.annual.breakEven?.volume ?? null,
     required: c?.result?.annual.required?.volume ?? null,
     capacity: c?.result?.annual.capacity ?? null,
     fixed: c?.result?.annual.fixed.total ?? null,

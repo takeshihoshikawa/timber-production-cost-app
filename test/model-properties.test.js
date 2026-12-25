@@ -116,6 +116,15 @@ test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と
   near(r.district.costs.total, 7933898.577611179, "費用");
   near(r.district.money.sales, 11040000, "売上");
   near(r.annual.required.volume, 2765.478252725685, "必要量");
+  near(r.annual.breakEven.volume, r.annual.required.volume, "目標利益 0 なら損益分岐点と同じ");
+});
+
+test("損益分岐点は目標利益を変えても動かず、そのときの利益は 0 になる", () => {
+  const zero = run().annual;
+  const goal = run((s) => { s.business.targetProfit = 5e6; s.business.salesVolume = zero.breakEven.volume; }).annual;
+  near(goal.breakEven.volume, zero.breakEven.volume);
+  near(goal.required.volume - goal.breakEven.volume, 5e6 / goal.margin.total);
+  assert.ok(Math.abs(goal.year.secured.profit) < 1e-3);
 });
 
 test("A／B／C の合計が 100% を超える、または 0 のときは止める", () => {

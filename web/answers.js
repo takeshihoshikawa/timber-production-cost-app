@@ -90,6 +90,7 @@ export function comparisonTable(state) {
   const hasBase = Boolean(state.base);
   const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>
     ${hasBase ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${hasBase ? `<th>${t("col.diff")}<br><small>${t("table.diffNote")}</small></th>` : ""}</tr>`;
+  const target = full(state.saved).business.targetProfit ?? 0;
   const prev = state.before; // 直前の入力で変わる前の値（なければ null）
   const errorText = (c) => c.result ? null : (c.errors.length ? c.errors : [{ id: "planMissing", values: {} }]).map((e) => message(e, (path) => fieldLabel(path, state.saved))).join(" ");
   if (cols.some((c) => !c.result)) {
@@ -126,7 +127,8 @@ export function comparisonTable(state) {
     `<tr class="sub"><th colspan="${hasBase ? 4 : 2}">${t("table.annual")}</th></tr>`,
     line(t("table.teams"), (r) => r.annual.teams, (x) => t("unit.teams", { v: fmt(x) })),
     line(t("table.capacity"), (r) => r.annual.capacity, perYear, { key: "capacity" }),
-    line(t("table.required"), (r) => r.annual.required?.volume ?? null, perYear, { goodUp: false, key: "required" }),
+    line(t("table.breakEven"), (r) => r.annual.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven" }),
+    ...(target ? [line(t("table.required", { target: man(target) }), (r) => r.annual.required?.volume ?? null, perYear, { goodUp: false, key: "required" })] : []),
   ].join("");
   const reason = [...new Set(cols.map((c) => c.result.annual.requiredReason).filter(Boolean))];
   return `<section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">${t("table.title")}</h2>
@@ -327,7 +329,7 @@ export function costBreakdown(state) {
 }
 
 // 事業量と利益。A と B を並べる。
-// 確保済みの事業量が最大の事業量を超えるときは、その利益は得られないので額を出さない。
+// 確保済みの事業量が年間の生産能力を超えるときは、その利益は得られないので額を出さない。
 // 目盛りの間隔を 1・2・5 × 10 の累乗にそろえる。
 function niceStep(span, count) {
   const raw = span / count;
@@ -335,7 +337,7 @@ function niceStep(span, count) {
   return [1, 2, 5, 10].find((k) => k * base >= raw) * base;
 }
 
-// 事業量と利益の折れ線。線は 0 から最大の事業量まで。線だけを SVG で引き伸ばし、点と文字は狭い画面でも縮まないように HTML で重ねる。
+// 事業量と利益の折れ線。線は 0 から年間の生産能力まで。線だけを SVG で引き伸ばし、点と文字は狭い画面でも縮まないように HTML で重ねる。
 function volumeChart(cols, secured, target) {
   const lines = cols.map((c, i) => ({ x: c.result.annual, cls: i ? "base" : "cur", name: t(i ? "col.b" : "col.a") }))
     .filter(({ x }) => x.year.capacity && x.capacity > 0);
@@ -355,11 +357,14 @@ function volumeChart(cols, secured, target) {
   const dot = (cls, v, p) => `<i class="dot ${cls}" style="${at(v, p)}"></i>`;
   const both = lines.length > 1;
   // A の文字は点の上、B の文字は点の下に出し、近い点どうしの文字が重ならないようにする。
-  const label = (cls, name, key, v, p) => `<span class="pt ${cls} ${px(v) > 45 ? "left" : ""}" style="${at(v, p)}">${both ? `${name} ` : ""}${t(key)} ${fmt(v)}</span>`;
+  const label = (cls, name, key, v, p) => `<span class="pt ${cls} ${key === "annual.targetShort" ? "goal" : ""} ${px(v) > 45 ? "left" : ""}" style="${at(v, p)}">${both ? `${name} ` : ""}${t(key)} ${fmt(v)}</span>`;
   const marks = lines.map(({ x, cls, name }) => {
-    const reach = x.required && x.required.volume <= x.capacity;
-    return `${reach ? dot(cls, x.required.volume, target) + label(cls, name, "annual.min", x.required.volume, target) : ""}
-      ${dot(cls, x.capacity, x.year.capacity.profit)}${label(cls, name, "annual.max", x.capacity, x.year.capacity.profit)}`;
+    const reach = (point) => point && point.volume <= x.capacity;
+    // 目標利益の点が損益分岐点や生産能力の点に近いときは、文字が重なるので点だけにする（値は表にある）。
+    const apart = reach(x.required) && [x.breakEven?.volume ?? 0, x.capacity].every((v) => Math.abs(px(x.required.volume) - px(v)) > 12);
+    return `${reach(x.breakEven) ? dot(cls, x.breakEven.volume, 0) + label(cls, name, "annual.breakEvenShort", x.breakEven.volume, 0) : ""}
+      ${target && reach(x.required) ? dot(cls, x.required.volume, target) : ""}${target && apart ? label(cls, name, "annual.targetShort", x.required.volume, target) : ""}
+      ${dot(cls, x.capacity, x.year.capacity.profit)}${label(cls, name, "annual.capacityShort", x.capacity, x.year.capacity.profit)}`;
   }).join("");
   const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.fixed.total)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
   return `<div class="volume-chart"><div class="axis-name">${t("annual.axisProfit")}</div>
@@ -414,8 +419,11 @@ export function annualPanel(state) {
     : secured > x.capacity + 1e-6 ? t("annual.blocked", { capacity: m3(x.capacity) }) : null);
   const list = (fn) => each(fn).map((text, i) => (text ? `<li>${both ? t("annual.of", { name: t(i ? "col.b" : "col.a"), text }) : text}</li>` : "")).join("");
   const reasons = list((x) => (x.required ? "" : t("table.requiredReason", { reasons: t(`required.${x.requiredReason}`) })));
-  // 最大まで働いても目標利益に届かないときは、図に最小の点が出ないので、その理由を書く。
-  const unreachable = list((x) => (!x.shortages.length && x.required && x.required.volume > x.capacity + 1e-6 ? t("annual.unreachable") : ""));
+  // 生産能力いっぱいまで働いても届かないときは、図に点が出ないので、その理由を書く。
+  const unreachable = list((x) => {
+    const over = (point) => !x.shortages.length && point && point.volume > x.capacity + 1e-6;
+    return over(x.breakEven) ? t("annual.belowBreakEven") : over(x.required) ? t("annual.unreachable") : "";
+  });
   const shortages = list((x) => (x.shortages.length ? t("annual.shortages", { list: commas(x.shortages.map(shortageText)) }) : ""));
   const teams = list((x, c) => {
     const unused = commas(Object.entries(x.unusedMachines).map(([type, n]) => t("annual.machineCount", { machine: machineName(type), n })));
@@ -430,8 +438,9 @@ export function annualPanel(state) {
     ${volumeChart(cols, secured, target)}
     ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}
     ${table([
-      row(t("annual.required"), (x) => x.required?.volume ?? null, perYear, { goodUp: false, key: "required" }),
-      row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
+      row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven" }),
+      ...(target ? [row(t("annual.required", { target: man(target) }), (x) => x.required?.volume ?? null, perYear, { goodUp: false, key: "required" })] : []),
+      row(t("annual.capacityRow"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
       row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true }),
       ...(secured === null ? [] : [row(t("annual.securedProfit", { v: m3(secured) }), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true })]),
     ])}
@@ -446,16 +455,15 @@ export function annualPanel(state) {
       row(t("annual.part.labor"), (x) => x.fixed.labor, man, { cls: "part" }),
       row(t("annual.part.depreciation"), (x) => x.fixed.depreciation, man, { cls: "part" }),
       row(t("annual.part.management"), (x) => x.fixed.management, man, { cls: "part" }),
-      ...(target ? [row(t("annual.target"), () => target, man, { op: t("op.plus"), cls: "sum" })] : []),
       row(t("annual.marginPerM3"), margin((m) => m.total), yen1, { op: t("op.divide"), cls: "sum", goodUp: true, key: "margin" }),
       row(t("annual.part.price"), margin((m) => m.averagePrice), yen1, { cls: "part" }),
       row(t("annual.part.subsidy"), margin((m) => m.subsidy), yen1, { cls: "part", op: t("op.plus") }),
       row(t("annual.yearOwner"), margin((m) => m.owner + m.delivery + m.salesExpense), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.part.variable"), margin((m) => m.variable), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.part.transport"), margin((m) => m.transport), yen1, { cls: "part", op: t("op.minus") }),
-      row(t("annual.required"), (x) => x.required?.volume ?? null, perYear, { op: t("op.equals"), cls: "profit", goodUp: false }),
+      row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { op: t("op.equals"), cls: "profit", goodUp: false }),
     ])}
-    <p class="note">${t("annual.partsNote")}</p>
+    <p class="note">${t("annual.partsNote")}${target ? t("annual.targetNote") : ""}</p>
     <p class="note">${t("annual.marginNote")}</p></section>
     <section class="panel annual"><details class="more" ${state.open.annualMore ? "open" : ""} data-open="annualMore"><summary>${t("annual.more")}</summary>
       <ul>${teams}</ul>

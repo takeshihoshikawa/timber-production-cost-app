@@ -79,6 +79,9 @@ export function annual(input, district) {
   else if (needed === 0) required = 0;
   else if (margin.total <= 0) requiredReason = "marginNotPositive";
   else required = needed / margin.total;
+  // 損益分岐点は目標利益によらない。限界利益が 0 以下なら、いくら働いても固定費を回収できない。
+  const breakEven = shortages.length || !margin ? null
+    : fixed.total === 0 ? 0 : margin.total > 0 ? fixed.total / margin.total : null;
 
   // 補助金は事業の収入として受けるので、利益の割合は 木材売上 ＋ 補助金（収入）で割る。
   const yearAt = (V) => {
@@ -111,6 +114,7 @@ export function annual(input, district) {
     holdBottlenecks: hold.bottlenecks,
     unusedWorkers, unusedMachines, idlePersonDays, idleMachineDays,
     fixed, margin, required: required === null ? null : { volume: required, area: required / business.volumePerHectare },
+    breakEven: breakEven === null ? null : { volume: breakEven },
     requiredReason, salesVolume: business.salesVolume, overheadRecovery, year,
   };
 }

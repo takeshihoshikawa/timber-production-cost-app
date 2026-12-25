@@ -328,7 +328,7 @@ def main():
         print("補助", round(r["subsidy"]), "利益", round(r["profit"]))
         print("組める班", r["teams"], "年間の日数の上限", r["limitDays"], "班1つの年間能力", round(r["perTeam"], 1),
               "年間能力", round(r["capacity"], 1), "班に入らない作業者", r["idleWorkers"])
-        print("年間の固定費", round(r["fixed"]), "限界利益", round(r["margin"], 2), "必要な年間事業量", round(r["required"], 1))
+        print("年間の固定費", round(r["fixed"]), "限界利益", round(r["margin"], 2), "損益分岐点", round(r["required"], 1))
     # テストに貼るための丸めない値
     print("\nJSON")
     import json

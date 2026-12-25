@@ -444,7 +444,7 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .pt.base { transform: translate(.5rem, 35%); }
 .volume-chart .pt.base.left { transform: translate(-65%, 75%); }
 @media (max-width: 599.98px) { .volume-chart .plot { height: 15rem; margin-left: 3rem; }
-  .volume-chart .xtick.odd { display: none; }
+  .volume-chart .xtick.odd, .volume-chart .pt.goal { display: none; }
 }
 /* 計算の記号を使わない表では、記号の幅を空けない */
 .cmp.year:not(:has(.op:not(:empty))) .op { display: none; }
