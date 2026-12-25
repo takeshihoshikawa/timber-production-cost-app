@@ -61,7 +61,7 @@ export const ja = {
   "error.processMissing": "造材の担当者と機械を割り当ててください。",
   "error.directNeedsGrapple": "木寄せ（直取り）はグラップル1台と担当者1人以上です。",
   "error.winchMachines": "木寄せにウインチと担当者を割り当ててください。",
-  "error.soloWinchInput": "ウインチ1人の日生産性と出典を、「詳細」に入れてください。",
+  "error.soloWinchInput": "ウインチ1人の日生産性と出典を、「作業班」の「詳細」に入れてください。",
   "error.winchMissing": "ウインチで寄せる材積があります。木寄せに担当者を割り当ててください。",
   "error.directMissing": "手造材の分の直取りがあります。木寄せ（直取り）に担当者を割り当ててください。",
   "error.carryNeedsForwarder": "集材にフォワーダ1台と担当者を割り当ててください。",
@@ -102,7 +102,7 @@ export const ja = {
   // 工程ごとの式と出典（sources.js）。{名前} は係数の値
   "source.fell.aliases": "伐倒 チェーンソー 伐木",
   "source.fell.formula": "正味 {a} × 胸高直径^{b} ＋ 定数 秒/本（定数：スギ 下方 {sugiDown}・上方 {sugiUp}、ヒノキ 下方 {hinokiDown}・上方 {hinokiUp}）。伐倒その他 {other}% を足し、作業従事率 {workShare}% を掛けて {hours} 時間/日",
-  "source.fell.condition": "胸高直径 {min}〜{max} cm で観測。伐倒方向は「詳細」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）",
+  "source.fell.condition": "胸高直径 {min}〜{max} cm で観測。伐倒方向は「作業班」の「詳細」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）",
   "source.fell.reason": "樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる",
   "source.fell.limit": "観測範囲を外れた直径は延ばして使い、注意を出す",
   "source.direct.aliases": "木寄せ 直取り グラップル",
@@ -112,7 +112,7 @@ export const ja = {
   "source.direct.limit": "地形・林分による差は会社ごとの補正で合わせる",
   "source.winch.aliases": "木寄せ ウインチ 取付ウインチ",
   "source.winch.formula": "2人以上：グラップルとウインチ併用区の平均から {pair} m³/時。1人：佐久2の立木 {solo} m³/時 × 利用の割合（A＋B＋C）（または入力した日生産性）",
-  "source.winch.condition": "ウインチの材積割合（「詳細」）の分だけ",
+  "source.winch.condition": "ウインチの材積割合（「作業班」の「詳細」）の分だけ",
   "source.winch.reason": "人数で式を分けた観測値",
   "source.winch.limit": "1人の値は観測が少ない。入力して出典を書ける",
   "source.process.aliases": "造材 プロセッサ 手造材 玉切り",
@@ -165,7 +165,7 @@ export const ja = {
   "sources.current": "今のシナリオの値",
   "sources.lines": "索線 {n}本",
   "sources.changeAt": "変更：",
-  "sources.system": "詳細",
+  "sources.system": "作業班の詳細",
   "sources.author": "作者の仮定値",
   "sources.change": "変更",
   "sources.businessDefaults": "経営体の初期値",
@@ -328,7 +328,8 @@ export const ja = {
   "subsidy.obstaclesCheck": "支障木の伐採あり",
   "subsidy.ratesNote": "補助率 {rate}。",
 
-  // 詳細（inputs.js）
+  // 作業班の下の詳細（inputs.js）
+  "system.title": "詳細",
   "processChoice.processor-025": "プロセッサ 0.25型",
   "processChoice.processor-045": "プロセッサ 0.45型",
   "processChoice.chainsaw": "チェーンソー（手造材）",
@@ -689,7 +690,6 @@ export const ja = {
   "fig.close": "閉じる",
   "fig.left.district": "施業地",
   "fig.left.crew": "作業班",
-  "fig.left.detail": "詳細",
   "fig.left.sales": "生産物",
   "fig.baseDiff": "シナリオBで違う値",
 };

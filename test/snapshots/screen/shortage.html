@@ -84,7 +84,14 @@
     <p class="note">保有 3人のうち 6人。</p>
     
     <p class="err">作業者 5人（保有 3人）、チェーンソー 4台（保有 1台）</p>
-  </details><details class="panel" open data-open="sales">
+  </details><details class="panel crew-detail"  data-open="detail"><summary>詳細</summary>
+    <div class="fields">
+        <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方は150度分）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
+        
+        <label>ウインチの材積割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.winchShare" value=""
+    placeholder="10" step="any" min="0" aria-label="ウインチの材積割合" ><small>%</small></span></div>
+        
+    </div></details><details class="panel" open data-open="sales">
     <summary>生産物 <small>平均単価 13,375 円/m³</small></summary>
     <div class="table-scroll"><table class="species-table"><thead><tr><th></th><th>スギ</th><th>ヒノキ</th><th><input class="species-name" data-path="b:otherName" data-type="text" value="" placeholder="その他" aria-label="3つ目の樹種の名前"></th></tr></thead><tbody><tr><th scope="row">割合 %</th><td><span class="auto">50.0</span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:hinokiShare" value=""
     placeholder="50" step="any" min="0" aria-label="ヒノキの割合" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:otherShare" value=""
@@ -119,13 +126,14 @@
   </details>
 
 <!-- systemInput -->
-<div class="panel"><div class="fields">
+<details class="panel crew-detail"  data-open="detail"><summary>詳細</summary>
+    <div class="fields">
         <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方は150度分）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
         
         <label>ウインチの材積割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.winchShare" value=""
     placeholder="10" step="any" min="0" aria-label="ウインチの材積割合" ><small>%</small></span></div>
         
-    </div></div>
+    </div></details>
 
 <!-- businessInput -->
 <p class="note business-scope">ここの値は、すべてのシナリオに使う。「生産物」でシナリオごとに入れた割合・比率・単価は、そちらを優先する。</p>
@@ -486,11 +494,11 @@
       <h3>伐倒</h3>
       <dl><dt>式</dt><dd>正味 1.12 × 胸高直径^1.25 ＋ 定数 秒/本（定数：スギ 下方 69.5・上方 132.6、ヒノキ 下方 106.5・上方 228.2）。伐倒その他 38.8% を足し、作業従事率 66.8% を掛けて 6 時間/日</dd>
         <dt>出典</dt><dd><a href="#ref-nomura2015chainsaw">野村久子（2015）</a>、<a href="#ref-takano2021kaibatsu">髙野毅ほか（2021）</a>、<a href="#ref-mhlw-chainsaw2015">厚生労働省「チェーンソーによる伐木等作業の安全に関するガイドライン」（平成27年12月7日 基発1207第3号）</a></dd>
-        <dt>適用条件</dt><dd>胸高直径 10〜35 cm で観測。伐倒方向は「詳細」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）</dd>
+        <dt>適用条件</dt><dd>胸高直径 10〜35 cm で観測。伐倒方向は「作業班」の「詳細」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）</dd>
         <dt>選んだ理由</dt><dd>樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる</dd>
         <dt>限界</dt><dd>観測範囲を外れた直径は延ばして使い、注意を出す</dd>
         <dt>今のシナリオの値</dt><dd>スギ 52.5・ヒノキ 37.8 m³/日・18.2 日</dd></dl>
-      <p class="note">変更：<a href="#system">詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-direct" data-search="木寄せ（直取り） 木寄せ 直取り グラップル">
+      <p class="note">変更：<a href="#system">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-direct" data-search="木寄せ（直取り） 木寄せ 直取り グラップル">
       <h3>木寄せ（直取り）</h3>
       <dl><dt>式</dt><dd>立木 13.63 m³/時 × 6 時間 × 利用の割合（A＋B＋C）</dd>
         <dt>出典</dt><dd><a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
@@ -498,15 +506,15 @@
         <dt>選んだ理由</dt><dd>グラップルで伐倒位置から掴む作業の観測値</dd>
         <dt>限界</dt><dd>地形・林分による差は会社ごとの補正で合わせる</dd>
         <dt>今のシナリオの値</dt><dd>65.4 m³/日・11.0 日</dd></dl>
-      <p class="note">変更：<a href="#system">詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
+      <p class="note">変更：<a href="#system">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
       <h3>木寄せ</h3>
       <dl><dt>式</dt><dd>2人以上：グラップルとウインチ併用区の平均から 5.81 m³/時。1人：佐久2の立木 5.8 m³/時 × 利用の割合（A＋B＋C）（または入力した日生産性）</dd>
         <dt>出典</dt><dd><a href="#ref-narazaki2009biomass">楢﨑康二ほか（2009）</a>、<a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
-        <dt>適用条件</dt><dd>ウインチの材積割合（「詳細」）の分だけ</dd>
+        <dt>適用条件</dt><dd>ウインチの材積割合（「作業班」の「詳細」）の分だけ</dd>
         <dt>選んだ理由</dt><dd>人数で式を分けた観測値</dd>
         <dt>限界</dt><dd>1人の値は観測が少ない。入力して出典を書ける</dd>
         <dt>今のシナリオの値</dt><dd>27.8 m³/日・2.9 日</dd></dl>
-      <p class="note">変更：<a href="#system">詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
+      <p class="note">変更：<a href="#system">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
       <h3>造材</h3>
       <dl><dt>式</dt><dd>プロセッサ 0.25型：72.97 × 立木材積/本 ＋ 197.38 秒/本。0.45型：96.6 ＋ 72.97 ×（立木材積/本 − 0.5）＋ 78 秒/本。手造材：29.994 × 造材積^0.4796 m³/人日</dd>
         <dt>出典</dt><dd><a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-watai2012romitsudo">渡井純・近藤恵市（2012）</a>、<a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）</a></dd>
@@ -538,7 +546,7 @@
         <dt>選んだ理由</dt><dd>設計基準の式</dd>
         <dt>限界</dt><dd>索線の配置は現地で変わる</dd>
         </dl>
-      <p class="note">変更：<a href="#system">詳細</a></p></article><article class="source" id="sources-stack" data-search="追加の椪積 椪積 はい積">
+      <p class="note">変更：<a href="#system">作業班の詳細</a></p></article><article class="source" id="sources-stack" data-search="追加の椪積 椪積 はい積">
       <h3>追加の椪積</h3>
       <dl><dt>式</dt><dd>15 m³/時</dd>
         <dt>出典</dt><dd><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></dd>

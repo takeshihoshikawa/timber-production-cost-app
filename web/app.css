@@ -72,7 +72,7 @@ small, .muted { color: var(--muted); font-size: .84rem; }
 @media (max-width: 919.98px) {
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
   .col { display: contents; }
-  .order-compare { order: 1; } .order-input > *, .detail-panel > * { order: 2; } .order-summary, .order-diff { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
+  .order-compare { order: 1; } .order-input > * { order: 2; } .order-summary, .order-diff { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
   .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; }
 }
 .panel { background: white; border: 1px solid var(--border); border-radius: .65rem; padding: .9rem 1rem; min-width: 0; }
@@ -371,15 +371,10 @@ main.wrap { padding-top: 1rem; }
   .summary strong { font-size: 1rem; }
 }
 
-/* ---- 左の区分「詳細」：欄の幅に収める ---- */
-.detail-panel { display: contents; }
-.detail-panel .fields { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
-.detail-panel .fields > label { margin-top: .4rem; }
-.detail-panel select, .detail-panel input[data-type="text"] { width: 100%; max-width: 100%; min-width: 0; }
-.detail-panel table { width: 100%; font-size: .82rem; }
-.detail-panel th, .detail-panel td { padding-inline: .25rem; }
-.detail-panel th { white-space: nowrap; }
-.detail-panel tbody th { white-space: normal; min-width: 4.5em; }
+/* ---- 作業班の下の「詳細」：欄の幅に収める ---- */
+.crew-detail .fields { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+.crew-detail .fields > label { margin-top: .4rem; }
+.crew-detail select, .crew-detail input[data-type="text"] { width: 100%; max-width: 100%; min-width: 0; }
 
 /* 左の欄の選択肢は欄の幅に収める */
 /* スマートフォンでは、経営体の長い名前の欄を2段にして画面の幅に収める */

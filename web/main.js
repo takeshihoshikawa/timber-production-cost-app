@@ -174,20 +174,19 @@ function render() {
 
 function go() {
   let { route, section } = readHash();
-  const toDetail = route === "system";
-  // 作業システムの詳細は、団地の画面の左の区分の1つ
+  // 詳細は、作業班の表の下にある閉じた項目。リンクから来たときは開く
   if (route === "system") {
-    state.left = "detail";
     route = "district";
+    section = "detail";
     history.replaceState(null, "", "#district");
   }
   if (route !== "plans") state.back = route;
   state.route = route;
   state.section = section;
   if (route === "business" && section) state.bizView = "input";
-  if (route === "district" && section && !toDetail) {
+  if (route === "district" && section) {
     state.open[section] = true;
-    state.left = section === "crew" ? "crew" : section === "conditions" ? "district" : "sales";
+    state.left = section === "crew" || section === "detail" ? "crew" : section === "conditions" ? "district" : "sales";
   }
   if (route === "sources" && section && section !== "business") state.open.allSources = true;
   render();

@@ -189,7 +189,7 @@ export function changedConditions(state) {
   const items = [];
   const fa = Object.fromEntries(districtFacts(a).map(([k, v, g]) => [k, [v, g]]));
   const fb = districtFacts(b);
-  const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), system: t("fig.left.detail") };
+  const groups = { district: t("district.conditions"), crew: t("crew.title"), sales: t("sales.title"), subsidy: t("subsidy.title"), system: t("system.title") };
   const changed = { district: [], crew: [], sales: [], subsidy: [], system: [] };
   for (const [k, v, g] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v]);
   if (a.plan.crewTypeId !== b.plan.crewTypeId) changed.crew.push([t("crew.type"), crewTypeName(a.plan.crewTypeId), crewTypeName(b.plan.crewTypeId)]);

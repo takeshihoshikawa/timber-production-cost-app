@@ -1,4 +1,4 @@
-// 左の入力：団地・作業システムの詳細・経営体。
+// 左の入力：団地・作業班とその詳細・経営体。
 // 入力欄は data-path で保存データの場所を指す（d: このシナリオの団地、b: 経営体、p: このシナリオ、k: 補正）。
 // 入れていない欄は、使う値（経営体の値・初期値）をグレーの字（placeholder）で出す。
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
@@ -76,10 +76,10 @@ export function districtInput(state) {
 
   // state.left があるときは、左の欄を「団地」「班」「材と売上」に分けて出す
   const show = (id) => !state.left || state.left === id;
-  const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales", "detail"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
+  const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}${state.left === "detail" ? `<div class="detail-panel">${systemInput(state)}</div>` : ""}`;
+    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + systemInput(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -265,7 +265,7 @@ function adjustInput(state) {
     <table class="adjust"><thead><tr><th>${t("col.stage")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
 }
 
-// 「詳細」：施業地や作業のしかたで決まり、シナリオごとに変わる条件だけを置く。人と機械の力で決まる値は経営体に置く。
+// 作業班の下の「詳細」：施業地や作業のしかたで決まり、シナリオごとに変わる条件だけを置く。人と機械の力で決まる値は経営体に置く。
 export function systemInput(state) {
   const { plan, district } = state.cur;
   const d = state.cur.input?.district;
@@ -287,8 +287,9 @@ export function systemInput(state) {
         ${field(t("system.fellReach"), numberInput("d:field.fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}`;
 
   // 効く欄だけを出す（ウインチの材積割合は車両系、距離は架線系だけに効く）
-  return `<div class="panel"><div class="fields">${fellFields}${isCable ? cableFields : winchFields}
-    </div></div>`;
+  return `<details class="panel crew-detail" ${state.open.detail ? "open" : ""} data-open="detail"><summary>${t("system.title")}</summary>
+    <div class="fields">${fellFields}${isCable ? cableFields : winchFields}
+    </div></details>`;
 }
 
 export function businessInput(state) {
