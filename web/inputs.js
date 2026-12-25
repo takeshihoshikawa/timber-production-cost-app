@@ -79,7 +79,7 @@ export function districtInput(state) {
   const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + systemInput(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) + ownerInput(state) : ""}`;
+    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + systemInput(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) + perM3Input(state, "ownerPayment") + perM3Input(state, "delivery") : ""}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -108,23 +108,19 @@ function baseSales(state) {
     ...(a.species[s].ratios[g] === b.species[s].ratios[g] ? [] : [t("fig.value", { name: t("sales.ratioOf", { species: speciesName(s), g }), value: t("unit.percentValue", { v: fmt(b.species[s].ratios[g] * 100) }) })]),
     ...(a.species[s].prices[g] === b.species[s].prices[g] ? [] : [t("fig.value", { name: t("sales.priceOf", { species: speciesName(s), g }), value: t("unit.yenPerM3Value", { v: fmt(b.species[s].prices[g]) }) })]),
   ]));
-  return baseBlock([...shareItems, ...items, ...basePerM3(state, "delivery")]);
+  return baseBlock([...shareItems, ...items]);
 }
 
-function basePerM3(state, key) {
+// 所有者返却金と木材運搬費。生産物の売り方では決まらないので、生産物の表と分けて1つずつ枠にする
+function perM3Input(state, key) {
   const a = state.cur.input?.district;
   const b = state.base?.input?.district;
-  return !a || !b || a[key] === b[key] ? [] : [t("fig.value", { name: t(`business.${key}`), value: t("unit.yenPerM3Value", { v: fmt(b[key]) }) })];
-}
-
-// 所有者に返す額は生産物の売り方では決まらないので、生産物の表と分けて置く
-function ownerInput(state) {
-  const { district } = state.cur;
-  const name = t("business.ownerPayment");
-  return `<section class="panel" id="district-owner"><h2>${name}</h2>
-    ${numberInput("d:ownerPayment", district.ownerPayment, state.cur.input?.district.ownerPayment, { unit: t("unit.yenPerM3"), label: name })}
+  const name = t(`business.${key}`);
+  const theirs = !a || !b || a[key] === b[key] ? [] : [t("fig.value", { name, value: t("unit.yenPerM3Value", { v: fmt(b[key]) }) })];
+  return `<section class="panel" id="district-${key}"><h2>${name}</h2>
+    ${numberInput(`d:${key}`, state.cur.district[key], a?.[key], { unit: t("unit.yenPerM3"), label: name })}
     <p class="note"><a href="#business/sales">${t("link.business")}</a></p>
-  </section>${baseBlock(basePerM3(state, "ownerPayment"))}`;
+  </section>${baseBlock(theirs)}`;
 }
 
 const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
@@ -231,9 +227,6 @@ function salesInput(state) {
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
     ${speciesTable(state.saved.business?.otherName, rows)}
     ${partial.length ? `<p class="note">${t("sales.partial", { species: dots(partial.map(speciesName)) })}</p>` : ""}
-    <div class="fields">
-      ${field(t("business.delivery"), numberInput("d:delivery", district.delivery, d?.delivery, { unit: t("unit.yenPerM3"), label: t("business.delivery") }))}
-    </div>
     <p class="note">${t("sales.note")} <a href="#business/sales">${t("link.business")}</a></p>
   </details>`;
 }

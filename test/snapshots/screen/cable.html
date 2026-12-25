@@ -119,10 +119,6 @@
     placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.C" value=""
     placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">残材</th><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>100 m³</small></td><td><small>20.0%<br>0 m³</small></td></tr></tbody></table></div>
     
-    <div class="fields">
-      <label>木材運搬費</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:delivery" value=""
-    placeholder="2000" step="any" min="0" aria-label="木材運搬費" ><small>円/m³</small></span></div>
-    </div>
     <p class="note">比率は立木材積に対する割合。グレーの数字は初期値。 <a href="#business/sales">→経営体の設定で変更する</a></p>
   </details><details class="panel" open data-open="subsidy">
     <summary>補助金の条件 <small>見込額 567.8万円</small></summary>
@@ -131,9 +127,13 @@
       <label>作業道の補助</label><div><label class="check"><input type="checkbox" data-path="d:subsidy.roadEligible" data-type="bool" checked>受ける</label></div>
     </div>
     <p class="note">補助率 68%。 <a href="#business/subsidy">→経営体の設定で変更する</a></p>
-  </details><section class="panel" id="district-owner"><h2>所有者返却金</h2>
+  </details><section class="panel" id="district-ownerPayment"><h2>所有者返却金</h2>
     <span class="inline"><input type="number" inputmode="decimal" data-path="d:ownerPayment" value=""
     placeholder="1000" step="any" min="0" aria-label="所有者返却金" ><small>円/m³</small></span>
+    <p class="note"><a href="#business/sales">→経営体の設定で変更する</a></p>
+  </section><section class="panel" id="district-delivery"><h2>木材運搬費</h2>
+    <span class="inline"><input type="number" inputmode="decimal" data-path="d:delivery" value=""
+    placeholder="2000" step="any" min="0" aria-label="木材運搬費" ><small>円/m³</small></span>
     <p class="note"><a href="#business/sales">→経営体の設定で変更する</a></p>
   </section>
 

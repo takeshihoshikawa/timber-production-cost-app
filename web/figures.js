@@ -167,7 +167,7 @@ function costDetail(state, id) {
 
 // 費目ごとに、前提の値を変えられる経営体の区分。生産物で変えられる費目は、生産物へのリンクにする
 const settingsOf = { labor: "people", depreciation: "machines", repairWear: "machines", fuel: "machines", overhead: "overhead", salesExpense: "sales" };
-const inSales = ["sales", "owner", "delivery"];
+const inSales = { sales: "sales", owner: "ownerPayment", delivery: "delivery" };
 
 // 計算の過程。A と B を並べる。売上・補助金・所有者返却金には、過程の文が無い。
 function basisFold(state, id) {
@@ -232,5 +232,5 @@ export function detailWindow(state) {
     <nav class="detail-picks"><div><span>${t("fig.pickCost")}</span>${picks("cost", items, itemName)}</div><div><span>${t("fig.pickStage")}</span>${picks("stage", stages, rowName)}</div></nav>
     ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}
     ${basisFold(state, d.kind === "cost" ? d.id : `stage-${d.id}`)}
-    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}${d.kind === "cost" && inSales.includes(d.id) ? `<p class="note"><a href="#district/${d.id === "owner" ? "owner" : "sales"}">${t("link.sales")}</a></p>` : ""}</div></div>`;
+    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}${d.kind === "cost" && inSales[d.id] ? `<p class="note"><a href="#district/${inSales[d.id]}">${t("link.sales")}</a></p>` : ""}</div></div>`;
 }
