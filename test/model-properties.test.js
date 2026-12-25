@@ -121,7 +121,7 @@ test("A／B／C 32/32/16・補助率 71% の機械造材は、確かめた値と
 
 test("損益分岐点は目標利益を変えても動かず、そのときの利益は 0 になる", () => {
   const zero = run().annual;
-  const goal = run((s) => { s.business.targetProfit = 5e6; s.business.salesVolume = zero.breakEven.volume; }).annual;
+  const goal = run((s) => { s.business.targetProfit = 5e6; s.business.annualArea = zero.breakEven.area; }).annual;
   near(goal.breakEven.volume, zero.breakEven.volume);
   near(goal.required.volume - goal.breakEven.volume, 5e6 / goal.margin.total);
   assert.ok(Math.abs(goal.year.secured.profit) < 1e-3);
@@ -215,7 +215,7 @@ test("造材の併用：プロセッサと手造材の日生産性を合算し�
   assert.ok(row(result, "direct").volume < 800 * 0.9);
 });
 
-test("作業道開設は拘束日数に入れず、年間の日数には数える", () => {
+test("作業道開設は拘束日数に入れず、施業地で開設しても年間の値は変わらない", () => {
   const result = run((s) => {
     s.districts[0].roadLength = 250;
     s.plans[0].rows.find((r) => r.id === "road").workers = ["C"];
@@ -224,10 +224,8 @@ test("作業道開設は拘束日数に入れず、年間の日数には数え�
   assert.deepEqual(result.errors, []);
   near(result.district.road.days, 10);
   near(result.district.hold.days, row(run(), "fell").days);
-  near(result.annual.workerUse.C, result.district.hold.days + 10);
-  near(result.annual.machineUse["backhoe:1"], 10);
-  // 年間の生産能力には、作業道開設の日数を含めない
-  near(result.annual.perTeam, run().annual.perTeam);
+  // 延長は既設の有無と面積、生産性は傾斜で変わるので、施業地の値を1年分に広げない
+  assert.deepEqual(result.annual, run().annual);
   // 開設の延長があるのに担当がなければ誤り
   assert.equal(run((s) => { s.districts[0].roadLength = 250; }).errors[0].id, "roadNeedsBackhoe");
 });
@@ -271,13 +269,13 @@ test("年間の売上と利益：必要な年間事業量で働けば利益は�
     assert.ok(Math.abs(y.revenue - y.ownerDelivery - y.variable - y.fixed - y.profit) < 1e-6);
     assert.ok(Math.abs(y.profitRate - y.profit / y.revenue) < 1e-12); // 割合の分母は収入（木材売上＋補助金）
     // V ＝ 必要な年間事業量なら利益 ＝ 目標利益
-    saved.business.salesVolume = a.required.volume;
+    saved.business.annualArea = a.required.area;
     const s2 = calculateSaved(saved, planId).annual.year.secured;
     assert.ok(Math.abs(s2.profit - saved.business.targetProfit) < 1e-3, planId);
   }
-  // 年間の販売材積が空欄なら確保済みの列は出さない
+  // 年間の事業面積が空欄なら確保済みの列は出さない
   const saved = exampleSaved();
-  delete saved.business.salesVolume;
+  delete saved.business.annualArea;
   assert.equal(calculateSaved(saved, "example-mechanical").annual.year.secured, null);
 });
 
@@ -385,4 +383,52 @@ test("購入価格だけを変えると、購入補助も標準値と同じ割�
   assert.equal(machines({ "processor-025": { purchasePrice: 9000000 } })["processor-025"].purchaseSubsidy, 4500000);
   assert.equal(machines({ "processor-025": { purchasePrice: 24000000, purchaseSubsidy: 10000000 } })["processor-025"].purchaseSubsidy, 10000000);
   assert.equal(machines({ grapple: { purchasePrice: 9000000 } }).grapple.purchaseSubsidy, 0);
+});
+
+test("年間の作業道開設：費用と補助は延長で決まり、事業量が変わっても同じ額。担当者とバックホウは開設する年だけ固定費に入る", () => {
+  const at = (business) => { const s = exampleSaved(); Object.assign(s.business, business); return calculateSaved(s, "example-mechanical"); };
+  const [none, r] = [at({ annualArea: 40 }), at({ annualArea: 40, annualRoadLength: 2500 })];
+  const [x, y] = [none.annual, r.annual];
+  assert.equal(y.owned.workers, x.owned.workers + 1);
+  assert.equal(y.owned.machines.backhoe, 1);
+  assert.equal(x.owned.machines.backhoe, undefined);
+  near(y.road.days, 100);
+  const backhoe = r.district.rates.machines.backhoe;
+  near(y.road.running, 100 * (backhoe.repairPerDay + backhoe.fuelPerDay));
+  near(y.road.subsidy, 2500 * 3000 * 0.68);
+  near(y.margin.total, x.margin.total, "1 m³ あたりの値は変わらない");
+  near(y.capacity, x.capacity);
+  near(y.toCover - x.toCover, r.district.rates.labor * 217 + backhoe.depreciation + y.road.running - y.road.subsidy);
+  for (const key of ["secured", "capacity"]) near(x.year[key].profit - y.year[key].profit, y.toCover - x.toCover, key);
+  near(y.year.secured.revenue - y.year.secured.ownerDelivery - y.year.secured.variable - y.year.secured.fixed, y.year.secured.profit);
+  near(y.breakEven.volume * y.margin.total, y.toCover);
+  assert.deepEqual(r.district, none.district, "施業地の収支は変わらない");
+  near(at({ annualRoadLength: 2500, roadSubsidyPerMeter: 0 }).annual.road.subsidy, 0, "0 も入れた値として扱う");
+});
+
+test("年間の作業道開設の担当者かバックホウが無ければ不足にし、保有数を入れたときは班の数によらず1組だけ使う", () => {
+  const missing = run((s) => { s.business.annualRoadLength = 1000; }).annual;
+  assert.deepEqual(missing.shortages, [{ kind: "road" }]);
+  assert.equal(missing.capacity, 0);
+  const saved = exampleSaved();
+  Object.assign(saved.business, { annualRoadLength: 1000, owned: { workers: 9, machines: { chainsaw: 4, "processor-025": 2, grapple: 2, winch: 2, "forwarder-4t": 2, backhoe: 1 } } });
+  const a = calculateSaved(saved, "example-mechanical").annual;
+  assert.deepEqual([a.shortages, a.teams, a.unusedWorkers, a.unusedMachines], [[], 2, 0, {}]);
+});
+
+test("施業地の作業道開設の生産性は、入れれば経営体の値の代わりに使い、年間の計算には使わない", () => {
+  const at = (roadDaily) => { const s = exampleSaved(); Object.assign(s.districts[0], { roadLength: 300, roadDaily }); s.business.annualRoadLength = 1000; return calculateSaved(s, "example-mechanical"); };
+  near(at(null).district.road.days, 12);
+  near(at(50).district.road.days, 6);
+  assert.deepEqual(at(50).annual, at(null).annual);
+  assert.equal(at(0).errors[0].id, "mustBePositive");
+});
+
+test("年間の事業量は面積で入れ、ha あたり販売材積を掛けて販売材積にする。前に入れた販売材積は面積に直す", () => {
+  const read = (business) => { const s = exampleSaved(); s.business = business; return inputFromSaved(s, "example-mechanical").input.business; };
+  assert.equal(read({ annualArea: 40 }).salesVolume, 3200);
+  assert.equal(read({ annualArea: 40, volumePerHectare: 70 }).salesVolume, 2800);
+  assert.equal(read({}).salesVolume, null);
+  assert.deepEqual([read({ salesVolume: 3000 }).annualArea, read({ salesVolume: 3000 }).salesVolume], [37.5, 3000]);
+  assert.equal(read({ salesVolume: 3500, volumePerHectare: 70 }).annualArea, 50);
 });

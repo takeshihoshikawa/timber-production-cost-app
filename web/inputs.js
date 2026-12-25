@@ -26,6 +26,9 @@ const loadStandard = (type) => {
   return fmt(c.payloads[type] * c.payloadShare / c.density, 2);
 };
 
+// 作業道開設の日生産性：経営体の実測値、無ければ式の値 × 倍率
+const roadStandard = (saved) => saved.adjustments?.measured?.road ?? coefficients.road.metersPerDay * (saved.adjustments?.k?.road ?? 1);
+
 // 保存はスギの割合で、画面ではヒノキの割合で入れる（ほかの樹種はスギと同じ扱い）。
 const hinokiOf = (sugi) => (typeof sugi === "number" ? Math.round((100 - sugi) * 1e6) / 1e6 : sugi);
 export const field = (label, control, note = "") => `<label>${esc(label)}</label><div>${control}${note ? `<div class="note">${note}</div>` : ""}</div>`;
@@ -73,6 +76,7 @@ export function districtInput(state) {
         ${field(t("district.haulDistance"), numberInput("d:haulDistance", district.haulDistance, d?.haulDistance, { unit: t("district.haulDistanceUnit"), label: t("district.haulDistance") }))}
         ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
         ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, d?.subsidy?.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
+        ${field(t("district.roadDaily"), numberInput("d:roadDaily", district.roadDaily, fmt(roadStandard(saved), 1), { unit: t("unit.mPerDay"), label: t("district.roadDaily") }), t("district.roadDailyNote"))}
       </div>
     </details>`;
 
@@ -100,6 +104,8 @@ function baseConditions(state) {
     .map(([key, unit]) => [key, unit, a[key], b[key]])
     .filter(([, , x, y]) => x !== y).map(([key, unit, , y]) => t("fig.value", { name: t(`district.${key}`), value: `${fmt(y, 1)} ${unit}` })));
   if (a.subsidy.roadSlope !== b.subsidy.roadSlope) items.push(t("fig.value", { name: t("subsidy.roadSlope"), value: `${fmt(b.subsidy.roadSlope)}${t("unit.degrees")}` }));
+  const daily = (d) => (d.roadDaily === null ? t("district.roadDailyBlank") : `${fmt(d.roadDaily, 1)} ${t("unit.mPerDay")}`);
+  if (a.roadDaily !== b.roadDaily) items.push(t("fig.value", { name: t("district.roadDaily"), value: daily(b) }));
   if (a.subsidy.thinning !== b.subsidy.thinning) items.push(t("fig.value", { name: t("subsidy.method"), value: t(`subsidyMethod.${b.subsidy.thinning}`) }));
   if (a.subsidy.age !== b.subsidy.age) items.push(t("fig.value", { name: t("subsidy.standAge"), value: ageText(b.subsidy) }));
   return baseBlock(items);
@@ -183,6 +189,7 @@ function crewInput(state) {
 }
 
 export function shortageText(s) {
+  if (s.kind === "road") return t("shortage.road");
   return s.kind === "workers" ? t("shortage.workers", { needed: s.needed, owned: s.owned })
     : t("shortage.machines", { machine: machineName(s.type), needed: s.needed, owned: s.owned });
 }
@@ -272,6 +279,8 @@ function adjustInput(state) {
   const { k = {}, measured = {} } = state.saved.adjustments ?? {};
   const given = (v) => v !== null && v !== undefined;
   const units = Object.assign({}, ...[state.base, state.cur].flatMap((c) => (c?.result?.district.rows ?? []).map((r) => r.units ?? {})));
+  // 作業道開設の値は、施業地で開設しなくても年間の計算で使う
+  if ([state.base, state.cur].some((c) => c?.input && (roadUsed(c) || c.input.business.annualRoadLength > 0))) units.road = { daily: { all: roadStandard(state.saved) } };
   const rows = measuredKeys.filter(([id, key]) => units[id] || given(measured[id]) || (given(k[key]) && id === key)).map(([id, key]) => {
     const name = t(`adjust.${id}`);
     const daily = units[id]?.daily ?? {};
@@ -390,8 +399,11 @@ export function businessInput(state) {
         ${g("delivery", t("unit.yenPerM3"), b.delivery)}
         ${g("salesExpense", t("unit.yenPerM3"), b.salesExpense)}
         ${g("subsidyRate", "%", unset(b.subsidyRate))}
-        ${g("salesVolume", t("unit.m3PerYear"), "")}
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
+        ${g("annualArea", t("unit.haPerYear"), "")}
+        ${field(t("business.salesVolume"), `<span class="auto">${b.salesVolume === null ? "—" : `${fmt(b.salesVolume)} ${t("unit.m3PerYear")}`}</span>`)}
+        ${field(t("business.annualRoadLength"), numberInput("b:annualRoadLength", raw.annualRoadLength, b.annualRoadLength, { unit: t("unit.mPerYear"), label: t("business.annualRoadLength") }), t("business.annualRoadLengthNote"))}
+        ${b.annualRoadLength > 0 ? field(t("business.roadSubsidyPerMeter"), numberInput("b:roadSubsidyPerMeter", raw.roadSubsidyPerMeter, Math.round(b.roadSubsidyPerMeter), { unit: t("unit.yenPerM"), label: t("business.roadSubsidyPerMeter") }), t("business.roadSubsidyPerMeterNote")) : ""}
         ${targetProfit}
       </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>

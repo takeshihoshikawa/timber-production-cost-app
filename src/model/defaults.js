@@ -65,8 +65,11 @@ export const defaultBusiness = {
   // A＋B＋C は立木材積に対する割合。残りの 20% は林地残材。
   ratios: { sugi: { A: 30, B: 30, C: 20 }, hinoki: { A: 30, B: 30, C: 20 }, other: { A: 30, B: 30, C: 20 } },
   prices: { sugi: { A: 15000, B: 12000, C: 7000 }, hinoki: { A: 20000, B: 15000, C: 7000 }, other: { A: 15000, B: 12000, C: 7000 } },
-  salesVolume: null,
+  // 年間の事業量は面積で入れ、販売材積は ha あたり販売材積を掛けて求める。空欄（null）なら確保済みの事業量は出さない。
+  annualArea: null,
   volumePerHectare: 80,
+  // 年間の作業道開設延長（m）。既設を使えるかと面積で変わり、0 にもなるので、施業地の延長からは求めない。
+  annualRoadLength: 0,
   ownerPayment: 1000,
   delivery: 2000,
   // 販売経費。作者の計算表（Excel）「施業提案書（収支計算表）」の値（作者の仮定値）。木材運搬費とは別。
@@ -117,7 +120,7 @@ export const exampleDistrict = {
     hinoki: { ratios: null, prices: null },
     other: { ratios: null, prices: null },
   },
-  distance: null, roadLength: null, haulDistance: null, ownerPayment: null, delivery: null,
+  distance: null, roadLength: null, roadDaily: null, haulDistance: null, ownerPayment: null, delivery: null,
   field: {}, subsidy: { thinning: "selective", standAge: 50, thinningEligible: true },
 };
 

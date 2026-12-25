@@ -68,8 +68,8 @@ function rowDays(row, ctx) {
     case "road": {
       if (district.roadLength === 0) return out(0, 0);
       if (!n || count("backhoe") !== 1 || types.length !== 1) return fail("roadNeedsBackhoe");
-      const r = unit("road", "road", roadDaily(c, k.road));
-      return out(district.roadLength / r.daily, 0, { units, daily: r.daily, length: district.roadLength });
+      const daily = district.roadDaily ?? unit("road", "road", roadDaily(c, k.road)).daily;
+      return out(district.roadLength / daily, 0, { units, daily, length: district.roadLength });
     }
     case "fell": {
       if (!n || count("chainsaw") !== types.length || types.length !== n) return fail("chainsawPerWorker");
@@ -429,6 +429,8 @@ export function estimate(input, plan) {
     rows: rows.map(({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew, units }) =>
       ({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew, units })),
     road: { days: road.days, workers: road.workers, machines: road.machines },
+    // 作業道開設の担当と機械。この施業地で開設しなくても、年間の計算で使う（計算仕様 9章）
+    roadCrew: { workers: byId.road?.workers ?? [], machines: byId.road?.machines ?? [] },
     hold,
     crew: { workers: crewWorkers, machines: crewMachines, timberWorkers: hold.timberWorkers },
     owned,

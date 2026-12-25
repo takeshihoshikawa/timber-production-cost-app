@@ -57,7 +57,7 @@ const overDistrict = {
 const overPlan = { ...structuredClone(userPlan), id: "p-over", name: "比率の誤りのシナリオ", districtId: "d-over" };
 
 const richBusiness = {
-  salary: 4000000, workDays: 230, overhead: { method: "rate", rate: 15 }, salesVolume: 5000,
+  salary: 4000000, workDays: 230, overhead: { method: "rate", rate: 15 }, annualArea: 62.5, annualRoadLength: 1500,
   management: [{ amount: 8000000 }, { label: "交通費", amount: 600000 }],
   machines: { "processor-025": { purchasePrice: 20000000, lifeYears: 8 }, "forwarder-6t": { fuelLitersPerDay: 30, fuelPrice: 150 } },
   owned: { workers: 6, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-6t": 1, backhoe: 1, chainsaw: 4 } },
@@ -239,14 +239,14 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   const { cur, base } = stateOf(savedWith({ selection }));
   const [x, y] = [cur, base].map((c) => c.result.annual.capacity);
   const between = (x + y) / 2;
-  const html = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: between } })));
+  const html = answers.annualPanel(stateOf(savedWith({ selection, business: { annualArea: between / 80 } })));
   assert.equal(html.match(/こなせない（能力/g)?.length, 2, "能力の小さい側だけ、上の表と内訳の表に出す");
   assert.equal(html.match(/<line /g).length, 2, "A と B の線");
   const profit = html.match(/<tr class="profit">.*?<\/tr>/)[0];
   assert.equal(profit.includes("こなせない"), true);
-  const over = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: Math.max(x, y) * 2 } })));
+  const over = answers.annualPanel(stateOf(savedWith({ selection, business: { annualArea: Math.max(x, y) * 2 / 80 } })));
   assert.equal(over.match(/こなせない（能力/g).length, 4);
-  assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
+  assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:annualArea"'));
   assert.match(inputs.businessInput(stateOf(savedWith({ business: { targetProfit: 5e6 } }))), /data-path="b:targetProfit" value="500" data-scale="10000"/, "目標利益は万円で入れ、円で保存する");
   const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
   assert.equal(high.match(/目標利益に届かない/g).length, 2);
@@ -321,4 +321,14 @@ test("3つ目の樹種の名前の記号は、1回だけエスケープする", 
     const html = render(stateOf(saved, { open: allOpen }));
     assert.ok(html.includes("A&amp;B") && !html.includes("&amp;amp;") && !html.includes("A&B"));
   } finally { setOtherName(""); }
+});
+
+test("施業地で作業道を開設して年間の延長が 0 m のとき、または勤務日数で開設できる長さを超えるときは知らせる", () => {
+  const html = (roadLength, annualRoadLength) => answers.annualPanel(stateOf(savedWith({
+    districts: [{ ...structuredClone(userDistrict), id: "d-road", roadLength }],
+    plans: [{ ...compute(savedWith({}), "example-mechanical").plan, id: "p-road", districtId: "d-road" }],
+    business: { annualRoadLength }, selection: { baseId: null, planId: "p-road" } })));
+  assert.ok(html(300, 0).includes("年間に入れていない"));
+  assert.ok(!html(0, 0).includes("年間に入れていない") && !html(300, 5000).includes("勤務日数を超える"));
+  assert.ok(html(300, 6000).includes("5,425 m まで"));
 });

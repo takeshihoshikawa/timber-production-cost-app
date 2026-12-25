@@ -25,6 +25,9 @@ const ratesWithSatellite = {
 export const subsidyYears = [2025];
 export const subsidyMethods = ["selective", "row", "individual", "mosaic", "multi"];
 
+// 作業道開設の標準単価（表5、円/m）。地山傾斜 15度以上と、15度未満（支障木の伐採あり・なし）。
+export const roadUnits = { steep: 3000, gentle: 1300, gentleClear: 1100 };
+
 export function subsidyEstimate(settings, system, { area, volume, road }) {
   const table = settings.satellite ? ratesWithSatellite : ratesWithoutSatellite;
   const yearSupported = subsidyYears.includes(settings.year);
@@ -35,7 +38,7 @@ export function subsidyEstimate(settings, system, { area, volume, road }) {
   const row = density < 10 ? table.low : table[system][Math.min(7, Math.floor(density / 10) - 1)];
   const thinning = yearSupported ? row[subsidyMethods.indexOf(method)] * 1000 : null;
   const narrowValid = !settings.roadNarrow || (settings.roadSlope >= 15 && settings.narrowEligible);
-  const roadUnit = yearSupported && narrowValid ? (settings.roadSlope >= 15 ? 3000 : settings.obstacles ? 1300 : 1100) : null;
+  const roadUnit = yearSupported && narrowValid ? (settings.roadSlope >= 15 ? roadUnits.steep : settings.obstacles ? roadUnits.gentle : roadUnits.gentleClear) : null;
   const thinningReady = yearSupported && settings.thinningEligible && settings.thinningRate !== null && (!ageRule || settings.age !== null);
   const roadReady = settings.roadEligible && settings.roadRate !== null && roadUnit !== null;
   const thinningAmount = thinningReady ? area * thinning * settings.thinningRate : 0;

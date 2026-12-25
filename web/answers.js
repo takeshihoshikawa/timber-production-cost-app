@@ -156,6 +156,7 @@ function districtFacts(c) {
     [t("district.haulDistance"), t("unit.kmValue", { v: fmt(d.haulDistance, 1) }), "district"],
     [t("district.roadLength"), t("unit.mValue", { v: fmt(d.roadLength) }), "district"],
     [t("subsidy.roadSlope"), `${fmt(d.subsidy.roadSlope)}${t("unit.degrees")}`, "district"],
+    [t("district.roadDaily"), d.roadDaily === null ? t("district.roadDailyBlank") : `${fmt(d.roadDaily, 1)} ${t("unit.mPerDay")}`, "district"],
     [t("district.area"), d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }), "district"]);
   const raw = c.district.species ?? {};
   for (const s of species) {
@@ -343,7 +344,7 @@ function volumeChart(cols, secured, target) {
     .filter(({ x }) => x.year.capacity && x.capacity > 0);
   if (!lines.length) return "";
   const xMax = Math.max(secured ?? 0, ...lines.map(({ x }) => x.capacity)) * 1.04;
-  const profits = lines.flatMap(({ x }) => [-x.fixed.total, x.year.capacity.profit]);
+  const profits = lines.flatMap(({ x }) => [-x.toCover, x.year.capacity.profit]);
   const top = Math.max(0, target, ...profits);
   const bottom = Math.min(0, ...profits);
   const pad = (top - bottom) * 0.1 || 1;
@@ -366,7 +367,7 @@ function volumeChart(cols, secured, target) {
   const ends = lines.map(({ x, cls, name }) => ({ cls, name, v: x.capacity, p: x.year.capacity.profit }));
   // 生産能力の文字は、同じ事業量で利益の多い線を上、少ない線を下にする。
   const shared = Math.min(...ends.map(({ v }) => v));
-  const heights = lines.map(({ x }) => shared * x.margin.total - x.fixed.total);
+  const heights = lines.map(({ x }) => shared * x.margin.total - x.toCover);
   const above = (i) => heights.every((h, j) => h < heights[i] || (h === heights[i] && i <= j));
   // 目標利益が生産能力いっぱいの利益に近いときは、生産能力の文字にぶつからないように線に沿って左へずらす。
   const crowded = ends.some(({ p }) => Math.abs(py(p) - py(target)) < 10);
@@ -406,9 +407,9 @@ export function annualPanel(state) {
 
   const target = full(state.saved).business.targetProfit ?? 0;
   const head = `<thead><tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th><th>${t("col.diff")}</th>` : ""}</tr></thead>`;
-  const row = (label, get, render, { op = "", cls = "", goodUp = null, key = null } = {}) => {
+  const row = (label, get, render, { op = "", cls = "", goodUp = null, key = null, sub = null } = {}) => {
     const values = each(get);
-    const cells = values.map((v, i) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? v : render(v)}${key && typeof v === "number" ? beforeNote(prev[i]?.[key], v, render) : ""}</td>`).join("");
+    const cells = values.map((v, i) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? v : render(v)}${sub && typeof v === "number" ? `<small class="sub-value">${sub(v)}</small>` : ""}${key && typeof v === "number" ? beforeNote(prev[i]?.[key], v, render) : ""}</td>`).join("");
     const numbers = values.every((v) => typeof v === "number");
     const diff = !both ? "" : !numbers ? "<td></td>" : goodUp === null ? `<td>${signed(values[0] - values[1], render)}</td>` : diffCell(values[1], values[0], render, goodUp);
     return `<tr class="${cls}"><th scope="row"><span class="op">${op}</span>${label}</th>${cells}${diff}</tr>`;
@@ -448,14 +449,20 @@ export function annualPanel(state) {
     return x.owned.mode === "entered" && items.length ? t("annual.idle", { list: esc(commas(items)) }) : "";
   });
   const yen1 = (v) => fmt(v);
+  // 事業量は面積で入れるので、結果の材積にも同じ換算の面積を添える
+  const { volumePerHectare, annualRoadLength } = cols[0].input.business;
+  const area = (v) => t("unit.haValue", { v: fmt(v / volumePerHectare, 1) });
+  const usesRoad = annualRoadLength > 0;
+  const roadNote = !usesRoad ? (cols.some((c) => c.input.district.roadLength > 0) ? t("annual.roadNotSet") : "")
+    : a.road.days > cols[0].input.business.workDays + 1e-9 ? t("annual.roadOver", { days: days(a.road.days), limit: fmt(a.road.limit) }) : "";
   const notes = (...keys) => `<ul class="note plain">${keys.filter(Boolean).map((key) => `<li>${t(key)}</li>`).join("")}</ul>`;
   return `<section class="panel annual"><h2>${t("annual.title")}</h2>
     ${volumeChart(cols, secured, target)}
-    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}
+    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<p class="note"><a href="#business/terms">${roadNote}</a></p>` : ""}
     ${table([
-      row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven" }),
-      ...(target ? [row(t("annual.required"), (x) => x.required?.volume ?? null, perYear, { goodUp: false, key: "required" })] : []),
-      row(t("annual.capacityRow"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
+      row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
+      ...(target ? [row(t("annual.required"), (x) => x.required?.volume ?? null, perYear, { goodUp: false, key: "required", sub: area })] : []),
+      row(t("annual.capacityRow"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity", sub: area }),
       row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true }),
       ...(secured === null ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true })]),
     ])}
@@ -470,6 +477,8 @@ export function annualPanel(state) {
       row(t("annual.part.labor"), (x) => x.fixed.labor, man, { cls: "part" }),
       row(t("annual.part.depreciation"), (x) => x.fixed.depreciation, man, { cls: "part" }),
       row(t("annual.part.management"), (x) => x.fixed.management, man, { cls: "part" }),
+      ...(usesRoad ? [row(t("annual.part.road"), (x) => x.fixed.road, man, { cls: "part" }),
+        row(t("annual.roadSubsidy"), (x) => x.road.subsidy, man, { op: t("op.minus"), cls: "sum" })] : []),
       row(t("annual.marginPerM3"), margin((m) => m.total), yen1, { op: t("op.divide"), cls: "sum", goodUp: true, key: "margin" }),
       row(t("annual.part.price"), margin((m) => m.averagePrice), yen1, { cls: "part" }),
       row(t("annual.part.subsidy"), margin((m) => m.subsidy), yen1, { cls: "part", op: t("op.plus") }),
@@ -478,7 +487,7 @@ export function annualPanel(state) {
       row(t("annual.part.transport"), margin((m) => m.transport), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { op: t("op.equals"), cls: "profit", goodUp: false }),
     ])}
-    ${notes("annual.note.fixed", "annual.note.margin", target ? "annual.note.required" : null, "annual.note.price", "annual.note.transport")}</section>
+    ${notes("annual.note.fixed", "annual.note.margin", target ? (usesRoad ? "annual.note.requiredRoad" : "annual.note.required") : null, "annual.note.price", "annual.note.transport", usesRoad ? "annual.note.road" : null)}</section>
     <section class="panel annual"><h2>${t("annual.capacityTitle")}</h2>
     ${table([
       row(t("annual.workDays"), (x, c) => c.input.business.workDays, days),

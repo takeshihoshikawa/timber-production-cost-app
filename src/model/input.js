@@ -10,6 +10,7 @@ import {
 } from "./defaults.js";
 import { sum } from "./math.js";
 import { stemVolume } from "./stem-volume.js";
+import { roadUnits } from "./subsidy.js";
 
 export const formatName = "timber-production-cost";
 export const formatVersion = 4;
@@ -130,6 +131,11 @@ export function upgradeSaved(saved) {
   if (saved.business && typeof saved.business === "object") {
     const b = { ...saved.business };
     if (b.machines) b.machines = renameKeys(b.machines);
+    // 年間の事業量は、材積で入れていたのを面積に変えた（2026-12-25）。欄で読める桁にするため 0.01 ha に丸める。
+    if ("salesVolume" in b) {
+      if (blank(b.annualArea) && isNumber(b.salesVolume)) b.annualArea = round(b.salesVolume / (b.volumePerHectare || defaultBusiness.volumePerHectare), 2);
+      delete b.salesVolume;
+    }
     if (b.owned?.machines) b.owned = { ...b.owned, machines: renameKeys(b.owned.machines) };
     out.business = b;
   }
@@ -265,8 +271,10 @@ export function readBusiness(raw = {}) {
   const prices = filledGrades(pricesRaw, "prices");
   for (const s of species) for (const g of grades) nonNegative(`business.prices.${s}.${g}`, prices[s][g]);
 
-  const salesVolume = blank(raw.salesVolume) ? null : nonNegative("business.salesVolume", raw.salesVolume);
   const volumePerHectare = positive("business.volumePerHectare", pick("volumePerHectare"));
+  const annualArea = blank(raw.annualArea) ? null : nonNegative("business.annualArea", raw.annualArea);
+  const salesVolume = annualArea === null ? null : annualArea * volumePerHectare;
+  const annualRoadLength = nonNegative("business.annualRoadLength", pick("annualRoadLength"));
   const ownerPayment = nonNegative("business.ownerPayment", pick("ownerPayment"));
   const delivery = nonNegative("business.delivery", pick("delivery"));
   const salesExpense = nonNegative("business.salesExpense", pick("salesExpense"));
@@ -274,6 +282,9 @@ export function readBusiness(raw = {}) {
   const rateRaw = !blank(raw.subsidyRate) ? raw.subsidyRate
     : !blank(raw.subsidyRates?.thinning) ? raw.subsidyRates.thinning : defaultBusiness.subsidyRate;
   const subsidyRate = blank(rateRaw) ? null : rateRaw / 100;
+  // 作業道の補助（円/m）。傾斜は施業地で違うので経営体の値として持ち、空欄なら 15度以上の標準単価 × 補助率。
+  const roadSubsidyPerMeter = blank(raw.roadSubsidyPerMeter) ? roadUnits.steep * (subsidyRate ?? 0)
+    : nonNegative("business.roadSubsidyPerMeter", raw.roadSubsidyPerMeter);
   const targetProfit = nonNegative("business.targetProfit", pick("targetProfit"));
   const forwarder = { condition: raw.forwarder?.condition ?? defaultBusiness.forwarder.condition, loads: {} };
   for (const [type, load] of Object.entries(raw.forwarder?.loads ?? {})) {
@@ -287,7 +298,7 @@ export function readBusiness(raw = {}) {
   return {
     business: {
       salary, benefits, benefitsRate: defaultBusiness.benefitsRate, workDays, management, managementTotal: sum(management.map(({ amount }) => amount)), overhead,
-      machines, owned, mix, ratios, prices, salesVolume, volumePerHectare, ownerPayment, delivery, salesExpense,
+      machines, owned, mix, ratios, prices, annualArea, salesVolume, volumePerHectare, annualRoadLength, roadSubsidyPerMeter, ownerPayment, delivery, salesExpense,
       subsidyRate, targetProfit, averagePrice, forwarder,
     },
     filled, errors,
@@ -357,6 +368,9 @@ export function readDistrict(raw, business) {
   if (!isNumber(distance) || distance <= 0) errors.push({ id: "mustBePositive", values: { path: path("distance") } });
   const roadLength = blank(raw.roadLength) ? fromDefault("roadLength", defaultDistrictConditions.roadLength) : raw.roadLength;
   if (!isNumber(roadLength) || roadLength < 0) errors.push({ id: "invalidNumber", values: { path: path("roadLength") } });
+  // 作業道開設の日生産性（m/日）は傾斜で変わるので、施業地で変えられる。空欄（null）なら経営体の「生産性」の値。
+  const roadDaily = blank(raw.roadDaily) ? null : raw.roadDaily;
+  if (roadDaily !== null && (!isNumber(roadDaily) || roadDaily <= 0)) errors.push({ id: "mustBePositive", values: { path: path("roadDaily") } });
 
   const haulDistance = blank(raw.haulDistance) ? fromDefault("haulDistance", defaultDistrictConditions.haulDistance) : raw.haulDistance;
   if (!isNumber(haulDistance) || haulDistance < 0) errors.push({ id: "invalidNumber", values: { path: path("haulDistance") } });
@@ -389,7 +403,7 @@ export function readDistrict(raw, business) {
   if (area !== null && (!isNumber(area) || area <= 0)) errors.push({ id: "mustBePositive", values: { path: path("area") } });
 
   return {
-    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, haulDistance, ...perM3, standingTotal, sugiShare, otherShare, dbh, height, species: trees, field, subsidy },
+    district: { id: raw.id, name: raw.name, example: Boolean(raw.example), area, distance, roadLength, roadDaily, haulDistance, ...perM3, standingTotal, sugiShare, otherShare, dbh, height, species: trees, field, subsidy },
     filled, errors,
   };
 }
