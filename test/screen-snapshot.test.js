@@ -248,7 +248,9 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
   const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
   assert.equal(high.match(/目標利益に届かない/g).length, 2);
-  assert.ok(!high.includes("目標利益のとき "), "届かないときは図に目標利益の点を出さない");
+  assert.match(high, /class="goal [^]*?A 届かない／B 届かない/, "届かないときは図のラベルに書く");
+  const small = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e6 } })));
+  assert.match(small, /class="goal [^]*?A [\d,]+／B [\d,]+<\/span>/, "目標利益が小さくてもラベルを出す");
   assert.equal(high.match(/class="pt [^>]*>[^<]*損益分岐点/g).length, 2, "損益分岐点は目標利益によらず出す");
   assert.ok(!html.includes("目標利益"), "目標利益が 0 なら行を出さない");
 });

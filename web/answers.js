@@ -357,15 +357,17 @@ function volumeChart(cols, secured, target) {
   const dot = (cls, v, p) => `<i class="dot ${cls}" style="${at(v, p)}"></i>`;
   const both = lines.length > 1;
   // A の文字は点の上、B の文字は点の下に出し、近い点どうしの文字が重ならないようにする。
-  const label = (cls, name, key, v, p) => `<span class="pt ${cls} ${key === "annual.targetShort" ? "goal" : ""} ${px(v) > 45 ? "left" : ""}" style="${at(v, p)}">${both ? `${name} ` : ""}${t(key)} ${fmt(v)}</span>`;
+  const label = (cls, name, key, v, p) => `<span class="pt ${cls} ${px(v) > 45 ? "left" : ""}" style="${at(v, p)}">${both ? `${name} ` : ""}${t(key)} ${fmt(v)}</span>`;
   const marks = lines.map(({ x, cls, name }) => {
     const reach = (point) => point && point.volume <= x.capacity;
-    // 目標利益の点が損益分岐点や生産能力の点に近いときは、文字が重なるので点だけにする（値は表にある）。
-    const apart = reach(x.required) && [x.breakEven?.volume ?? 0, x.capacity].every((v) => Math.abs(px(x.required.volume) - px(v)) > 12);
     return `${reach(x.breakEven) ? dot(cls, x.breakEven.volume, 0) + label(cls, name, "annual.breakEvenShort", x.breakEven.volume, 0) : ""}
-      ${target && reach(x.required) ? dot(cls, x.required.volume, target) : ""}${target && apart ? label(cls, name, "annual.targetShort", x.required.volume, target) : ""}
+      ${target && reach(x.required) ? dot(cls, x.required.volume, target) : ""}
       ${dot(cls, x.capacity, x.year.capacity.profit)}${label(cls, name, "annual.capacityShort", x.capacity, x.year.capacity.profit)}`;
   }).join("");
+  // 目標利益は横線で示し、折れ線の通らない左端に文字を出す。目標が小さいときは損益分岐点の文字の上まで上げ、図の上端に近いときは線の下に出す。
+  const goalText = lines.map(({ x, name }) => `${both ? `${name} ` : ""}${x.required && x.required.volume <= x.capacity ? fmt(x.required.volume) : t("annual.goalOver")}`);
+  const goal = !target ? "" : `<span class="goal-line" style="top:${py(target)}%"></span>
+      <span class="goal ${py(target) < 25 ? "under" : ""}" style="top:min(${py(target)}%, calc(${py(0)}% - 1.7rem))">${t("annual.goal", { target: man(target) })}<br>${goalText.join(t("list.slash"))}</span>`;
   const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.fixed.total)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
   return `<div class="volume-chart"><div class="axis-name">${t("annual.axisProfit")}</div>
     <div class="plot">
@@ -373,7 +375,7 @@ function volumeChart(cols, secured, target) {
       ${xTicks.map((v, i) => `<span class="xtick ${i % 2 ? "odd" : ""}" style="left:${px(v)}%">${fmt(v)}</span>`).join("")}
       ${secured === null ? "" : `<span class="vline cur" style="left:${px(secured)}%"></span>`}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>
-      ${marks}
+      ${goal}${marks}
     </div>
     <div class="axis-name x">${t("annual.axisVolume")}</div></div>
     <div class="legend">${lines.map(({ cls, name }) => `<span><span class="swatch sw-${cls}"></span>${name}</span>`).join("")}
