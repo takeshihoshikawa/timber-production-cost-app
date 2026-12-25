@@ -184,7 +184,7 @@ test("左の欄は、選んだ区分だけを出し、Bで違う値を添える"
   const district = inputs.districtInput(stateOf(saved, { left: "district" }));
   assert.ok(district.includes("シナリオBで違う値") && district.includes('data-path="d:standingTotal"') && !district.includes("data-action=\"toggle-worker\""));
   const crew = inputs.districtInput(stateOf(saved, { left: "crew" }));
-  assert.ok(crew.includes("シナリオBの班") && !crew.includes('data-path="d:standingTotal"'));
+  assert.ok(crew.includes('data-action="toggle-worker"') && !crew.includes("base-diff") && !crew.includes('data-path="d:standingTotal"'));
 });
 
 test("図の比較にも、式の範囲外の注意と、狭い画面の下に出す利益の変化を出す", () => {

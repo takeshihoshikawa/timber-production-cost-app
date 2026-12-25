@@ -263,7 +263,6 @@ export const ja = {
   "none": "なし",
   "grade": "{g}材",
   "col.stage": "工程",
-  "col.machines": "機械",
   "shortage.workers": "作業者 {needed}人（保有 {owned}人）",
   "shortage.machines": "{machine} {needed}台（保有 {owned}台）",
 
@@ -702,6 +701,4 @@ export const ja = {
   "fig.left.detail": "詳細",
   "fig.left.sales": "生産物",
   "fig.baseDiff": "シナリオBで違う値",
-  "fig.baseCrew": "シナリオBの班",
-  "fig.workers": "作業者",
 };

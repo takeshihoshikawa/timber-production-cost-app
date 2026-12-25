@@ -81,7 +81,7 @@ export function districtInput(state) {
   const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales", "detail"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
   return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
       <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + baseCrew(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}${state.left === "detail" ? `<div class="detail-panel">${systemInput(state)}</div>` : ""}`;
+    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) : ""}${state.left === "detail" ? `<div class="detail-panel">${systemInput(state)}</div>` : ""}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -111,14 +111,6 @@ function baseSales(state) {
     ...(a.species[s].prices[g] === b.species[s].prices[g] ? [] : [t("fig.value", { name: t("sales.priceOf", { species: speciesName(s), g }), value: t("unit.yenPerM3Value", { v: fmt(b.species[s].prices[g]) }) })]),
   ]));
   return baseBlock([...shareItems, ...items]);
-}
-
-function baseCrew(state) {
-  if (!state.left || !state.base) return "";
-  const { plan } = state.base;
-  const rows = plan.rows.filter((r) => r.workers.length).map((r) => `<tr><th scope="row">${rowName(r.id)}</th><td>${dots(r.workers.map(workerNo))}</td><td class="machines">${dots(r.machines.map(assetName)) || "—"}</td></tr>`).join("");
-  return `<div class="panel base-diff"><h2><span class="swatch sw-base"></span>${t("fig.baseCrew")}</h2>
-    <table class="crew"><thead><tr><th>${t("col.stage")}</th><th>${t("fig.workers")}</th><th>${t("col.machines")}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
