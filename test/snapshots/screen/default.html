@@ -387,23 +387,25 @@
 <section class="panel summary order-summary" aria-label="主な結果">
     <div><span>利益</span><strong>703.1万円</strong></div>
     <div><span>収入</span><strong>1,546.0万円</strong></div>
-    <div><span>費用</span><strong>762.9万円</strong></div></section>
+    <div><span>支出</span><strong>842.9万円</strong></div></section>
 
 <!-- viewTabs -->
 <nav class="tabs order-tabs"><button type="button" data-action="view" data-view="figures" aria-pressed="true">図の比較</button><button type="button" data-action="view" data-view="tables" aria-pressed="false">数値</button></nav>
 
-<!-- profitFigure -->
-<section class="panel order-fig"><h2>費用の費目（万円）</h2><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="labor"><span>人件費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:100%"></span></span><span class="amt ">197.4</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="depreciation"><span>償却費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:25.237899010248544%"></span></span><span class="amt ">49.8</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="repairWear"><span>修理費・機械消耗品費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:14.142626574054809%"></span></span><span class="amt ">27.9</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="fuel"><span>燃料油脂費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:7.443139088990559%"></span></span><span class="amt ">14.7</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="transport"><span>回送費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:9.966951372987928%"></span></span><span class="amt ">19.7</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="overhead"><span>一般管理費相当額</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:67.53508390375679%"></span></span><span class="amt ">133.3</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="delivery"><span>木材運搬費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:81.03579245717565%"></span></span><span class="amt ">160.0</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="salesExpense"><span>販売経費</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:81.03579245717565%"></span></span><span class="amt ">160.0</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="owner"><span>所有者返却金</span>
-      <span class="dtrack "><span class="dbar" style="left:0;width:40.51789622858782%"></span></span><span class="amt ">80.0</span></button>
-    <p class="note">B を選ぶと差の図になる。費目や工程名を押すと内訳。</p></section>
+<!-- moneyFigure -->
+<section class="panel order-fig"><h2>収入と支出（万円）</h2><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="sales"><span>木材売上</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="left:15.578098676148572%;width:84.42190132385143%"></span></span><span class="amt">1,070.0</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="subsidy"><span>補助金</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="left:15.578098676148572%;width:37.555911243133906%"></span></span><span class="amt">476.0</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="labor"><span>人件費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:15.578098676148572%"></span></span><span class="amt">197.4</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="depreciation"><span>償却費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:3.931584811603242%"></span></span><span class="amt">49.8</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="repairWear"><span>修理費・機械消耗品費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:2.203152323105468%"></span></span><span class="amt">27.9</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="fuel"><span>燃料油脂費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:1.1594995518859352%"></span></span><span class="amt">14.7</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="transport"><span>回送費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:1.5526615198878042%"></span></span><span class="amt">19.7</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="overhead"><span>一般管理費相当額</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:10.520682011546963%"></span></span><span class="amt">133.3</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="delivery"><span>木材運搬費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:12.623835711977783%"></span></span><span class="amt">160.0</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="salesExpense"><span>販売経費</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:12.623835711977783%"></span></span><span class="amt">160.0</span></button><button type="button" class="drow" data-action="detail" data-kind="cost" data-id="owner"><span>所有者返却金</span>
+      <span class="dtrack" style="--zero:15.578098676148572%"><span class="dbar cur only" style="right:84.42190132385143%;width:6.3119178559888915%"></span></span><span class="amt">80.0</span></button>
+    <p class="note">右が収入、左が支出。費目や工程名を押すと内訳。</p></section>
 
 <!-- detailWindow -->
 

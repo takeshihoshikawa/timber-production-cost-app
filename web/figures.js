@@ -9,6 +9,9 @@ import { assetName, dots, esc, fmt, man, rowName, signed, speciesName, t, tenTho
 const result = (c) => c?.result?.district ?? null;
 const pair = (state) => [result(state.cur), result(state.base)];
 
+// 支出は費用と所有者返却金の合計。収入 − 支出 ＝ 利益になる（比較表の「費用」には所有者返却金を含めない）。
+const spending = (r) => r.costs.total + r.money.owner;
+
 export function summaryBar(state) {
   const [a, b] = pair(state);
   if (!a) return "";
@@ -23,7 +26,7 @@ export function summaryBar(state) {
   return `<section class="panel summary order-summary" aria-label="${t("fig.summary")}">
     ${card(t("table.profit"), (r) => r.money.profit, man, true)}
     ${card(t("table.income"), (r) => r.money.sales + r.money.subsidy, man, true)}
-    ${card(t("table.cost"), (r) => r.costs.total, man, false)}</section>`;
+    ${card(t("table.spending"), spending, man, false)}</section>`;
 }
 
 export function viewTabs(state) {
@@ -51,29 +54,29 @@ export function conditionBanner(state) {
 
 export const resultHead = (state) => `<div class="result-head">${summaryBar(state)}${conditionBanner(state)}</div>`;
 
-// 2つあるときは、利益の差が費目ごとにいくら出たか（右が A に有利）。1つのときは、費用の費目ごとの額。
-export function profitFigure(state) {
-  const [a, b] = pair(state);
-  if (!a) return "";
-  const ids = b ? costItems : costItems.filter((id) => !income.includes(id));
-  const value = (id) => (b ? (amountOf(a, id) - amountOf(b, id)) * (income.includes(id) ? 1 : -1) : amountOf(a, id));
-  const max = Math.max(1, ...ids.map((id) => Math.abs(value(id))));
-  const rows = ids.map((id) => {
-    const v = value(id);
-    const zero = Math.abs(v) < 0.5;
-    const width = `${(Math.abs(v) / max) * (b ? 50 : 100)}%`;
-    const bar = b ? `<span class="dbar ${v > 0 ? "up" : "down"}" style="${v > 0 ? "left" : "right"}:50%;width:${width}"></span>`
-      : `<span class="dbar" style="left:0;width:${width}"></span>`;
+// 収入を右、支出を左に、同じ縮尺で出す。B が無くても項目と並びは同じ。
+export function moneyFigure(state) {
+  const cols = pair(state).filter(Boolean);
+  if (!cols.length) return "";
+  const both = cols.length === 2;
+  const most = (ids) => Math.max(1, ...ids.flatMap((id) => cols.map((r) => amountOf(r, id))));
+  const left = most(costItems.filter((id) => !income.includes(id)));
+  const scale = left + most(income);
+  const zero = left / scale * 100;
+  const rows = costItems.map((id) => {
+    const from = income.includes(id) ? `left:${zero}%` : `right:${100 - zero}%`;
+    const bars = cols.map((r, i) => `<span class="dbar ${i ? "base" : "cur"} ${both ? "" : "only"}" style="${from};width:${amountOf(r, id) / scale * 100}%"></span>`).join("");
+    const amounts = cols.map((r, i) => (both && !i ? `<strong>${tenThousand(amountOf(r, id))}</strong>` : tenThousand(amountOf(r, id)))).join("<br>");
     return `<button type="button" class="drow" data-action="detail" data-kind="cost" data-id="${id}"><span>${itemName(id)}</span>
-      <span class="dtrack ${b ? "mid" : ""}">${zero ? "" : bar}</span><span class="amt ${b && !zero ? (v > 0 ? "pos" : "neg") : ""}">${b ? signed(v, tenThousand) : tenThousand(v)}</span></button>`;
+      <span class="dtrack" style="--zero:${zero}%">${bars}</span><span class="amt">${amounts}</span></button>`;
   }).join("");
-  return `<section class="panel order-fig"><h2>${b ? t("fig.profit") : t("fig.costs")}</h2>${rows}
-    <p class="note">${b ? t("fig.profitNote") : t("fig.costsNote")}</p></section>`;
+  return `<section class="panel order-fig"><h2>${t("fig.money")}</h2>${rows}
+    <p class="note">${t("fig.moneyNote")}</p></section>`;
 }
 
 // 初めに開くのは図なので、式の範囲外などの注意と、狭い画面の下に出す利益の変化は、比較表だけでなくここにも出す。
 export function figuresView(state) {
-  return `<div class="figs">${profitFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div>${notesBlock(state)}</div>${miniAfter(state)}`;
+  return `<div class="figs">${moneyFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div>${notesBlock(state)}</div>${miniAfter(state)}`;
 }
 
 // ---- 内訳 ----
@@ -97,16 +100,16 @@ export function machineDays(r) {
 const table = (head, rows) => `<div class="table-scroll"><table class="cmp even"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 
 // 行ごとに A、B、差。値が無いシナリオは 0 とする。
-// sign を渡すと、差を「利益の差」にする（費用は −1、収入は 1）。図の符号とそろえるため。
-function compareRows(state, lines, { sign = null } = {}) {
+// goodUp を渡すと、A に有利な差を緑、不利な差を赤にする（収入は多いほど、支出は少ないほど有利）。
+function compareRows(state, lines, { goodUp = null } = {}) {
   const [a, b] = pair(state);
-  const head = ["", t("col.a"), ...(b ? [t("col.b"), t(sign === null ? "col.diff" : "fig.profitDiff")] : [])];
+  const head = ["", t("col.a"), ...(b ? [t("col.b"), t("col.diff")] : [])];
   const rows = lines.map(([label, get, render = tenThousand, diff = true]) => {
     const x = get(a);
     const y = b ? get(b) : null;
     const cell = (v) => `<td${typeof v === "string" ? ' class="text"' : ""}>${v === null || v === undefined ? "—" : typeof v === "string" ? esc(v) : render(v)}</td>`;
-    const d = diff && typeof x === "number" && typeof y === "number" ? (x - y) * (sign ?? 1) : null;
-    const tone = sign === null || d === null || Math.abs(d) < 0.5 ? "" : d > 0 ? "pos" : "neg";
+    const d = diff && typeof x === "number" && typeof y === "number" ? x - y : null;
+    const tone = goodUp === null || d === null || Math.abs(d) < 0.5 ? "" : (d > 0) === goodUp ? "pos" : "neg";
     return `<tr><th scope="row">${label}</th>${cell(x)}${b ? `${cell(y)}<td class="${tone}">${d === null ? "" : signed(d, render)}</td>` : ""}</tr>`;
   }).join("");
   return table(head, rows);
@@ -118,9 +121,8 @@ const grid = (...parts) => `<div class="detail-grid">${parts.join("")}</div>`;
 function costDetail(state, id) {
   const [a, b] = pair(state);
   const all = [a, b].filter(Boolean);
-  const sign = income.includes(id) ? 1 : -1;
-  const money = (lines) => compareRows(state, lines, { sign });
-  const total = `<p class="detail-total">${b ? t("fig.totalBoth", { name: itemName(id), a: man(amountOf(a, id)), b: man(amountOf(b, id)), diff: signed((amountOf(a, id) - amountOf(b, id)) * sign, man) })
+  const money = (lines) => compareRows(state, lines, { goodUp: income.includes(id) });
+  const total = `<p class="detail-total">${b ? t("fig.totalBoth", { name: itemName(id), a: man(amountOf(a, id)), b: man(amountOf(b, id)), diff: signed(amountOf(a, id) - amountOf(b, id), man) })
     : t("fig.value", { name: itemName(id), value: man(amountOf(a, id)) })}</p>`;
   const assets = [...new Set(all.flatMap((r) => Object.keys(machineDays(r))))].sort(assetOrder);
   const perAsset = (rate, waiting) => money(assets.map((m) => [assetName(m), (r) => {

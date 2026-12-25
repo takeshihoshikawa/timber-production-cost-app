@@ -83,7 +83,7 @@ const parts = {
   districtInput: inputs.districtInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
   compareHead: answers.compareHead, comparisonTable: answers.comparisonTable,
   changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
-  summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, profitFigure: figures.profitFigure, detailWindow: figures.detailWindow, conditionBanner: figures.conditionBanner,
+  summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, moneyFigure: figures.moneyFigure, detailWindow: figures.detailWindow, conditionBanner: figures.conditionBanner,
   costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel,
   sourcesPage: sources.sourcesPage, plansOverlay: sources.plansOverlay,
 };
@@ -205,15 +205,22 @@ test("施業地の条件が A と B で違うときだけ、違う項目を並�
   assert.match(html, /ほか\d+項目/);
 });
 
-test("費目の内訳の差は、図と同じく利益の差で出す", () => {
+test("図の額は費目の内訳の A・B と同じで、収入 − 支出 が利益になる", () => {
   const state = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));
-  const figure = figures.profitFigure(state);
+  const figure = figures.moneyFigure(state);
+  const number = (x) => Number(x.replace(/[,万円]/g, "").replace("−", "-"));
+  const totals = [0, 0];
   for (const id of figures.costItems) {
-    const inFigure = figure.match(new RegExp(`data-id="${id}">[\\s\\S]*?class="amt[^"]*">([^<]*)<`))[1];
+    const [, a, b] = figure.match(new RegExp(`data-id="${id}">[\\s\\S]*?class="amt"><strong>([^<]*)</strong><br>([^<]*)<`));
     const html = figures.detailWindow({ ...state, detail: { kind: "cost", id } });
-    const inDetail = html.match(/（利益の差 ([^）]*)）/)[1];
-    assert.equal(inDetail.replace("万円", ""), inFigure, id);
+    const [, x, y, d] = html.match(/：A ([^、]*)、B ([^（]*)（A − B：([^）]*)）/);
+    assert.deepEqual([number(x), number(y)], [number(a), number(b)], id);
+    assert.ok(Math.abs(number(d.replace("＋", "").replace("±", "")) - (number(a) - number(b))) < 0.11, id);
+    [a, b].forEach((v, k) => { totals[k] += number(v) * (["sales", "subsidy"].includes(id) ? 1 : -1); });
   }
+  [state.cur, state.base].forEach((c, k) => assert.ok(Math.abs(totals[k] - c.result.district.money.profit / 10000) < 0.6));
+  const [profit, income, spending] = [...figures.summaryBar(state).matchAll(/<strong>([^<]*)</g)].map((m) => number(m[1]));
+  assert.ok(Math.abs(income - spending - profit) < 0.11);
 });
 
 test("工程の内訳の1人あたりは、作業量を延べ人日で割った値で、作業道開設は m/日 で出す", () => {

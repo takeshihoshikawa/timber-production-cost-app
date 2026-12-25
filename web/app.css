@@ -254,12 +254,13 @@ main.wrap { padding-top: 1rem; }
 .figs .gantt { grid-template-columns: 7.4rem minmax(0, 1fr) 3rem; }
 .drow { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 4.2rem; gap: .5rem; align-items: center; width: 100%; border: 0; border-radius: .2rem;
   background: transparent; padding: .1rem 0; min-height: 1.9rem; text-align: left; font-size: .84rem; }
-.dtrack { position: relative; height: .8rem; }
-.dtrack.mid::before { content: ""; position: absolute; left: 50%; top: -.4rem; bottom: -.4rem; border-left: 1px solid var(--border); }
-.dbar { position: absolute; top: 0; bottom: 0; background: var(--blue); border-radius: .15rem; }
-/* 青はシナリオAの色なので、A が有利かどうかは緑と赤で示す（左右の向きと符号でも分かる） */
-.dbar.up { background: var(--green); }
-.dbar.down { background: var(--red); }
+.dtrack { position: relative; height: 1.4rem; }
+.dtrack::before { content: ""; position: absolute; left: var(--zero); top: -.4rem; bottom: -.4rem; border-left: 1px solid var(--border); }
+.dbar { position: absolute; height: .62rem; border-radius: .15rem; }
+.dbar.cur { top: .04rem; background: var(--blue); }
+.dbar.base { bottom: .04rem; background: var(--blue-pale); }
+.dbar.only { top: .39rem; }
+.drow .amt { line-height: 1.1; font-size: .74rem; }
 /* 工程の行も費目の行も、行全体が内訳を開くボタン。押せることは名前の後の印で示す */
 .gantt .grow { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: inherit; align-items: center; border: 0; border-radius: .2rem; background: transparent; padding: 0; min-height: 0; font: inherit; color: inherit; text-align: left; }
 .gantt .grow:hover, .drow:hover { background: var(--blue-light); }
