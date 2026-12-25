@@ -3,7 +3,7 @@
 // 2つのシナリオは シナリオA（編集中、state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
 
 import { crewTypes, grades, rowOrder, species, workerRoles } from "../src/model/index.js";
-import { fieldLabel, shortageText } from "./inputs.js";
+import { ageText, crewSize, fieldLabel, shortageText } from "./inputs.js";
 import {
   assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, message, rowName, signed, speciesName, t, tenThousand, workerNo, yen,
 } from "./text.js";
@@ -155,6 +155,7 @@ function districtFacts(c) {
   facts.push([t("district.distance"), t("unit.mValue", { v: fmt(d.distance) }), "district"],
     [t("district.haulDistance"), t("unit.kmValue", { v: fmt(d.haulDistance, 1) }), "district"],
     [t("district.roadLength"), t("unit.mValue", { v: fmt(d.roadLength) }), "district"],
+    [t("subsidy.roadSlope"), `${fmt(d.subsidy.roadSlope)}${t("unit.degrees")}`, "district"],
     [t("district.area"), d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }), "district"]);
   const raw = c.district.species ?? {};
   for (const s of species) {
@@ -168,7 +169,7 @@ function districtFacts(c) {
   }
   const sub = d.subsidy;
   const checked = (value) => (value ? t("changes.eligible") : t("changes.unchecked"));
-  facts.push([t("subsidy.method"), t(`subsidyMethod.${sub.thinning}`), "district"], [t("subsidy.age"), sub.age ?? t("changes.noAge"), "district"]);
+  facts.push([t("subsidy.method"), t(`subsidyMethod.${sub.thinning}`), "district"], [t("subsidy.standAge"), ageText(sub), "district"]);
   facts.push([t("subsidy.title"), t("changes.subsidy", {
     thinning: checked(sub.thinningEligible), road: checked(sub.roadEligible),
   }), "subsidy"], [t("business.ownerPayment"), perM3(d.ownerPayment), "ownerPayment"], [t("business.delivery"), perM3(d.delivery), "delivery"]);
@@ -195,8 +196,7 @@ export function changedConditions(state) {
   const changed = { district: [], crew: [], sales: [], subsidy: [], ownerPayment: [], delivery: [], system: [] };
   for (const [k, v, g] of fb) if (fa[k] && fa[k][0] !== v) changed[g].push([k, fa[k][0], v]);
   if (a.plan.crewTypeId !== b.plan.crewTypeId) changed.crew.push([t("crew.type"), crewTypeName(a.plan.crewTypeId), crewTypeName(b.plan.crewTypeId)]);
-  const crewA = new Set(a.plan.rows.flatMap((r) => r.workers)).size;
-  const crewB = new Set(b.plan.rows.flatMap((r) => r.workers)).size;
+  const [crewA, crewB] = [a, b].map(crewSize);
   const workers = [...new Set([...a.plan.rows, ...b.plan.rows].flatMap((r) => r.workers))].sort();
   for (const w of workers) {
     const of = (p) => dots(rowOrder.filter((id) => p.rows.find((r) => r.id === id)?.workers.includes(w)).map(rowName)) || t("none");
@@ -376,12 +376,14 @@ function volumeChart(cols, secured, target) {
   const foot = (cls, text, v, left) => `<span class="pt foot ${cls} ${left ? "left" : ""}" style="left:${px(v)}%">${text}</span>`;
   const zeroAt = zero.map(({ v }) => v);
   const zeroLabel = !zero.length ? "" : px(Math.min(...zeroAt)) > 28 ? foot("", t("annual.breakEven"), Math.min(...zeroAt), true) : foot("", t("annual.breakEven"), Math.max(...zeroAt), false);
+  // 確保済み事業量の文字は上に置く。生産能力の文字が近くて重なるときだけ下に置く。
+  const crowdedTop = secured !== null && ends.some(({ v, p }) => Math.abs(px(v) - px(secured)) < 30 && py(p) < 25);
   const marks = `${zero.map(({ cls, v }) => drop(cls, v, 0)).join("")}${goal.map(({ cls, v }) => drop(`${cls} goal`, v, target)).join("")}
       ${zero.map(({ cls, v }) => dot(cls, v, 0)).join("")}${zeroLabel}
       ${target ? `<span class="goal-line" style="top:${py(target)}%"></span>` : ""}${goal.map(({ cls, v }) => dot(`${cls} goal`, v, target)).join("")}
       ${!target ? "" : goalAt === null ? label("start", t("annual.goal"), 0, target) : label(crowded ? "over shift" : "over", t("annual.goal"), goalAt, target)}
       ${ends.map(({ cls, name, v, p }, i) => dot(cls, v, p) + label(above(i) ? "over" : "below", both ? `${name}${wide(` ${t("annual.capacityShort")}`)}` : t("annual.capacityShort"), v, p)).join("")}
-      ${secured === null ? "" : `<span class="vline secured-line" style="left:${px(secured)}%"></span>${foot("secured", `${t("annual.securedShort")}${wide(t("annual.securedRest"))}`, secured, px(secured) > 32)}`}`;
+      ${secured === null ? "" : `<span class="vline secured-line" style="left:${px(secured)}%"></span>${foot(`secured ${crowdedTop ? "low" : ""}`, `${t("annual.securedShort")}${wide(t("annual.securedRest"))}`, secured, px(secured) > 32)}`}`;
   const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.fixed.total)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
   return `<div class="volume-chart"><div class="axis-name">${t("annual.axisProfit")}</div>
     <div class="plot">
@@ -438,7 +440,9 @@ export function annualPanel(state) {
     return over(x.breakEven) ? t("annual.belowBreakEven") : over(x.required) ? t("annual.unreachable") : "";
   });
   const shortages = list((x) => (x.shortages.length ? t("annual.shortages", { list: commas(x.shortages.map(shortageText)) }) : ""));
+  // 不足があるときは班を1つも組めず、保有する全部が余りになるので、余りは出さない
   const idle = list((x) => {
+    if (x.shortages.length) return "";
     const items = [x.unusedWorkers > 0 ? t("annual.idleWorkers", { n: x.unusedWorkers }) : null,
       ...Object.entries(x.unusedMachines).map(([type, n]) => t("annual.machineCount", { machine: machineName(type), n }))].filter(Boolean);
     return x.owned.mode === "entered" && items.length ? t("annual.idle", { list: esc(commas(items)) }) : "";

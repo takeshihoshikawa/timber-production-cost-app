@@ -40,7 +40,8 @@ const renameKeys = (obj) => (obj && typeof obj === "object"
   ? Object.fromEntries(Object.entries(obj).map(([key, value]) => [renamedMachines[key] ?? key, value])) : obj);
 
 // v3 は団地の立木材積・直径・樹高を樹種ごとに持っていた。v4 は1組と、スギの割合（%）で持つ。
-// 片方の樹種の直径・樹高が空欄なら v3 の標準値を使い、両方空欄なら空欄のまま。1樹種だけなら入れた値のまま。
+// 片方の樹種の直径・樹高が空欄なら v3 の標準値を使い、両方空欄なら空欄のまま（2樹種を合わせると今の標準値に近い）。
+// 1樹種だけなら、入れた値か、空欄なら v3 のその樹種の標準値。
 const v3Species = ["sugi", "hinoki"];
 const v3Trees = { sugi: { dbh: 28, height: 21 }, hinoki: { dbh: 22.4, height: 21 } };
 const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits;
@@ -78,28 +79,36 @@ function upgradeDistrict(district, mix) {
   const combined = combineTrees(v3Species.map((s) => ({
     weight: weight(s), dbh: blank(old(s).dbh) ? v3Trees[s].dbh : old(s).dbh, height: blank(old(s).height) ? v3Trees[s].height : old(s).height,
   })));
-  const value = (key) => (combined[key] === null || v3Species.every((s) => blank(old(s)[key])) ? null : round(combined[key], 1));
+  const value = (key) => (combined[key] === null || (v3Species.every((s) => weight(s) > 0 && blank(old(s)[key]))) ? null : round(combined[key], 1));
+  // v3 で書かれていない条件は、保存したときの v3 の標準値で計算していたので、その値を書き込む
+  const field = district.field?.direction === "mixed" && blank(district.field.uphillShare) ? { ...district.field, uphillShare: 50 } : district.field ?? {};
+  const subsidy = { thinningEligible: false, roadEligible: false, ...district.subsidy };
   return {
-    ...district, standingTotal: total, sugiShare, dbh: value("dbh"), height: value("height"),
+    ...district, field, subsidy, standingTotal: total, sugiShare, dbh: value("dbh"), height: value("height"),
     species: Object.fromEntries(species.map((s) => [s, { ratios: old(s).ratios ?? null, prices: old(s).prices ?? null }])),
   };
 }
 
 // フォワーダの出典と1回に積む材積は、施業地ごとの値から経営体の値に移した（2026-12-25）。
-// 施業地で違う値が入っていたら、選んでいるシナリオA の値を優先し、無ければ初めに見つかった値にする。
+// 施業地で違う値が入っていたら、選んでいるシナリオA の値を優先する。A が空欄なら標準値で計算していたので、空欄のままにする。
+// A がフォワーダを使わないとき（架線系や例のシナリオを選んでいるとき）は、初めに見つかった値にする。
 function moveForwarder(saved) {
   const districts = Array.isArray(saved.districts) ? saved.districts : [];
   const has = (d) => d?.field && ("forwarderCondition" in d.field || "forwarderLoad" in d.field);
   if (!districts.some(has)) return saved;
   const plans = Array.isArray(saved.plans) ? saved.plans : [];
   const current = plans.find((p) => p?.id === saved.selection?.planId);
-  const order = [current, ...plans].filter(Boolean).map((p) => [districts.find((d) => d?.id === p.districtId), p]).filter(([d]) => has(d));
+  const typeOf = (plan) => plan?.rows?.find((r) => r.id === "carry")?.machines?.[0]?.split(":")[0];
+  const fieldOf = (plan) => districts.find((d) => d?.id === plan.districtId)?.field ?? {};
+  const currentType = typeOf(current);
   const forwarder = { ...(saved.business?.forwarder ?? {}) };
   const loads = { ...(forwarder.loads ?? {}) };
-  for (const [{ field }, plan] of order) {
-    if (blank(forwarder.condition) && !blank(field.forwarderCondition)) forwarder.condition = field.forwarderCondition;
-    const type = plan.rows?.find((r) => r.id === "carry")?.machines?.[0]?.split(":")[0];
-    if (type && blank(loads[type]) && !blank(field.forwarderLoad)) loads[type] = field.forwarderLoad;
+  for (const plan of [current, ...plans].filter(Boolean)) {
+    const field = fieldOf(plan);
+    const type = typeOf(plan);
+    const mayFill = !currentType || plan === current;
+    if (mayFill && blank(forwarder.condition) && !blank(field.forwarderCondition)) forwarder.condition = field.forwarderCondition;
+    if (type && (mayFill || type !== currentType) && blank(loads[type]) && !blank(field.forwarderLoad)) loads[type] = field.forwarderLoad;
   }
   return {
     ...saved, business: { ...(saved.business ?? {}), forwarder: { ...forwarder, loads } },
@@ -195,6 +204,8 @@ export function readBusiness(raw = {}) {
         if (Object.keys(given).length) filled.push({ path: `business.machines.${type}.${key}`, value: base[key], from: "default" });
       }
     }
+    // 購入補助は購入価格に対する割合で決まるので、価格だけを変えたら、標準値と同じ割合の額にする
+    if (blank(given.purchaseSubsidy) && !blank(given.purchasePrice)) m.purchaseSubsidy = given.purchasePrice * base.purchaseSubsidy / base.purchasePrice;
     // 燃料の消費量と単価を入れたときはその積、入れていなければ円/日の値（設計基準の円/時 × 6時間）。
     const fuelPerDay = !blank(given.fuelLitersPerDay) && !blank(given.fuelPrice) ? given.fuelLitersPerDay * given.fuelPrice
       : !blank(given.fuelPerDay) ? given.fuelPerDay
@@ -295,7 +306,8 @@ export function readDistrict(raw, business) {
   // 立木材積・直径・樹高は樹種を分けず1組。樹種ごとの材積は、樹種構成（スギの割合）で分ける。
   const standingTotal = blank(raw.standingTotal) ? null : raw.standingTotal;
   if (standingTotal === null) errors.push({ id: "standingMissing", values: {} });
-  else if (!isNumber(standingTotal) || standingTotal < 0) errors.push({ id: "invalidNumber", values: { path: path("standingTotal") } });
+  else if (standingTotal <= 0) errors.push({ id: "mustBePositive", values: { path: path("standingTotal") } });
+  else if (!isNumber(standingTotal)) errors.push({ id: "invalidNumber", values: { path: path("standingTotal") } });
   // sugiShare はヒノキ以外の割合（100 − ヒノキの割合）。そのうち otherShare が3つ目の樹種で、残りがスギ。
   let sugiShare = raw.sugiShare;
   if (blank(sugiShare)) {

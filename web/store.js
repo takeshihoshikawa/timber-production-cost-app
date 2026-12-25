@@ -1,7 +1,7 @@
 // 例の施業地とテンプレートごとの例のシナリオは保存せず、いつも標準値から作る（書き換えない）。
 // 保存データ（saved）には、利用者が作った施業地の条件・シナリオと、経営体の値・補正・選んでいる2つのシナリオだけを持つ。
 
-import { calcVersion, checkSaved, exampleSaved, formatName, formatVersion, planFromCrewType, upgradeSaved } from "../src/model/index.js";
+import { calcVersion, calculateSaved, checkSaved, exampleSaved, formatName, formatVersion, planFromCrewType, upgradeSaved } from "../src/model/index.js";
 import { crewTypeName, t } from "./text.js";
 
 const KEY = "timber-production-cost:v4";
@@ -153,6 +153,7 @@ export function exportFile(saved, { planIds = null, business = true } = {}) {
   const districtIds = new Set(plans.map((p) => p.districtId));
   return {
     format: formatName, version: formatVersion, calcVersion,
+    includesBusiness: business, // 空の経営体の設定が「含めなかった」のか「標準値のまま」なのかを、開くときに見分ける
     business: business ? saved.business : {},
     districts: saved.districts.filter((d) => districtIds.has(d.id)),
     plans, adjustments: business ? saved.adjustments : { k: {} },
@@ -160,12 +161,43 @@ export function exportFile(saved, { planIds = null, business = true } = {}) {
   };
 }
 
+// ファイルに経営体の設定が入っているか。印の無い前の版のファイルは、中身があるかで判断する。
+const hasBusiness = (file) => file.includesBusiness
+  ?? [file.business, file.adjustments?.k, file.adjustments?.measured].some((x) => Object.keys(x ?? {}).length > 0);
+
+// ファイルの中身を画面に出しても安全か。利用者が自由に書く欄（画面でエスケープする）のほかに、HTML になる文字があれば読まない。
+const freeText = ["name", "label", "otherName", "memo", "evidence"];
+const isPlain = (value, key = "") => {
+  if (typeof value === "string") return freeText.includes(key) || !/[&<>"']/.test(value);
+  if (Array.isArray(value)) return value.every((x) => isPlain(x));
+  if (value && typeof value === "object") return Object.entries(value).every(([k, x]) => isPlain(k) && isPlain(x, k));
+  return true;
+};
+const isObject = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
+const isIntact = (file) => Array.isArray(file.districts) && file.districts.every(isObject)
+  && Array.isArray(file.plans) && file.plans.every((p) => isObject(p) && Array.isArray(p.rows)
+    && p.rows.every((r) => isObject(r) && Array.isArray(r.workers) && Array.isArray(r.machines))) && isPlain(file);
+
+// 壊れたファイルは途中で例外になることがある。写しに読み込み、終わりまで済んだときだけ今の保存データに移す。
+export function importFile(saved, original, options = {}) {
+  const draft = structuredClone(saved);
+  try {
+    const result = addFile(draft, original, options);
+    if (!result.errors.length) Object.assign(saved, draft);
+    return result;
+  } catch {
+    return { errors: [{ id: "brokenFile", values: {} }], calcVersionDiffers: false };
+  }
+}
+
 // 読み込んだ団地・シナリオは今のものを上書きせずに足す。ファイルの id は今の id と重なりうるので付け替える。
 // useBusiness なら経営体の設定と補正も読み込んだ値にする（「ファイルの経営体の設定を使う」）。
-export function importFile(saved, original, { useBusiness = false } = {}) {
+function addFile(saved, original, { useBusiness = false } = {}) {
   const file = upgradeSaved(original);
   const errors = checkSaved(full(file));
   if (errors.length) return { errors, calcVersionDiffers: false };
+  if (!isIntact(file)) throw new Error("broken file");
+  for (const p of file.plans) calculateSaved(full(file), p.id); // 計算で例外になる中身なら、ここで止める
   const ids = new Map();
   for (const d of file.districts) {
     const copy = { ...structuredClone(d), id: newId("d") };
@@ -181,12 +213,13 @@ export function importFile(saved, original, { useBusiness = false } = {}) {
     planIds.set(p.id, copy.id);
     saved.plans.push(copy);
   }
-  if (useBusiness) {
+  const noBusiness = useBusiness && !hasBusiness(original);
+  if (useBusiness && !noBusiness) {
     saved.business = structuredClone(file.business ?? {});
     saved.adjustments = structuredClone(file.adjustments ?? { k: {} });
   }
   const sel = file.selection ?? {};
   const map = (id) => planIds.get(id) ?? (isExamplePlan(id) ? id : null);
   if (map(sel.planId)) saved.selection = { planId: map(sel.planId), baseId: map(sel.baseId) };
-  return { errors: [], calcVersionDiffers: file.calcVersion !== calcVersion };
+  return { errors: [], calcVersionDiffers: file.calcVersion !== calcVersion, noBusiness };
 }

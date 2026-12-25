@@ -171,7 +171,7 @@ export function haulCost(haul, type, distance) {
   return truck ? truck.hourly * (haul.beta * distance + truck.alpha) / 60 * haul.oversize * haul.trips : 0;
 }
 
-// N は手持ちの作業者の人数（手持ちをシナリオの班に合わせるときは、このシナリオの班の人数）。
+// N は手持ちの作業者の人数（手持ちをシナリオの班に合わせるときは、このシナリオの素材生産の班の人数）。
 export function rates(business, N) {
   const personDay = (amount) => (N > 0 ? amount / (business.workDays * N) : 0);
   const machines = {};
@@ -330,7 +330,8 @@ export function estimate(input, plan) {
     ? { mode: "entered", workers: business.owned.workers, machines: business.owned.machines }
     : { mode: "plan", workers: crewWorkers.length, machines: countTypes(crewMachines) };
 
-  const rt = rates(business, owned.workers);
+  // 管理費を割る人数。作業道開設だけの担当者を入れると、道を少し開設するだけで1人日あたりの管理費が下がり、利益が増えてしまう。
+  const rt = rates(business, owned.mode === "plan" ? timberCrew : owned.workers);
   const m = (asset) => rt.machines[machineType(asset)];
   const costRows = rows.map((row) => {
     const labor = row.personDays * rt.labor;

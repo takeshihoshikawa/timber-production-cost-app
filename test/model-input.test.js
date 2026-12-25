@@ -56,7 +56,7 @@ test("前の保存データのフォワーダ 3 t・5 t は、4 t・6 t とし�
   const six = structuredClone(saved);
   for (const plan of six.plans) for (const row of plan.rows) row.machines = row.machines.map((m) => m.replace("forwarder-3t", "forwarder-6t"));
   const withSix = calculateSaved(six, "example-mechanical");
-  assert.equal(withSix.district.rates.machines["forwarder-6t"].depreciation, (15000000 - 9250000) / 6);
+  assert.equal(withSix.district.rates.machines["forwarder-6t"].depreciation, (15000000 - 7500000) / 6, "購入補助は標準値と同じ 50%");
 });
 
 test("販売経費は 販売材積 × 円/m³ で費用に入り、直接費には入らない", () => {

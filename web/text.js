@@ -14,14 +14,16 @@ export const rowName = (id) => t(`row.${id}`);
 export const machineName = (type) => t(`machine.${type}`);
 export const assetName = (asset) => {
   const [type, index] = asset.split(":");
-  return `${machineName(type)}${index}`;
+  // 同じ種類が2台目からだけ番号を出す。「フォワーダ 4 t1」のように、型の数字と続いて読めなくなるため。チェーンソーは1人1台なので番号を出す
+  if (type === "chainsaw") return `${machineName(type)}${index}`;
+  return index === "1" ? machineName(type) : t("machine.numbered", { machine: machineName(type), n: index });
 };
 // 作業者は画面では番号で呼ぶ（A・B はシナリオの呼び方とかぶるため）。id は A, B, … のまま
 export const workerNo = (id) => (/^[A-Z]$/.test(id) ? String(id.charCodeAt(0) - 64) : id);
-// 3つ目の樹種の名前は利用者が付ける。画面を描くたびに main.js が渡す。
+// 3つ目の樹種の名前は利用者が付ける。エスケープは HTML に入れる所でする（ここですると二重になる）。画面を描くたびに main.js が渡す。
 let otherName = "";
 export const setOtherName = (name) => { otherName = (name ?? "").trim(); };
-export const speciesName = (s) => (s === "other" && otherName ? esc(otherName) : t(`species.${s}`));
+export const speciesName = (s) => (s === "other" && otherName ? otherName : t(`species.${s}`));
 export const dots = (items) => items.join(t("list.dot"));
 export const commas = (items) => items.join(t("list.comma"));
 export const crewTypeName = (id) => (Object.hasOwn(table, `crewType.${id}`) ? t(`crewType.${id}`) : "");

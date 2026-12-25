@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
-  adjustmentKeys, crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, rowOrder, species, subsidyMethods,
+  adjustmentKeys, crewTypes, defaultBusiness, defaultMachines, measuredKeys, rowOrder, species, subsidyMethods,
 } from "../src/model/index.js";
 import { ja } from "../web/text/ja.js";
 
@@ -68,7 +68,6 @@ test("計算の id から作る key は表にある", () => {
     ...subsidyMethods.map((id) => `subsidyMethod.${id}`),
     ...defaultBusiness.management.map((item) => `management.${item.id}`),
     ...["standard", "downhill", "uphill", "mixed"].map((id) => `direction.${id}`),
-    ...grades.map(() => "grade"),
     ...adjustmentKeys.map((key) => `adjust.${key}`), ...measuredKeys.map(([key]) => `adjust.${key}`),
   ];
   // 計算が返す誤り・注意の id（src/model の push({ id: "…" }) と { id: "…", values }）

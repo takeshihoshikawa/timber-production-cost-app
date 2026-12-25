@@ -88,6 +88,8 @@ details.panel > summary::before { content: "\25B8"; color: var(--muted); }
 details.panel[open] > summary::before { content: "\25BE"; }
 .flash { animation: flash 1.4s ease-out; }
 @keyframes flash { from { background: #ffe9a6; } to { background: transparent; } }
+.flash .crew th:first-child { animation: flash-column 1.4s ease-out; }
+@keyframes flash-column { from { background: #ffe9a6; } to { background: white; } }
 
 .editing { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .editing input { flex: 1 1 10rem; font-weight: 700; }
@@ -103,8 +105,7 @@ thead th { font-weight: 600; color: var(--muted); font-size: .82rem; }
 td.r, th.r { text-align: right; }
 tfoot td, tfoot th { border-bottom: 0; font-weight: 700; }
 .crew td:first-child, .crew th[scope="row"] { white-space: nowrap; }
-.crew th[scope="row"] small { display: block; max-width: 9.5rem; white-space: normal; font-weight: 400; font-size: .74rem; line-height: 1.25; color: var(--muted); }
-.crew select { width: 100%; max-width: 14rem; }
+.crew th[scope="row"] small { display: block; max-width: 8.4rem; white-space: normal; font-weight: 400; font-size: .74rem; line-height: 1.25; color: var(--muted); }
 .stepper { display: inline-flex; align-items: center; gap: .25rem; }
 .stepper button { width: var(--control); padding: 0; font-weight: 700; }
 .stepper output { min-width: 1.6rem; text-align: center; font-weight: 700; }
@@ -195,11 +196,13 @@ main.wrap { padding-top: 1rem; }
 }
 .crew td.c, .crew th.c, .sales td.c, .sales th.c { text-align: center; }
 /* 作業者の列を詰め、横にスクロールしなくても減らすボタンが見えるようにする */
-.crew td.c, .crew th.c { padding-inline: .1rem; }
-.crew .icon { width: 1.9rem; padding-inline: 0; }
+.crew td.c, .crew th.c { padding-inline: 0; }
+.crew .icon { width: 1.6rem; padding-inline: 0; }
+/* 横に送っても、どの工程の行か分かるように工程の列を固定する */
+.crew th:first-child { position: sticky; left: 0; z-index: 1; background: white; padding-left: 0; }
 .crew thead th { vertical-align: top; }
 .crew thead .icon[data-action="remove-worker"] { display: block; margin: .15rem auto 0; }
-.crew th[scope="row"] select { display: block; width: 9.8rem; margin-top: .15rem; min-height: 1.9rem; padding: .1rem .3rem; font-size: .78rem; font-weight: 400; }
+.crew th[scope="row"] select { display: block; width: 8.4rem; margin-top: .15rem; min-height: 1.9rem; padding: .1rem .3rem; font-size: .78rem; font-weight: 400; }
 .order-input .note a { white-space: nowrap; }
 .adjust input { max-width: 100%; }
 .adjust small { white-space: nowrap; }
@@ -458,6 +461,7 @@ main.wrap { padding-top: 1rem; }
 .volume-chart .pt.foot { bottom: .3rem; transform: translateX(.4rem); }
 /* 下の端は損益分岐点と目標利益の縦線が通るので、確保済み事業量の文字は上の端に置く */
 .volume-chart .pt.foot.secured { top: .1rem; bottom: auto; }
+.volume-chart .pt.foot.secured.low { top: auto; bottom: .3rem; }
 .volume-chart .pt.foot.left { transform: translateX(calc(-100% - .4rem)); }
 @media (max-width: 599.98px) { .volume-chart .plot { height: 15rem; margin-left: 3rem; }
   .volume-chart .xtick.odd, .volume-chart .wide-only { display: none; }

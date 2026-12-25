@@ -30,13 +30,22 @@ function chainsaws(plan, row, count) {
 
 const defaultRowMachines = { road: ["backhoe:1"], direct: ["grapple:1"], winch: ["grapple:1", "winch:1"], carry: ["forwarder-4t:1"], stack: ["grapple:1"], process: ["processor-025:1"] };
 
+// 担当がいなくなる前の機械（無ければテンプレートの機械）。担当を付け直したときに、選んでいた機械へ戻すために使う。
+const earlierMachines = (plan, row) => plan.lastMachines?.[row.id]
+  ?? crewTypes[plan.crewTypeId]?.rows.find((r) => r.id === row.id && r.machines.length)?.machines ?? defaultRowMachines[row.id] ?? [];
+
 // 担当者を変えた行の機械を合わせる。担当がいなければ機械も外し、チェーンソーは担当者の数にそろえる。
 export function fitMachines(plan, row) {
   const n = row.workers.length;
-  const types = row.machines.map(machineType);
-  if (!n) { row.machines = []; return; }
+  if (!n) {
+    if (row.machines.length) plan.lastMachines = { ...plan.lastMachines, [row.id]: row.machines };
+    row.machines = [];
+    return;
+  }
   if (row.id === "fell") { row.machines = chainsaws(plan, row, n); return; }
   if (row.id === "process") {
+    if (!row.machines.length) row.machines = [...earlierMachines(plan, row)];
+    const types = row.machines.map(machineType);
     const proc = row.machines.find((m) => m.startsWith("processor"));
     if (proc && types.includes("chainsaw")) row.machines = [proc, ...chainsaws(plan, row, Math.max(0, n - 1))];
     else if (!proc) row.machines = chainsaws(plan, row, n);
@@ -46,7 +55,7 @@ export function fitMachines(plan, row) {
     if (row.id === "cable" || row.id === "setup") {
       const yarder = plan.rows.find((r) => (r.id === "cable" || r.id === "setup") && r.machines.length)?.machines[0] ?? `${plan.crewTypeId === "swing" ? "swing" : "tower"}:1`;
       row.machines = [yarder];
-    } else row.machines = [...(defaultRowMachines[row.id] ?? [])];
+    } else row.machines = [...earlierMachines(plan, row)];
   }
 }
 
@@ -77,6 +86,7 @@ export function chooseMachine(plan, kind, value) {
 export function applyCrewType(plan, crewTypeId) {
   const type = crewTypes[crewTypeId];
   plan.crewTypeId = crewTypeId;
+  delete plan.lastMachines;
   plan.workers = [...type.workers];
   plan.rows = type.rows.map((r) => ({ id: r.id, workers: [...r.workers], machines: [...r.machines] }));
 }

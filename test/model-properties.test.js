@@ -367,3 +367,22 @@ test("所有者返却金と木材運搬費は、施業地で入れた値を使�
   saved.districts[0].delivery = -1;
   assert.equal(calculateSaved(saved, "example-mechanical").errors[0].id, "invalidNumber");
 });
+
+test("作業道開設だけの担当者は、管理費を割る人数に入れない。道を少し開設しても1人日あたりの管理費は変わらない", () => {
+  const of = (roadLength) => { const s = exampleSaved(); s.districts[0].roadLength = roadLength; return calculateSaved(s, "example-mechanical"); };
+  const [none, short] = [of(0), of(1)];
+  assert.equal(short.district.crew.workers.length, none.district.crew.workers.length + 1, "例では作業道の専任が1人いる前提");
+  near(short.district.rates.management, none.district.rates.management);
+  assert.ok(short.district.money.profit < none.district.money.profit);
+});
+
+test("立木材積 0 は誤りにする", () => {
+  assert.deepEqual(run((s) => { s.districts[0].standingTotal = 0; }).errors.map(({ id }) => id), ["mustBePositive"]);
+});
+
+test("購入価格だけを変えると、購入補助も標準値と同じ割合で変わる。補助の無い機械は 0 のまま", () => {
+  const machines = (given) => { const s = exampleSaved(); s.business.machines = given; return inputFromSaved(s, "example-mechanical").input.business.machines; };
+  assert.equal(machines({ "processor-025": { purchasePrice: 9000000 } })["processor-025"].purchaseSubsidy, 4500000);
+  assert.equal(machines({ "processor-025": { purchasePrice: 24000000, purchaseSubsidy: 10000000 } })["processor-025"].purchaseSubsidy, 10000000);
+  assert.equal(machines({ grapple: { purchasePrice: 9000000 } }).grapple.purchaseSubsidy, 0);
+});

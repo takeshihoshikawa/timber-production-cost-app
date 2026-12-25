@@ -19,7 +19,7 @@ const app = document.querySelector("#app");
 const upgraded = loadsOld();
 const state = {
   // 左の欄は区分で切り替えるので、中の欄は初めから開いておく
-  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true }, costView: "stage", before: null, pending: null,
+  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true }, costView: "stage", before: null,
   view: "figures", bizView: "input", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
@@ -61,8 +61,6 @@ function applyInput(el) {
   else if (scope === "d") {
     const district = editableDistrict(state.saved);
     setPath(district, path, value);
-    // 林齢を入れ直したら、前の保存データの齢級は使わない
-    if (path === "subsidy.standAge") delete district.subsidy.age;
   }
   else if (scope === "b") {
     setPath(state.saved.business, path, value);
@@ -184,7 +182,10 @@ function go() {
   if (route !== "plans") state.back = route;
   state.route = route;
   state.section = section;
-  if (route === "business" && section) state.bizView = "input";
+  if (route === "business" && section) {
+    state.bizView = "input";
+    state.open[`b-${section}`] = true; // 狭い画面では閉じているので、リンクの先は開く
+  }
   if (route === "district" && section) {
     state.open[section] = true;
     state.left = section === "crew" || section === "detail" ? "crew" : section === "conditions" ? "district" : "sales";
@@ -201,10 +202,6 @@ function filterSources(query) {
   const q = query.trim().toLowerCase();
   for (const el of app.querySelectorAll("[data-search]")) el.hidden = Boolean(q) && !el.dataset.search.toLowerCase().includes(q);
 }
-
-app.addEventListener("focusin", (e) => {
-  if (e.target.closest(".order-input") && (e.target.dataset.path || e.target.dataset.action)) state.pending = snapshot(state.saved);
-});
 
 // 班の表を操作したあと、表の外を操作したら作業者を工程順に並べ直す。
 // 印を付けているあいだは列を動かさない。focusin や pointerdown で描き直すとクリックが失われるので、change・click・hashchange で行う。
@@ -225,27 +222,24 @@ app.addEventListener("change", (e) => {
   if (action === "opt-export-business") { state.exportBusiness = el.checked; return undefined; }
   if (action === "opt-import-business") { state.importBusiness = el.checked; return undefined; }
   if (el.dataset.path) {
-    const before = state.pending ?? snapshot(state.saved);
+    // 変更前の値は、書き換える直前に取る。前に取った値を使い回すと、シナリオを切り替えたあとに別のシナリオの値が出る
+    state.before = snapshot(state.saved);
     applyInput(el);
-    state.before = before;
-    state.pending = snapshot(state.saved);
     return commit();
   }
   if (action === "owned-mode") {
     // 手持ちを入れるに切り替えたら、その時点のこのシナリオの班を初期値にする（答えは変わらない）。シナリオの班に合わせるなら消す。
-    state.before = state.pending ?? snapshot(state.saved);
+    state.before = snapshot(state.saved);
     const owned = state.cur?.result?.district?.owned;
     if (el.checked) {
       state.saved.business.owned = owned ? { workers: owned.workers, machines: { ...owned.machines } } : { workers: 1, machines: {} };
     } else delete state.saved.business.owned;
-    state.pending = snapshot(state.saved);
     return commit();
   }
   if (action === "toggle-worker") {
     state.crewDirty = true;
-    state.before = state.pending ?? snapshot(state.saved);
+    state.before = snapshot(state.saved);
     toggleWorker(curPlan(), el.dataset.row, el.dataset.worker);
-    state.pending = snapshot(state.saved);
     return commit();
   }
   if (action === "select-plan" || action === "select-base") {
@@ -267,10 +261,11 @@ app.addEventListener("change", (e) => {
       let parsed;
       try { parsed = JSON.parse(text); } catch { state.importMessage = { error: true, text: t("error.notSavedData") }; return render(); }
       const useBusiness = state.importBusiness;
-      const { errors, calcVersionDiffers } = importFile(state.saved, parsed, { useBusiness });
+      const { errors, calcVersionDiffers, noBusiness } = importFile(state.saved, parsed, { useBusiness });
       state.importMessage = errors.length
         ? { error: true, text: errors.map((x) => t(`error.${x.id}`, x.values ?? {})).join(" ") }
-        : { error: false, text: `${t("import.done")}${calcVersionDiffers ? t("import.calcVersionDiffers") : ""}` };
+        : { error: false, text: `${t("import.done")}${calcVersionDiffers ? t("import.calcVersionDiffers") : ""}${noBusiness ? t("import.noBusiness") : ""}` };
+      if (!errors.length) state.before = null;
       commit();
     });
   }
@@ -319,6 +314,14 @@ app.addEventListener("click", (e) => {
     if (menuLink.getAttribute("href") === location.hash) render();
     return;
   }
+  // いまの行き先と同じリンクを押しても hashchange は起きないので、ここで移る
+  const sameLink = e.target.closest('a[href^="#"]');
+  if (sameLink && sameLink.getAttribute("href") === location.hash) {
+    e.preventDefault();
+    settleCrew(e.target);
+    go();
+    return;
+  }
   if (e.target.classList.contains("detail-overlay")) return closeDetail();
   const el = e.target.closest("button[data-action]");
   settleCrew(e.target);
@@ -349,13 +352,12 @@ app.addEventListener("click", (e) => {
     case "detail-pick": state.detail = { kind: el.dataset.kind, id: el.dataset.id }; return render();
     case "close-detail": return closeDetail();
     case "close-upgraded": state.upgraded = false; return render();
-    case "add-worker": addWorker(curPlan()); state.crewDirty = true; return commit();
+    case "add-worker": state.before = null; addWorker(curPlan()); state.crewDirty = true; return commit();
     case "remove-worker": {
       const plan = curPlan();
       state.before = snapshot(s);
       removeWorker(plan, el.dataset.worker);
       state.crewDirty = true;
-      state.pending = snapshot(s);
       return commit();
     }
     case "cost-view": state.costView = el.dataset.view; return render();
@@ -364,7 +366,7 @@ app.addEventListener("click", (e) => {
     case "duplicate-plan": duplicatePlan(s, id); return commit();
     case "remove-plan": {
       const plan = s.plans.find((p) => p.id === id);
-      if (plan && confirm(t("confirm.removePlan", { name: plan.name }))) removePlan(s, id);
+      if (plan && confirm(t("confirm.removePlan", { name: plan.name }))) { removePlan(s, id); state.before = null; }
       return commit();
     }
     case "clear-shown":
@@ -376,13 +378,14 @@ app.addEventListener("click", (e) => {
       if ((all || names) && !confirm(all ? t("confirm.clearAll") : t("confirm.clearShown", { names }))) return render();
       if (all) state.saved = blankSaved();
       else clearShown(s);
-      Object.assign(state, { before: null, pending: null, importMessage: null, crewDirty: false });
+      Object.assign(state, { before: null, importMessage: null, crewDirty: false });
       return commit();
     }
     case "new-plan": {
       const districtId = findPlan(s, s.selection.planId)?.districtId ?? "example";
       const plan = newPlanFromType(s, el.dataset.type, districtId);
       s.selection.planId = plan.id;
+      state.before = null;
       location.hash = state.back;
       return commit();
     }

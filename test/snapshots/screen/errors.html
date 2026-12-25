@@ -3,13 +3,13 @@
       <input id="plan-name" data-path="p:name" data-type="text" value="造材なし"></div></div>
     
     <details class="panel" open data-open="conditions">
-      <summary>施業地の条件 <small>立木 1,000 m³・ヒノキ 50%（初期値）／販売材積 — m³／片道 200 m</small></summary>
+      <summary>施業地の条件 <small>立木 1,000 m³・ヒノキ 50%（経営体の値）／販売材積 — m³／片道 200 m</small></summary>
       
       <div class="fields">
       <label>施業面積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:area" value="10"
     placeholder="" step="any" min="0" aria-label="施業面積" ><small>ha</small></span></div>
       <label>林齢</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.standAge" value="50"
-    placeholder="" step="1" min="1" aria-label="林齢" ><small>年</small></span></div>
+    placeholder="50" step="1" min="1" aria-label="林齢" ><small>年</small></span></div>
       <label>伐採する立木材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:standingTotal" value="1000"
     placeholder="0" step="any" min="0" aria-label="伐採する立木材積" style="width:5.4rem"><small>m³</small></span></div>
       <label>平均胸高直径</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:dbh" value=""
@@ -29,7 +29,7 @@
         <label>作業道の地山傾斜</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.roadSlope" value=""
     placeholder="15" step="any" min="0" aria-label="作業道の地山傾斜" ><small>度</small></span></div>
       </div>
-    </details><div class="panel base-diff"><h2><span class="swatch sw-base"></span>シナリオBで違う値</h2><ul><li>伐採する立木材積：100.0 m³</li><li>平均胸高直径：40.0 cm</li><li>平均樹高：24.0 m</li><li>平均搬出距離：350.0 m</li><li>作業道開設延長：120.0 m</li><li>施業区分：列状間伐</li><li>齢級：6</li></ul></div><details class="panel" open data-open="crew">
+    </details><div class="panel base-diff"><h2><span class="swatch sw-base"></span>シナリオBで違う値</h2><ul><li>施業面積：販売材積から計算</li><li>伐採する立木材積：100.0 m³</li><li>平均胸高直径：40.0 cm</li><li>平均樹高：24.0 m</li><li>平均搬出距離：350.0 m</li><li>作業道開設延長：120.0 m</li><li>作業道の地山傾斜：20度</li><li>施業区分：列状間伐</li><li>林齢：6齢級</li></ul></div><details class="panel" open data-open="crew">
     <summary>作業班 <small>車両系・手造材・2人</small></summary>
     <div class="fields"><label>テンプレート</label><div><select data-path="p:crewTypeId" aria-label="テンプレート"><option value="mechanical" >車両系・機械造材</option><option value="manual" selected>車両系・手造材</option><option value="tower" >架線系・タワーヤーダ</option><option value="swing" >架線系・スイングヤーダ</option></select></div></div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>工程（下は機械）</th><th class="c">1<button type="button" class="icon" data-action="remove-worker" data-worker="A"
@@ -50,11 +50,12 @@
       aria-label="追加の椪積：作業者1" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="B"
       aria-label="追加の椪積：作業者2" ></td><td></td></tr></tbody></table></div>
     
-    <p class="note">テンプレート（車両系・手造材）から：作業道開設 1人 → 0人、作業道開設の機械 バックホウ1 → なし、伐倒 2人 → 1人、伐倒の機械 チェーンソー1・チェーンソー2 → チェーンソー1、木寄せ（直取り） 1人 → 0人、木寄せ（直取り）の機械 グラップル1 → なし、木寄せ 1人 → 0人、木寄せの機械 グラップル1・ウインチ1 → なし、造材 2人 → 0人、造材の機械 チェーンソー3・チェーンソー4 → なし、集材 5 → 2</p>
+    
+    <p class="note">テンプレート（車両系・手造材）から：作業道開設 1人 → 0人、作業道開設の機械 バックホウ → なし、伐倒 2人 → 1人、伐倒の機械 チェーンソー1・チェーンソー2 → チェーンソー1、木寄せ（直取り） 1人 → 0人、木寄せ（直取り）の機械 グラップル → なし、木寄せ 1人 → 0人、木寄せの機械 グラップル・ウインチ → なし、造材 2人 → 0人、造材の機械 チェーンソー3・チェーンソー4 → なし、集材 5 → 2</p>
     
   </details><details class="panel crew-detail"  data-open="detail"><summary>詳細</summary>
     <div class="fields">
-        <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方は150度分）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
+        <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方 42%・下方 58%）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
         
         <label>ウインチの材積割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.winchShare" value=""
     placeholder="10" step="any" min="0" aria-label="ウインチの材積割合" ><small>%</small></span></div>
@@ -66,24 +67,24 @@
     placeholder="0" step="any" min="0" aria-label="その他の樹種比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">A材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.A" value=""
     placeholder="30" step="any" min="0" aria-label="スギA材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.A" value=""
     placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.ratios.A" value=""
-    placeholder="30" step="any" min="0" aria-label="その他A材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">A材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.A" value=""
+    placeholder="30" step="any" min="0" aria-label="その他A材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">A材 円/m³</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.A" value=""
     placeholder="15000" step="any" min="0" aria-label="スギA材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.A" value=""
     placeholder="20000" step="any" min="0" aria-label="ヒノキA材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.A" value=""
     placeholder="15000" step="any" min="0" aria-label="その他A材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">B材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.B" value=""
     placeholder="30" step="any" min="0" aria-label="スギB材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.B" value=""
     placeholder="30" step="any" min="0" aria-label="ヒノキB材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.ratios.B" value=""
-    placeholder="30" step="any" min="0" aria-label="その他B材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">B材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.B" value=""
+    placeholder="30" step="any" min="0" aria-label="その他B材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">B材 円/m³</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.B" value=""
     placeholder="12000" step="any" min="0" aria-label="スギB材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.B" value=""
     placeholder="15000" step="any" min="0" aria-label="ヒノキB材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.B" value=""
     placeholder="12000" step="any" min="0" aria-label="その他B材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">C材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.ratios.C" value=""
     placeholder="20" step="any" min="0" aria-label="スギC材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.ratios.C" value=""
     placeholder="20" step="any" min="0" aria-label="ヒノキC材の比率" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.ratios.C" value=""
-    placeholder="20" step="any" min="0" aria-label="その他C材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">C材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.C" value=""
+    placeholder="20" step="any" min="0" aria-label="その他C材の比率" style="width:4.6rem"></span></td></tr><tr><th scope="row">C材 円/m³</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.sugi.prices.C" value=""
     placeholder="7000" step="any" min="0" aria-label="スギC材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.hinoki.prices.C" value=""
     placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:4.6rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="d:species.other.prices.C" value=""
     placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:4.6rem"></span></td></tr><tr><th scope="row">残材</th><td><small>20.0%</small></td><td><small>20.0%</small></td><td><small>20.0%</small></td></tr></tbody></table></div>
     
-    <p class="note">比率は立木材積に対する割合。グレーの数字は初期値。 <a href="#business/sales">→経営体の設定で変更する</a></p>
+    <p class="note">比率は立木材積に対する割合。グレーの数字は経営体の値。 <a href="#business/sales">→経営体の設定で変更する</a></p>
   </details><div class="panel base-diff"><h2><span class="swatch sw-base"></span>シナリオBで違う値</h2><ul><li>スギの樹種比率：100%</li><li>ヒノキの樹種比率：0%</li><li>スギA材の比率：60%</li><li>スギB材の比率：50%</li><li>スギC材の比率：10%</li></ul></div><details class="panel" open data-open="subsidy">
     <summary>補助金の条件 <small>補助なしで試算</small></summary>
     <div class="fields">
@@ -104,7 +105,7 @@
 <!-- systemInput -->
 <details class="panel crew-detail"  data-open="detail"><summary>詳細</summary>
     <div class="fields">
-        <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方は150度分）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
+        <label>伐倒方向</label><div><select data-path="d:field.direction" aria-label="伐倒方向"><option value="standard" selected>指定しない（上方 42%・下方 58%）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" >混在（上方の割合）</option></select></div>
         
         <label>ウインチの材積割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.winchShare" value=""
     placeholder="10" step="any" min="0" aria-label="ウインチの材積割合" ><small>%</small></span></div>
@@ -112,7 +113,7 @@
     </div></details>
 
 <!-- businessInput -->
-<p class="note business-scope">ここの値は、すべてのシナリオに使う。樹種・材種の比率と単価、所有者返却金、木材運搬費は、シナリオごとに入れた値を優先する。</p>
+<p class="note business-scope">ここの値は、すべてのシナリオに使う。樹種・材種の比率と単価、所有者返却金、木材運搬費は、シナリオごとに入れた値を優先する。ただし「事業量と利益」の年間の計算には、いつもここの値を使う。</p>
     <details class="panel" open data-open="b-people" id="business-people"><summary>作業者人件費</summary>
       <div class="fields">
         <label>給与</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:salary" value="" data-scale="1000"
@@ -137,7 +138,7 @@
         <label>配賦方式</label><div><select data-path="b:overhead.method" aria-label="配賦方式"><option value="daily" selected>日額方式</option><option value="rate" >率方式</option></select></div>
         
       </div>
-      <p class="note">管理費の合計 11,800 千円/年。1人日あたり ＝ 合計 ÷ 勤務日数 217日 ÷ 保有する人数。</p>
+      <p class="note">管理費の合計 11,800 千円/年。1人日あたり：合計 ÷ 勤務日数 217日 ÷ 保有する人数（指定しないときは、作業道開設だけの担当を除いた班の人数）。</p>
     </details>
     <details class="panel" open data-open="b-machines" id="business-machines"><summary>機械</summary>
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>機械</th><th>購入価格 千円</th><th>購入補助 千円</th><th>使用年数</th>
@@ -269,7 +270,7 @@
       <label class="check"><input type="checkbox" data-action="owned-mode" >保有する人数と台数を指定する</label>
     </details>
     <details class="panel" open data-open="b-productivity" id="business-productivity"><summary>生産性</summary>
-      <p class="note">グレーの数字は式の値（スギ／ヒノキ）。倍率は式の値に掛ける。実測値は木の大きさや距離が変わっても同じ値を使い、倍率は掛けない。</p>
+      <p class="note">グレーの数字は、式の値に倍率を掛けた値（スギ／ヒノキ）。A と B で条件が違うときは A の値。実測値は木の大きさや距離が変わっても同じ値を使い、倍率は掛けない。</p>
     <table class="adjust"><thead><tr><th>工程</th><th>倍率</th><th>実測値</th></tr></thead><tbody></tbody></table>
     </details>
     <details class="panel" open data-open="b-sales" id="business-sales"><summary>生産物</summary>
@@ -278,19 +279,19 @@
     placeholder="0" step="any" min="0" aria-label="その他の樹種比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">A材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.A" value=""
     placeholder="30" step="any" min="0" aria-label="スギA材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.A" value=""
     placeholder="30" step="any" min="0" aria-label="ヒノキA材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.other.A" value=""
-    placeholder="30" step="any" min="0" aria-label="その他A材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">A材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.A" value=""
+    placeholder="30" step="any" min="0" aria-label="その他A材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">A材 円/m³</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.A" value=""
     placeholder="15000" step="any" min="0" aria-label="スギA材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.A" value=""
     placeholder="20000" step="any" min="0" aria-label="ヒノキA材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.other.A" value=""
     placeholder="15000" step="any" min="0" aria-label="その他A材の単価" style="width:5.4rem"></span></td></tr><tr><th scope="row">B材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.B" value=""
     placeholder="30" step="any" min="0" aria-label="スギB材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.B" value=""
     placeholder="30" step="any" min="0" aria-label="ヒノキB材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.other.B" value=""
-    placeholder="30" step="any" min="0" aria-label="その他B材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">B材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.B" value=""
+    placeholder="30" step="any" min="0" aria-label="その他B材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">B材 円/m³</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.B" value=""
     placeholder="12000" step="any" min="0" aria-label="スギB材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.B" value=""
     placeholder="15000" step="any" min="0" aria-label="ヒノキB材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.other.B" value=""
     placeholder="12000" step="any" min="0" aria-label="その他B材の単価" style="width:5.4rem"></span></td></tr><tr><th scope="row">C材 %</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.sugi.C" value=""
     placeholder="20" step="any" min="0" aria-label="スギC材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.hinoki.C" value=""
     placeholder="20" step="any" min="0" aria-label="ヒノキC材の比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:ratios.other.C" value=""
-    placeholder="20" step="any" min="0" aria-label="その他C材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">C材 円</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.C" value=""
+    placeholder="20" step="any" min="0" aria-label="その他C材の比率" style="width:5.4rem"></span></td></tr><tr><th scope="row">C材 円/m³</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.sugi.C" value=""
     placeholder="7000" step="any" min="0" aria-label="スギC材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.hinoki.C" value=""
     placeholder="7000" step="any" min="0" aria-label="ヒノキC材の単価" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:prices.other.C" value=""
     placeholder="7000" step="any" min="0" aria-label="その他C材の単価" style="width:5.4rem"></span></td></tr></tbody></table></div>
@@ -334,7 +335,7 @@
 
 <!-- changedConditions -->
 <section class="panel order-changes"><h2>変えた条件</h2>
-    <div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">施業地の条件</th></tr><tr><th><a href="#district/conditions">伐採する立木材積</a></th><td>1,000 m³</td><td>100 m³</td></tr><tr><th><a href="#district/conditions">胸高直径・樹高</a></th><td>25.0 cm・21.0 m</td><td>40.0 cm・24.0 m</td></tr><tr><th><a href="#district/conditions">平均搬出距離</a></th><td>200 m</td><td>350 m</td></tr><tr><th><a href="#district/conditions">作業道開設延長</a></th><td>0 m</td><td>120 m</td></tr><tr><th><a href="#district/conditions">施業面積</a></th><td>10.0 ha</td><td>販売材積から計算</td></tr><tr><th><a href="#district/conditions">施業区分</a></th><td>定性間伐</td><td>列状間伐</td></tr><tr><th><a href="#district/conditions">齢級</a></th><td>10</td><td>6</td></tr><tr class="group"><th colspan="3">作業班</th></tr><tr><th><a href="#district/crew">テンプレート</a></th><td>車両系・手造材</td><td>車両系・機械造材</td></tr><tr><th><a href="#district/crew">作業者2の担当</a></th><td>集材</td><td>木寄せ・造材・追加の椪積</td></tr><tr><th><a href="#district/crew">作業者3の担当</a></th><td>なし</td><td>木寄せ（直取り）・造材・集材</td></tr><tr><th><a href="#district/crew">作業者4の担当</a></th><td>なし</td><td>作業道開設・伐倒</td></tr><tr><th><a href="#district/crew">班の実人数</a></th><td>2人</td><td>4人</td></tr><tr><th><a href="#district/crew">作業道開設の機械</a></th><td>なし</td><td>バックホウ1</td></tr><tr><th><a href="#district/crew">伐倒の機械</a></th><td>チェーンソー1</td><td>チェーンソー1・チェーンソー2</td></tr><tr><th><a href="#district/crew">木寄せ（直取り）の機械</a></th><td>なし</td><td>グラップル1</td></tr><tr><th><a href="#district/crew">木寄せの機械</a></th><td>なし</td><td>グラップル1・ウインチ1</td></tr><tr><th><a href="#district/crew">造材の機械</a></th><td>なし</td><td>プロセッサ 0.25型1・チェーンソー3</td></tr><tr><th><a href="#district/crew">集材の機械</a></th><td>フォワーダ 4 t1</td><td>フォワーダ 6 t1</td></tr><tr><th><a href="#district/crew">追加の椪積の機械</a></th><td>なし</td><td>グラップル1</td></tr><tr class="group"><th colspan="3">生産物</th></tr><tr><th><a href="#district/sales">ヒノキの割合</a></th><td>50%</td><td>0%</td></tr><tr><th><a href="#district/sales">スギの A／B／C（残りは林地残材）</a></th><td>30:30:20</td><td>60:50:10</td></tr><tr class="group"><th colspan="3">所有者返却金</th></tr><tr><th><a href="#district/ownerPayment">所有者返却金</a></th><td>1,000 円/m³</td><td>1,500 円/m³</td></tr><tr class="group"><th colspan="3">詳細</th></tr><tr><th><a href="#system">伐倒方向</a></th><td>指定しない（上方・下方を半々）</td><td>混在</td></tr><tr><th><a href="#system">ウインチの材積割合</a></th><td>10%</td><td>20%</td></tr></tbody></table></div></section>
+    <div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">施業地の条件</th></tr><tr><th><a href="#district/conditions">伐採する立木材積</a></th><td>1,000 m³</td><td>100 m³</td></tr><tr><th><a href="#district/conditions">胸高直径・樹高</a></th><td>25.0 cm・21.0 m</td><td>40.0 cm・24.0 m</td></tr><tr><th><a href="#district/conditions">平均搬出距離</a></th><td>200 m</td><td>350 m</td></tr><tr><th><a href="#district/conditions">作業道開設延長</a></th><td>0 m</td><td>120 m</td></tr><tr><th><a href="#district/conditions">作業道の地山傾斜</a></th><td>15度</td><td>20度</td></tr><tr><th><a href="#district/conditions">施業面積</a></th><td>10.0 ha</td><td>販売材積から計算</td></tr><tr><th><a href="#district/conditions">施業区分</a></th><td>定性間伐</td><td>列状間伐</td></tr><tr><th><a href="#district/conditions">林齢</a></th><td>10齢級</td><td>6齢級</td></tr><tr class="group"><th colspan="3">作業班</th></tr><tr><th><a href="#district/crew">テンプレート</a></th><td>車両系・手造材</td><td>車両系・機械造材</td></tr><tr><th><a href="#district/crew">作業者2の担当</a></th><td>集材</td><td>木寄せ・造材・追加の椪積</td></tr><tr><th><a href="#district/crew">作業者3の担当</a></th><td>なし</td><td>木寄せ（直取り）・造材・集材</td></tr><tr><th><a href="#district/crew">作業者4の担当</a></th><td>なし</td><td>作業道開設・伐倒</td></tr><tr><th><a href="#district/crew">班の実人数</a></th><td>2人</td><td>4人</td></tr><tr><th><a href="#district/crew">作業道開設の機械</a></th><td>なし</td><td>バックホウ</td></tr><tr><th><a href="#district/crew">伐倒の機械</a></th><td>チェーンソー1</td><td>チェーンソー1・チェーンソー2</td></tr><tr><th><a href="#district/crew">木寄せ（直取り）の機械</a></th><td>なし</td><td>グラップル</td></tr><tr><th><a href="#district/crew">木寄せの機械</a></th><td>なし</td><td>グラップル・ウインチ</td></tr><tr><th><a href="#district/crew">造材の機械</a></th><td>なし</td><td>プロセッサ 0.25型・チェーンソー3</td></tr><tr><th><a href="#district/crew">集材の機械</a></th><td>フォワーダ 4 t</td><td>フォワーダ 6 t</td></tr><tr><th><a href="#district/crew">追加の椪積の機械</a></th><td>なし</td><td>グラップル</td></tr><tr class="group"><th colspan="3">生産物</th></tr><tr><th><a href="#district/sales">ヒノキの割合</a></th><td>50%</td><td>0%</td></tr><tr><th><a href="#district/sales">スギの A／B／C（残りは林地残材）</a></th><td>30:30:20</td><td>60:50:10</td></tr><tr class="group"><th colspan="3">所有者返却金</th></tr><tr><th><a href="#district/ownerPayment">所有者返却金</a></th><td>1,000 円/m³</td><td>1,500 円/m³</td></tr><tr class="group"><th colspan="3">詳細</th></tr><tr><th><a href="#system">伐倒方向</a></th><td>指定しない（上方 42%・下方 58%）</td><td>混在</td></tr><tr><th><a href="#system">ウインチの材積割合</a></th><td>10%</td><td>20%</td></tr></tbody></table></div></section>
 
 <!-- stageFigure -->
 
@@ -366,7 +367,7 @@
 <!-- sourcesPage -->
 <div class="panel sources-page">
     <div class="panel-head"><h2>値と出典</h2><a href="#district">← シナリオの入力へ戻る</a></div>
-    <p class="note">計算の版 2026-12-25。係数のデータから表を作るので、計算と同じ値。</p>
+    <p class="note">計算の版 2026-12-25.2。係数のデータから表を作るので、計算と同じ値。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
     <label class="check"><input type="checkbox" data-action="all-sources" checked>すべての工程を見る（今のシナリオで使わないものも）</label>
@@ -384,15 +385,15 @@
         <dt>出典</dt><dd><a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
         <dt>適用条件</dt><dd>佐久の観測。手造材の分の、ウインチを使わない材積</dd>
         <dt>選んだ理由</dt><dd>グラップルで伐倒位置から掴む作業の観測値</dd>
-        <dt>限界</dt><dd>地形・林分による差は会社ごとの補正で合わせる</dd>
+        <dt>限界</dt><dd>地形・林分による差は、「経営体」の「生産性」の倍率か実測値で合わせる</dd>
         </dl>
       <p class="note">変更：<a href="#system">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
       <h3>木寄せ</h3>
-      <dl><dt>式</dt><dd>2人以上：グラップルとウインチ併用区の平均から 5.81 m³/時。1人：佐久2の立木 5.8 m³/時 × 利用の割合（A＋B＋C）（または入力した日生産性）</dd>
+      <dl><dt>式</dt><dd>2人以上：グラップルとウインチ併用区の平均から 5.81 m³/時。1人：佐久2の立木 5.8 m³/時 × 利用の割合（A＋B＋C）</dd>
         <dt>出典</dt><dd><a href="#ref-narazaki2009biomass">楢﨑康二ほか（2009）</a>、<a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
         <dt>適用条件</dt><dd>ウインチの材積割合（「作業班」の「詳細」）の分だけ</dd>
         <dt>選んだ理由</dt><dd>人数で式を分けた観測値</dd>
-        <dt>限界</dt><dd>1人の値は観測が少ない。入力して出典を書ける</dd>
+        <dt>限界</dt><dd>1人の値は観測が少ない。実測値があれば「経営体」の「生産性」に入れる</dd>
         </dl>
       <p class="note">変更：<a href="#system">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
       <h3>造材</h3>
@@ -400,7 +401,7 @@
         <dt>出典</dt><dd><a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-watai2012romitsudo">渡井純・近藤恵市（2012）</a>、<a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）</a></dd>
         <dt>適用条件</dt><dd>手造材は造材積 0.08〜1.1 m³/本で観測</dd>
         <dt>選んだ理由</dt><dd>単木材積から1本あたりの時間を出せる式</dd>
-        <dt>限界</dt><dd>併用（プロセッサ＋チェーンソー）の人の割り振りは作者の決めごと（計算仕様 2章）</dd>
+        <dt>限界</dt><dd>併用（プロセッサ＋チェーンソー）では、最初の担当者がプロセッサを運転し、残りがチェーンソーで造材するとみなす（作者の決めごと）</dd>
         </dl>
       <p class="note">変更：<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-carry" data-search="集材 集材 フォワーダ 運材 搬出">
       <h3>集材</h3>
@@ -416,7 +417,7 @@
         <dt>出典</dt><dd><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a>、<a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
         <dt>適用条件</dt><dd>スイングヤーダは平均 77 m の観測</dd>
         <dt>選んだ理由</dt><dd>設計基準と観測値</dd>
-        <dt>限界</dt><dd>地形による差は会社ごとの補正で合わせる</dd>
+        <dt>限界</dt><dd>地形による差は、「経営体」の「生産性」の倍率か実測値で合わせる</dd>
         </dl>
       <p class="note">変更：<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-setup" data-search="架設・撤去 架設 撤去 索張り">
       <h3>架設・撤去</h3>

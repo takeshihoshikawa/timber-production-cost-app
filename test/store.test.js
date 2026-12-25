@@ -207,3 +207,59 @@ test("v3 で1樹種だけの団地は、入れた直径・樹高のまま", () =
     districts: [{ id: "d1", species: { sugi: { standing: 0, dbh: 40, height: 26 }, hinoki: { standing: 800, dbh: 21.8, height: 20 } } }], plans: [] }).districts[0];
   assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [800, 0, 21.8, 20]);
 });
+
+// 前の版で書かれていない条件は、前の版の標準値で計算していた。今の標準値に変わると、開いただけで利益が動く。
+test("v3 で書かれていない補助と1樹種だけの直径・樹高は、v3 の標準値で引き継ぐ", () => {
+  const upgrade = (district) => upgradeSaved({ format: "timber-production-cost", version: 3, districts: [{ id: "d1", ...district }], plans: [] }).districts[0];
+  const sugi = { sugi: { standing: 1000 }, hinoki: { standing: 0 } };
+  const hinoki = { sugi: {}, hinoki: { standing: 1000 } };
+  const of = (d) => [d.dbh, d.height];
+  assert.deepEqual(of(upgrade({ species: sugi })), [28, 21]);
+  assert.deepEqual(of(upgrade({ species: hinoki })), [22.4, 21]);
+  assert.deepEqual([upgrade({ species: sugi }).subsidy.roadEligible, upgrade({ species: sugi }).subsidy.thinningEligible], [false, false]);
+  assert.equal(upgrade({ species: sugi, subsidy: { roadEligible: true } }).subsidy.roadEligible, true);
+  assert.equal(upgrade({ species: sugi, field: { direction: "mixed" } }).field.uphillShare, 50);
+});
+
+test("前の保存データのフォワーダの値は、シナリオA が空欄ならほかのシナリオの値を使わない", () => {
+  const carry = [{ id: "carry", workers: ["A"], machines: ["forwarder-4t:1"] }];
+  const saved = { format: "timber-production-cost", version: 4, business: {},
+    districts: [{ id: "a", field: {} }, { id: "b", field: { forwarderCondition: "mie", forwarderLoad: 2 } }],
+    plans: [{ id: "pa", districtId: "a", rows: carry }, { id: "pb", districtId: "b", rows: carry }] };
+  const at = (planId) => upgradeSaved({ ...saved, selection: { planId, baseId: null } }).business.forwarder;
+  assert.deepEqual(at("pa"), { loads: {} });
+  assert.deepEqual(at("pb"), { condition: "mie", loads: { "forwarder-4t": 2 } });
+  assert.deepEqual(at("example-mechanical"), { condition: "mie", loads: { "forwarder-4t": 2 } });
+});
+
+test("経営体の設定を含まないファイルを「使う」で開いても、今の設定は消えない", () => {
+  const from = blankSaved();
+  duplicatePlan(from, "example-mechanical");
+  const to = blankSaved();
+  to.business.salary = 4000000;
+  to.adjustments.k.fell = 1.2;
+  const without = exportFile(from, { business: false });
+  const { includesBusiness, ...older } = without; // 印の無い前の版のファイル
+  for (const file of [without, older]) {
+    assert.equal(importFile(to, file, { useBusiness: true }).noBusiness, true);
+    assert.deepEqual([to.business.salary, to.adjustments.k.fell], [4000000, 1.2]);
+  }
+  assert.equal(importFile(to, exportFile(from), { useBusiness: true }).noBusiness, false);
+  assert.deepEqual(to.business, {}, "含めて保存した標準値のままの設定は、そのまま使う");
+});
+
+test("壊れたファイルや、HTML になる文字を含むファイルは読まず、今の保存データを変えない", () => {
+  const from = blankSaved();
+  duplicatePlan(from, "example-mechanical");
+  const good = exportFile(from);
+  const change = (fn) => { const file = structuredClone(good); fn(file); return file; };
+  const to = blankSaved();
+  const before = structuredClone(to);
+  for (const file of [null, change((f) => { f.plans.push(null); }), change((f) => { delete f.districts; }), change((f) => { delete f.plans[0].rows; }),
+    change((f) => { delete f.plans[0].rows[0].workers; }), change((f) => { f.plans[0].rows[1].machines = ["<img src=x onerror=alert(1)>:1"]; }),
+    change((f) => { f.business = { machines: { "<b>": {} } }; })]) {
+    assert.equal(importFile(to, file).errors.length, 1);
+    assert.deepEqual(to, before);
+  }
+  assert.deepEqual(importFile(to, change((f) => { f.plans[0].name = "A & B <案>"; })).errors, [], "名前には使える");
+});

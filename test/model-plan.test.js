@@ -170,3 +170,22 @@ test("作業者ごとの受け持つ工程は、工程の並びの順で出る�
   assert.deepEqual(roles("mechanical"), [["A", "fell"], ["B", "fell"], ["C", "winch+process"], ["D", "carry"], ["E", ""]]);
   assert.deepEqual(roles("manual"), [["A", "fell"], ["B", "fell"], ["C", "direct+winch+process"], ["D", "process"], ["E", "carry"], ["F", ""]]);
 });
+
+test("担当を全員外して付け直すと、選んでいた機械に戻る", () => {
+  const plan = fellOnePlan("mechanical");
+  chooseMachine(plan, "process", "processor-045");
+  chooseMachine(plan, "carry", "forwarder-6t");
+  for (const id of ["process", "carry"]) {
+    const [worker] = row(plan, id).workers;
+    const { machines } = row(plan, id);
+    toggleWorker(plan, id, worker);
+    assert.deepEqual(row(plan, id).machines, []);
+    toggleWorker(plan, id, worker);
+    assert.deepEqual(row(plan, id).machines, machines);
+  }
+  calculates(plan);
+  const manual = fellOnePlan("manual");
+  for (const w of ["B", "C"]) toggleWorker(manual, "process", w);
+  toggleWorker(manual, "process", "C");
+  assert.deepEqual(row(manual, "process").machines, ["chainsaw:2"], "手造材は担当者の数にそろえる");
+});

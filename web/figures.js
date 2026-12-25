@@ -160,6 +160,11 @@ function costDetail(state, id) {
     const hauled = [...new Set(all.flatMap((r) => r.costs.haul.items.map((x) => x.asset)))].sort(assetOrder);
     return `${total}${grid(part(t("fig.byMachine"), money(hauled.map((m) => [assetName(m), (r) => amount(r, m)]))))}`;
   }
+  // 間伐の分は材積と面積、作業道の分は開設延長で決まるので、分けて出す
+  if (id === "subsidy") {
+    const parts = [[t("subsidy.thinning"), (r) => r.subsidy.thinningAmount], [t("subsidy.road"), (r) => r.subsidy.roadAmount]];
+    return `${total}${grid(money(parts))}`;
+  }
   const volume = [t("fig.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)];
   const unitPrice = [t("fig.unitPrice"), (r) => (r.volumes.salesVolume > 0 ? amountOf(r, id) / r.volumes.salesVolume : null), (v) => fmt(v)];
   return `${total}${grid(compareRows(state, ["owner", "delivery", "salesExpense"].includes(id) ? [unitPrice, volume] : [volume]))}`;

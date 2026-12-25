@@ -13,6 +13,7 @@ import * as figures from "../web/figures.js";
 import * as inputs from "../web/inputs.js";
 import * as sources from "../web/sources.js";
 import { blankSaved } from "../web/store.js";
+import { setOtherName } from "../web/text.js";
 import { ja } from "../web/text/ja.js";
 
 const dir = new URL("./snapshots/screen/", import.meta.url);
@@ -70,7 +71,7 @@ function savedWith(changes) {
 
 function stateOf(saved, extra = {}) {
   const state = {
-    saved, open: { crew: true }, costView: "stage", before: null, pending: null,
+    saved, open: { crew: true }, costView: "stage", before: null,
     refs, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null,
     treeVolume: (s, tree) => treeVolume(s, tree), ...extra,
   };
@@ -158,7 +159,7 @@ test("A／B／C を一部だけ入れたときの残材は、計算に使う経�
   const html = inputs.districtInput(stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-part" } }),
     { open: allOpen }));
   assert.ok(html.includes("<small>20.0%<br>100 m³</small>"));
-  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、初期値で計算する。"));
+  assert.ok(html.includes("スギ：A・B・C の比率が3つそろうまで、経営体の値で計算する。"));
 });
 
 // 内訳の機械ごと・工程ごとの額は、足すと費目の額になる。
@@ -289,4 +290,35 @@ test("生産性の補正の欄は、A か B で使う工程を出し、計算で
   assert.ok(!shown.includes('data-path="a:measured.tower"'));
   assert.ok(html({ k: {}, measured: { fell: -1 } }).includes('data-path="a:measured.fell"'));
   assert.ok(!html({ k: { fell: 0.9 }, measured: { fell: 20 } }).includes('data-path="a:k.fell"'), "実測値があるときは倍率を出さない");
+});
+
+test("班の人数は計算と同じ数え方で、作業道を開設しないときは専任の担当を入れず、その理由を出す", () => {
+  const at = (roadLength) => {
+    const district = { ...structuredClone(userDistrict), id: "d-road", roadLength };
+    const plan = { ...compute(savedWith({}), "example-mechanical").plan, id: "p-road", districtId: "d-road" };
+    return stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-road" } }), { left: "crew" });
+  };
+  for (const length of [0, 100]) {
+    const state = at(length);
+    const html = inputs.districtInput(state);
+    assert.ok(html.includes(`・${state.cur.result.district.crew.workers.length}人<`));
+    assert.equal(html.includes("人数に入れない"), length === 0);
+  }
+});
+
+test("補助金の内訳は間伐と作業道に分け、足すと補助金になる", () => {
+  const state = stateOf(savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" } }), { detail: { kind: "cost", id: "subsidy" } });
+  const { subsidy } = state.cur.result.district;
+  assert.ok(subsidy.roadAmount > 0);
+  assert.equal(subsidy.thinningAmount + subsidy.roadAmount, subsidy.amount);
+  assert.match(figures.detailWindow(state), /間伐の補助<[\s\S]*作業道の補助</);
+});
+
+test("3つ目の樹種の名前の記号は、1回だけエスケープする", () => {
+  setOtherName("A&B");
+  try {
+    const saved = savedWith({ districts: [userDistrict], plans: [userPlan], business: { otherName: "A&B" }, selection: { baseId: "example-mechanical", planId: "p-user" } });
+    const html = render(stateOf(saved, { open: allOpen }));
+    assert.ok(html.includes("A&amp;B") && !html.includes("&amp;amp;") && !html.includes("A&B"));
+  } finally { setOtherName(""); }
 });
