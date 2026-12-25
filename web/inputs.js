@@ -4,7 +4,7 @@
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
 import { coefficients,
-  crewTypes, defaultBusiness, defaultMachines, grades, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
+  crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
 } from "../src/model/index.js";
 import {
   assetName, commas, crewTypeName, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo,
@@ -251,6 +251,22 @@ function subsidyInput(state) {
   </details>`;
 }
 
+// 生産性の補正：A か B で使う工程と、値を入れてある工程だけを出す。実測値の薄い字は、式（× 倍率）の値。
+function adjustInput(state) {
+  const { k = {}, measured = {} } = state.saved.adjustments ?? {};
+  const given = (v) => v !== null && v !== undefined;
+  const units = Object.assign({}, ...[state.base, state.cur].flatMap((c) => (c?.result?.district.rows ?? []).map((r) => r.units ?? {})));
+  const rows = measuredKeys.filter(([id, key]) => units[id] || given(measured[id]) || (given(k[key]) && id === key)).map(([id, key]) => {
+    const name = t(`adjust.${id}`);
+    const daily = units[id]?.daily ?? {};
+    const shown = [...new Set(["all", "sugi", "hinoki"].filter((s) => given(daily[s])).map((s) => fmt(daily[s], 1)))].join(t("list.slash"));
+    return `<tr><th scope="row">${name}</th><td>${given(measured[id]) ? "—" : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name }), width: "4rem" })}</td>
+      <td>${numberInput(`a:measured.${id}`, measured[id], shown, { unit: t(`adjust.unit.${["fell", "handBuck"].includes(id) ? "person" : id === "road" ? "road" : "machine"}`), label: t("adjust.measuredOf", { name }), width: "7rem" })}</td></tr>`;
+  }).join("");
+  return `<p class="note">${t("adjust.note")}</p>
+    <table class="adjust"><thead><tr><th>${t("col.stage")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 export function systemInput(state) {
   const { plan, district } = state.cur;
   const d = state.cur.input?.district;
@@ -258,10 +274,6 @@ export function systemInput(state) {
   const raw = district.field ?? {};
   const res = state.cur.result?.district;
   const isCable = plan.rows.some((r) => r.id === "cable");
-  const k = state.saved.adjustments?.k ?? {};
-  const kRows = Object.entries(k).filter(([, v]) => v !== null && v !== undefined && v !== 1)
-    .map(([key, v]) => `<li>${t("system.adjustment", { key: esc(key), value: fmt(v, 2) })}</li>`).join("");
-
   // 使わない作業システムでも欄は出し、いつ使うかは見出しで示す。
   const group = (key, fields) => `<details class="panel" ${state.open[`d-${key}`] ? "open" : ""} data-open="d-${key}">
     <summary>${t(`system.group.${key}`)}</summary>
@@ -271,11 +283,12 @@ export function systemInput(state) {
   const fellFields = `
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
         ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}`;
+  // 前の版で「自分の値」を入れたデータだけ、その欄を残す。新しく入れるときは生産性の補正を使う
+  const oldSolo = f.soloWinch?.source === "input";
   const winchFields = `
         ${field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }))}
-        ${field(t("system.soloWinch"), select("d:field.soloWinch.source", f.soloWinch?.source ?? "saku", options("soloWinch", ["saku", "input"]), t("system.soloWinchLabel")))}
-        ${f.soloWinch?.source === "input" ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDailyLabel") })) +
-          field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidenceLabel")}">`) : ""}`;
+        ${oldSolo ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDaily") }))
+          + field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidence")}">`) : ""}`;
   const carryFields = `
         ${field(t("system.forwarderCondition"), select("d:field.forwarderCondition", f.forwarderCondition, options("forwarderConditionChoice", ["nagano", "mie"]), t("system.forwarderCondition")))}
         ${field(t("system.forwarderLoad"), numberInput("d:field.forwarderLoad", raw.forwarderLoad, res?.rows.find((r) => r.id === "carry")?.cycle ? fmt(res.rows.find((r) => r.id === "carry").cycle.volume, 3) : "", { unit: t("unit.m3PerTrip"), label: t("system.forwarderLoad") }), t("system.forwarderLoadNote", loadStandard(plan)))}`;
@@ -288,7 +301,7 @@ export function systemInput(state) {
     ${group("winch", winchFields)}
     ${group("carry", carryFields)}
     ${group("cable", cableFields)}
-    ${kRows ? `<div class="panel"><ul class="note">${kRows}</ul></div>` : ""}`;
+`;
 }
 
 export function businessInput(state) {
@@ -348,6 +361,9 @@ export function businessInput(state) {
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     ${ownedPanel}
+    <details class="panel" ${(state.open["b-productivity"] ?? !state.narrow) ? "open" : ""} data-open="b-productivity" id="business-productivity"><summary>${t("adjust.title")}</summary>
+      ${adjustInput(state)}
+    </details>
     <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
       ${speciesTable(raw.otherName, productRows)}
       <div class="fields">
@@ -422,6 +438,6 @@ export function fieldLabel(path, saved = {}) {
     if (p[1] === "otherShare") return t("business.mixOf", { species: speciesName("other") });
     if (has(`district.${p[1]}`)) return t(`district.${p[1]}`);
   }
-  if (p[0] === "adjustments") return t("field.adjustment", { key: p.at(-1) });
+  if (p[0] === "adjustments") return t(p[1] === "k" ? "adjust.kOf" : "adjust.measuredOf", { name: t(`adjust.${p[2]}`) });
   return path;
 }

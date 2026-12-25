@@ -108,9 +108,9 @@ export function swingDaily(c, s, tree, used, k) {
   return { base, daily: base * k, notes: [] };
 }
 
-export function stackDaily(c) {
+export function stackDaily(c, k) {
   const base = c.stack.hourly * hours;
-  return { base, daily: base, notes: [] };
+  return { base, daily: base * k, notes: [] };
 }
 
 export function roadDaily(c, k) {

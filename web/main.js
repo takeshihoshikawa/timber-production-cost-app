@@ -73,7 +73,7 @@ function applyInput(el) {
     if (path === "crewTypeId") applyCrewType(plan, value);
     else setPath(plan, path, value ?? "");
   } else if (scope === "m") chooseMachine(curPlan(), path, value);
-  else if (scope === "k") setPath(state.saved.adjustments.k, path, value);
+  else if (scope === "a") setPath(state.saved.adjustments, path, value);
 }
 
 function commit() {

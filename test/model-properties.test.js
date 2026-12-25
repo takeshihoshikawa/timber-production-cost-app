@@ -153,6 +153,20 @@ test("補正係数 k は式の日生産性に掛ける（計算仕様 5章）", 
   assert.equal(run((s) => { s.adjustments.k.fell = 0; }).errors[0].id, "mustBePositive");
 });
 
+test("実測値を入れた工程は、式と倍率の代わりにその値を使い、ほかの工程は変わらない（計算仕様 5章）", () => {
+  const base = run();
+  const set = (edit) => run((s) => { s.adjustments.measured = {}; edit(s.adjustments); });
+  const volume = base.district.volumes.salesVolume;
+  const fell = set((x) => { x.measured.fell = 20; x.k.fell = 0.5; });
+  near(row(fell, "fell").days, volume / (20 * row(base, "fell").workers.length));
+  near(row(fell, "process").days, row(base, "process").days);
+  near(row(set((x) => { x.measured["forwarder-4t"] = 40; }), "carry").days, volume / 40);
+  // 使っていない大きさの機械・人数の実測値は効かない
+  near(row(set((x) => { x.measured["forwarder-6t"] = 40; x.measured.winchPair = 5; }), "carry").days, row(base, "carry").days);
+  near(row(set((x) => { x.measured.winchPair = 5; }), "winch").days, row(base, "winch").days);
+  assert.equal(set((x) => { x.measured.fell = 0; }).errors[0].id, "mustBePositive");
+});
+
 test("観測範囲の外でも計算を止めず、注意を出す（スギ 40 cm は stemv の補正で単木材積を出す）", () => {
   const result = run((s) => { s.districts[0].dbh = 40; });
   assert.deepEqual(result.errors, []);

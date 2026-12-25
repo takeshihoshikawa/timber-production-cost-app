@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
-  crewTypes, defaultBusiness, defaultMachines, grades, rowOrder, species, subsidyMethods,
+  adjustmentKeys, crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, rowOrder, species, subsidyMethods,
 } from "../src/model/index.js";
 import { ja } from "../web/text/ja.js";
 
@@ -69,6 +69,7 @@ test("計算の id から作る key は表にある", () => {
     ...defaultBusiness.management.map((item) => `management.${item.id}`),
     ...["standard", "downhill", "uphill", "mixed"].map((id) => `direction.${id}`),
     ...grades.map(() => "grade"),
+    ...adjustmentKeys.map((key) => `adjust.${key}`), ...measuredKeys.map(([key]) => `adjust.${key}`),
   ];
   // 計算が返す誤り・注意の id（src/model の push({ id: "…" }) と { id: "…", values }）
   for (const file of jsFiles("src/model/")) {
@@ -101,7 +102,8 @@ test("誤りの文に出す入力欄の名前は、保存データの場所か�
     "district.species.hinoki.prices.B": "ヒノキB材の単価",
     "district.distance": "平均搬出距離",
     "district.field.winchShare": "ウインチの材積割合",
-    "adjustments.k.fell": "fell の補正",
+    "adjustments.k.fell": "伐倒の倍率",
+    "adjustments.measured.forwarder-4t": "フォワーダ 4 tの実測値",
   };
   for (const [path, label] of Object.entries(cases)) assert.equal(fieldLabel(path, saved), label, path);
 });

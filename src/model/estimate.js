@@ -46,7 +46,7 @@ export function volumes(district) {
 }
 
 function rowDays(row, ctx) {
-  const { c, district, vol, k } = ctx;
+  const { c, district, vol, k, measured } = ctx;
   const { field } = district;
   const types = row.machines.map(machineType);
   const n = row.workers.length;
@@ -55,26 +55,34 @@ function rowDays(row, ctx) {
   const out = (days, volume, extra = {}) => ({ days, volume, ...extra });
   const fail = (id, values = {}) => ({ error: { id, values: { row: row.id, ...values } } });
   const notes = [];
+  // units は、補正の欄に出す1人・1台あたりの日生産性（id は実測値の key、k は倍率の key）。
+  // 実測値があれば式の代わりにそのまま使い、倍率も式の適用範囲の注意も掛けない。
+  const units = {};
+  const unit = (id, key, r, s = "all") => {
+    const used = measured[id] === null ? r : { ...r, daily: measured[id], notes: [] };
+    if (used) (units[id] ??= { k: key, daily: {} }).daily[s] = used.daily;
+    return used;
+  };
 
   switch (row.id) {
     case "road": {
       if (district.roadLength === 0) return out(0, 0);
       if (!n || count("backhoe") !== 1 || types.length !== 1) return fail("roadNeedsBackhoe");
-      const r = roadDaily(c, k.road);
-      return out(district.roadLength / r.daily, 0, { daily: r.daily, length: district.roadLength });
+      const r = unit("road", "road", roadDaily(c, k.road));
+      return out(district.roadLength / r.daily, 0, { units, daily: r.daily, length: district.roadLength });
     }
     case "fell": {
       if (!n || count("chainsaw") !== types.length || types.length !== n) return fail("chainsawPerWorker");
       let days = 0;
       const daily = {};
       for (const s of species) {
-        const r = fellPerPerson(c, s, tree(s), field, tree(s).used, k.fell);
+        const r = unit("fell", "fell", fellPerPerson(c, s, tree(s), field, tree(s).used, k.fell), s);
         // 直径は樹種で同じなので、範囲の注意は1回だけ出す。
         if (s === species[0]) notes.push(...r.notes);
         daily[s] = r.daily * n;
         if (vol.perSpecies[s].exported > 0) days += vol.perSpecies[s].exported / daily[s];
       }
-      return out(days, vol.salesVolume, { daily, notes });
+      return out(days, vol.salesVolume, { units, daily, notes });
     }
     case "process": {
       const saws = count("chainsaw");
@@ -86,10 +94,10 @@ function rowDays(row, ctx) {
       const handShare = {};
       const daily = {};
       for (const s of species) {
-        const proc = processors.length ? processorDaily(c, processors[0], s, tree(s), tree(s).used, k[processors[0]]).daily : 0;
+        const proc = processors.length ? unit(processors[0], processors[0], processorDaily(c, processors[0], s, tree(s), tree(s).used, k[processors[0]]), s).daily : 0;
         let hand = 0;
         if (saws > 0) {
-          const r = handBuckPerPerson(c, s, tree(s), tree(s).used, k.handBuck);
+          const r = unit("handBuck", "handBuck", handBuckPerPerson(c, s, tree(s), tree(s).used, k.handBuck), s);
           notes.push(...r.notes);
           hand = r.daily * saws;
         }
@@ -97,44 +105,44 @@ function rowDays(row, ctx) {
         handShare[s] = hand / daily[s];
         if (vol.perSpecies[s].exported > 0) days += vol.perSpecies[s].exported / daily[s];
       }
-      return out(days, vol.salesVolume, { daily, handShare, notes, mode: processors.length ? (saws ? "mixed" : "processor") : "hand" });
+      return out(days, vol.salesVolume, { units, daily, handShare, notes, mode: processors.length ? (saws ? "mixed" : "processor") : "hand" });
     }
     case "direct": {
       if (!n || count("grapple") !== 1 || types.length !== 1) return fail("directNeedsGrapple");
-      const r = directDaily(c, vol.used, k.direct);
+      const r = unit("direct", "direct", directDaily(c, vol.used, k.direct));
       const volume = sum(species.map((s) => vol.perSpecies[s].exported * (1 - field.winchShare) * (ctx.handShare?.[s] ?? 1)));
-      return out(volume / r.daily, volume, { daily: r.daily });
+      return out(volume / r.daily, volume, { units, daily: r.daily });
     }
     case "winch": {
       const volume = vol.salesVolume * field.winchShare;
       if (volume === 0 && !n) return out(0, 0);
       if (!n || count("winch") !== 1) return fail("winchMachines");
-      const r = winchDaily(c, n, field, vol.used, k.winch);
+      const r = unit(n >= 2 ? "winchPair" : "winch", "winch", winchDaily(c, n, field, vol.used, k.winch));
       if (!r) return fail("soloWinchInput");
-      return out(volume / r.daily, volume, { daily: r.daily, source: r.source });
+      return out(volume / r.daily, volume, { units, daily: r.daily, source: r.source });
     }
     case "carry": {
       const type = types[0];
       if (!n || types.length !== 1 || !type.startsWith("forwarder-")) return fail("carryNeedsForwarder");
-      const r = forwarderDaily(c, type, district.distance, field.forwarderCondition, field.forwarderLoad, k.forwarder);
+      const r = unit(type, "forwarder", forwarderDaily(c, type, district.distance, field.forwarderCondition, field.forwarderLoad, k.forwarder));
       if (!r) return fail("carryNeedsForwarder");
       notes.push(...r.notes);
-      return out(vol.salesVolume / r.daily, vol.salesVolume, { daily: r.daily, cycle: r.cycle, notes });
+      return out(vol.salesVolume / r.daily, vol.salesVolume, { units, daily: r.daily, cycle: r.cycle, notes });
     }
     case "cable": {
       const type = types[0];
       if (!n || types.length !== 1 || !["tower", "swing"].includes(type)) return fail("cableNeedsYarder");
       if (type === "tower") {
-        const r = towerDaily(c, k.tower);
-        return out(vol.salesVolume / r.daily, vol.salesVolume, { daily: r.daily, type });
+        const r = unit("tower", "tower", towerDaily(c, k.tower));
+        return out(vol.salesVolume / r.daily, vol.salesVolume, { units, daily: r.daily, type });
       }
       let days = 0;
       const daily = {};
       for (const s of species) {
-        daily[s] = swingDaily(c, s, tree(s), tree(s).used, k.swing).daily;
+        daily[s] = unit("swing", "swing", swingDaily(c, s, tree(s), tree(s).used, k.swing), s).daily;
         if (vol.perSpecies[s].exported > 0) days += vol.perSpecies[s].exported / daily[s];
       }
-      return out(days, vol.salesVolume, { daily, type });
+      return out(days, vol.salesVolume, { units, daily, type });
     }
     case "setup": {
       const type = types[0];
@@ -149,8 +157,8 @@ function rowDays(row, ctx) {
     case "stack": {
       if (!n && !types.length) return out(0, 0);
       if (!n || count("grapple") !== 1 || types.length !== 1) return fail("stackNeedsGrapple");
-      const r = stackDaily(c);
-      return out(vol.salesVolume / r.daily, vol.salesVolume, { daily: r.daily });
+      const r = unit("stack", "stack", stackDaily(c, k.stack));
+      return out(vol.salesVolume / r.daily, vol.salesVolume, { units, daily: r.daily });
     }
     default:
       return fail("unknownRow");
@@ -278,7 +286,7 @@ export function estimate(input, plan) {
   const vol = volumes(district);
   const area = district.area ?? vol.salesVolume / business.volumePerHectare;
   if (district.area === null) filled.push({ path: "district.area", value: area, from: "salesVolume/volumePerHectare" });
-  const ctx = { c, district, vol, k: adjustments.k, area };
+  const ctx = { c, district, vol, k: adjustments.k, measured: adjustments.measured, area };
 
   // 造材を先に求め、直取りの材積（手造材の分だけ）に使う。
   const byId = Object.fromEntries(plan.rows.map((row) => [row.id, row]));
@@ -417,8 +425,8 @@ export function estimate(input, plan) {
     volumes: vol,
     area,
     system,
-    rows: rows.map(({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew }) =>
-      ({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew })),
+    rows: rows.map(({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew, units }) =>
+      ({ id, workers, machines, days, personDays, shares, assetDays, volume, daily, mode, source, geometry, type, cycle, crew, units })),
     road: { days: road.days, workers: road.workers, machines: road.machines },
     hold,
     crew: { workers: crewWorkers, machines: crewMachines, timberWorkers: hold.timberWorkers },

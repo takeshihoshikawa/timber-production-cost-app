@@ -117,15 +117,14 @@
       
         <label>ウインチの材積割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.winchShare" value="20"
     placeholder="20" step="any" min="0" aria-label="ウインチの材積割合" ><small>%</small></span></div>
-        <label>ウインチを1人で使うとき</label><div><select data-path="d:field.soloWinch.source" aria-label="ウインチ1人"><option value="saku" >佐久2の観測値（立木 5.80 m³/時）</option><option value="input" selected>日生産性と出典を入れる</option></select></div>
-        <label>1人の日生産性</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.soloWinch.daily" value="12"
-    placeholder="" step="any" min="0" aria-label="ウインチ1人の日生産性" ><small>m³/日</small></span></div><label>その出典</label><div><input data-path="d:field.soloWinch.evidence" data-type="text" value="手元の記録" aria-label="ウインチ1人の出典"></div>
+        <label>ウインチ1人の日生産性</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.soloWinch.daily" value="12"
+    placeholder="" step="any" min="0" aria-label="ウインチ1人の日生産性" ><small>m³/日</small></span></div><label>ウインチ1人の値の出典</label><div><input data-path="d:field.soloWinch.evidence" data-type="text" value="手元の記録" aria-label="ウインチ1人の値の出典"></div>
     </div></details>
     <details class="panel"  data-open="d-carry">
     <summary>フォワーダで集材するとき</summary>
     <div class="fields">
       
-        <label>フォワーダの観測条件</label><div><select data-path="d:field.forwarderCondition" aria-label="フォワーダの観測条件"><option value="nagano" >長野県・信州新町（U-4BG）</option><option value="mie" selected>三重県・中型グラップル付き</option></select></div>
+        <label>生産性の出典</label><div><select data-path="d:field.forwarderCondition" aria-label="生産性の出典"><option value="nagano" >長野県信州新町</option><option value="mie" selected>三重県</option></select></div>
         <label>1回に積む材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.forwarderLoad" value="3"
     placeholder="3.000" step="any" min="0" aria-label="1回に積む材積" ><small>m³/回</small></span><div class="note">空欄は標準の 6.8 m³（最大積載 6 t × 90% ÷ 0.80 t/m³）</div></div>
     </div></details>
@@ -140,7 +139,7 @@
         <label>伐倒で近づく距離</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:field.fellReach" value=""
     placeholder="15" step="any" min="0" aria-label="伐倒で近づく距離" ><small>m</small></span></div>
     </div></details>
-    
+
 
 <!-- businessInput -->
 <p class="note business-scope">ここの値は、すべてのシナリオに使う。「生産物」でシナリオごとに入れた割合・比率・単価は、そちらを優先する。</p>
@@ -324,6 +323,34 @@
     <td><span class="inline"><input type="number" inputmode="decimal" data-path="b:owned.machines.backhoe" value="1"
     placeholder="0" step="1" min="0" aria-label="バックホウの保有台数" style="width:3.4rem"></span></td></tr></tbody></table></div>
   </details>
+    <details class="panel" open data-open="b-productivity" id="business-productivity"><summary>生産性の補正</summary>
+      <p class="note">空欄なら式の値（薄い字、スギ／ヒノキ）。実測値を入れた工程は、木の大きさや距離が変わってもその値を使い、倍率は掛けない。</p>
+    <table class="adjust"><thead><tr><th>工程</th><th>倍率</th><th>実測値</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.road" value=""
+    placeholder="1" step="any" min="0" aria-label="作業道開設の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.road" value=""
+    placeholder="25.0" step="any" min="0" aria-label="作業道開設の実測値" style="width:7rem"><small>m/日</small></span></td></tr><tr><th scope="row">伐倒</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.fell" value=""
+    placeholder="1" step="any" min="0" aria-label="伐倒の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.fell" value=""
+    placeholder="60.4／44.7" step="any" min="0" aria-label="伐倒の実測値" style="width:7rem"><small>m³/人日</small></span></td></tr><tr><th scope="row">木寄せ（直取り）</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.direct" value=""
+    placeholder="1" step="any" min="0" aria-label="木寄せ（直取り）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.direct" value=""
+    placeholder="68.5" step="any" min="0" aria-label="木寄せ（直取り）の実測値" style="width:7rem"><small>m³/日</small></span></td></tr><tr><th scope="row">木寄せ（1人）</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.winch" value=""
+    placeholder="1" step="any" min="0" aria-label="木寄せ（1人）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.winch" value=""
+    placeholder="12.0" step="any" min="0" aria-label="木寄せ（1人）の実測値" style="width:7rem"><small>m³/日</small></span></td></tr><tr><th scope="row">プロセッサ 0.25型</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.processor-025" value=""
+    placeholder="1" step="any" min="0" aria-label="プロセッサ 0.25型の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.processor-025" value=""
+    placeholder="84.7／79.8" step="any" min="0" aria-label="プロセッサ 0.25型の実測値" style="width:7rem"><small>m³/日</small></span></td></tr><tr><th scope="row">手造材</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.handBuck" value=""
+    placeholder="1" step="any" min="0" aria-label="手造材の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.handBuck" value=""
+    placeholder="32.3／31.4" step="any" min="0" aria-label="手造材の実測値" style="width:7rem"><small>m³/人日</small></span></td></tr><tr><th scope="row">フォワーダ 6 t</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.forwarder" value=""
+    placeholder="1" step="any" min="0" aria-label="フォワーダ 6 tの倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.forwarder-6t" value=""
+    placeholder="63.5" step="any" min="0" aria-label="フォワーダ 6 tの実測値" style="width:7rem"><small>m³/日</small></span></td></tr><tr><th scope="row">追加の椪積</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.stack" value=""
+    placeholder="1" step="any" min="0" aria-label="追加の椪積の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.stack" value=""
+    placeholder="90.0" step="any" min="0" aria-label="追加の椪積の実測値" style="width:7rem"><small>m³/日</small></span></td></tr></tbody></table>
+    </details>
     <details class="panel" open data-open="b-sales" id="business-sales"><summary>生産物</summary>
       <div class="table-scroll"><table class="species-table"><thead><tr><th></th><th>スギ</th><th>ヒノキ</th><th><input class="species-name" data-path="b:otherName" data-type="text" value="" placeholder="その他" aria-label="3つ目の樹種の名前"></th></tr></thead><tbody><tr><th scope="row">割合 %</th><td><span class="auto">70.0</span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.hinoki" value="30"
     placeholder="30" step="any" min="0" aria-label="ヒノキの樹種比率" style="width:5.4rem"></span></td><td><span class="inline"><input type="number" inputmode="decimal" data-path="b:mix.other" value=""
@@ -476,7 +503,7 @@
         <dt>選んだ理由</dt><dd>樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる</dd>
         <dt>限界</dt><dd>観測範囲を外れた直径は延ばして使い、注意を出す</dd>
         <dt>今のシナリオの値</dt><dd>スギ 120.7・ヒノキ 89.4 m³/日・9.0 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-direct" data-search="木寄せ（直取り） 木寄せ 直取り グラップル">
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article><article class="source" id="sources-direct" data-search="木寄せ（直取り） 木寄せ 直取り グラップル">
       <h3>木寄せ（直取り）</h3>
       <dl><dt>式</dt><dd>立木 13.63 m³/時 × 6 時間 × 利用の割合（A＋B＋C）</dd>
         <dt>出典</dt><dd><a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
@@ -484,7 +511,7 @@
         <dt>選んだ理由</dt><dd>グラップルで伐倒位置から掴む作業の観測値</dd>
         <dt>限界</dt><dd>地形・林分による差は会社ごとの補正で合わせる</dd>
         <dt>今のシナリオの値</dt><dd>68.5 m³/日・3.3 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
       <h3>木寄せ</h3>
       <dl><dt>式</dt><dd>2人以上：グラップルとウインチ併用区の平均から 5.81 m³/時。1人：佐久2の立木 5.8 m³/時 × 利用の割合（A＋B＋C）（または入力した日生産性）</dd>
         <dt>出典</dt><dd><a href="#ref-narazaki2009biomass">楢﨑康二ほか（2009）</a>、<a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
@@ -492,7 +519,7 @@
         <dt>選んだ理由</dt><dd>人数で式を分けた観測値</dd>
         <dt>限界</dt><dd>1人の値は観測が少ない。入力して出典を書ける</dd>
         <dt>今のシナリオの値</dt><dd>12.0 m³/日・16.8 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
       <h3>造材</h3>
       <dl><dt>式</dt><dd>プロセッサ 0.25型：72.97 × 立木材積/本 ＋ 197.38 秒/本。0.45型：96.6 ＋ 72.97 ×（立木材積/本 − 0.5）＋ 78 秒/本。手造材：29.994 × 造材積^0.4796 m³/人日</dd>
         <dt>出典</dt><dd><a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-watai2012romitsudo">渡井純・近藤恵市（2012）</a>、<a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）</a></dd>
@@ -500,7 +527,7 @@
         <dt>選んだ理由</dt><dd>単木材積から1本あたりの時間を出せる式</dd>
         <dt>限界</dt><dd>併用（プロセッサ＋チェーンソー）の人の割り振りは作者の決めごと（計算仕様 2章）</dd>
         <dt>今のシナリオの値</dt><dd>スギ 117.1・ヒノキ 111.1 m³/日・8.7 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-carry" data-search="集材 集材 フォワーダ 運材 搬出">
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article><article class="source" id="sources-carry" data-search="集材 集材 フォワーダ 運材 搬出">
       <h3>集材</h3>
       <dl><dt>式</dt><dd>1往復 ＝ 空荷走行＋積込み＋積載走行＋荷下ろし。長野：7回 12,956 秒・31.39 m³・片道 259.01 m の時間の割合を距離で延ばす。三重：空荷 7.8・積載 6.7 km/時、積込み 146.2・荷下ろし 77.2 秒/m³。積載材積は最大積載質量の 90% ÷ 0.8 t/m³</dd>
         <dt>出典</dt><dd><a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-nomura2017forwarder">野村久子（2017）</a></dd>
@@ -508,7 +535,7 @@
         <dt>選んだ理由</dt><dd>走行と積み下ろしを分け、距離と積載材積を変えられる</dd>
         <dt>限界</dt><dd>積載材積は最大積載質量と生比重から換算した値で、積載の観測ではない</dd>
         <dt>今のシナリオの値</dt><dd>63.5 m³/日・15.8 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-stack" data-search="追加の椪積 椪積 はい積">
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article><article class="source" id="sources-stack" data-search="追加の椪積 椪積 はい積">
       <h3>追加の椪積</h3>
       <dl><dt>式</dt><dd>15 m³/時</dd>
         <dt>出典</dt><dd><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></dd>
@@ -516,7 +543,7 @@
         <dt>選んだ理由</dt><dd>設計基準の値</dd>
         
         <dt>今のシナリオの値</dt><dd>90.0 m³/日・11.2 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article><article class="source" id="sources-road" data-search="作業道開設 作業道 開設 バックホウ 路網">
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article><article class="source" id="sources-road" data-search="作業道開設 作業道 開設 バックホウ 路網">
       <h3>作業道開設</h3>
       <dl><dt>式</dt><dd>25 m/日</dd>
         <dt>出典</dt><dd><a href="#ref-ffpri2020sagyodo">森林総合研究所ほか（2020）</a></dd>
@@ -524,7 +551,7 @@
         <dt>選んだ理由</dt><dd>情報化施工の技術体系にある長野の通常施工の観測から採った暫定値</dd>
         <dt>限界</dt><dd>班の拘束日数に含めない</dd>
         <dt>今のシナリオの値</dt><dd>25.0 m/日・4.8 日</dd></dl>
-      <p class="note">変更：<a href="#system">作業システムの詳細</a></p></article></div>
+      <p class="note">変更：<a href="#system">作業システムの詳細</a>・<a href="#business/productivity">生産性の補正</a></p></article></div>
     <h3 id="sources-business">経営体の初期値</h3>
     <div class="table-scroll"><table class="source-table"><thead><tr><th>名称</th><th>初期値</th><th>出典</th><th></th></tr></thead><tbody><tr data-search="給与 人件費 賃金"><th scope="row">給与</th>
     <td>3,610,000 円/人・年</td><td><a href="#ref-rinya2025hakusho">林野庁「令和7年度 森林・林業白書」資料2-19 全産業と林業従事者の年間平均給与</a></td><td><a href="#business/people">変更</a></td></tr><tr data-search="社会保険（事業主負担） 人件費 保険料"><th scope="row">社会保険（事業主負担）</th>

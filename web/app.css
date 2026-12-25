@@ -202,6 +202,8 @@ main.wrap { padding-top: 1rem; }
 .crew thead .icon[data-action="remove-worker"] { display: block; margin: .15rem auto 0; }
 .crew th[scope="row"] select { display: block; width: 9.8rem; margin-top: .15rem; min-height: 1.9rem; padding: .1rem .3rem; font-size: .78rem; font-weight: 400; }
 .order-input .note a { white-space: nowrap; }
+.adjust input { max-width: 100%; }
+.adjust small { white-space: nowrap; }
 .business-scope { grid-column: 1 / -1; margin: 0; }
 .trees input[type="number"] { width: 5rem; }
 .machines-table input[type="number"] { min-height: 2.2rem; }
