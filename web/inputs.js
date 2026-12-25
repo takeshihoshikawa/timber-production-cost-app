@@ -4,7 +4,7 @@
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
 import { coefficients,
-  crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
+  crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, readAdjustments, rowOrder, species, subsidyMethods, systemRows, unitProductivity, unitRows,
 } from "../src/model/index.js";
 import {
   assetName, commas, crewTypeName, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo,
@@ -76,7 +76,7 @@ export function districtInput(state) {
         ${field(t("district.haulDistance"), numberInput("d:haulDistance", district.haulDistance, d?.haulDistance, { unit: t("district.haulDistanceUnit"), label: t("district.haulDistance") }))}
         ${field(t("district.roadLength"), numberInput("d:roadLength", district.roadLength, d?.roadLength, { unit: "m", label: t("district.roadLength") }))}
         ${field(t("subsidy.roadSlope"), numberInput("d:subsidy.roadSlope", district.subsidy?.roadSlope, d?.subsidy?.roadSlope, { unit: t("unit.degrees"), label: t("subsidy.roadSlope") }))}
-        ${field(t("district.roadDaily"), numberInput("d:roadDaily", district.roadDaily, fmt(roadStandard(saved), 1), { unit: t("unit.mPerDay"), label: t("district.roadDaily") }), t("district.roadDailyNote"))}
+        ${field(t("district.roadDaily"), numberInput("d:roadDaily", district.roadDaily, fmt(roadStandard(saved), 1), { unit: t("unit.mPerDay"), label: t("district.roadDaily") }))}
       </div>
     </details>`;
 
@@ -284,26 +284,36 @@ function subsidyInput(state) {
 function adjustInput(state) {
   const { k = {}, measured = {} } = state.saved.adjustments ?? {};
   const given = (v) => v !== null && v !== undefined;
-  const units = Object.assign({}, ...[state.base, state.cur].flatMap((c) => (c?.result?.district.rows ?? []).map((r) => r.units ?? {})));
-  // 作業道開設の値は、施業地で開設しなくても年間の計算で使う
-  if ([state.base, state.cur].some((c) => c?.input && (roadUsed(c) || c.input.business.annualRoadLength > 0))) units.road = { daily: { all: roadStandard(state.saved) } };
-  const rows = measuredKeys.filter(([id, key]) => units[id] || given(measured[id]) || (given(k[key]) && id === key)).map(([id, key]) => {
+  // 計算値は、倍率と実測値を使う前の値。シナリオA の施業地の条件で求める。
+  const units = { ...(state.cur?.input ? unitProductivity({ ...state.cur.input, adjustments: readAdjustments().adjustments }) : {}),
+    road: { daily: { all: coefficients.road.metersPerDay } } };
+  const keyOf = Object.fromEntries(measuredKeys);
+  const rows = unitRows.map(({ id, row, machines, workers }) => {
     const name = t(`adjust.${id}`);
+    const key = keyOf[id];
+    // 倍率が共通の行（木寄せの人数違い、フォワーダの大きさ違い）は、欄を1つにまとめる。
+    const shared = unitRows.filter((r) => keyOf[r.id] === key).map((r) => r.id);
+    const k1 = shared[0] !== id ? "" : `<td${shared.length > 1 ? ` rowspan="${shared.length}"` : ""}>${shared.every((x) => given(measured[x])) ? "—"
+      : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name: t(`adjust.${key}`) }), width: state.narrow ? "3.2rem" : "4rem" })}</td>`;
     const daily = units[id]?.daily ?? {};
-    const shown = [...new Set(["all", "sugi", "hinoki"].filter((s) => given(daily[s])).map((s) => fmt(daily[s], 1)))].join(t("list.slash"));
-    return `<tr><th scope="row">${name}</th><td>${given(measured[id]) ? "—" : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name }), width: "4rem" })}</td>
-      <td>${numberInput(`a:measured.${id}`, measured[id], shown, { unit: t(`adjust.unit.${["fell", "handBuck"].includes(id) ? "person" : id === "road" ? "road" : "machine"}`), label: t("adjust.measuredOf", { name }), width: "7rem" })}</td></tr>`;
+    const unit = t(`adjust.unit.${["fell", "handBuck"].includes(id) ? "person" : id === "road" ? "road" : "machine"}`);
+    const finite = ["all", "sugi", "hinoki"].filter((x) => Number.isFinite(daily[x]));
+    const same = new Set(finite.map((x) => fmt(daily[x], 1))).size === 1;
+    const calculated = !finite.length ? "—" : same ? fmt(daily[finite[0]], 1) : finite.map((x) => `${speciesName(x)} ${fmt(daily[x], 1)}`).join("<br>");
+    // 狭い画面では、作業班の表と同じように機械を工程の下に書く
+    const machine = dots(machines.map(machineName));
+    return `<tr><th scope="row">${workers ? name : rowName(row)}${state.narrow ? `<small>${machine}</small></th>` : `</th><td>${machine}</td>`}<td class="r">${calculated}</td>${k1}
+      <td>${numberInput(`a:measured.${id}`, measured[id], "", { unit, label: t("adjust.measuredOf", { name }), width: "4.4rem" })}</td></tr>`;
   }).join("");
   const f = state.saved.business?.forwarder ?? {};
-  const types = Object.keys(coefficients.forwarder.payloads).filter((type) => units[type] || given(f.loads?.[type]));
+  const types = Object.keys(coefficients.forwarder.payloads);
   const c = coefficients.forwarder;
-  const forwarder = types.length ? `<div class="fields">
+  const forwarder = `<div class="fields">
       ${field(t("business.forwarder.condition"), select("b:forwarder.condition", f.condition ?? defaultBusiness.forwarder.condition, options("forwarderConditionChoice", ["nagano", "mie"]), t("business.forwarder.condition")))}
       ${types.map((type) => { const label = t("business.forwarder.loadOf", { machine: machineName(type) }); return field(label, numberInput(`b:forwarder.loads.${type}`, f.loads?.[type], loadStandard(type), { unit: t("unit.m3PerTrip"), label })); }).join("")}
     </div>
-    <p class="note">${t("business.forwarder.note", { share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) })}</p>` : "";
-  return `<p class="note">${t("adjust.note")}</p>
-    <table class="adjust"><thead><tr><th>${t("col.stage")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
+    <p class="note">${t("business.forwarder.note", { share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) })}</p>`;
+  return `<table class="adjust"><thead><tr>${state.narrow ? `<th>${t("crew.col.stage")}</th>` : `<th>${t("col.stage")}</th><th>${t("business.col.machine")}</th>`}<th class="r">${t("adjust.calculated")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
 }
 
 // 作業班の下の「詳細」：施業地や作業のしかたで決まり、シナリオごとに変わる条件だけを置く。人と機械の力で決まる値は経営体に置く。
@@ -408,8 +418,8 @@ export function businessInput(state) {
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g("annualArea", t("unit.haPerYear"), "")}
         ${field(t("business.salesVolume"), `<span class="auto">${b.salesVolume === null ? "—" : `${fmt(b.salesVolume)} ${t("unit.m3PerYear")}`}</span>`)}
-        ${field(t("business.annualRoadLength"), numberInput("b:annualRoadLength", raw.annualRoadLength, b.annualRoadLength, { unit: t("unit.mPerYear"), label: t("business.annualRoadLength") }), t("business.annualRoadLengthNote"))}
-        ${b.annualRoadLength > 0 ? field(t("business.roadSubsidyPerMeter"), numberInput("b:roadSubsidyPerMeter", raw.roadSubsidyPerMeter, Math.round(b.roadSubsidyPerMeter), { unit: t("unit.yenPerM"), label: t("business.roadSubsidyPerMeter") }), t("business.roadSubsidyPerMeterNote")) : ""}
+        ${field(t("business.annualRoadLength"), numberInput("b:annualRoadLength", raw.annualRoadLength, b.annualRoadLength, { unit: t("unit.mPerYear"), label: t("business.annualRoadLength") }))}
+        ${b.annualRoadLength > 0 ? field(t("business.roadSubsidyPerMeter"), numberInput("b:roadSubsidyPerMeter", raw.roadSubsidyPerMeter, Math.round(b.roadSubsidyPerMeter), { unit: t("unit.yenPerM"), label: t("business.roadSubsidyPerMeter") })) : ""}
         ${targetProfit}
       </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>

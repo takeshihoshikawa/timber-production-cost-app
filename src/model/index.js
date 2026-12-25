@@ -30,10 +30,10 @@ export { calcVersion };
 // 画面が使う定数と、値と出典の画面に出す係数・標準値（画面はこのファイルだけを読む）。
 export { coefficients, pendingSources, standardHours } from "./coefficients.js";
 export { defaultBusiness, defaultDistrictConditions, defaultMachines, grades, species } from "./defaults.js";
-export { rowOrder } from "./estimate.js";
+export { rowOrder, unitProductivity, unitRows } from "./estimate.js";
 export { treeVolume } from "./productivity.js";
 export { subsidyMethods } from "./subsidy.js";
-export { adjustmentKeys, checkSaved, exampleSaved, formatName, formatVersion, inputFromSaved, measuredKeys, upgradeSaved } from "./input.js";
+export { adjustmentKeys, checkSaved, exampleSaved, formatName, formatVersion, inputFromSaved, measuredKeys, readAdjustments, upgradeSaved } from "./input.js";
 export { crewTypes, planFromCrewType } from "./defaults.js";
 export {
   addWorker, applyCrewType, chooseMachine, fitMachines, orderWorkers, planWorkers, processChoice, removeWorker, systemRows, toggleWorker,

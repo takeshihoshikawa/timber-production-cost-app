@@ -29,7 +29,7 @@
         <label>作業道の地山傾斜</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:subsidy.roadSlope" value=""
     placeholder="15" step="any" min="0" aria-label="作業道の地山傾斜" ><small>度</small></span></div>
         <label>作業道開設の生産性</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="d:roadDaily" value=""
-    placeholder="25.0" step="any" min="0" aria-label="作業道開設の生産性" ><small>m/日</small></span><div class="note">傾斜が急なほど下がる。グレーの数字は経営体の値。</div></div>
+    placeholder="25.0" step="any" min="0" aria-label="作業道開設の生産性" ><small>m/日</small></span></div>
       </div>
     </details><details class="panel" open data-open="crew">
     <summary>作業班 <small>車両系・機械造材・4人</small></summary>
@@ -296,23 +296,48 @@
       <label class="check"><input type="checkbox" data-action="owned-mode" >保有する人数と台数を指定する</label>
     </details>
     <details class="panel" open data-open="b-productivity" id="business-productivity"><summary>生産性</summary>
-      <p class="note">グレーの数字は、式の値に倍率を掛けた値（スギ／ヒノキ）。A と B で条件が違うときは A の値。実測値は木の大きさや距離が変わっても同じ値を使い、倍率は掛けない。</p>
-    <table class="adjust"><thead><tr><th>工程</th><th>倍率</th><th>実測値</th></tr></thead><tbody><tr><th scope="row">伐倒</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.fell" value=""
+      <table class="adjust"><thead><tr><th>工程</th><th>機械</th><th class="r">計算値</th><th>× 倍率</th><th>または実測値</th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td>バックホウ</td><td class="r">25.0</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.road" value=""
+    placeholder="1" step="any" min="0" aria-label="作業道開設の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.road" value=""
+    placeholder="" step="any" min="0" aria-label="作業道開設の実測値" style="width:4.4rem"><small>m/日</small></span></td></tr><tr><th scope="row">伐倒</th><td>チェーンソー</td><td class="r">スギ 26.3<br>ヒノキ 18.9</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.fell" value=""
     placeholder="1" step="any" min="0" aria-label="伐倒の倍率" style="width:4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.fell" value=""
-    placeholder="26.3／18.9" step="any" min="0" aria-label="伐倒の実測値" style="width:7rem"><small>m³/人日</small></span></td></tr><tr><th scope="row">木寄せ（1人）</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.winch" value=""
-    placeholder="1" step="any" min="0" aria-label="木寄せ（1人）の倍率" style="width:4rem"></span></td>
+    placeholder="" step="any" min="0" aria-label="伐倒の実測値" style="width:4.4rem"><small>m³/人日</small></span></td></tr><tr><th scope="row">木寄せ（直取り）</th><td>グラップル</td><td class="r">65.4</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.direct" value=""
+    placeholder="1" step="any" min="0" aria-label="木寄せ（直取り）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.direct" value=""
+    placeholder="" step="any" min="0" aria-label="木寄せ（直取り）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">木寄せ</th><td>グラップル・ウインチ</td><td class="r">27.8</td><td rowspan="2"><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.winch" value=""
+    placeholder="1" step="any" min="0" aria-label="木寄せの倍率" style="width:4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.winch" value=""
-    placeholder="27.8" step="any" min="0" aria-label="木寄せ（1人）の実測値" style="width:7rem"><small>m³/日</small></span></td></tr><tr><th scope="row">プロセッサ 0.25型</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.processor-025" value=""
-    placeholder="1" step="any" min="0" aria-label="プロセッサ 0.25型の倍率" style="width:4rem"></span></td>
+    placeholder="" step="any" min="0" aria-label="木寄せの実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">木寄せ（2人）</th><td>グラップル・ウインチ</td><td class="r">34.9</td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.winchPair" value=""
+    placeholder="" step="any" min="0" aria-label="木寄せ（2人）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">架線集材</th><td>タワーヤーダ</td><td class="r">21.0</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.tower" value=""
+    placeholder="1" step="any" min="0" aria-label="架線集材（タワーヤーダ）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.tower" value=""
+    placeholder="" step="any" min="0" aria-label="架線集材（タワーヤーダ）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">架線集材</th><td>スイングヤーダ</td><td class="r">51.6</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.swing" value=""
+    placeholder="1" step="any" min="0" aria-label="架線集材（スイングヤーダ）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.swing" value=""
+    placeholder="" step="any" min="0" aria-label="架線集材（スイングヤーダ）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">造材</th><td>プロセッサ 0.25型</td><td class="r">37.0</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.processor-025" value=""
+    placeholder="1" step="any" min="0" aria-label="造材（プロセッサ 0.25型）の倍率" style="width:4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.processor-025" value=""
-    placeholder="37.0" step="any" min="0" aria-label="プロセッサ 0.25型の実測値" style="width:7rem"><small>m³/日</small></span></td></tr><tr><th scope="row">フォワーダ 4 t</th><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.forwarder" value=""
-    placeholder="1" step="any" min="0" aria-label="フォワーダ 4 tの倍率" style="width:4rem"></span></td>
+    placeholder="" step="any" min="0" aria-label="造材（プロセッサ 0.25型）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">造材</th><td>プロセッサ 0.45型</td><td class="r">49.5</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.processor-045" value=""
+    placeholder="1" step="any" min="0" aria-label="造材（プロセッサ 0.45型）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.processor-045" value=""
+    placeholder="" step="any" min="0" aria-label="造材（プロセッサ 0.45型）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">造材</th><td>チェーンソー</td><td class="r">19.3</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.handBuck" value=""
+    placeholder="1" step="any" min="0" aria-label="造材（チェーンソー）の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.handBuck" value=""
+    placeholder="" step="any" min="0" aria-label="造材（チェーンソー）の実測値" style="width:4.4rem"><small>m³/人日</small></span></td></tr><tr><th scope="row">集材</th><td>フォワーダ 4 t</td><td class="r">55.4</td><td rowspan="2"><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.forwarder" value=""
+    placeholder="1" step="any" min="0" aria-label="集材（フォワーダ）の倍率" style="width:4rem"></span></td>
       <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.forwarder-4t" value=""
-    placeholder="55.4" step="any" min="0" aria-label="フォワーダ 4 tの実測値" style="width:7rem"><small>m³/日</small></span></td></tr></tbody></table><div class="fields">
+    placeholder="" step="any" min="0" aria-label="集材（フォワーダ 4 t）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">集材</th><td>フォワーダ 6 t</td><td class="r">59.3</td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.forwarder-6t" value=""
+    placeholder="" step="any" min="0" aria-label="集材（フォワーダ 6 t）の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr><tr><th scope="row">追加の椪積</th><td>グラップル</td><td class="r">90.0</td><td><span class="inline"><input type="number" inputmode="decimal" data-path="a:k.stack" value=""
+    placeholder="1" step="any" min="0" aria-label="追加の椪積の倍率" style="width:4rem"></span></td>
+      <td><span class="inline"><input type="number" inputmode="decimal" data-path="a:measured.stack" value=""
+    placeholder="" step="any" min="0" aria-label="追加の椪積の実測値" style="width:4.4rem"><small>m³/日</small></span></td></tr></tbody></table><div class="fields">
       <label>フォワーダ集材の生産性の出典</label><div><select data-path="b:forwarder.condition" aria-label="フォワーダ集材の生産性の出典"><option value="nagano" selected>長野県信州新町</option><option value="mie" >三重県</option></select></div>
       <label>フォワーダ 4 tが1回に積む材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:forwarder.loads.forwarder-4t" value=""
-    placeholder="4.50" step="any" min="0" aria-label="フォワーダ 4 tが1回に積む材積" ><small>m³/回</small></span></div>
+    placeholder="4.50" step="any" min="0" aria-label="フォワーダ 4 tが1回に積む材積" ><small>m³/回</small></span></div><label>フォワーダ 6 tが1回に積む材積</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:forwarder.loads.forwarder-6t" value=""
+    placeholder="6.75" step="any" min="0" aria-label="フォワーダ 6 tが1回に積む材積" ><small>m³/回</small></span></div>
     </div>
     <p class="note">1回に積む材積のグレーの数字は、最大積載量 × 90% ÷ 0.80 t/m³。</p>
     </details>
@@ -356,7 +381,7 @@
     placeholder="" step="any" min="0" aria-label="年間の事業面積（確保済みの分）" ><small>ha/年</small></span></div>
         <label>年間の販売材積</label><div><span class="auto">—</span></div>
         <label>年間の作業道開設延長</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:annualRoadLength" value=""
-    placeholder="0" step="any" min="0" aria-label="年間の作業道開設延長" ><small>m/年</small></span><div class="note">事業面積と、既設の道を使えるかを見て決める。</div></div>
+    placeholder="0" step="any" min="0" aria-label="年間の作業道開設延長" ><small>m/年</small></span></div>
         
         <label>目標利益</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="b:targetProfit" value="" data-scale="10000"
     placeholder="0" step="any" min="0" aria-label="目標利益" ><small>万円/年</small></span></div>

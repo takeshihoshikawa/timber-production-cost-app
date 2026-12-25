@@ -207,6 +207,8 @@ main.wrap { padding-top: 1rem; }
 .order-input .note a { white-space: nowrap; }
 .adjust input { max-width: 100%; }
 .adjust small { white-space: nowrap; }
+.adjust td.r { white-space: nowrap; }
+.adjust th small { display: block; white-space: normal; font-weight: 400; color: var(--muted); }
 .business-scope { grid-column: 1 / -1; margin: 0; }
 .trees input[type="number"] { width: 5rem; }
 .machines-table input[type="number"] { min-height: 2.2rem; }

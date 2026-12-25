@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculate, calculateSaved } from "../src/model/index.js";
+import { calculate, calculateSaved, defaultMachines, measuredKeys, unitProductivity, unitRows } from "../src/model/index.js";
 import { exampleSaved, inputFromSaved, readBusiness, readDistrict } from "../src/model/input.js";
 import { fellOnePlan, fellOneSaved } from "./fixtures/fell-one.js";
 import { stemVolume } from "../src/model/stem-volume.js";
@@ -447,4 +447,15 @@ test("ウインチの材積割合が 0% なら、木寄せの担当が残って�
     assert.ok(!kept.district.crew.machines.includes("winch:1"));
   }
   assert.ok(calculateSaved(exampleSaved(), "example-mechanical").district.crew.machines.includes("winch:1"));
+});
+
+test("経営体の生産性の表：機械の表の全部の機械が出て、使っている工程はシナリオの計算と同じ値になる", () => {
+  assert.deepEqual([...new Set(unitRows.flatMap((r) => r.machines))].sort(), Object.keys(defaultMachines).sort());
+  assert.deepEqual(unitRows.map((r) => r.id), measuredKeys.map(([id]) => id));
+  for (const id of ["example-mechanical", "example-manual"]) {
+    const saved = exampleSaved();
+    const units = unitProductivity(inputFromSaved(saved, id).input);
+    assert.deepEqual(Object.keys(units).sort(), unitRows.map((r) => r.id).filter((x) => x !== "road").sort());
+    for (const row of calculateSaved(saved, id).district.rows) for (const [key, unit] of Object.entries(row.units ?? {})) assert.deepEqual(units[key], unit);
+  }
 });

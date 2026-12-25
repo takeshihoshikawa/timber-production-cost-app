@@ -165,6 +165,32 @@ function rowDays(row, ctx) {
   }
 }
 
+// 補正の欄に出す、工程と機械の組。どのシナリオも使っていない機械の生産性も、経営体の値として先に決められるように、割り当てによらず全部を並べる。
+// id は実測値の key。
+export const unitRows = [
+  { id: "road", row: "road", machines: ["backhoe"] },
+  { id: "fell", row: "fell", machines: ["chainsaw"] },
+  { id: "direct", row: "direct", machines: ["grapple"] },
+  { id: "winch", row: "winch", machines: ["grapple", "winch"] },
+  { id: "winchPair", row: "winch", machines: ["grapple", "winch"], workers: 2 },
+  { id: "tower", row: "cable", machines: ["tower"] },
+  { id: "swing", row: "cable", machines: ["swing"] },
+  { id: "processor-025", row: "process", machines: ["processor-025"] },
+  { id: "processor-045", row: "process", machines: ["processor-045"] },
+  { id: "handBuck", row: "process", machines: ["chainsaw"] },
+  { id: "forwarder-4t", row: "carry", machines: ["forwarder-4t"] },
+  { id: "forwarder-6t", row: "carry", machines: ["forwarder-6t"] },
+  { id: "stack", row: "stack", machines: ["grapple"] },
+];
+
+// この施業地の条件での、1人・1台あたりの日生産性（unitRows の id ごとに { daily }）。作業道開設は施業地の値によらないので入れない。
+export function unitProductivity({ district, business, coefficients: c, adjustments }) {
+  if (treeVolume(species[0], district.species[species[0]]) === null) return {};
+  const ctx = { c, district, vol: volumes(district), k: adjustments.k, measured: adjustments.measured, forwarder: business.forwarder };
+  return Object.assign({}, ...unitRows.filter(({ id }) => id !== "road").map(({ row, machines, workers = 1 }) =>
+    rowDays({ id: row, workers: Array(workers).fill("A"), machines: machines.map((type) => `${type}:1`) }, ctx).units ?? {}));
+}
+
 // 機械1台を施業地へ搬入して搬出する費用。車種の無い機械は 0。
 export function haulCost(haul, type, distance) {
   const truck = haul.trucks[haul.machines[type]];
