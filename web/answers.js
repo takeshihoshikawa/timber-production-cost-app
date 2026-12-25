@@ -3,9 +3,9 @@
 // 2つのシナリオは シナリオA（編集中、state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
 
 import { crewTypes, grades, rowOrder, species, workerRoles } from "../src/model/index.js";
-import { field, fieldLabel, numberInput, shortageText } from "./inputs.js";
+import { fieldLabel, shortageText } from "./inputs.js";
 import {
-  assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, manPlain, message, rowName, signed, speciesName, t, workerNo, yen,
+  assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, message, rowName, signed, speciesName, t, tenThousand, workerNo, yen,
 } from "./text.js";
 import { full, isExamplePlan } from "./store.js";
 
@@ -40,16 +40,10 @@ function planOptions(state, selected, exclude) {
   return group(t("compare.saved"), saved) + group(t("compare.exampleVehicle"), vehicle) + group(t("compare.exampleCable"), cable);
 }
 
-export function planPicker(state) {
-  const { planId } = state.saved.selection;
-  return `<div class="plan-picker"><label for="plan-select">${t("biz.plan")}</label>
-    <select id="plan-select" data-action="select-plan">${planOptions(state, planId, null)}</select></div>`;
-}
-
 // plansOnly：年間の結果で使う。比べる2つを選ぶだけで、複製とクリアは出さない。
 export function compareHead(state, { plansOnly = false } = {}) {
   const { baseId, planId } = state.saved.selection;
-  // 1行にまとめる。B を選んでいないときは B の欄を目立たせる。
+  // 1行にまとめる。B を選んでいないときは、選んだ値と見分けられるように字を薄くする。
   return `<section class="panel order-compare compare-bar" aria-label="${t("compare.title")}">
     <label for="plan-select"><span class="swatch sw-cur"></span>${t("col.a")}</label>
     <select id="plan-select" data-action="select-plan" aria-label="${t("compare.current")}">${planOptions(state, planId, baseId)}</select>
@@ -137,7 +131,7 @@ export function comparisonTable(state) {
   ].join("");
   const reason = [...new Set(cols.map((c) => c.result.annual.requiredReason).filter(Boolean))];
   return `<section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">${t("table.title")}</h2>
-    <div class="table-scroll"><table class="cmp"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+    <div class="table-scroll"><table class="cmp even"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     ${reason.length ? `<p class="note">${t("table.requiredReason", { reasons: reason.map((r) => t(`required.${r}`)).join(t("list.slash")) })}</p>` : ""}
     ${notesBlock(state)}
   </section>${miniAfter(state)}`;
@@ -147,36 +141,6 @@ export function notesBlock(state) {
   const notes = [state.cur, state.base].filter(Boolean).flatMap((c) => c.notes ?? []);
   const unique = [...new Set(notes.map((n) => message(n)))];
   return unique.length ? `<ul class="notes">${unique.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : "";
-}
-
-// 符号つきの金額に付ける色の class。丸めて 0 になるときは付けない。
-const tone = (value) => (Math.abs(value) < 0.5 ? "" : value > 0 ? "pos" : "neg");
-
-export function profitChain(state) {
-  if (!state.base?.result || !state.cur?.result) return "";
-  const a = state.base.result.district;
-  const b = state.cur.result.district;
-  const ca = a.costs.byCategory;
-  const cb = b.costs.byCategory;
-  // 「うち」の行は、すぐ上の人件費・償却費に含まれる額で、利益の差には足さない。
-  const wa = a.costs.waiting;
-  const wb = b.costs.waiting;
-  const steps = [
-    ["money.sales", b.money.sales - a.money.sales, "sales"], ["money.subsidy", b.money.subsidy - a.money.subsidy, "subsidy"],
-    ["cost.labor", -(cb.labor - ca.labor), "labor"], ["cost.waiting", -(wb.labor - wa.labor), "labor", "sub"],
-    ["cost.depreciation", -(cb.depreciation - ca.depreciation), "depreciation"], ["cost.waiting", -(wb.machines - wa.machines), "depreciation", "sub"], ...["repairWear", "fuel", "transport"].map((id) => [`chain.${id}`, -(cb[id] - ca[id]), id]),
-    ["cost.overhead", -(cb.overhead - ca.overhead), "overhead"], ["cost.delivery", -(cb.delivery - ca.delivery), "delivery"], ["cost.salesExpense", -(cb.salesExpense - ca.salesExpense), "salesExpense"],
-    ["money.owner", -(b.money.owner - a.money.owner), "owner"],
-  ];
-  const body = steps.map(([key, value, id, sub]) => (sub
-    ? `<tr class="sub"><th scope="row">${t(key)}</th><td>${t("cost.subValue", { value: signed(value, manPlain) })}</td></tr>`
-    : `<tr><th scope="row"><a href="#cost-${id}">${t(key)}</a></th>
-    <td class="${tone(value)}">${signed(value, manPlain)}</td></tr>`)).join("");
-  return fold(state, "chain", "order-chain", t("chain.title"), t("chain.summary", { diff: signed(b.money.profit - a.money.profit, manPlain) }), `
-    <table class="chain"><tbody>
-      ${body}
-      <tr class="end"><th scope="row">${t("chain.total")}</th><td class="${tone(b.money.profit - a.money.profit)}">${signed(b.money.profit - a.money.profit, manPlain)}</td></tr>
-    </tbody></table>`);
 }
 
 function districtFacts(c) {
@@ -242,11 +206,9 @@ export function changedConditions(state) {
   if (crewA !== crewB) changed.crew.push([t("changes.crewSize"), t("unit.persons", { n: crewA }), t("unit.persons", { n: crewB })]);
   for (const id of rowOrder) {
     const m = (p) => dots(p.rows.find((r) => r.id === id)?.machines.map(assetName) ?? []) || t("none");
-    // 「詳細」で機械を選べる工程はそこへ、ほかは班の型で決まるので作業班へ
     const item = [t("changes.machinesOf", { row: rowName(id) }), m(a.plan), m(b.plan)];
     if (m(a.plan) === m(b.plan)) continue;
-    if (["process", "carry", "cable"].includes(id)) changed.system.push([...item, "#system/machines"]);
-    else changed.crew.push(item);
+    changed.crew.push(item);
   }
   const avg = (c) => (c.result?.district.volumes.salesVolume ? c.result.district.volumes.sales / c.result.district.volumes.salesVolume : null);
   if (changed.sales.length && avg(a) !== null && avg(b) !== null && Math.abs(avg(a) - avg(b)) > 1e-9) changed.sales.push([t("changes.averagePrice"), perM3(avg(a)), perM3(avg(b))]);
@@ -336,126 +298,47 @@ export function workerFigure(state) {
   return g ? `<section class="panel order-fig"><h2>${t("fig.workerDays")}</h2><div class="gantt">${g.workers}</div>${g.legend}</section>` : "";
 }
 
-const overheadShare = (rate) => (rate === null || rate === undefined ? t("cost.overheadShareNone") : t("cost.overheadShare", { rate: fmt(rate * 100, 1) }));
 const costCategories = ["labor", "depreciation", "repairWear", "fuel", "transport", "overhead", "delivery", "salesExpense"];
 
+// 費用の額の表。費目ごとの差は図に出すので、費目別は A と B の額だけにし、差は図に無い工程別にだけ出す。
+// B が無いときは図が費目ごとの額を出すので、工程別だけにする。
 export function costBreakdown(state) {
-  const c = state.cur?.result?.district;
-  if (!c) return "";
-  const base = state.base?.result?.district;
-  const byStage = state.costView !== "category";
-  const rt = c.rates;
-  // 行は [id, 名前, 額, うち待ち時間相当額]。人件費・償却費と工程の行は待ちの分を含み、うちの額を下に添える。
-  const rowsOf = (d, view) => {
-    const k = d.costs;
-    const waitOf = { labor: k.waiting.labor, depreciation: k.waiting.machines };
-    if (view === "category") return costCategories.map((id) => [id, t(`cost.${id}`), k.byCategory[id], waitOf[id]]);
-    return [...k.rows.map((r) => [`stage-${r.id}`, rowName(r.id), r.labor + r.depreciation + r.waitingLabor + r.waitingDepreciation,
-      r.waitingLabor + r.waitingDepreciation]),
-      ...["repairWear", "fuel", "transport"].map((id) => [id, t(`cost.${id}`), k.byCategory[id]]),
-      ["overhead", t("cost.overhead"), k.overhead.amount], ["delivery", t("cost.delivery"), k.delivery], ["salesExpense", t("cost.salesExpense"), k.salesExpense]];
+  if (!state.cur?.result) return "";
+  const cols = [state.cur, state.base].map((c) => c?.result?.district).filter(Boolean);
+  const both = cols.length === 2;
+  const byStage = !both || state.costView !== "category";
+  // どちらかにしかない工程（手造材の直取りなど）も行に出す。出さないと差の内訳が合計に合わない。
+  const stageOf = (d, id) => d.costs.rows.find((r) => r.id === id);
+  const stageWait = (d, id) => (stageOf(d, id) ? stageOf(d, id).waitingLabor + stageOf(d, id).waitingDepreciation : 0);
+  const stages = rowOrder.filter((id) => cols.some((d) => stageOf(d, id)));
+  const category = (id) => [t(`cost.${id}`), (d) => d.costs.byCategory[id],
+    { labor: (d) => d.costs.waiting.labor, depreciation: (d) => d.costs.waiting.machines }[id]];
+  const lines = byStage
+    ? [...stages.map((id) => [rowName(id), (d) => (stageOf(d, id) ? stageOf(d, id).labor + stageOf(d, id).depreciation : 0) + stageWait(d, id), (d) => stageWait(d, id)]),
+      ...costCategories.slice(2).map(category)]
+    : costCategories.map(category);
+  const row = (label, get, cls = "", wrap = (text) => text) => {
+    const values = cols.map(get);
+    return `<tr class="${cls}"><th scope="row">${label}</th>${values.map((v) => `<td>${wrap(tenThousand(v))}</td>`).join("")}${
+      both && byStage ? `<td>${wrap(signed(values[0] - values[1], tenThousand))}</td>` : ""}</tr>`;
   };
-  const view = byStage ? "stage" : "category";
-  const theirRows = base ? rowsOf(base, view) : [];
-  const theirs = base ? Object.fromEntries(theirRows.map(([id, , v]) => [id, v])) : null;
-  const theirWait = base ? Object.fromEntries(theirRows.map(([id, , , w]) => [id, w])) : null;
-  // シナリオBにしかない工程（手造材の直取りなど）も行に出し、Aの列は 0 にする。出さないと差の内訳が合計に合わない。
-  const mineRows = rowsOf(c, view);
-  const mineIds = new Set(mineRows.map(([id]) => id));
-  const onlyTheirs = theirRows.filter(([id]) => id.startsWith("stage-") && !mineIds.has(id)).map(([id, label, , w]) => [id, label, 0, w === undefined ? undefined : 0]);
-  const firstShared = mineRows.findIndex(([id]) => !id.startsWith("stage-"));
-  const mine = [...mineRows.slice(0, firstShared), ...onlyTheirs, ...mineRows.slice(firstShared)];
-  const max = Math.max(1, ...mine.map(([, , v]) => v));
-  const machineDaily = (m) => yen(rt.machines[m.split(":")[0]].daily);
-  const basis = (id) => {
-    const k = c.costs;
-    if (id.startsWith("stage-")) {
-      const r = c.rows.find((x) => `stage-${x.id}` === id);
-      if (!r) return `<p class="note">${t("cost.basis.onlyB")}</p>`;
-      const machines = commas(r.machines.map((m) => t("cost.basis.machineDays", { machine: assetName(m), days: days(r.assetDays?.[m] ?? r.days), daily: machineDaily(m) }))) || t("none");
-      // 分業する工程は、担当者ごとの日数を並べる（人日の合計は 日数 × 人数 と同じ）。
-      const labor = r.shares
-        ? t("cost.basis.stageLaborSplit", { shares: dots(r.workers.map((w) => t("cost.basis.share", { worker: workerNo(w), days: days(r.shares[w]) }))), personDays: fmt(r.personDays, 1), labor: yen(rt.labor) })
-        : t("cost.basis.stageLabor", { days: days(r.days), n: r.workers.length, labor: yen(rt.labor), workers: dots(r.workers.map(workerNo)) });
-      const cr = k.rows.find((x) => x.id === r.id);
-      // 2つ以上の工程を受け持つ人・機械の待ちは、作業日数の比で配った日数を出す。
-      const whole = (kind, key) => (kind === "worker" ? c.hold.waitingWorkers[key] : c.hold.waitingMachines[key]);
-      const waitLine = (kind, key, d) => {
-        const name = kind === "worker" ? t("cost.basis.worker", { worker: workerNo(key) }) : assetName(key);
-        const rate = kind === "worker" ? yen(rt.labor) : machineDaily(key);
-        const split = Math.abs(whole(kind, key) - d) > 1e-9 ? t("cost.basis.waitingSplit", { whole: days(whole(kind, key)) }) : "";
-        return `<li>${t("cost.basis.waitingStage", { name, days: days(d), rate, split })}</li>`;
-      };
-      const waits = [...Object.entries(cr.waitingWorkers).filter(([, d]) => d > 1e-9).map(([w, d]) => waitLine("worker", w, d)),
-        ...Object.entries(cr.waitingAssets).filter(([, d]) => d > 1e-9).map(([m, d]) => waitLine("machine", m, d))].join("");
-      return `<ul><li>${labor}</li>
-        <li>${t("cost.basis.stageMachines", { machines })}</li>
-        ${waits ? `<li>${t("cost.basis.waitingTotal", { amount: man(cr.waitingLabor + cr.waitingDepreciation) })}${t("cost.basis.holding", { days: days(c.hold.days) })}<ul>${waits}</ul></li>` : ""}
-        ${r.geometry ? `<li>${t("cost.basis.lines", { n: r.geometry.lines, width: fmt(r.geometry.width), area: fmt(r.geometry.lineArea, 2), hours: fmt(r.geometry.hoursPerLine, 2), crew: r.crew, n2: r.workers.length })}</li>` : ""}
-        <li><a href="#sources/${r.id}">${t("system.formulaLink")}</a></li></ul>`;
-    }
-    if (id === "labor") {
-      const personDays = c.rows.reduce((total, r) => total + r.personDays, 0);
-      return `<ul><li>${t("cost.basis.laborWork", { personDays: fmt(personDays, 1), labor: yen(rt.labor), amount: man(k.work.labor) })}</li>
-        <li>${t("cost.basis.waitingTotal", { amount: man(k.waiting.labor) })}${t("cost.basis.holding", { days: days(c.hold.days) })}
-          <ul>${Object.entries(k.waiting.workers).filter(([, d]) => d > 1e-9).map(([w, d]) => `<li>${t("cost.basis.waitingWorker", { worker: workerNo(w), days: days(d), labor: yen(rt.labor) })}</li>`).join("")}</ul></li>
-        <li><a href="#business/people">${t("cost.link.labor")}</a></li></ul>`;
-    }
-    if (id === "repairWear") return `<ul><li>${t("cost.basis.repairWear", { repair: man(k.running.repair), wear: man(k.running.wear) })}</li>
-      <li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
-    if (id === "fuel") return `<ul><li>${t("cost.basis.fuel", { fuel: man(k.running.fuel) })}</li><li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
-    if (id === "transport") return `<ul><li>${t("cost.basis.haul", { distance: fmt(k.haul.distance) })}</li>
-      ${k.haul.items.map(({ asset, amount }) => `<li>${t("cost.basis.haulMachine", { machine: assetName(asset), amount: man(amount) })}</li>`).join("")}
-      <li><a href="#sources/business">${t("sources.title")}</a></li></ul>`;
-    if (id === "overhead") return `<ul><li>${k.overhead.method === "daily" ? t("cost.basis.overheadDaily", { management: yen(rt.management), personDays: fmt(k.personDays, 1) }) : t("cost.basis.overheadRate")}</li>
-      <li>${overheadShare(k.overhead.rate)}</li><li><a href="#business/overhead">${t("cost.link.overhead")}</a></li></ul>`;
-    if (id === "delivery") return `<ul><li>${t("cost.basis.delivery", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.delivery")}</a></li></ul>`;
-    if (id === "salesExpense") return `<ul><li>${t("cost.basis.salesExpense", { volume: fmt(c.volumes.salesVolume) })}</li><li><a href="#business/sales">${t("cost.link.salesExpense")}</a></li></ul>`;
-    if (id === "depreciation") {
-      return `<ul><li>${t("cost.basis.depreciation")}</li>
-        <li>${t("cost.basis.depreciationWork", { amount: man(k.work.depreciation) })}</li>
-        <li>${t("cost.basis.waitingTotal", { amount: man(k.waiting.machines) })}${t("cost.basis.holding", { days: days(c.hold.days) })}
-          <ul>${Object.entries(k.waiting.assets).filter(([, d]) => d > 1e-9).map(([m, d]) => `<li>${t("cost.basis.waitingMachine", { machine: assetName(m), days: days(d), daily: machineDaily(m) })}</li>`).join("")}</ul></li>
-        <li><a href="#business/machines">${t("cost.link.machines")}</a></li></ul>`;
-    }
-    return "";
-  };
-  // うち待ち時間相当額は、括弧で包んだ小さい行にし、棒を出さず合計に足さない。どちらのシナリオにも待ちがなければ出さない。
-  const subRow = (id, wait) => {
-    const theirsWait = theirWait?.[id] ?? 0;
-    if (wait === undefined || (Math.abs(wait) < 0.5 && Math.abs(theirsWait) < 0.5)) return "";
-    const paren = (v) => t("cost.subValue", { value: v });
-    return `<div class="cost-sub"><span>${t("cost.waiting")}</span><span></span><span class="amt">${paren(manPlain(wait))}</span>${theirs
-      ? `<span class="amt">${paren(manPlain(theirsWait))}</span><span class="amt">${paren(signed(wait - theirsWait, manPlain))}</span>` : ""}</div>`;
-  };
-  const rows = mine.map(([id, label, value, wait]) => `<details id="cost-${id}" ${state.openCost === id ? "open" : ""}><summary>
-    <span>${esc(label)}</span><span class="cbar-wrap"><span class="cbar" style="width:${(value / max) * 100}%"></span></span>
-    <span class="amt">${manPlain(value)}</span>${theirs ? `<span class="amt">${manPlain(theirs[id] ?? 0)}</span><span class="amt">${signed(value - (theirs[id] ?? 0), manPlain)}</span>` : ""}</summary>
-    <div class="basis">${basis(id)}</div></details>${subRow(id, wait)}`).join("");
-  const share = `<small>${overheadShare(c.costs.overhead.rate)}</small>
-    <span class="seg" role="group" aria-label="${t("cost.viewLabel")}"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="${byStage}">${t("cost.byStage")}</button>
-      <button type="button" data-action="cost-view" data-view="category" aria-pressed="${!byStage}">${t("cost.byCategory")}</button></span>`;
-  const rest = `
-    <div class="cost-head"><span>${t("cost.col.row")}</span><span></span><span>${t("col.a")}</span>${theirs ? `<span>${t("col.b")}</span><span>${t("cost.col.diff")}</span>` : ""}</div>
-    <div class="cost-rows">${rows}</div>
-    <div class="cost-total"><span>${t("table.cost")}</span><span></span><span>${manPlain(c.costs.total)}</span>${theirs ? `<span>${manPlain(base.costs.total)}</span><span>${signed(c.costs.total - base.costs.total, manPlain)}</span>` : ""}</div>
-  `;
-  const cls = `panel order-cost ${theirs ? "with-base" : ""}`;
-  if (!state.narrow) return `<section class="${cls}"><div class="panel-head"><h2>${t("cost.title")}</h2>
-    ${share}</div>${rest}</section>`;
-  const summary = base ? t("cost.summaryBoth", { a: man(c.costs.total), b: man(base.costs.total) }) : t("cost.summaryOne", { total: man(c.costs.total) });
-  return `<details class="${cls}" ${state.open.cost ? "open" : ""} data-open="cost"><summary>${t("cost.title")} <small>${summary}</small></summary>
-    <div class="panel-head">${share}</div>${rest}</details>`;
+  // うち待ち時間相当額は、上の行に含まれる額なので括弧で包む。どちらのシナリオにも待ちがなければ出さない。
+  const body = lines.map(([label, get, wait]) => row(label, get)
+    + (wait && cols.some((d) => wait(d) >= 0.5) ? row(t("cost.waiting"), wait, "part", (text) => t("cost.subValue", { value: text })) : "")).join("");
+  const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${both && byStage ? `<th>${t("cost.col.diff")}</th>` : ""}</tr>`;
+  const views = both ? `<span class="seg cost-views" role="group" aria-label="${t("cost.viewLabel")}"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="${byStage}">${t("cost.byStage")}</button>
+      <button type="button" data-action="cost-view" data-view="category" aria-pressed="${!byStage}">${t("cost.byCategory")}</button></span>` : "";
+  const totals = cols.map((d) => man(d.costs.total));
+  const summary = both ? t("cost.summaryBoth", { a: totals[0], b: totals[1] }) : t("cost.summaryOne", { total: totals[0] });
+  return fold(state, "cost", "order-cost", t("cost.title"), summary, `${views}
+    <div class="table-scroll"><table class="cmp even"><thead>${head}</thead><tbody>${body}${row(t("table.cost"), (d) => d.costs.total, "profit")}</tbody></table></div>`);
 }
 
-// 年間の結果。A と B を並べ、確保済みの販売材積（仕事の量）もここで入れる。
+// 年間の結果。A と B を並べる。
 // 仕事の量が年間の生産能力を超えるときは、その利益は得られないので額を出さない。
 export function annualPanel(state) {
-  const raw = state.saved.business?.salesVolume;
-  const input = `<section class="panel annual-input"><div class="fields">${field(t("business.salesVolume"),
-    numberInput("b:salesVolume", raw, "", { unit: t("unit.m3PerYear"), label: t("business.salesVolume") }))}</div></section>`;
   const cols = [state.cur, state.base].filter(Boolean);
-  if (!cols.length || cols.some((c) => !c.result)) return input;
+  if (!cols.length || cols.some((c) => !c.result)) return "";
   const prev = [state.before?.a, state.before?.b];
   const [a, b] = cols.map((c) => c.result.annual);
   const both = Boolean(b);
@@ -481,7 +364,7 @@ export function annualPanel(state) {
     const diff = !both ? "" : !numbers ? "<td></td>" : goodUp === null ? `<td>${signed(values[0] - values[1], render)}</td>` : diffCell(values[1], values[0], render, goodUp);
     return `<tr class="${cls}"><th scope="row"><span class="op">${op}</span>${label}</th>${cells}${diff}</tr>`;
   };
-  const table = (rows) => `<div class="table-scroll"><table class="cmp year">${head}<tbody>${rows.join("")}</tbody></table></div>`;
+  const table = (rows) => `<div class="table-scroll"><table class="cmp even year">${head}<tbody>${rows.join("")}</tbody></table></div>`;
   const pct = (x) => t("unit.percent", { v: fmt(x * 100, 1) });
   const margin = (pick) => (x) => (x.margin ? pick(x.margin) : null);
   const yearRows = (yearOf, blocked = () => null) => {
@@ -512,7 +395,7 @@ export function annualPanel(state) {
   const recovery = list((x) => (x.overheadRecovery ? t("annual.overhead", {
     recovered: man(x.overheadRecovery.recovered), management: man(x.overheadRecovery.management), diff: signed(x.overheadRecovery.difference, man) }) : ""));
   const yen1 = (v) => fmt(v);
-  return `${input}<section class="panel annual"><h2>${t("annual.title")}</h2>
+  return `<section class="panel annual"><h2>${t("annual.title")}</h2>
     <div class="gantt annual-bars">${bars}</div>${legend}
     ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}
     ${table([
@@ -520,7 +403,7 @@ export function annualPanel(state) {
       row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity" }),
     ])}</section>
     <section class="panel annual"><h2>${t("annual.year.secured")}</h2>
-    ${secured === null ? `<p class="note">${t("annual.yearNoSecured")}</p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
+    ${secured === null ? `<p class="note">${t("annual.yearNoSecured")} <a href="#business/volume">${t("link.business")}</a></p>` : table(yearRows((x) => x.year.secured, blocked))}</section>
     <section class="panel annual"><h2>${t("annual.partsTitle")}</h2>
     ${table([
       row(t("annual.fixed"), (x) => x.fixed.total, man, { cls: "sum", goodUp: false, key: "fixed" }),
@@ -540,14 +423,4 @@ export function annualPanel(state) {
       <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}
       ${recovery ? `<h3>${t("annual.overheadTitle")}</h3><ul>${recovery}</ul>` : ""}
     </details></section>`;
-}
-
-export function memo(state) {
-  const p = state.cur?.plan;
-  if (!p) return "";
-  const text = `
-    <textarea id="memo" data-path="p:memo" data-type="text"${state.narrow ? ` aria-label="${t("memo.title")}"` : ""}>${esc(p.memo ?? "")}</textarea>`;
-  const first = (p.memo ?? "").trim().split("\n")[0];
-  const summary = first ? esc(first.length > 20 ? `${first.slice(0, 20)}…` : first) : t("memo.summaryEmpty");
-  return fold(state, "memo", "order-memo", state.narrow ? t("memo.title") : `<label for="memo">${t("memo.title")}</label>`, summary, text);
 }

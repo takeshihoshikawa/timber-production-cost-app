@@ -149,7 +149,7 @@ export function sourcesPage(state) {
     <label class="check"><input type="checkbox" data-action="all-sources" ${all ? "checked" : ""}>${t("sources.allStages")}</label>
     <div class="sources">${stageItems(state, refs, !all)}</div>
     <h3 id="sources-business">${t("sources.businessDefaults")}</h3>
-    <div class="table-scroll"><table class="source-table"><thead><tr><th>${t("sources.col.value")}</th><th>${t("sources.col.default")}</th><th>${t("sources.col.refs")}</th><th>${t("sources.col.where")}</th></tr></thead><tbody>${businessItems(refs)}</tbody></table></div>
+    <div class="table-scroll"><table class="source-table"><thead><tr><th>${t("sources.col.value")}</th><th>${t("sources.col.default")}</th><th>${t("sources.col.refs")}</th><th></th></tr></thead><tbody>${businessItems(refs)}</tbody></table></div>
     <h3>${t("sources.assumptions")}</h3><ul class="note">${assumptionKeys.map((k) => `<li>${esc(t(`sources.assumption.${k}`, { hours: standardHours }))}</li>`).join("")}</ul>
     <h3>${t("sources.stemVolumeHeading")}</h3><p class="note">${esc(t("sources.stemVolume"))}</p>
     <h3>${t("sources.bibliography")}</h3>${bibliography(refs)}

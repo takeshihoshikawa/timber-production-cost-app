@@ -7,9 +7,8 @@ import { coefficients,
   crewTypes, defaultBusiness, defaultMachines, grades, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
 } from "../src/model/index.js";
 import {
-  assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo, yen,
+  assetName, commas, crewTypeName, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo,
 } from "./text.js";
-import { isExampleDistrict } from "./store.js";
 
 const get = (object, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), object);
 
@@ -122,21 +121,31 @@ function baseCrew(state) {
     <table class="crew"><thead><tr><th>${t("col.stage")}</th><th>${t("fig.workers")}</th><th>${t("col.machines")}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
+const machineOptions = (types) => types.map((type) => [type, machineName(type)]);
+
 function crewInput(state) {
   const { plan } = state.cur;
   const rows = systemRows(plan);
   const workers = planWorkers(plan);
   const byId = Object.fromEntries(plan.rows.map((r) => [r.id, r]));
-  // 作業者の列の下に「−」、最後の列の右に「＋」
-  const head = workers.map((w) => `<th class="c">${esc(workerNo(w))}</th>`).join("")
+  // 減らす人を取り違えないように、番号のすぐ下に「−」を置く。最後の列の右は「＋」
+  const head = workers.map((w) => `<th class="c">${esc(workerNo(w))}<button type="button" class="icon" data-action="remove-worker" data-worker="${esc(w)}"
+    aria-label="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" title="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" ${workers.length <= 1 ? "disabled" : ""}>${t("crew.removeMark")}</button></th>`).join("")
     + `<th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="${esc(t("crew.addWorker"))}" title="${esc(t("crew.addWorker"))}">${t("crew.addMark")}</button></th>`;
-  const foot = `<tr class="crew-remove"><th></th>${workers.map((w) => `<td class="c"><button type="button" class="icon" data-action="remove-worker" data-worker="${esc(w)}"
-    aria-label="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" title="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" ${workers.length <= 1 ? "disabled" : ""}>${t("crew.removeMark")}</button></td>`).join("")}<td></td></tr>`;
+  // 機械を選べる工程は、その場で選ぶ欄にする。ほかの工程の機械はテンプレートで決まる
+  const typeOf = (row) => row.machines[0]?.split(":")[0];
+  const pick = {
+    process: () => select("m:process", processChoice(plan), options("processChoice", processChoices), t("system.processMachine")),
+    carry: (row) => select("m:carry", typeOf(row), machineOptions(["forwarder-4t", "forwarder-6t"]), t("system.carryMachine")),
+    cable: (row) => select("m:cable", typeOf(row), machineOptions(["tower", "swing"]), t("system.cableMachine")),
+  };
+  const machineOf = (row) => (!row.machines.length ? "" : pick[row.id]?.(row) ?? `<small>${dots(row.machines.map(assetName))}</small>`);
   const body = rows.map((id) => {
-    const row = byId[id] ?? { workers: [], machines: [] };
+    const row = byId[id] ?? { id, workers: [], machines: [] };
     const cells = workers.map((w) => `<td class="c"><input type="checkbox" data-action="toggle-worker" data-row="${id}" data-worker="${esc(w)}"
       aria-label="${esc(t("crew.cell", { row: rowName(id), worker: workerNo(w) }))}" ${row.workers.includes(w) ? "checked" : ""}></td>`).join("");
-    return `<tr><th scope="row">${rowName(id)}${row.machines.length ? `<small>${dots(row.machines.map(assetName))}</small>` : ""}</th>${cells}<td></td></tr>`;
+    return `<tr><th scope="row">${rowName(id)}${machineOf(row)}</th>${cells}<td></td></tr>`;
   }).join("");
   const typeName = crewTypeName(plan.crewTypeId);
   const res = state.cur.result;
@@ -150,8 +159,7 @@ function crewInput(state) {
   return `<details class="panel" ${(state.open.crew ?? !state.narrow) ? "open" : ""} data-open="crew">
     <summary>${t("crew.title")} <small>${t("crew.summary", { type: esc(typeName), n: crewSize })}</small></summary>
     <div class="fields">${field(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
-    <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
-    <div class="inline crew-actions"><a href="#system">${t("crew.toMachines")}</a></div>
+    <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
     ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: crewSize })}</p>` : ""}
     ${diff.length ? `<p class="note">${t("crew.fromType", { type: esc(typeName), diff: esc(commas(diff)) })}</p>` : ""}
     ${shortages.length ? `<p class="err">${commas(shortages.map(shortageText))}</p>` : ""}
@@ -217,7 +225,7 @@ function salesInput(state) {
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
     ${speciesTable(state.saved.business?.otherName, rows)}
     ${partial.length ? `<p class="note">${t("sales.partial", { species: dots(partial.map(speciesName)) })}</p>` : ""}
-    <p class="note">${t("sales.note")} <a href="#business/sales">${t("sales.toBusiness")}</a></p>
+    <p class="note">${t("sales.note")} <a href="#business/sales">${t("link.business")}</a></p>
   </details>`;
 }
 
@@ -228,20 +236,20 @@ function subsidyInput(state) {
   const head = !sub || sub.amount === 0 ? t("subsidy.none") : t("subsidy.amount", { amount: man(sub.amount) });
   const rateValue = state.cur.input?.business.subsidyRate;
   const rate = rateValue === null || rateValue === undefined ? t("subsidy.unset") : `${fmt(rateValue * 100)}%`;
+  const roadSlope = state.cur.input?.district.subsidy.roadSlope;
+  // 車両系の定性間伐は齢級で単価の列が決まるので、林齢が無いと補助を計算できない
+  const noAge = s.thinningEligible && sub && !sub.thinningReady && state.cur.input.district.subsidy.age === null;
   return `<details class="panel" ${state.open.subsidy ? "open" : ""} data-open="subsidy">
     <summary>${t("subsidy.title")} <small>${esc(head)}</small></summary>
     <div class="fields">
-      ${field(t("subsidy.satellite"), check("d:subsidy.satellite", s.satellite, t("subsidy.satelliteCheck")))}
-      ${field(t("subsidy.thinning"), check("d:subsidy.thinningEligible", s.thinningEligible, t("subsidy.eligible")))}
-      ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.eligible")))}
-      ${field(t("subsidy.obstacles"), check("d:subsidy.obstacles", s.obstacles, t("subsidy.obstaclesCheck")))}
+      ${field(t("subsidy.thinning"), check("d:subsidy.thinningEligible", s.thinningEligible, t("subsidy.receive"))
+        + (s.thinningEligible ? check("d:subsidy.satellite", s.satellite, t("subsidy.satelliteCheck")) : ""), noAge ? t("subsidy.needAge") : "")}
+      ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.receive"))
+        + (s.roadEligible && roadSlope < 15 ? check("d:subsidy.obstacles", s.obstacles, t("subsidy.obstaclesCheck")) : ""))}
     </div>
-    <p class="note">${t("subsidy.ratesNote", { rate })}
-      ${t("subsidy.note")}<a href="#business/subsidy">${t("subsidy.toRates")}</a></p>
+    <p class="note">${t("subsidy.ratesNote", { rate })} <a href="#business/subsidy">${t("link.business")}</a></p>
   </details>`;
 }
-
-const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
 
 export function systemInput(state) {
   const { plan, district } = state.cur;
@@ -249,29 +257,8 @@ export function systemInput(state) {
   const f = { ...(d?.field ?? {}) };
   const raw = district.field ?? {};
   const res = state.cur.result?.district;
-  const procChoice = processChoice(plan);
-  const carry = plan.rows.find((r) => r.id === "carry");
-  const cable = plan.rows.find((r) => r.id === "cable");
-  const isCable = Boolean(cable);
+  const isCable = plan.rows.some((r) => r.id === "cable");
   const k = state.saved.adjustments?.k ?? {};
-  const machineOptions = (types) => types.map((type) => [type, machineName(type)]);
-
-  const machineRows = plan.rows.filter((r) => r.machines.length || r.workers.length).map((r) => {
-    let control = dots(r.machines.map(assetName)) || "—";
-    if (r.id === "process") control = select("m:process", procChoice, options("processChoice", processChoices), t("system.processMachine"));
-    if (r.id === "carry") control = select("m:carry", carry.machines[0]?.split(":")[0], machineOptions(["forwarder-4t", "forwarder-6t"]), t("system.carryMachine"));
-    if (r.id === "cable") control = select("m:cable", cable.machines[0]?.split(":")[0], machineOptions(["tower", "swing"]), t("system.cableMachine"));
-    return `<tr><th scope="row">${rowName(r.id)}</th><td>${control}</td><td>${dots(r.workers.map(workerNo)) || "—"}</td></tr>`;
-  }).join("");
-
-  const prod = (res?.rows ?? []).map((r) => {
-    const daily = r.daily && typeof r.daily === "object"
-      ? dots(["sugi", "hinoki"].map((s) => `${speciesName(s)} ${fmt(r.daily[s], 1)}`)) : fmt(r.daily, 1);
-    const unit = r.id === "road" ? t("unit.mPerDay") : r.id === "setup" ? "" : t("unit.m3PerDay");
-    const basis = r.id === "setup" ? t("system.setupBasis", { n: r.geometry.lines, hours: fmt(r.geometry.hoursPerLine, 2) }) : `${daily} ${unit}`;
-    return `<tr><th scope="row">${rowName(r.id)}</th><td>${basis}</td><td class="r">${days(r.days)}</td>
-      <td><a href="#sources/${r.id}">${t("system.formulaLink")}</a></td></tr>`;
-  }).join("");
   const kRows = Object.entries(k).filter(([, v]) => v !== null && v !== undefined && v !== 1)
     .map(([key, v]) => `<li>${t("system.adjustment", { key: esc(key), value: fmt(v, 2) })}</li>`).join("");
 
@@ -285,7 +272,7 @@ export function systemInput(state) {
         ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
         ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}`;
   const winchFields = `
-        ${field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }), t("system.winchShareNote"))}
+        ${field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }))}
         ${field(t("system.soloWinch"), select("d:field.soloWinch.source", f.soloWinch?.source ?? "saku", options("soloWinch", ["saku", "input"]), t("system.soloWinchLabel")))}
         ${f.soloWinch?.source === "input" ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDailyLabel") })) +
           field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidenceLabel")}">`) : ""}`;
@@ -301,12 +288,7 @@ export function systemInput(state) {
     ${group("winch", winchFields)}
     ${group("carry", carryFields)}
     ${group("cable", cableFields)}
-    <div class="panel" data-open="machines"><h2>${t("system.machinesTitle")}</h2>
-      <table><thead><tr><th>${t("col.stage")}</th><th>${t("col.machines")}</th><th>${t("col.workers")}</th></tr></thead><tbody>${machineRows}</tbody></table></div>
-    <div class="panel"><h2>${t("system.productivityTitle")}</h2>
-      <table><thead><tr><th>${t("col.stage")}</th><th>${t("system.col.daily")}</th><th class="r">${t("system.col.days")}</th><th></th></tr></thead><tbody>${prod}</tbody></table>
-      ${kRows ? `<ul class="note">${kRows}</ul>` : ""}
-    </div>`;
+    ${kRows ? `<div class="panel"><ul class="note">${kRows}</ul></div>` : ""}`;
 }
 
 export function businessInput(state) {
@@ -315,7 +297,6 @@ export function businessInput(state) {
   if (!b) return `<div class="panel"><p>${t("business.unavailable")}</p></div>`;
   const rt = state.cur.result?.district.rates;
   const machinesRaw = raw.machines ?? {};
-  const owned = state.cur.result?.district.owned ?? null;
   const types = Object.keys(defaultMachines);
   const machineTable = types.map((type) => {
     const m = b.machines[type];
@@ -332,7 +313,7 @@ export function businessInput(state) {
   const mgmt = b.management;
   const g = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`) }));
   const g1000 = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`), scale: 1000 }));
-  const ownedPanel = ownedInput(raw, owned, types, state);
+  const ownedPanel = ownedInput(raw, types, state);
   const mix = b.mix;
   const productRows = [[t("sales.row.share"), (sp) => (sp === "sugi" ? `<span class="auto">${fmt(mix.sugi * 100, 1)}</span>`
     : numberInput(`b:mix.${sp}`, raw.mix?.[sp], fmt(mix[sp] * 100), { label: t("business.mixOf", { species: speciesName(sp) }), width: "5.4rem" }))],
@@ -342,7 +323,8 @@ export function businessInput(state) {
   ])];
   const unset = (value) => (value === null ? t("subsidy.unset") : fmt(value * 100));
 
-  return `<details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
+  return `<p class="note business-scope">${t("business.scope")}</p>
+    <details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
       <div class="fields">
         ${g1000("salary", t("unit.thousandYenPerPersonYear"), b.salary)}
         ${g1000("benefits", t("unit.thousandYenPerPersonYear"), Math.round(b.benefits))}
@@ -357,7 +339,7 @@ export function businessInput(state) {
         ${field(t("business.overheadMethod"), select("b:overhead.method", b.overhead.method, options("overheadMethod", ["daily", "rate"]), t("business.overheadMethod")))}
         ${b.overhead.method === "rate" ? field(t("business.overheadRate"), numberInput("b:overhead.rate", raw.overhead?.rate, "", { unit: "%", label: t("business.overheadRate") })) : ""}
       </div>
-      <p class="note">${t("business.overheadNote", { management: rt ? fmt(rt.management) : "—", total: sen(b.managementTotal), workDays: fmt(b.workDays), workers: fmt(owned?.workers) })}</p>
+      <p class="note">${t("business.overheadNote", { total: sen(b.managementTotal), workDays: fmt(b.workDays) })}</p>
     </details>
     <details class="panel" ${(state.open["b-machines"] ?? !state.narrow) ? "open" : ""} data-open="b-machines" id="business-machines"><summary>${t("business.machines")}</summary>
       <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
@@ -377,6 +359,7 @@ export function businessInput(state) {
     </details>
     <details class="panel" ${(state.open["b-volume"] ?? !state.narrow) ? "open" : ""} data-open="b-volume" id="business-volume"><summary>${t("business.volume")}</summary>
       <div class="fields">
+        ${g("salesVolume", t("unit.m3PerYear"), "")}
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g1000("targetProfit", t("unit.thousandYenPerYear"), b.targetProfit)}
       </div>
@@ -390,16 +373,12 @@ export function businessInput(state) {
 }
 
 // 手持ち（計算仕様 2章）：初めは「シナリオの班に合わせる」。「手持ちを入れる」のときだけ人数と台数の欄を出す。
-// owned は計算が返す手持ち（mode・workers・machines）。
-function ownedInput(raw, owned, types, state) {
+function ownedInput(raw, types, state) {
   const mode = raw.owned ? "entered" : "plan";
   const chooser = `<label class="check"><input type="checkbox" data-action="owned-mode" ${mode === "entered" ? "checked" : ""}>${t("business.ownedMode")}</label>`;
-  const machineList = (machines) => dots(Object.entries(machines ?? {}).filter(([, n]) => n > 0)
-    .map(([type, n]) => t("business.machineCount", { machine: machineName(type), n })));
   if (mode === "plan") {
     return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
       ${chooser}
-      ${owned ? `<p class="note">${t("business.ownedPlanNote", { workers: fmt(owned.workers), machines: esc(machineList(owned.machines)) || "—" })}</p>` : ""}
     </details>`;
   }
   const have = raw.owned ?? {};

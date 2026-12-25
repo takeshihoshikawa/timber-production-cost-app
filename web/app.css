@@ -68,13 +68,12 @@ small, .muted { color: var(--muted); font-size: .84rem; }
   #app:has(> .layout) > .layout { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
   #app:has(> .layout) > .layout > .col { max-height: 100%; min-height: 0; }
 }
-/* 狭い画面では、広い画面の左（入力）から右（答え）と同じ順に並べる：比べるシナリオ → 入力 → 比較表 → 作業日数 → 費用の内訳
-   → 利益の差の内訳 → 変えた条件 → 年間の経営 → 前提 → メモ */
+/* 狭い画面では、広い画面の左（入力）から右（答え）と同じ順に並べる：比べるシナリオ → 入力 → 比較表 → 作業日数 → 費用の内訳 → 変えた条件 */
 @media (max-width: 919.98px) {
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
   .col { display: contents; }
   .order-compare { order: 1; } .order-input > *, .detail-panel > * { order: 2; } .order-summary, .order-diff { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
-  .order-chain { order: 6; } .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; } .order-memo { order: 10; }
+  .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; }
 }
 .panel { background: white; border: 1px solid var(--border); border-radius: .65rem; padding: .9rem 1rem; min-width: 0; }
 .panel > h2 { margin-bottom: .6rem; }
@@ -176,35 +175,10 @@ table.sales .grade { padding-left: 1.2rem; font-weight: 400; color: inherit; fon
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: .5rem; padding: .14rem; gap: .1rem; }
 .seg button { border-color: transparent; background: transparent; font-size: .88rem; padding: .25rem .8rem; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--blue-light); color: var(--blue); font-weight: 700; }
-.cost-head, .cost-rows summary, .cost-total, .cost-sub { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 5.2rem; gap: .6rem; align-items: center; }
-.with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total, .with-base .cost-sub { grid-template-columns: 11rem minmax(0, 1fr) 5.2rem 5.2rem 5.2rem; }
-/* うち待ち時間相当額：上の行に含まれる額。字を小さくし、合計に足さないことを見た目で分ける */
-.cost-sub { font-size: .8rem; color: var(--muted); padding: .15rem 0 .25rem .8rem; border-bottom: 1px solid var(--border); }
-.chain tr.sub th, .chain tr.sub td { font-size: .8rem; color: var(--muted); }
-.chain tr.sub th { padding-left: 1rem; }
-.cost-head { font-size: .78rem; color: var(--muted); padding: 0 0 .2rem 1rem; }
-.cost-head span:nth-child(n+3) { text-align: right; }
-.cost-rows { padding-left: 1rem; }
-.cost-rows details { border-bottom: 1px solid var(--border); }
-.cost-rows summary { padding: .35rem 0; cursor: pointer; font-size: .9rem; list-style: none; min-height: var(--control); position: relative; }
-.cost-rows summary::-webkit-details-marker { display: none; }
-.cost-rows summary::before { content: "\25B8"; position: absolute; left: -1rem; color: var(--muted); }
-.cost-rows details[open] summary::before { content: "\25BE"; }
-.cbar { height: .7rem; background: var(--blue); border-radius: .15rem; }
-.cbar.sep { background: #7d93b8; }
 .amt { text-align: right; white-space: nowrap; }
 .basis { font-size: .84rem; color: var(--muted); padding: .1rem 0 .7rem; display: grid; gap: .25rem; }
 .basis ul { margin: 0; padding-left: 1.1rem; }
-.cost-total { font-weight: 700; padding: .45rem 0 0 1rem; }
-.cost-total span:nth-child(n+3) { text-align: right; }
 @media (max-width: 599.98px) {
-  .cost-head, .cost-rows summary, .cost-total, .cost-sub,
-  .with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total, .with-base .cost-sub { grid-template-columns: minmax(0, 1fr) 4.6rem; }
-  .with-base .cost-head, .with-base .cost-rows summary, .with-base .cost-total, .with-base .cost-sub { grid-template-columns: minmax(0, 1fr) 4.6rem 4.6rem 4.6rem; }
-  .cost-rows summary > :nth-child(2), .cost-head > :nth-child(2), .cost-total > :nth-child(2), .cost-sub > :nth-child(2) { display: none; }
-  /* 狭い画面では「うち待ち時間相当額」を1行に出し、額をその下の行で上の行の列にそろえる */
-  .cost-sub > :first-child { grid-column: 1 / -1; }
-  .cost-sub > :nth-child(3) { grid-column: 2; }
   .gantt { grid-template-columns: 5.2rem minmax(0, 1fr) 3.6rem; }
 }
 textarea { width: 100%; min-height: 4.5rem; }
@@ -214,9 +188,6 @@ textarea { width: 100%; min-height: 4.5rem; }
 main.wrap { padding-top: 1rem; }
 .single { padding-bottom: 3rem; }
 .go { display: inline-flex; align-items: center; min-height: var(--control); font-weight: 700; }
-.chain th { font-weight: 400; color: inherit; }
-.chain td { text-align: right; white-space: nowrap; }
-.chain tr.end th, .chain tr.end td { font-weight: 700; }
 .figs .notes { grid-column: 1 / -1; margin-top: 0; }
 .notes { margin: .6rem 0 0; padding-left: 1.1rem; font-size: .84rem; color: var(--amber); }
 .mini-after { display: none; }
@@ -227,7 +198,11 @@ main.wrap { padding-top: 1rem; }
 /* 作業者の列を詰め、横にスクロールしなくても減らすボタンが見えるようにする */
 .crew td.c, .crew th.c { padding-inline: .1rem; }
 .crew .icon { width: 1.9rem; padding-inline: 0; }
-.crew-actions { margin-top: .6rem; }
+.crew thead th { vertical-align: top; }
+.crew thead .icon[data-action="remove-worker"] { display: block; margin: .15rem auto 0; }
+.crew th[scope="row"] select { display: block; width: 9.8rem; margin-top: .15rem; min-height: 1.9rem; padding: .1rem .3rem; font-size: .78rem; font-weight: 400; }
+.order-input .note a { white-space: nowrap; }
+.business-scope { grid-column: 1 / -1; margin: 0; }
 .trees input[type="number"] { width: 5rem; }
 .machines-table input[type="number"] { min-height: 2.2rem; }
 .sources { display: grid; gap: .8rem; margin-top: .6rem; }
@@ -252,9 +227,6 @@ main.wrap { padding-top: 1rem; }
 .cmp td.err { white-space: normal; text-align: left; }
 .gantt .sep { grid-column: 1 / -1; font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: .5rem; border-top: 1px solid var(--border); padding-top: .3rem; }
 .gantt .sep.first { margin-top: 0; border-top: 0; padding-top: 0; }
-.cbar-wrap { display: block; }
-.cbar { display: block; }
-/* 費用の内訳の列の幅は .cost-head の定義と、狭い画面の @media にだけ書く。ここで上書きすると狭い画面で列がずれる */
 .crew td.machines { min-width: 7.5rem; font-size: .82rem; }
 .cmp small.before { color: var(--muted); font-weight: 400; font-size: .78rem; }
 .cmp.year tr.sum th, .cmp.year tr.sum td { font-weight: 700; border-bottom: 1px solid var(--border); }
@@ -297,9 +269,12 @@ main.wrap { padding-top: 1rem; }
 .base-diff h2 { font-size: .9rem; }
 /* 浮いて出る内訳。幅を広く取り、表を横に並べる */
 .detail-box { width: min(100%, 68rem); box-shadow: 0 10px 40px rgb(19 40 70 / .35); }
-.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 0 1.6rem; align-items: start; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 0 1.6rem; align-items: start; }
 .detail-box .cmp th, .detail-box .cmp td.text { white-space: normal; }
 .detail-box .cmp { font-size: .86rem; }
+.detail-total { font-weight: 700; }
+.detail-box .basis { display: block; margin-top: .8rem; }
+.basis summary { cursor: pointer; font-weight: 700; }
 .detail-picks { display: grid; gap: .3rem; margin: .4rem 0 .8rem; }
 .detail-picks div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .detail-picks span { font-size: .78rem; color: var(--muted); min-width: 2.4rem; }
@@ -327,7 +302,7 @@ main.wrap { padding-top: 1rem; }
 .compare-bar { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 .compare-bar label { font-weight: 700; white-space: nowrap; }
 .compare-bar select { flex: 1 1 9rem; min-width: 0; }
-.compare-bar select.empty { border: 2px dashed var(--blue); background: var(--blue-light); }
+.compare-bar select.empty { border-style: dashed; color: var(--muted); font-weight: 400; }
 .summary em { margin-left: .4rem; }
 @media (max-width: 599.98px) {
   /* A・B の印と選ぶ欄を同じ行に置く */
@@ -408,17 +383,17 @@ main.wrap { padding-top: 1rem; }
 .business { padding-bottom: 3rem; }
 .biz-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .8rem; }
 .biz-bar .tabs { border-bottom: 0; }
-.plan-picker { display: flex; align-items: center; gap: .5rem; font-size: .9rem; min-width: 0; }
 .business > .panel { margin-bottom: .8rem; }
 .business-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: .8rem; align-items: start; }
 #business-machines, #business-sales { grid-column: 1 / -1; }
 .annual h3 { margin-top: 1rem; }
 .annual .table-scroll { margin-top: .8rem; }
-.year tr.part th, .year tr.part td { font-size: .82rem; color: var(--muted); }
-.year tr.part th { padding-left: 1rem; font-weight: 400; }
-.cmp.year { table-layout: fixed; }
-.cmp.year th:first-child { width: 34%; }
-.cmp.year td, .cmp.year .err { white-space: normal; padding-left: .2rem; padding-right: .2rem; }
+.even tr.part th, .even tr.part td { font-size: .82rem; color: var(--muted); }
+.even tr.part th { padding-left: 1rem; font-weight: 400; }
+/* A・B・差の列は、どの表でも同じ幅にそろえる */
+.cmp.even { table-layout: fixed; width: 100%; }
+.cmp.even th:first-child { width: 37%; white-space: normal; }
+.cmp.even td, .cmp.even .err { white-space: normal; padding-left: .2rem; padding-right: .2rem; }
 .annual ul.err { margin: .6rem 0 0; }
 .annual details.more > summary { cursor: pointer; font-weight: 700; padding: .6rem 0; }
 
@@ -432,11 +407,9 @@ main.wrap { padding-top: 1rem; }
 .species-table .auto { display: inline-block; padding: 0 .5rem; color: var(--muted); }
 .business .species-table { width: auto; min-width: 30rem; }
 @media (max-width: 599.98px) {
-  /* 年間の表は、名前を折り返して数字に重ねない */
-  .cmp.year { font-size: .78rem; }
-  .cmp.year th:first-child { width: 31%; white-space: normal; padding-left: 0; }
-  .annual-input .fields { grid-template-columns: minmax(0, 1fr); }
-  .annual-input input { width: 8rem; }
+  /* 表は、名前を折り返して数字に重ねない */
+  .cmp.even { font-size: .78rem; }
+  .cmp.even th:first-child { width: 31%; padding-left: 0; }
   /* 内訳の切り替えは、費目と工程をそれぞれ1行にして横に送る */
   .detail-picks div { flex-wrap: nowrap; overflow-x: auto; }
   .detail-picks button, .detail-picks span { flex: none; white-space: nowrap; }

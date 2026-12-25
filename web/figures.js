@@ -3,7 +3,8 @@
 
 import { defaultMachines, rowOrder } from "../src/model/index.js";
 import { differentConditions, miniAfter, notesBlock, stageFigure, workerFigure } from "./answers.js";
-import { assetName, days, dots, esc, fmt, man, manPlain, rowName, signed, speciesName, t, yen } from "./text.js";
+import { costBasis } from "./basis.js";
+import { assetName, days, dots, esc, fmt, man, rowName, signed, speciesName, t, tenThousand } from "./text.js";
 
 const result = (c) => c?.result?.district ?? null;
 const pair = (state) => [result(state.cur), result(state.base)];
@@ -64,7 +65,7 @@ export function profitFigure(state) {
     const bar = b ? `<span class="dbar ${v > 0 ? "up" : "down"}" style="${v > 0 ? "left" : "right"}:50%;width:${width}"></span>`
       : `<span class="dbar" style="left:0;width:${width}"></span>`;
     return `<button type="button" class="drow" data-action="detail" data-kind="cost" data-id="${id}"><span>${itemName(id)}</span>
-      <span class="dtrack ${b ? "mid" : ""}">${zero ? "" : bar}</span><span class="amt ${b && !zero ? (v > 0 ? "pos" : "neg") : ""}">${b ? signed(v, manPlain) : manPlain(v)}</span></button>`;
+      <span class="dtrack ${b ? "mid" : ""}">${zero ? "" : bar}</span><span class="amt ${b && !zero ? (v > 0 ? "pos" : "neg") : ""}">${b ? signed(v, tenThousand) : tenThousand(v)}</span></button>`;
   }).join("");
   return `<section class="panel order-fig"><h2>${b ? t("fig.profit") : t("fig.costs")}</h2>${rows}
     <p class="note">${b ? t("fig.profitNote") : t("fig.costsNote")}</p></section>`;
@@ -93,14 +94,14 @@ export function machineDays(r) {
   return out;
 }
 
-const table = (head, rows) => `<div class="table-scroll"><table class="cmp"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const table = (head, rows) => `<div class="table-scroll"><table class="cmp even"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 
 // 行ごとに A、B、差。値が無いシナリオは 0 とする。
 // sign を渡すと、差を「利益の差」にする（費用は −1、収入は 1）。図の符号とそろえるため。
 function compareRows(state, lines, { sign = null } = {}) {
   const [a, b] = pair(state);
   const head = ["", t("col.a"), ...(b ? [t("col.b"), t(sign === null ? "col.diff" : "fig.profitDiff")] : [])];
-  const rows = lines.map(([label, get, render = manPlain, diff = true]) => {
+  const rows = lines.map(([label, get, render = tenThousand, diff = true]) => {
     const x = get(a);
     const y = b ? get(b) : null;
     const cell = (v) => `<td${typeof v === "string" ? ' class="text"' : ""}>${v === null || v === undefined ? "—" : typeof v === "string" ? esc(v) : render(v)}</td>`;
@@ -119,9 +120,8 @@ function costDetail(state, id) {
   const all = [a, b].filter(Boolean);
   const sign = income.includes(id) ? 1 : -1;
   const money = (lines) => compareRows(state, lines, { sign });
-  const gap = b ? amountOf(a, id) - amountOf(b, id) : 0;
-  const lead = !b || Math.abs(gap) < 0.5 ? "" : `<p>${t(gap > 0 ? "fig.leadMore" : "fig.leadLess", { name: itemName(id), v: man(Math.abs(gap)), profit: signed(gap * sign, man) })}</p>`;
-  const total = `${lead}${money([[itemName(id), (r) => amountOf(r, id), man]])}`;
+  const total = `<p class="detail-total">${b ? t("fig.totalBoth", { name: itemName(id), a: man(amountOf(a, id)), b: man(amountOf(b, id)), diff: signed((amountOf(a, id) - amountOf(b, id)) * sign, man) })
+    : t("fig.value", { name: itemName(id), value: man(amountOf(a, id)) })}</p>`;
   const assets = [...new Set(all.flatMap((r) => Object.keys(machineDays(r))))].sort(assetOrder);
   const perAsset = (rate, waiting) => money(assets.map((m) => [assetName(m), (r) => {
     const d = machineDays(r)[m];
@@ -131,30 +131,44 @@ function costDetail(state, id) {
     const d = machineDays(r)[m];
     return d ? d.work + d.wait : 0;
   }, (v) => fmt(v, 1)]));
-  if (id === "depreciation") return `${total}${grid(part(t("fig.byMachine"), perAsset("daily", true)), part(t("fig.machineDays"), dayRows))}<p class="note">${t("fig.depreciationNote")}</p>`;
-  if (id === "fuel") return `${total}${part(t("fig.byMachine"), perAsset("fuelPerDay", false))}`;
+  if (id === "depreciation") {
+    const waits = money(assets.map((m) => [assetName(m), (r) => (machineDays(r)[m]?.wait ?? 0) * r.rates.machines[m.split(":")[0]].daily]));
+    return `${total}${grid(part(t("fig.byMachine"), perAsset("daily", true)), part(t("fig.waitOfWhich"), waits), part(t("fig.machineDays"), dayRows))}<p class="note">${t("fig.depreciationNote")}</p>`;
+  }
+  if (id === "fuel") return `${total}${grid(part(t("fig.byMachine"), perAsset("fuelPerDay", false)))}`;
   if (id === "repairWear") return `${total}${grid(part(t("fig.repairByMachine"), perAsset("repairPerDay", false)),
     part(t("fig.others"), money([[t("fig.wear"), (r) => r.costs.running.wear]])))}`;
   if (id === "labor") {
     // 作業者の番号はシナリオごとに振り直すので、番号どうしでは違う仕事の人を比べてしまう。工程で比べる。
     const stages = rowOrder.filter((s) => all.some((r) => r.costs.rows.some((x) => x.id === s)));
     const by = (key, ids) => money(ids.map((s) => [rowName(s), (r) => r.costs.rows.find((x) => x.id === s)?.[key] ?? 0]));
-    return `${total}${compareRows(state, [[t("fig.crewSize"), (r) => r.crew.workers.length, (v) => fmt(v)]])}
+    const size = b ? t("fig.crewSizeBoth", { a: a.crew.workers.length, b: b.crew.workers.length }) : t("fig.crewSizeOne", { n: a.crew.workers.length });
+    return `${total}<p>${size}</p>
       ${grid(part(t("fig.laborWork"), by("labor", stages)), part(t("fig.laborWait"), by("waitingLabor", stages.filter((s) => s !== "road"))))}
       <p class="note">${t("fig.laborWaitNote")}</p>`;
   }
   if (id === "overhead") {
     const rate = all.some((r) => r.costs.overhead.method === "rate");
-    return `${total}${rate ? compareRows(state, [[t("fig.direct"), (r) => r.costs.direct, man], [t("business.overheadRate"), (r) => (r.costs.overhead.rate ?? 0) * 100, (v) => t("unit.percent", { v: fmt(v, 1) })]])
-      : `${compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)], [t("fig.managementPerDay"), (r) => r.rates.management, (v) => fmt(v)]])}
+    return `${total}${rate ? grid(compareRows(state, [[t("fig.direct"), (r) => r.costs.direct, man], [t("business.overheadRate"), (r) => (r.costs.overhead.rate ?? 0) * 100, (v) => t("unit.percent", { v: fmt(v, 1) })]]))
+      : `${grid(compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)], [t("fig.managementPerDay"), (r) => r.rates.management, (v) => fmt(v)]]))}
       <p class="note">${t("fig.managementNote")}</p>`}`;
   }
   if (id === "transport") {
     const amount = (r, m) => r.costs.haul.items.find((x) => x.asset === m)?.amount ?? 0;
     const hauled = [...new Set(all.flatMap((r) => r.costs.haul.items.map((x) => x.asset)))].sort(assetOrder);
-    return `${total}${part(t("fig.byMachine"), money(hauled.map((m) => [assetName(m), (r) => amount(r, m)])))}`;
+    return `${total}${grid(part(t("fig.byMachine"), money(hauled.map((m) => [assetName(m), (r) => amount(r, m)]))))}`;
   }
-  return `${total}${compareRows(state, [[t("table.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)]])}`;
+  return `${total}${grid(compareRows(state, [[t("fig.salesVolume"), (r) => r.volumes.salesVolume, (v) => fmt(v)]]))}`;
+}
+
+// 費目ごとに、前提の値を変えられる経営体の区分
+const settingsOf = { labor: "people", depreciation: "machines", repairWear: "machines", fuel: "machines", overhead: "overhead", delivery: "sales", salesExpense: "sales", owner: "sales" };
+
+// 計算の過程。A と B を並べる。売上・補助金・所有者返却金には、過程の文が無い。
+function basisFold(state, id) {
+  const cols = pair(state).filter(Boolean).map((r, i) => part(t(i ? "col.b" : "col.a"), costBasis(r, id)));
+  if (!costBasis(result(state.cur), id)) return "";
+  return `<details class="basis" ${state.open.basis ? "open" : ""} data-open="basis"><summary>${t("fig.basis")}</summary>${grid(...cols)}</details>`;
 }
 
 // 延べ人日1人日あたりの量。兼務や2人での分担があると、日生産性（担当全員）だけでは作業の速さを比べられない。
@@ -211,5 +225,7 @@ export function detailWindow(state) {
   return `<div class="overlay detail-overlay"><div class="overlay-box detail-box" role="dialog" aria-modal="true" aria-label="${esc(t("fig.detailTitle", { name: title }))}">
     <div class="panel-head"><h2>${t("fig.detailTitle", { name: esc(title) })}</h2><button type="button" data-action="close-detail">${t("fig.close")}</button></div>
     <nav class="detail-picks"><div><span>${t("fig.pickCost")}</span>${picks("cost", items, itemName)}</div><div><span>${t("fig.pickStage")}</span>${picks("stage", stages, rowName)}</div></nav>
-    ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}</div></div>`;
+    ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}
+    ${basisFold(state, d.kind === "cost" ? d.id : `stage-${d.id}`)}
+    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}</div></div>`;
 }

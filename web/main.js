@@ -1,7 +1,7 @@
 // 状態は保存データ（saved）と、画面だけの状態（開いている欄・前→後の値など）に分ける。
 
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
-import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown, memo, planPicker, profitChain } from "./answers.js";
+import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
 import { detailWindow, figuresView, resultHead, viewTabs } from "./figures.js";
 import { businessInput, districtInput } from "./inputs.js";
@@ -19,7 +19,7 @@ const app = document.querySelector("#app");
 const upgraded = loadsOld();
 const state = {
   // 左の欄は区分で切り替えるので、中の欄は初めから開いておく
-  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true, "d-fell": true }, costView: "stage", openCost: null, before: null, pending: null,
+  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true, "d-fell": true }, costView: "stage", before: null, pending: null,
   view: "figures", bizView: "input", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
   // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
   exportBusiness: true, importBusiness: false,
@@ -122,11 +122,11 @@ function businessPage() {
   const failed = !state.cur?.result || (result && state.base && !state.base.result);
   const errors = failed ? comparisonTable(state) : "";
   const body = result ? annualPanel(state) : `<div class="business-inputs">${businessInput(state)}</div>`;
-  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div>${result ? "" : planPicker(state)}</div>${result ? compareHead(state, { plansOnly: true }) : ""}${errors}${body}</main>`;
+  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div></div>${result ? compareHead(state, { plansOnly: true }) : ""}${errors}${body}</main>`;
 }
 
 function answersColumn() {
-  const body = state.view === "tables" ? [comparisonTable(state), profitChain(state), costBreakdown(state), changedConditions(state), memo(state)]
+  const body = state.view === "tables" ? [comparisonTable(state), costBreakdown(state), changedConditions(state)]
     // 計算できないときは、比較表に理由が出る
     : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
       : [figuresView(state)];
@@ -251,8 +251,6 @@ app.addEventListener("change", (e) => {
   }
   if (action === "select-plan" || action === "select-base") {
     const sel = state.saved.selection;
-    // 経営体の画面では B を選んでいるシナリオも選べる。そのときは A と B を入れ替える
-    if (action === "select-plan" && el.value === sel.baseId) sel.baseId = sel.planId;
     sel[action === "select-plan" ? "planId" : "baseId"] = el.value || null;
     state.before = null;
     return commit();
@@ -286,7 +284,6 @@ app.addEventListener("input", (e) => {
 app.addEventListener("toggle", (e) => {
   const el = e.target;
   if (el.dataset?.open) state.open[el.dataset.open] = el.open;
-  else if (el.id?.startsWith("cost-")) state.openCost = el.open ? el.id.slice(5) : state.openCost === el.id.slice(5) ? null : state.openCost;
 }, true);
 
 // 閉じたら、内訳を開いた行へフォーカスを戻す
@@ -306,11 +303,10 @@ app.addEventListener("click", (e) => {
     app.querySelector(".order-changes")?.scrollIntoView({ block: "center" });
     return;
   }
-  const link = e.target.closest('a[href^="#cost-"], a[href^="#ref-"]');
+  const link = e.target.closest('a[href^="#ref-"]');
   if (link) {
     e.preventDefault();
     const id = link.getAttribute("href").slice(1);
-    if (id.startsWith("cost-")) { state.openCost = id.slice(5); state.open.cost = true; state.view = "tables"; render(); }
     const el = document.getElementById(id);
     el?.scrollIntoView({ block: "center" });
     el?.classList.add("flash");
@@ -381,7 +377,7 @@ app.addEventListener("click", (e) => {
       if ((all || names) && !confirm(all ? t("confirm.clearAll") : t("confirm.clearShown", { names }))) return render();
       if (all) state.saved = blankSaved();
       else clearShown(s);
-      Object.assign(state, { before: null, pending: null, openCost: null, importMessage: null, crewDirty: false });
+      Object.assign(state, { before: null, pending: null, importMessage: null, crewDirty: false });
       return commit();
     }
     case "new-plan": {

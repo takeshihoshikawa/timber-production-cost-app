@@ -46,7 +46,8 @@ export function fmt(value, digits = 0) {
   return value.toLocaleString("ja-JP", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 export const man = (yen) => (yen === null || yen === undefined ? "—" : `${yen < 0 ? "−" : ""}${t("unit.manYen", { v: fmt(Math.abs(yen) / 10000, 1) })}`);
-export const manPlain = (v) => t("unit.man", { v: fmt(v / 10000, 1) });
+// 万円の数字だけ。見出しに「万円」と書いた表と図で使う
+export const tenThousand = (v) => fmt(v / 10000, 1);
 // 千円（経営体の入力の計算の過程）
 export const sen = (yen) => (yen === null || yen === undefined ? "—" : t("unit.thousandYen", { v: fmt(yen / 1000) }));
 export const yen = (value) => t("unit.yen", { v: fmt(value) });

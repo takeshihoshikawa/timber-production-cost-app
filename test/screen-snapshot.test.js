@@ -71,7 +71,7 @@ function savedWith(changes) {
 
 function stateOf(saved, extra = {}) {
   const state = {
-    saved, open: { crew: true }, costView: "stage", openCost: null, before: null, pending: null,
+    saved, open: { crew: true }, costView: "stage", before: null, pending: null,
     refs, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null,
     treeVolume: (s, tree) => treeVolume(s, tree), ...extra,
   };
@@ -82,10 +82,10 @@ function stateOf(saved, extra = {}) {
 
 const parts = {
   districtInput: inputs.districtInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
-  compareHead: answers.compareHead, planPicker: answers.planPicker, comparisonTable: answers.comparisonTable,
-  profitChain: answers.profitChain, changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
+  compareHead: answers.compareHead, comparisonTable: answers.comparisonTable,
+  changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
   summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, profitFigure: figures.profitFigure, detailWindow: figures.detailWindow, conditionBanner: figures.conditionBanner,
-  costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel, memo: answers.memo,
+  costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel,
   sourcesPage: sources.sourcesPage, plansOverlay: sources.plansOverlay,
 };
 
@@ -98,19 +98,19 @@ const scenarios = {
     // 直前の入力で、シナリオAの利益が 123,456 円上がり、年間の固定費が 50,000 円下がったとする
     const now = snapshot(saved);
     const before = { a: { ...now.a, profit: now.a.profit - 123456, fixed: now.a.fixed + 50000 }, b: now.b };
-    return stateOf(saved, { open: allOpen, costView: "category", openCost: "waiting", before });
+    return stateOf(saved, { open: allOpen, costView: "category", before });
   },
   // 狭い画面（スマホ）：答えの欄は比べるシナリオと比較表のほかは畳み、見出しの横に要約を出す
   phone: () => stateOf(savedWith({ selection: { baseId: "example-mechanical", planId: "example-manual" } }), { narrow: true, open: {} }),
   cable: () => stateOf(savedWith({ selection: { baseId: "example-swing", planId: "example-tower" } }),
-    { open: allOpen, openCost: "stage-setup", query: "架線" }),
+    { open: allOpen, query: "架線" }),
   "user-edits": () => stateOf(savedWith({
     business: richBusiness, districts: [userDistrict], plans: [userPlan], adjustments: { k: { fell: 0.9, forwarder: 1.2 } },
     selection: { baseId: "example-mechanical", planId: "p-user" },
-  }), { open: allOpen, openCost: "repairSupplies", importMessage: { error: false, text: "読み込みました。" } }),
+  }), { open: allOpen, importMessage: { error: false, text: "読み込みました。" } }),
   "user-overhead": () => stateOf(savedWith({
     business: richBusiness, districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" },
-  }), { open: { ...allOpen, allSources: false }, openCost: "overhead", route: "sources" }),
+  }), { open: { ...allOpen, allSources: false }, route: "sources" }),
   // 内訳を開いた状態（費目と工程）
   "detail-cost": () => stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }), { detail: { kind: "cost", id: "depreciation" } }),
   "detail-stage": () => stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }), { detail: { kind: "stage", id: "fell" } }),
@@ -149,7 +149,7 @@ test("費用の内訳（工程別）には、シナリオBにしかない工程�
   const only = state.base.result.district.rows.map((r) => r.id).filter((id) => !state.cur.result.district.rows.some((r) => r.id === id));
   assert.ok(only.length > 0, "例の手造材には機械造材にない工程がある前提");
   const html = answers.costBreakdown(state);
-  for (const id of only) assert.ok(html.includes(`id="cost-stage-${id}"`), `${id} の行がない`);
+  for (const id of only) assert.ok(html.includes(`<th scope="row">${ja[`row.${id}`]}</th>`), `${id} の行がない`);
 });
 
 test("A／B／C を一部だけ入れたときの残材は、計算に使う経営体の比率で出す", () => {
@@ -212,8 +212,8 @@ test("費目の内訳の差は、図と同じく利益の差で出す", () => {
   for (const id of figures.costItems) {
     const inFigure = figure.match(new RegExp(`data-id="${id}">[\\s\\S]*?class="amt[^"]*">([^<]*)<`))[1];
     const html = figures.detailWindow({ ...state, detail: { kind: "cost", id } });
-    const inDetail = html.match(/<tbody><tr>.*?<td class="[^"]*">([^<]*)<\/td><\/tr>/)[1];
-    assert.equal(inDetail.replace(/円$/, ""), inFigure, id);
+    const inDetail = html.match(/（利益の差 ([^）]*)）/)[1];
+    assert.equal(inDetail.replace("万円", ""), inFigure, id);
   }
 });
 
@@ -238,5 +238,30 @@ test("年間の結果は A と B を並べ、仕事の量が能力を超える�
   assert.equal(profit.includes("こなせない"), true);
   const over = answers.annualPanel(stateOf(savedWith({ selection, business: { salesVolume: Math.max(x, y) * 2 } })));
   assert.equal(over.match(/こなせない（能力/g).length, 2);
-  assert.ok(html.includes('data-path="b:salesVolume"') && !inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
+  assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:salesVolume"'));
+});
+
+test("補助は間伐・作業道とも受けるものとして始まり、支障木は効くときだけ欄を出す", () => {
+  const show = (subsidy) => {
+    const district = { ...structuredClone(userDistrict), id: "d-sub", area: 10, roadLength: 500, subsidy };
+    const plan = { ...structuredClone(userPlan), id: "p-sub", districtId: "d-sub" };
+    const state = stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-sub" } }), { open: allOpen });
+    return { result: state.cur.result.district.subsidy, html: inputs.districtInput(state) };
+  };
+  const both = show({ thinning: "selective", standAge: 50 });
+  assert.ok(both.result.thinningAmount > 0 && both.result.roadAmount > 0);
+  assert.ok(!both.html.includes("d:subsidy.obstacles") && !both.html.includes("林齢が空欄"));
+  assert.ok(show({ thinning: "selective", standAge: 50, roadSlope: 10 }).html.includes("d:subsidy.obstacles"));
+  assert.equal(show({ thinning: "selective", standAge: 50, roadEligible: false }).result.roadAmount, 0);
+  const noAge = show({ thinning: "selective" });
+  assert.equal(noAge.result.thinningAmount, 0);
+  assert.ok(noAge.html.includes("林齢が空欄"));
+});
+
+test("費目の内訳には A と B の計算の過程を並べ、費用の内訳の費目別には差を出さない", () => {
+  const state = stateOf(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } }));
+  const detail = figures.detailWindow({ ...state, detail: { kind: "cost", id: "labor" } });
+  assert.equal(detail.match(/作業した分 [\d,.]+万円：/g).length, 2);
+  assert.ok(answers.costBreakdown(state).includes("費用の差"));
+  assert.ok(!answers.costBreakdown({ ...state, costView: "category" }).includes("費用の差"));
 });

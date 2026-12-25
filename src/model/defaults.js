@@ -102,7 +102,7 @@ export const defaultDistrictConditions = {
 
 export const defaultSubsidy = {
   year: 2025, thinning: "selective", age: null, satellite: false,
-  thinningEligible: false, roadEligible: false, roadSlope: 15, roadNarrow: false, narrowEligible: false, obstacles: true,
+  thinningEligible: true, roadEligible: true, roadSlope: 15, roadNarrow: false, narrowEligible: false, obstacles: true,
 };
 
 // 例の団地（作者の仮定）。
