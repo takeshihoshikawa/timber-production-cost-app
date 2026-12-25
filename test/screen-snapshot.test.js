@@ -332,3 +332,16 @@ test("施業地で作業道を開設して年間の延長が 0 m のとき、ま
   assert.ok(!html(0, 0).includes("年間に入れていない") && !html(300, 5000).includes("勤務日数を超える"));
   assert.ok(html(300, 6000).includes("5,425 m まで"));
 });
+
+test("ウインチの材積割合が 0% なら、木寄せだけの担当者を班の人数に入れず、その理由を出す", () => {
+  const { plan } = compute(savedWith({}), "example-mechanical");
+  plan.rows.find((r) => r.id === "winch").workers = ["F"];
+  const at = (winchShare) => stateOf(savedWith({ districts: [{ ...structuredClone(userDistrict), id: "d-w", roadLength: 0, field: { winchShare } }],
+    plans: [{ ...plan, id: "p-w", districtId: "d-w" }], selection: { baseId: null, planId: "p-w" } }), { left: "crew" });
+  for (const share of [0, 10]) {
+    const state = at(share);
+    const html = inputs.districtInput(state);
+    assert.ok(html.includes(`・${state.cur.result.district.crew.workers.length}人<`));
+    assert.equal(html.includes("ウインチの材積割合が 0%"), share === 0);
+  }
+});

@@ -4,7 +4,7 @@
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
 import { coefficients,
-  crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows, workerRoles,
+  crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, rowOrder, species, subsidyMethods, systemRows,
 } from "../src/model/index.js";
 import {
   assetName, commas, crewTypeName, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo,
@@ -140,9 +140,11 @@ function perM3Input(state, key) {
 const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
 const machineOptions = (types) => types.map((type) => [type, machineName(type)]);
 
-// 班の人数は計算と同じ数え方にする：作業道開設延長が 0 なら、作業道開設だけの担当者を入れない。
+// 班の人数は計算と同じ数え方にする：作業道開設延長やウインチの材積割合が 0 なら、その工程だけの担当者を入れない。
 const roadUsed = (c) => (c.input?.district.roadLength ?? 0) > 0;
-export const crewSize = (c) => new Set(c.plan.rows.filter((r) => r.id !== "road" || roadUsed(c)).flatMap((r) => r.workers)).size;
+const idleRows = (c) => [...(roadUsed(c) ? [] : ["road"]), ...(c.input?.district.field.winchShare === 0 ? ["winch"] : [])];
+const activeWorkers = (c) => new Set(c.plan.rows.filter((r) => !idleRows(c).includes(r.id)).flatMap((r) => r.workers));
+export const crewSize = (c) => activeWorkers(c).size;
 
 function crewInput(state) {
   const { plan } = state.cur;
@@ -171,7 +173,11 @@ function crewInput(state) {
   const res = state.cur.result;
   const owned = res?.district.owned;
   const size = crewSize(state.cur);
-  const roadOnly = roadUsed(state.cur) ? [] : workerRoles(plan).filter(({ rows: own }) => own.length === 1 && own[0] === "road").map(({ worker }) => workerNo(worker));
+  const active = activeWorkers(state.cur);
+  const idleNotes = idleRows(state.cur).map((id) => {
+    const idle = (plan.rows.find((r) => r.id === id)?.workers ?? []).filter((w) => !active.has(w)).map(workerNo);
+    return idle.length ? `<p class="note">${t(`crew.idle.${id}`, { workers: esc(dots(idle)) })}</p>` : "";
+  }).join("");
   const counts = rows.map((id) => [id, byId[id]?.workers.length ?? 0]).filter(([, n]) => n > 0);
   const sharedWorkers = workers.filter((w) => plan.rows.filter((r) => r.id !== "road" && r.workers.includes(w)).length > 1).length;
   const diff = typeDiff(plan);
@@ -182,7 +188,7 @@ function crewInput(state) {
     <div class="fields">${field(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
     ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: size })}</p>` : ""}
-    ${roadOnly.length ? `<p class="note">${t("crew.roadIdle", { workers: esc(dots(roadOnly)) })}</p>` : ""}
+    ${idleNotes}
     ${diff.length ? `<p class="note">${t("crew.fromType", { type: esc(typeName), diff: esc(commas(diff)) })}</p>` : ""}
     ${shortages.length ? `<p class="err">${commas(shortages.map(shortageText))}</p>` : ""}
   </details>`;

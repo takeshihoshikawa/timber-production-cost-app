@@ -295,6 +295,8 @@ export function estimate(input, plan) {
   for (const row of ordered) {
     // 作業道を開設しないときは、担当があっても作業道開設の人と機械を班に入れない。
     if (row.id === "road" && !(district.roadLength > 0)) continue;
+    // ウインチで寄せる材が無いときも同じ。入れると、使わないグラップルとウインチが拘束日数のあいだ待つ費用が載る。
+    if (row.id === "winch" && district.field.winchShare === 0) continue;
     if (!row.workers.length && !row.machines.length && ["road", "stack", "direct", "winch", "setup"].includes(row.id)) {
       // 空の行。作業道開設延長があるのに担当がないときは誤り。
       if (row.id === "road") errors.push({ id: "roadNeedsBackhoe", values: { row: "road" } });

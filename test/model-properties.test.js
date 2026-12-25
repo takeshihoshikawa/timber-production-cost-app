@@ -432,3 +432,19 @@ test("年間の事業量は面積で入れ、ha あたり販売材積を掛け�
   assert.deepEqual([read({ salesVolume: 3000 }).annualArea, read({ salesVolume: 3000 }).salesVolume], [37.5, 3000]);
   assert.equal(read({ salesVolume: 3500, volumePerHectare: 70 }).annualArea, 50);
 });
+
+test("ウインチの材積割合が 0% なら、木寄せの担当が残っていても、使わない機械と人の費用を入れない", () => {
+  for (const id of ["example-mechanical", "example-manual"]) {
+    const at = (clear) => {
+      const s = exampleSaved();
+      s.districts[0].field.winchShare = 0;
+      if (clear) Object.assign(s.plans.find((p) => p.id === id).rows.find((r) => r.id === "winch"), { workers: [], machines: [] });
+      return calculateSaved(s, id);
+    };
+    const [kept, cleared] = [at(false), at(true)];
+    assert.deepEqual(kept.errors, []);
+    assert.deepEqual([kept.district, kept.annual], [cleared.district, cleared.annual], "担当を外したときと同じ");
+    assert.ok(!kept.district.crew.machines.includes("winch:1"));
+  }
+  assert.ok(calculateSaved(exampleSaved(), "example-mechanical").district.crew.machines.includes("winch:1"));
+});
