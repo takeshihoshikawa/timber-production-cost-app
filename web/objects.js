@@ -56,10 +56,14 @@ export function uniqueName(name, taken) {
   }
 }
 
-const numberedKey = { scenario: "plan.numbered", district: "district.numbered", crew: "crew.numbered", business: "business.numbered" };
-export function numberedName(kind, taken) {
+// 新しく作ったものの名前。シナリオは試算で決まった名前がないので通し番号にし、ほかは名前を付けるよう促す。
+export function newName(kind, taken) {
+  if (kind !== "scenario") {
+    const name = t("unnamed", { kind: t(`object.${kind}`) });
+    return taken.includes(name) ? uniqueName(name, taken) : name;
+  }
   for (let n = 1; ; n += 1) {
-    const candidate = t(numberedKey[kind], { n });
+    const candidate = t("plan.numbered", { n });
     if (!taken.includes(candidate)) return candidate;
   }
 }
@@ -67,7 +71,7 @@ const isNumbered = (name) => new RegExp(`^${t("plan.numbered", { n: "\\d+" })}$`
 export function copyName(saved, kind, source) {
   const taken = listOf(saved, kind).map((x) => x.name);
   // シナリオは写すたびに中身が変わっていくので、元の名前でなく通し番号にする
-  if (kind !== "crew" && (isExample(source.id) || (kind === "scenario" && isNumbered(source.name)))) return numberedName(kind, taken);
+  if (kind !== "crew" && (isExample(source.id) || (kind === "scenario" && isNumbered(source.name)))) return newName(kind, taken);
   return uniqueName(source.name, taken);
 }
 
@@ -186,7 +190,7 @@ export function create(saved, kind) {
     scenario.businessId = businessId;
     return choose(saved, "scenario", scenario.id);
   }
-  const name = numberedName(kind, listOf(saved, kind).map((x) => x.name));
+  const name = newName(kind, listOf(saved, kind).map((x) => x.name));
   const copy = copyObject(saved, kind, examples().scenarios[0][refKey[kind]]);
   copy.name = name; // 作業班は後でテンプレートを選び替えるので、写した班の名前（機械造材など）を付けない
   return choose(saved, kind, copy.id);

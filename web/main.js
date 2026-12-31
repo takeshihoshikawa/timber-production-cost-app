@@ -29,7 +29,7 @@ const state = {
 // 狭い画面では答えの欄を畳む（answers.js の fold）
 const narrowQuery = globalThis.matchMedia?.("(max-width: 919.98px)");
 state.narrow = narrowQuery?.matches ?? false;
-narrowQuery?.addEventListener?.("change", (e) => { state.narrow = e.matches; render(); });
+narrowQuery?.addEventListener?.("change", () => render());
 
 const setPath = (object, path, value) => {
   const keys = path.split(".");
@@ -196,14 +196,49 @@ const answersScroll = {
   set: (y) => { if (state.narrow) window.scrollTo(0, y); else if (columns()[1]) columns()[1].scrollTop = y; },
 };
 
+// マウスで押してから放すまでは描き直さない。値を打ってすぐほかのボタンや欄を押すと、値の確定（change）は押した瞬間に起きる。
+// そこで描き直すと、押している途中のものが置き換わって、押したことにならない。
+let pressed = null;
+let waiting = false;
+// 選択欄は、放した後も一覧が開いている。選び終わる（change）か、離れる（blur）まで待つ
+const isChoosing = () => pressed?.nodeName === "SELECT";
+function letGo() {
+  pressed = null;
+  if (waiting) render();
+}
+// 押し終わった操作を扱う前に、待たせていた変更の計算だけを済ませる
+function settlePress() {
+  pressed = null;
+  if (waiting) calculateBoth();
+}
+function calculateBoth() {
+  state.cur = compute(state.saved, "a");
+  state.base = compute(state.saved, "b");
+}
+const showsOpen = globalThis.CSS?.supports?.("selector(:open)") ?? false;
+document.addEventListener("mousedown", (e) => { pressed = e.button === 0 ? e.target : null; }, true);
+document.addEventListener("click", () => { if (!isChoosing()) settlePress(); }, true);
+document.addEventListener("change", (e) => { if (e.target === pressed) settlePress(); }, true);
+// click は mouseup の直後に続くので、その後に描き直す
+document.addEventListener("mouseup", () => { setTimeout(() => { if (!isChoosing()) letGo(); }); }, true);
+document.addEventListener("blur", (e) => { if (isChoosing() && e.target === pressed) setTimeout(() => { if (isChoosing()) letGo(); }); }, true);
+// 画面の外で放したときと、選ばずに一覧を閉じたときは、次に動いたときに気づく
+document.addEventListener("mousemove", (e) => {
+  if (pressed && e.buttons === 0 && (!isChoosing() || (showsOpen && !pressed.matches(":open")))) letGo();
+}, true);
+
 function render() {
-  const key = focusKey(document.activeElement);
+  if (pressed) { waiting = true; return; }
+  waiting = false;
+  state.narrow = narrowQuery?.matches ?? false;
+  const focused = document.activeElement;
+  const key = focusKey(focused);
+  const selection = focused?.matches?.('input[type="text"], input:not([type])') ? [focused.selectionStart, focused.selectionEnd] : null;
   const scrollY = window.scrollY;
   // 幅の広い画面では左右の欄が別々にスクロールするので、描き直しの前後で欄ごとの位置も保つ
   const colScroll = columns().map((c) => c.scrollTop);
   const listScroll = app.querySelector(".object-list")?.scrollTop ?? 0;
-  state.cur = compute(state.saved, "a");
-  state.base = compute(state.saved, "b");
+  calculateBoth();
   // 3つ目の樹種の名前は経営体ごとに付ける。左は A の経営体、右は A と B で違えば両方を書く
   const names = [state.cur, state.base].filter(Boolean).map((c) => c.saved.business.otherName?.trim() || t("species.other"));
   setOtherName(names[0]);
@@ -220,7 +255,12 @@ function render() {
   showRow(listScroll);
   if (state.route === "sources" && state.query) filterSources(state.query);
   const target = key && app.querySelector(key);
-  if (target) target.focus({ preventScroll: true });
+  if (target) {
+    target.focus({ preventScroll: true });
+    // 数の欄はカーソルの位置を読めないので、続けて打てば置き換わるように全部を選ぶ
+    if (selection) target.setSelectionRange(...selection);
+    else if (target.matches('input[type="number"]')) target.select();
+  }
   window.scrollTo(0, scrollY);
 }
 
@@ -458,7 +498,13 @@ app.addEventListener("click", (e) => {
       if (kind === "scenario") return look((saved) => choose(saved, kind, id));
       return chooseRef(kind, id);
     }
-    case "create-object": return operate(t("list.new", { kind: t(`object.${kind}`) }), (saved) => create(saved, kind));
+    case "create-object": {
+      operate(t("list.new", { kind: t(`object.${kind}`) }), (saved) => create(saved, kind));
+      // そのまま打てば名前になる。狭い画面ではキーボードが出て隠れるので選ばない
+      const name = app.querySelector("#object-name");
+      if (!state.narrow) { name.focus(); name.select(); }
+      return undefined;
+    }
     case "duplicate-object": return operate(el.getAttribute("aria-label"), (saved) => duplicate(saved, kind, id));
     case "remove-object": {
       if (usersOf(state.saved, kind, id).length) {
@@ -503,6 +549,12 @@ app.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
+  // 値を変えて Tab を押すと、移る先の欄が描き直しで消える。先に値を確定して描き直し、同じ欄に戻してから、ブラウザに次の欄へ移らせる
+  if (e.key === "Tab" && !e.isComposing && e.target.matches?.("input, select")) {
+    const key = focusKey(e.target);
+    e.target.blur();
+    (e.target.isConnected ? e.target : key && app.querySelector(key))?.focus({ preventScroll: true });
+  }
   if (e.key === "Escape" && state.menuOpen) { state.menuOpen = false; render(); app.querySelector(".menu-btn")?.focus(); return; }
   // 文字や数を入れている欄では、ブラウザの「元に戻す」に任せる
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !e.target.matches?.('input:not([type="checkbox"]), textarea')) {

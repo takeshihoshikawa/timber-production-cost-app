@@ -64,7 +64,7 @@ small, .muted { color: var(--muted); font-size: .84rem; }
 @media (max-width: 919.98px) {
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
   .col { display: contents; }
-  .order-compare { order: 1; } .order-input > * { order: 2; } .order-summary, .order-diff { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table { order: 5; }
+  .order-compare { order: 1; } .order-input > * { order: 2; } .order-summary, .order-diff { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table, .annual { order: 5; }
   .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; }
 }
 .panel { background: white; border: 1px solid var(--border); border-radius: .65rem; padding: .9rem 1rem; min-width: 0; }

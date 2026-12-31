@@ -197,6 +197,17 @@ test("例の行には複製だけを置き、自分のものの行には複製�
   assert.equal(single.match(/data-action="choose-ref"/g).length, 3);
 });
 
+test("一覧の行に、名前を付けなくても見分けられる中身を添える", () => {
+  const saved = savedWith({});
+  edit(saved, "district", (d) => { d.distance = 400; });
+  const line = (kind) => lists.collection(stateOf(saved, { kind })).match(/<small>([^<]*)<\/small>/)[1];
+  assert.equal(line("district"), "10.0 ha・1,000 m³・片道 400 m");
+  assert.equal(line("crew"), "4人・プロセッサ 0.25型・フォワーダ 4 t");
+  assert.match(line("business"), /^給与 361\.0万円・勤務日数/);
+  edit(saved, "business", (b) => { b.values.targetProfit = 3000000; });
+  assert.equal(line("business"), "目標利益 300.0万円", "経営体は、例から変えた値を出す");
+});
+
 test("B で違う値を、施業地の欄の下に添える", () => {
   const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: "example-mechanical", planId: "p-user" } });
   const html = inputs.districtInput(stateOf(saved));

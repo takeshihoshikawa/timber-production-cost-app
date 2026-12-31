@@ -3,7 +3,7 @@
 
 import { calcVersion, checkSaved, crewTypes, exampleSaved, formatName, upgradeSaved } from "../src/model/index.js";
 import { computeRefs } from "./compute.js";
-import { copyName, find, isExample, kinds, listKey, listOf, normalize, numberedName, openScenario, pairKey, refKey, uniqueName } from "./objects.js";
+import { copyName, find, isExample, kinds, listKey, listOf, newName, normalize, openScenario, pairKey, refKey, uniqueName } from "./objects.js";
 import { t } from "./text.js";
 
 const version = 5;
@@ -35,7 +35,7 @@ export function fromV4(v4) {
   let businessId = "example";
   if (hasValues(values) || hasValues(adjustments)) {
     businessId = "b-1";
-    saved.businesses.push({ id: businessId, name: numberedName("business", []), values: structuredClone(values), adjustments: structuredClone(adjustments) });
+    saved.businesses.push({ id: businessId, name: newName("business", []), values: structuredClone(values), adjustments: structuredClone(adjustments) });
   }
   const oldDistricts = v4.districts ?? [];
   saved.districts = oldDistricts.map(({ field, example, ...d }) => structuredClone(d));
@@ -63,7 +63,7 @@ export function fromV4(v4) {
     const template = templates.find((x) => x.id === id);
     if (!template) return null;
     if (businessId === "example" && template.crewTypeId === "mechanical") return "example";
-    add({ ...template, id: `s-${id}`, name: numberedName("scenario", listOf(saved, "scenario").map((s) => s.name)) });
+    add({ ...template, id: `s-${id}`, name: newName("scenario", listOf(saved, "scenario").map((s) => s.name)) });
     return `s-${id}`;
   };
   const a = opened(v4.selection?.planId) ?? "example";
@@ -75,7 +75,7 @@ export function fromV4(v4) {
     const user = saved.scenarios.find((s) => s.districtId === d.id);
     const automatic = !d.name || (d.name.startsWith(head) && d.name.endsWith(tail));
     if (!automatic) continue;
-    if (!user) { d.name ??= numberedName("district", saved.districts.map((x) => x.name)); continue; }
+    if (!user) { d.name ??= newName("district", saved.districts.map((x) => x.name)); continue; }
     const name = t("district.ofScenario", { name: user.name });
     d.name = saved.districts.some((x) => x !== d && x.name === name) ? uniqueName(name, saved.districts.map((x) => x.name)) : name;
   }

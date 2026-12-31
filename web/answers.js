@@ -151,7 +151,7 @@ function districtFacts(c) {
 }
 
 // 経営体の値。空欄から計算する値（社会保険・購入補助・作業道の補助）は、元の値の違いと二重に出るので、入れたときだけ書く。
-function businessFacts(c) {
+export function businessFacts(c) {
   const b = c.input?.business;
   if (!b) return [];
   const raw = c.saved.business;
@@ -226,7 +226,7 @@ function methodFacts(state) {
       blank(raws[i][key]) && !["uphillShare", "soloWinch"].includes(key) ? t("changes.blankValue", { v: text }) : text))]);
 }
 
-const pairFacts = (a, b) => a.map(([name, x, group], i) => [name, x, b[i]?.[1], group]).filter(([, x, y]) => x !== y);
+export const pairFacts = (a, b) => a.map(([name, x, group], i) => [name, x, b[i]?.[1], group]).filter(([, x, y]) => x !== y);
 
 // A と B の施業地・経営体の違い：[項目, A の値, B の値, 区分]。同じ施業地・経営体を使っていれば空。
 function districtDifferences(state) {

@@ -238,9 +238,10 @@ test("新規のシナリオは、開いているシナリオの経営体を引�
   create(saved, "scenario");
   assert.equal(openScenario(saved).businessId, businessId);
   assert.equal(openScenario(saved).districtId, "example");
-  for (const [kind, name] of [["crew", "作業班1"], ["district", "施業地2"], ["business", "経営体2"]]) {
+  for (const [kind, name] of [["crew", "名称未設定の作業班"], ["district", "名称未設定の施業地（2）"], ["business", "名称未設定の経営体（2）"], ["scenario", "シナリオ4"]]) {
     create(saved, kind);
-    assert.equal(find(saved, kind, openScenario(saved)[refKey[kind]]).name, name);
+    const now = openScenario(saved);
+    assert.equal(kind === "scenario" ? now.name : find(saved, kind, now[refKey[kind]]).name, name);
   }
 });
 

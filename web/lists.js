@@ -1,8 +1,11 @@
 // ナビゲーション、シナリオ・施業地・作業班・経営体の一覧、比べる相手、画面の下の知らせ。
 
+import { processChoice } from "../src/model/index.js";
+import { businessFacts, pairFacts } from "./answers.js";
 import { computeRefs } from "./compute.js";
+import { crewSize } from "./inputs.js";
 import { find, isExample, kinds, listOf, openScenario, refKey, usersOf } from "./objects.js";
-import { days, dots, esc, man, t } from "./text.js";
+import { days, dots, esc, fmt, machineName, man, t } from "./text.js";
 
 const svg = (body) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const icons = {
@@ -28,17 +31,41 @@ export function navigation(state) {
 
 const partNames = (saved, refs) => kinds.map((kind) => find(saved, kind, refs[refKey[kind]]).name).join(t("compare.times"));
 
+// 名前を付けなくても見分けられるように、行に添える中身。名前にすると、中身を変えたときに食い違う。
+const about = {
+  scenario: (saved, x) => {
+    const result = computeRefs(saved, x).result?.district;
+    return [partNames(saved, x), result ? t("list.result", { profit: man(result.money.profit), days: days(result.hold.days) }) : t("list.notCalculated")];
+  },
+  // 空欄の面積は経営体の値から出すので、開いているシナリオの経営体で計算する
+  district: (saved, x) => {
+    const c = computeRefs(saved, { ...openScenario(saved), districtId: x.id, crewId: "example-mechanical" });
+    const d = c.input?.district;
+    return d ? [t("list.district", { area: fmt(c.result?.district.area ?? d.area, 1), standing: fmt(d.standingTotal), distance: fmt(d.distance) })] : [];
+  },
+  crew: (saved, x) => {
+    const c = computeRefs(saved, { ...openScenario(saved), crewId: x.id });
+    const machine = (id) => c.plan.rows.find((r) => r.id === id && r.workers.length)?.machines[0]?.split(":")[0];
+    const names = [machine("cable"), machine("carry")].map((type) => type && machineName(type));
+    return [dots([t("unit.persons", { n: crewSize(c) }), names[0], t(`processChoice.${processChoice(c.plan)}`), names[1]].filter(Boolean))];
+  },
+  // 値が多いので、例から変えた値を出す。変えていなければ給与と勤務日数
+  business: (saved, x) => {
+    const [facts, base] = [x.id, "example"].map((businessId) => businessFacts(computeRefs(saved, { id: "example", districtId: "example", crewId: "example-mechanical", businessId })));
+    const changed = pairFacts(facts, base);
+    const shown = changed.length ? changed.slice(0, 2) : facts.filter(([name]) => [t("business.salary"), t("business.workDays")].includes(name));
+    const rest = changed.length - shown.length;
+    return shown.length ? [`${dots(shown.map(([name, value]) => `${name} ${value}`))}${rest > 0 ? t("fig.moreConditions", { n: rest }) : ""}`] : [];
+  },
+};
+
 function item(state, kind, x) {
   const { saved } = state;
   const open = openScenario(saved);
   const current = kind === "scenario" ? open.id === x.id : open[refKey[kind]] === x.id;
   const users = usersOf(saved, kind, x.id);
   const tag = isExample(x.id) ? t("list.example") : kind !== "scenario" && !users.length && !current ? t("list.unused") : "";
-  let detail = "";
-  if (kind === "scenario") {
-    const result = computeRefs(saved, x).result?.district;
-    detail = `<small>${esc(partNames(saved, x))}</small><small>${result ? t("list.result", { profit: man(result.money.profit), days: days(result.hold.days) }) : t("list.notCalculated")}</small>`;
-  }
+  const detail = about[kind](saved, x).map((line) => `<small>${esc(line)}</small>`).join("");
   const data = `data-kind="${kind}" data-id="${esc(x.id)}"`;
   const removing = state.removing?.kind === kind && state.removing.id === x.id;
   const action = (id, extra = "") => `<button type="button" class="icon" data-action="${id}-object" ${data} title="${t(`list.${id}`)}" aria-label="${esc(t(`list.${id}Of`, { name: x.name }))}" ${extra}>${icons[id]}</button>`;

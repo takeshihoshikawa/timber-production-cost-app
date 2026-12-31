@@ -4,7 +4,7 @@
 
 <!-- collection -->
 <section class="panel collection" aria-label="施業地の一覧">
-    <ul class="object-list"><li aria-current="true"><button type="button" class="pick" data-action="choose" data-kind="district" data-id="example"><span>例の施業地 <em>例</em></span></button>
+    <ul class="object-list"><li aria-current="true"><button type="button" class="pick" data-action="choose" data-kind="district" data-id="example"><span>例の施業地 <em>例</em></span><small>10.0 ha・1,000 m³・片道 200 m</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="district" data-id="example" title="複製" aria-label="例の施業地を複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span>
     </li></ul>
     <div class="new-items"><button type="button" data-action="create-object" data-kind="district">新しい施業地</button><label class="file-open">インポート<input type="file" accept=".json,application/json" data-action="import"></label></div></section>
@@ -317,7 +317,7 @@
 
 <!-- compareHead -->
 <section class="panel order-compare compare-bar" aria-label="比べるシナリオ">
-    <div class="compare-now"><span class="swatch sw-cur"></span><strong>A</strong> <b>シナリオ1</b> <small>例の施業地 × 車両系・手造材 × 経営体1</small></div>
+    <div class="compare-now"><span class="swatch sw-cur"></span><strong>A</strong> <b>シナリオ1</b> <small>例の施業地 × 車両系・手造材 × 名称未設定の経営体</small></div>
     <div class="compare-with"><label for="base-select"><span class="swatch sw-base"></span>B</label>
     <select id="base-select" data-action="select-partner" aria-label="シナリオB" class=""><option value="">比べる相手を選ぶ（なし）</option><optgroup label="シナリオ"><option value="scenario:s-example-mechanical" selected>シナリオ2</option><option value="scenario:example" >例のシナリオ</option></optgroup><optgroup label="作業班を替える"><option value="crew:example-mechanical" >車両系・機械造材に替えた場合</option><option value="crew:example-tower" >架線系・タワーヤーダに替えた場合</option><option value="crew:example-swing" >架線系・スイングヤーダに替えた場合</option></optgroup><optgroup label="経営体を替える"><option value="business:example" >例の経営体に替えた場合</option></optgroup></select>
     <button type="button" data-action="swap" title="シナリオAとシナリオBを入れ替える" aria-label="シナリオAとシナリオBを入れ替える" >⇄</button></div></section>
