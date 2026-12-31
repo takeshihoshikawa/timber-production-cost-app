@@ -59,7 +59,7 @@ const overDistrict = {
 const overPlan = { ...structuredClone(userPlan), id: "p-over", name: "比率の誤りのシナリオ", districtId: "d-over" };
 
 const richBusiness = {
-  salary: 4000000, workDays: 230, overhead: { method: "rate", rate: 15 }, annualArea: 62.5, annualRoadLength: 1500,
+  salary: 4000000, workDays: 230, overhead: { method: "rate", rate: 15 }, annualArea: 62.5, roadLengthPerHectare: 24,
   management: [{ amount: 8000000 }, { label: "交通費", amount: 600000 }],
   machines: { "processor-025": { purchasePrice: 20000000, lifeYears: 8 }, "forwarder-6t": { fuelLitersPerDay: 30, fuelPrice: 150 } },
   owned: { workers: 6, machines: { "processor-025": 1, grapple: 1, winch: 1, "forwarder-6t": 1, backhoe: 1, chainsaw: 4 } },
@@ -276,7 +276,7 @@ test("内訳は表の中で1か所だけに開く", () => {
 });
 
 test("経営体が違うときは、1年間の結果にそれぞれの経営体の値を使う", () => {
-  const saved = savedWith({ business: { volumePerHectare: 100, annualArea: 80, annualRoadLength: 1000, targetProfit: 5e6 } });
+  const saved = savedWith({ business: { volumePerHectare: 100, annualArea: 80, roadLengthPerHectare: 12.5, targetProfit: 5e6 } });
   // 引き継いだ経営体は B に置き、A は例の経営体のままにする
   setPartner(saved, { kind: "business", id: "example" });
   saved.scenarios[0].businessId = "example";
@@ -407,14 +407,15 @@ test("3つ目の樹種の名前の記号は、1回だけエスケープする", 
   } finally { setOtherName(""); }
 });
 
-test("施業地で作業道を開設して年間の延長が 0 m のとき、または勤務日数で開設できる長さを超えるときは知らせる", () => {
-  const html = (roadLength, annualRoadLength) => answers.annualPanel(stateOf(savedWith({
+test("施業地で作業道を開設して年間の延長が 0 m のとき、または開設が事業量に追いつかないときは知らせる", () => {
+  const html = (roadLength, roadLengthPerHectare, annualArea = null) => answers.annualPanel(stateOf(savedWith({
     districts: [{ ...structuredClone(userDistrict), id: "d-road", roadLength }],
     plans: [{ ...compute(savedWith({})).plan, id: "p-road", districtId: "d-road" }],
-    business: { annualRoadLength }, selection: { baseId: null, planId: "p-road" } })));
+    business: { roadLengthPerHectare, annualArea }, selection: { baseId: null, planId: "p-road" } })));
   assert.ok(html(300, 0).includes("年間に入れていない"));
-  assert.ok(!html(0, 0).includes("年間に入れていない") && !html(300, 5000).includes("勤務日数を超える"));
-  assert.ok(html(300, 6000).includes("5,425 m まで"));
+  assert.ok(!html(0, 0).includes("年間に入れていない") && !html(300, 10).includes("追いつくのは"));
+  assert.ok(html(300, 10, 600).includes("追いつくのは 43,400 m³/年（542.5 ha）まで"));
+  assert.ok(html(300, 100).includes("追いつくのは 4,340 m³/年（54.3 ha）まで"), "事業面積を入れなくても、生産能力まで働くと追いつかないときは知らせる");
 });
 
 test("ウインチの材積割合が 0% なら、木寄せだけの担当者を班の人数に入れず、その理由を出す", () => {

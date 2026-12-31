@@ -199,7 +199,7 @@ export function businessFacts(c) {
     [t("business.subsidyRate"), t("unit.percentValue", { v: fmt((b.subsidyRate ?? 0) * 100, 1) }), "terms"],
     [t("business.volumePerHectare"), `${fmt(b.volumePerHectare, 1)} ${t("unit.m3PerHa")}`, "terms"],
     [t("business.annualArea"), b.annualArea === null ? t("changes.noAge") : t("unit.haValue", { v: fmt(b.annualArea, 1) }), "terms"],
-    [t("business.annualRoadLength"), t("unit.mValue", { v: fmt(b.annualRoadLength) }), "terms"],
+    [t("business.roadLengthPerHectare"), `${fmt(b.roadLengthPerHectare, 1)} ${t("unit.mPerHa")}`, "terms"],
     [t("business.roadSubsidyPerMeter"), given(raw.roadSubsidyPerMeter) ? `${fmt(b.roadSubsidyPerMeter)} ${t("unit.yenPerM")}` : auto, "terms"],
     [t("business.targetProfit"), man(b.targetProfit), "terms"]);
   return facts;
@@ -418,7 +418,7 @@ function volumeChart(cols) {
   const secureds = own((c) => c.result.annual.salesVolume);
   const targets = own((c) => c.input.business.targetProfit);
   const xMax = Math.max(0, ...secureds.map(({ v }) => v), ...lines.map(({ x }) => x.capacity)) * 1.04;
-  const profits = lines.flatMap(({ x }) => [-x.toCover, x.year.capacity.profit]);
+  const profits = lines.flatMap(({ x }) => [-x.fixed.total, x.year.capacity.profit]);
   const top = Math.max(0, ...targets.map(({ v }) => v), ...profits);
   const bottom = Math.min(0, ...profits);
   const pad = (top - bottom) * 0.1 || 1;
@@ -441,7 +441,7 @@ function volumeChart(cols) {
   const ends = lines.map(({ x, cls, name }) => ({ cls, name, v: x.capacity, p: x.year.capacity.profit }));
   // 生産能力の文字は、同じ事業量で利益の多い線を上、少ない線を下にする。
   const shared = Math.min(...ends.map(({ v }) => v));
-  const heights = lines.map(({ x }) => shared * x.margin.total - x.toCover);
+  const heights = lines.map(({ x }) => shared * x.margin.total - x.fixed.total);
   const above = (i) => heights.every((h, j) => h < heights[i] || (h === heights[i] && i <= j));
   // 目標利益が生産能力いっぱいの利益に近いときは、生産能力の文字にぶつからないように線に沿って左へずらす。
   const goalMarks = targets.map(({ v: target, name }) => {
@@ -465,7 +465,7 @@ function volumeChart(cols) {
       ${goalMarks}${goal.map(({ cls, v, target }) => dot(`${cls} goal`, v, target)).join("")}
       ${ends.map(({ cls, name, v, p }, i) => dot(cls, v, p) + label(above(i) ? "over" : "below", both ? `${name}${wide(` ${t("annual.capacityShort")}`)}` : t("annual.capacityShort"), v, p)).join("")}
       ${securedMarks}`;
-  const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.toCover)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
+  const paths = [...lines].reverse().map(({ x, cls }) => `<line class="${cls}" x1="0" y1="${py(-x.fixed.total)}" x2="${px(x.capacity)}" y2="${py(x.year.capacity.profit)}"/>`).join("");
   return `<div class="volume-chart"><div class="axis-name">${t("annual.axisProfit")}</div>
     <div class="plot">
       ${yTicks.map((p) => `<span class="grid ${p === 0 ? "zero" : ""}" style="top:${py(p)}%"></span><span class="ytick" style="top:${py(p)}%">${fmt(p / 10000)}</span>`).join("")}
@@ -529,11 +529,12 @@ export function annualPanel(state) {
   const yen1 = (v) => fmt(v);
   // 事業量は面積で入れるので、結果の材積にも同じ換算の面積を添える
   const area = (v, c) => t("unit.haValue", { v: fmt(v / c.input.business.volumePerHectare, 1) });
-  const usesRoad = cols.some((c) => c.input.business.annualRoadLength > 0);
+  const usesRoad = cols.some((c) => c.input.business.roadLengthPerHectare > 0);
   const roadNote = list((x, c) => {
-    const { annualRoadLength, workDays } = c.input.business;
-    if (!(annualRoadLength > 0)) return c.input.district.roadLength > 0 ? t("annual.roadNotSet") : "";
-    return x.road.days > workDays + 1e-9 ? t("annual.roadOver", { days: days(x.road.days), limit: fmt(x.road.limit) }) : "";
+    if (!(c.input.business.roadLengthPerHectare > 0)) return c.input.district.roadLength > 0 ? t("annual.roadNotSet") : "";
+    // 班を組めないときは、開設より先に不足を直す
+    return !x.shortages.length && Math.max(x.salesVolume ?? 0, x.capacity) > x.road.limitVolume + 1e-6
+      ? t("annual.roadOver", { volume: perYear(x.road.limitVolume), area: area(x.road.limitVolume, c) }) : "";
   });
   const notes = (...keys) => `<ul class="note plain">${keys.filter(Boolean).map((key) => `<li>${t(key)}</li>`).join("")}</ul>`;
   const sites = cols.map((c) => esc(t("annual.heading", { district: c.district.name, crew: c.crew.name })));
@@ -560,17 +561,17 @@ export function annualPanel(state) {
       row(t("annual.part.labor"), (x) => x.fixed.labor, man, { cls: "part" }),
       row(t("annual.part.depreciation"), (x) => x.fixed.depreciation, man, { cls: "part" }),
       row(t("annual.part.management"), (x) => x.fixed.management, man, { cls: "part" }),
-      ...(usesRoad ? [row(t("annual.part.road"), (x) => x.fixed.road, man, { cls: "part" }),
-        row(t("annual.roadSubsidy"), (x) => x.road.subsidy, man, { op: t("op.minus"), cls: "sum" })] : []),
       row(t("annual.marginPerM3"), margin((m) => m.total), yen1, { op: t("op.divide"), cls: "sum", goodUp: true, key: "margin" }),
       row(t("annual.part.price"), margin((m) => m.averagePrice), yen1, { cls: "part" }),
       row(t("annual.part.subsidy"), margin((m) => m.subsidy), yen1, { cls: "part", op: t("op.plus") }),
+      ...(usesRoad ? [row(t("annual.roadSubsidy"), margin((m) => m.roadSubsidy), yen1, { cls: "part", op: t("op.plus") })] : []),
       row(t("annual.yearOwner"), margin((m) => m.owner + m.delivery + m.salesExpense), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.part.variable"), margin((m) => m.variable), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.part.transport"), margin((m) => m.transport), yen1, { cls: "part", op: t("op.minus") }),
+      ...(usesRoad ? [row(t("annual.part.road"), margin((m) => m.roadRunning), yen1, { cls: "part", op: t("op.minus") })] : []),
       row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { op: t("op.equals"), cls: "profit", goodUp: false }),
     ])}
-    ${notes("annual.note.fixed", "annual.note.margin", target ? (usesRoad ? "annual.note.requiredRoad" : "annual.note.required") : null, "annual.note.price", "annual.note.transport", usesRoad ? "annual.note.road" : null)}</section>
+    ${notes("annual.note.fixed", "annual.note.margin", target ? "annual.note.required" : null, "annual.note.price", "annual.note.transport", usesRoad ? "annual.note.road" : null)}</section>
     <section class="panel annual"><h2>${t("annual.capacityTitle")}</h2>
     ${table([
       row(t("annual.workDays"), (x, c) => c.input.business.workDays, days),

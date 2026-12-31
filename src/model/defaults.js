@@ -68,8 +68,8 @@ export const defaultBusiness = {
   // 年間の事業量は面積で入れ、販売材積は ha あたり販売材積を掛けて求める。空欄（null）なら確保済みの事業量は出さない。
   annualArea: null,
   volumePerHectare: 80,
-  // 年間の作業道開設延長（m）。既設を使えるかと面積で変わり、0 にもなるので、施業地の延長からは求めない。
-  annualRoadLength: 0,
+  // 事業面積 1 ha あたりに新しく開設する作業道（m）。既設を使えるかで変わり、0 にもなるので、施業地の延長からは求めない。
+  roadLengthPerHectare: 0,
   ownerPayment: 1000,
   delivery: 2000,
   // 販売経費。作者の計算表（Excel）「施業提案書（収支計算表）」の値（作者の仮定値）。木材運搬費とは別。

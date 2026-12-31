@@ -1,7 +1,7 @@
 // 年間の経営（計算仕様 8章「固定費と変動費」・9章）。
 // 保有する人と機械がシナリオの班の組み方で、この施業地と同じ条件の仕事を1年続けたら、として出す。
-// 作業道開設だけは、この施業地の値を使わない。延長は既設の有無と面積、生産性は傾斜で施業地ごとに大きく変わり、1年分に広げられないため、
-// 経営体の年間の開設延長から求める。
+// 作業道開設だけは、この施業地の値を使わない。延長は既設の有無、生産性は傾斜で施業地ごとに大きく変わり、1年分に広げられないため、
+// 経営体の ha あたりの開設延長から求める。延長は事業量に比例させ、費用と補助を 1 m³ あたりに直して限界利益に入れる。
 
 import { countTypes, machineType } from "./estimate.js";
 import { sum } from "./math.js";
@@ -13,10 +13,10 @@ export function annual(input, district) {
   const H = hold.days;
 
   // 年間の作業道開設。開設しない年は、作業道だけの担当者とバックホウを班に入れない。
-  const roadLength = business.annualRoadLength;
-  const usesRoad = roadLength > 0;
+  const usesRoad = business.roadLengthPerHectare > 0;
+  const roadPerM3 = business.roadLengthPerHectare / business.volumePerHectare; // 販売材積 1 m³ あたりの開設延長（m）
   const roadPerDay = input.adjustments.measured.road ?? roadDaily(input.coefficients, input.adjustments.k.road).daily;
-  const roadDays = usesRoad ? roadLength / roadPerDay : 0;
+  const roadDaysAt = (V) => (V * roadPerM3) / roadPerDay;
   const timberAssets = Object.keys(hold.machineDays);
   const roadWorkers = usesRoad ? roadCrew.workers : [];
   const roadAssets = usesRoad ? roadCrew.machines : [];
@@ -58,6 +58,7 @@ export function annual(input, district) {
   const unusedMachines = Object.fromEntries(Object.entries(owned.machines)
     .map(([type, have]) => [type, have - teams * (teamUse[type] ?? 0) - (teams ? roadUse[type] ?? 0 : 0)]).filter(([, count]) => count > 0));
 
+  const roadDays = roadDaysAt(capacity);
   // 仕事のない人日・機械日（年間能力いっぱいのとき）。施業地の費用と年間の費用の一致に使う（計算仕様 8章）。
   const idlePersonDays = N * business.workDays - districtsPerYear * teamSize * H - roadDays * roadWorkers.length;
   const idleMachineDays = {};
@@ -66,21 +67,21 @@ export function annual(input, district) {
     idleMachineDays[type] = have * business.workDays - usedDays;
   }
 
-  // 作業道開設の燃料油脂費・修理費と補助は、年間の延長で決まり、事業量によらない。
   const perRoadDay = (key) => sum(roadAssets.map((a) => rt.machines[machineType(a)][key]));
   const road = {
-    length: roadLength, days: roadDays, limit: roadPerDay * business.workDays,
-    running: roadDays * (perRoadDay("repairPerDay") + perRoadDay("fuelPerDay")),
-    subsidy: roadLength * business.roadSubsidyPerMeter,
+    // 作業道開設の担当者とバックホウ1組が、勤務日数で開設できる延長（m）と、それで足りる事業量。生産能力には含めず、超えたら知らせる
+    limit: roadPerDay * business.workDays, limitVolume: usesRoad ? (roadPerDay * business.workDays) / roadPerM3 : null,
+    // 販売材積 1 m³ あたりの、燃料油脂費・修理費と補助
+    running: roadDaysAt(1) * (perRoadDay("repairPerDay") + perRoadDay("fuelPerDay")),
+    subsidy: roadPerM3 * business.roadSubsidyPerMeter,
   };
 
   const fixed = {
     labor: N * (business.salary + business.benefits),
     depreciation: sum(Object.entries(owned.machines).map(([type, count]) => count * rt.machines[type].depreciation)),
     management: business.managementTotal,
-    road: road.running,
   };
-  fixed.total = fixed.labor + fixed.depreciation + fixed.management + fixed.road;
+  fixed.total = fixed.labor + fixed.depreciation + fixed.management;
 
   // 売上・所有者返却金・木材運搬費は経営体の値（この施業地だけの値を1年分に広げない）、作業と間伐の補助はこの施業地の条件（計算仕様 9章）。
   // この施業地の作業道開設の費用・補助と、バックホウの回送費は入れない。
@@ -98,12 +99,13 @@ export function annual(input, district) {
     variable: perM3(variable),
     // 回送費は施業地ごとの額なので、この施業地と同じ大きさの仕事を続けるとみなして 1 m³ あたりに直す。
     transport: perM3(transport),
+    roadSubsidy: road.subsidy,
+    roadRunning: road.running,
   } : null;
-  if (margin) margin.total = margin.averagePrice + margin.subsidy - margin.owner - margin.delivery - margin.salesExpense - margin.variable - margin.transport;
+  if (margin) margin.total = margin.averagePrice + margin.subsidy + margin.roadSubsidy
+    - margin.owner - margin.delivery - margin.salesExpense - margin.variable - margin.transport - margin.roadRunning;
 
-  // 事業量で回収する額。作業道の補助は事業量によらず入るので、先に引く。
-  const toCover = fixed.total - road.subsidy;
-  const needed = toCover + business.targetProfit;
+  const needed = fixed.total + business.targetProfit;
   let required = null;
   let requiredReason = null;
   if (shortages.length) requiredReason = "shortage";
@@ -113,18 +115,18 @@ export function annual(input, district) {
   else required = needed / margin.total;
   // 損益分岐点は目標利益によらない。限界利益が 0 以下なら、いくら働いても固定費を回収できない。
   const breakEven = shortages.length || !margin ? null
-    : toCover <= 0 ? 0 : margin.total > 0 ? toCover / margin.total : null;
+    : fixed.total <= 0 ? 0 : margin.total > 0 ? fixed.total / margin.total : null;
 
   // 補助金は事業の収入として受けるので、利益の割合は 木材売上 ＋ 補助金（収入）で割る。
   const yearAt = (V) => {
     if (V === null || V === undefined || !margin) return null;
     const sales = V * margin.averagePrice;
-    const subsidy = V * margin.subsidy + road.subsidy;
-    const profit = V * margin.total - toCover;
+    const subsidy = V * (margin.subsidy + margin.roadSubsidy);
+    const profit = V * margin.total - fixed.total;
     return {
       volume: V, sales, subsidy, revenue: sales + subsidy,
       ownerDelivery: V * (margin.owner + margin.delivery + margin.salesExpense),
-      variable: V * (margin.variable + margin.transport),
+      variable: V * (margin.variable + margin.transport + margin.roadRunning),
       fixed: fixed.total,
       profit,
       profitRate: sales + subsidy > 0 ? profit / (sales + subsidy) : null,
@@ -137,13 +139,13 @@ export function annual(input, district) {
   if (business.overhead.method === "rate") {
     const volume = business.salesVolume ?? capacity;
     const roadDirect = roadRow ? roadRow.labor + roadRow.depreciation + roadRunning + costs.haul.total - transport : 0;
-    const yearRoad = road.running + roadDays * (roadWorkers.length * rt.labor + perRoadDay("daily"));
+    const yearRoad = volume * road.running + roadDaysAt(volume) * (roadWorkers.length * rt.labor + perRoadDay("daily"));
     const recovered = ((perM3(costs.direct - roadDirect) ?? 0) * volume + yearRoad) * business.overhead.rate;
     overheadRecovery = { volume, recovered, management: business.managementTotal, difference: recovered - business.managementTotal };
   }
 
   return {
-    owned, crewSize, used, shortages, teams, road, toCover, limitedBy, perTeam, capacity, districtsPerYear,
+    owned, crewSize, used, shortages, teams, road, limitedBy, perTeam, capacity, districtsPerYear,
     holdBottlenecks: hold.bottlenecks,
     unusedWorkers, unusedMachines, idlePersonDays, idleMachineDays,
     fixed, margin, required: required === null ? null : { volume: required, area: required / business.volumePerHectare },

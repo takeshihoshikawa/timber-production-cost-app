@@ -8,7 +8,7 @@ import { businessInput, crewInput, districtInput, systemInput } from "./inputs.j
 import { collection, compareHead, navigation, notices, singleHead } from "./lists.js";
 import { align, choose, create, duplicate, edit, find, isExample, openScenario, remove, rename, setPartner, split, swap, usersOf } from "./objects.js";
 import { sourcesPage } from "./sources.js";
-import { blankSaved, exportFile, importFile, includedIn, load, loadsOld, save } from "./store.js";
+import { blankSaved, exportFile, importFile, includedIn, load, loadsOld, loadsRoadDropped, save } from "./store.js";
 import { commas, dots, esc, setOtherName, t } from "./text.js";
 import { appVersion } from "./version.js";
 
@@ -16,13 +16,14 @@ const app = document.querySelector("#app");
 const historyLimit = 100;
 // 保存先を書き換える前に調べる
 const upgraded = loadsOld();
+const droppedRoad = loadsRoadDropped();
 const state = {
   // 左の欄は種類で切り替えるので、中の欄は初めから開いておく
   upgraded, saved: load(), open: { conditions: true, crew: true, sales: true, detail: true }, costView: "stage", before: null,
   // kind：左で選んだ種類。right：経営体を選んだときの右の欄（year は1年間、site はこの施業）。
   kind: "district", right: "site", view: "figures", detail: null, removing: null, openMachine: null,
   // notice：ほかのシナリオも変わったという知らせ。toast：そのほかの知らせ。
-  undo: [], redo: [], notice: null, toast: null,
+  undo: [], redo: [], notice: null, toast: droppedRoad ? { text: t("import.roadDropped") } : null,
   refs: {}, query: "", route: "district", saveOk: true, menuOpen: false, scroll: {},
   treeVolume: (s, tree) => treeVolume(s, tree),
 };
@@ -362,7 +363,7 @@ function importText(text) {
   let parsed;
   try { parsed = JSON.parse(text); } catch { parsed = null; }
   const draft = structuredClone(state.saved);
-  const { errors, calcVersionDiffers, noBusiness, counts } = parsed === null ? { errors: [{ id: "notSavedData", values: {} }] } : importFile(draft, parsed);
+  const { errors, calcVersionDiffers, noBusiness, roadDropped, counts } = parsed === null ? { errors: [{ id: "notSavedData", values: {} }] } : importFile(draft, parsed);
   if (errors.length) {
     state.toast = { error: true, text: errors.map((x) => t(`error.${x.id}`, x.values ?? {})).join(" ") };
     return render();
@@ -370,7 +371,7 @@ function importText(text) {
   const added = Object.entries(counts).filter(([, n]) => n > 0).map(([kind, n]) => t("import.count", { kind: t(`object.${kind}`), n }));
   if (!added.length) { state.toast = { text: t("import.nothing") }; return render(); }
   return operate(t("list.import"), () => { state.saved = draft; },
-    { undo: true, text: `${t("import.done", { list: commas(added) })}${calcVersionDiffers ? t("import.calcVersionDiffers") : ""}${noBusiness ? t("import.noBusiness") : ""}` });
+    { undo: true, text: `${t("import.done", { list: commas(added) })}${calcVersionDiffers ? t("import.calcVersionDiffers") : ""}${noBusiness ? t("import.noBusiness") : ""}${roadDropped ? t("import.roadDropped") : ""}` });
 }
 
 // target を省くと全部。渡した中身に会社の値が入っていることに気づけるように、一緒に入れたものの名前を知らせる。

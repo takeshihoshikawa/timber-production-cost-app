@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculate, calculateSaved, defaultMachines, measuredKeys, unitProductivity, unitRows } from "../src/model/index.js";
+import { calculate, calculateSaved, defaultMachines, dropsRoad, measuredKeys, removeWorker, unitProductivity, unitRows, upgradeBusiness } from "../src/model/index.js";
 import { exampleSaved, inputFromSaved, readBusiness, readDistrict } from "../src/model/input.js";
 import { fellOnePlan, fellOneSaved } from "./fixtures/fell-one.js";
 import { stemVolume } from "../src/model/stem-volume.js";
@@ -385,39 +385,61 @@ test("購入価格だけを変えると、購入補助も標準値と同じ割�
   assert.equal(machines({ grapple: { purchasePrice: 9000000 } }).grapple.purchaseSubsidy, 0);
 });
 
-test("年間の作業道開設：費用と補助は延長で決まり、事業量が変わっても同じ額。担当者とバックホウは開設する年だけ固定費に入る", () => {
+test("年間の作業道開設：費用と補助は事業量に比例し、担当者とバックホウは開設するときだけ固定費に入る", () => {
   const at = (business) => { const s = exampleSaved(); Object.assign(s.business, business); return calculateSaved(s, "example-mechanical"); };
-  const [none, r] = [at({ annualArea: 40 }), at({ annualArea: 40, annualRoadLength: 2500 })];
+  const [none, r] = [at({ annualArea: 40 }), at({ annualArea: 40, roadLengthPerHectare: 100 })];
   const [x, y] = [none.annual, r.annual];
   assert.equal(y.owned.workers, x.owned.workers + 1);
   assert.equal(y.owned.machines.backhoe, 1);
   assert.equal(x.owned.machines.backhoe, undefined);
-  near(y.road.days, 100);
   const backhoe = r.district.rates.machines.backhoe;
-  near(y.road.running, 100 * (backhoe.repairPerDay + backhoe.fuelPerDay));
-  near(y.road.subsidy, 2500 * 3000 * 0.68);
-  near(y.margin.total, x.margin.total, "1 m³ あたりの値は変わらない");
-  near(y.capacity, x.capacity);
-  near(y.toCover - x.toCover, r.district.rates.labor * 217 + backhoe.depreciation + y.road.running - y.road.subsidy);
-  for (const key of ["secured", "capacity"]) near(x.year[key].profit - y.year[key].profit, y.toCover - x.toCover, key);
-  near(y.year.secured.revenue - y.year.secured.ownerDelivery - y.year.secured.variable - y.year.secured.fixed, y.year.secured.profit);
-  near(y.breakEven.volume * y.margin.total, y.toCover);
+  const perM3 = 100 / 80; // 1 m³ あたりの延長（m）
+  near(y.margin.roadSubsidy, perM3 * 3000 * 0.68);
+  near(y.margin.roadRunning, (perM3 / 25) * (backhoe.repairPerDay + backhoe.fuelPerDay));
+  near(y.margin.total - x.margin.total, y.margin.roadSubsidy - y.margin.roadRunning);
+  near(y.capacity, x.capacity, "生産能力は素材生産の値のまま");
+  near(y.fixed.total - x.fixed.total, r.district.rates.labor * 217 + backhoe.depreciation);
+  // 40 ha なら 4,000 m。1年分の開設として積み上げた額と同じになる
+  near(y.year.secured.profit - x.year.secured.profit,
+    4000 * 3000 * 0.68 - (4000 / 25) * (backhoe.repairPerDay + backhoe.fuelPerDay) - (y.fixed.total - x.fixed.total));
+  for (const p of [y.year.secured, y.year.capacity]) near(p.revenue - p.ownerDelivery - p.variable - p.fixed, p.profit);
+  near(y.breakEven.volume * y.margin.total, y.fixed.total);
+  near(at({ annualArea: 60, roadLengthPerHectare: 100 }).annual.breakEven.volume, y.breakEven.volume, "損益分岐点は、確保済みの事業量によらない");
+  near(y.road.limitVolume, (25 * 217 / 100) * 80);
+  assert.equal(x.road.limitVolume, null);
   assert.deepEqual(r.district, none.district, "施業地の収支は変わらない");
-  near(at({ annualRoadLength: 2500, roadSubsidyPerMeter: 0 }).annual.road.subsidy, 0, "0 も入れた値として扱う");
+  near(at({ roadLengthPerHectare: 100, roadSubsidyPerMeter: 0 }).annual.margin.roadSubsidy, 0, "0 も入れた値として扱う");
+});
+
+// 値は、年間の延長（m/年）で入れていた前の版（計算の版 2026-12-25.4）の結果と、手計算
+test("年間の作業道開設を 100 m/ha としたときの、手造材4人と機械造材の損益分岐点と利益", () => {
+  const at = (id, annualArea, drop) => { const s = exampleSaved(); Object.assign(s.business, { annualArea, roadLengthPerHectare: 100 });
+    if (drop) removeWorker(s.plans.find((p) => p.id === id), drop); return calculateSaved(s, id).annual; };
+  const man = (v) => Math.round(v / 1e4);
+  const [few, many] = [(ha) => at("example-manual", ha, "D"), (ha) => at("example-mechanical", ha)];
+  assert.deepEqual([few(30), many(30)].map((a) => [man(a.fixed.total), Math.round(a.margin.total), Math.round(a.breakEven.volume)]), [[3763, 15903, 2366], [3923, 15798, 2483]]);
+  assert.deepEqual([man(few(30).year.secured.profit), ...[30, 40, 60].map((ha) => man(many(ha).year.secured.profit))], [54, -131, 1133, 3660]);
+});
+
+test("前の版の年間の開設延長は、事業面積で割って ha あたりに直し、面積が無ければ落とす", () => {
+  assert.deepEqual(upgradeBusiness({ annualArea: 40, annualRoadLength: 4000 }), { annualArea: 40, roadLengthPerHectare: 100 });
+  assert.deepEqual(upgradeBusiness({ salesVolume: 3200, annualRoadLength: 4000 }), { annualArea: 40, roadLengthPerHectare: 100 });
+  assert.deepEqual(upgradeBusiness({ annualRoadLength: 4000 }), {});
+  assert.deepEqual([{ annualRoadLength: 4000 }, { annualRoadLength: 4000, annualArea: 40 }, { annualRoadLength: 0 }, {}, undefined].map(dropsRoad), [true, false, false, false, false]);
 });
 
 test("年間の作業道開設の担当者かバックホウが無ければ不足にし、保有数を入れたときは班の数によらず1組だけ使う", () => {
-  const missing = run((s) => { s.business.annualRoadLength = 1000; }).annual;
+  const missing = run((s) => { s.business.roadLengthPerHectare = 100; }).annual;
   assert.deepEqual(missing.shortages, [{ kind: "road" }]);
   assert.equal(missing.capacity, 0);
   const saved = exampleSaved();
-  Object.assign(saved.business, { annualRoadLength: 1000, owned: { workers: 9, machines: { chainsaw: 4, "processor-025": 2, grapple: 2, winch: 2, "forwarder-4t": 2, backhoe: 1 } } });
+  Object.assign(saved.business, { roadLengthPerHectare: 100, owned: { workers: 9, machines: { chainsaw: 4, "processor-025": 2, grapple: 2, winch: 2, "forwarder-4t": 2, backhoe: 1 } } });
   const a = calculateSaved(saved, "example-mechanical").annual;
   assert.deepEqual([a.shortages, a.teams, a.unusedWorkers, a.unusedMachines], [[], 2, 0, {}]);
 });
 
 test("施業地の作業道開設の生産性は、入れれば経営体の値の代わりに使い、年間の計算には使わない", () => {
-  const at = (roadDaily) => { const s = exampleSaved(); Object.assign(s.districts[0], { roadLength: 300, roadDaily }); s.business.annualRoadLength = 1000; return calculateSaved(s, "example-mechanical"); };
+  const at = (roadDaily) => { const s = exampleSaved(); Object.assign(s.districts[0], { roadLength: 300, roadDaily }); s.business.roadLengthPerHectare = 100; return calculateSaved(s, "example-mechanical"); };
   near(at(null).district.road.days, 12);
   near(at(50).district.road.days, 6);
   assert.deepEqual(at(50).annual, at(null).annual);

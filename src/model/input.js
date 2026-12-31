@@ -121,6 +121,23 @@ function moveForwarder(saved) {
   };
 }
 
+// 前の版の経営体の値を、今の入れ方に直す。
+export function upgradeBusiness(raw) {
+  const b = { ...raw };
+  // 年間の事業量は、材積で入れていたのを面積に変えた（2026-12-25）。欄で読める桁にするため 0.01 ha に丸める。
+  if ("salesVolume" in b) {
+    if (blank(b.annualArea) && isNumber(b.salesVolume)) b.annualArea = round(b.salesVolume / (b.volumePerHectare || defaultBusiness.volumePerHectare), 2);
+    delete b.salesVolume;
+  }
+  // 作業道の開設は、年間の延長で入れていたのを ha あたりに変えた（2026-12-31）。面積が無ければ直せないので、値を落とす（dropsRoad で知らせる）。
+  if ("annualRoadLength" in b) {
+    if (blank(b.roadLengthPerHectare) && isNumber(b.annualRoadLength) && b.annualArea > 0) b.roadLengthPerHectare = round(b.annualRoadLength / b.annualArea, 2);
+    delete b.annualRoadLength;
+  }
+  return b;
+}
+export const dropsRoad = (raw) => raw?.annualRoadLength > 0 && blank(upgradeBusiness(raw).roadLengthPerHectare);
+
 export function upgradeSaved(saved) {
   if (!saved || typeof saved !== "object") return saved;
   const out = { ...saved };
@@ -129,13 +146,8 @@ export function upgradeSaved(saved) {
       ? { ...plan, rows: plan.rows.map((row) => ({ ...row, machines: (row.machines ?? []).map(renameAsset) })) } : plan));
   }
   if (saved.business && typeof saved.business === "object") {
-    const b = { ...saved.business };
+    const b = upgradeBusiness(saved.business);
     if (b.machines) b.machines = renameKeys(b.machines);
-    // 年間の事業量は、材積で入れていたのを面積に変えた（2026-12-25）。欄で読める桁にするため 0.01 ha に丸める。
-    if ("salesVolume" in b) {
-      if (blank(b.annualArea) && isNumber(b.salesVolume)) b.annualArea = round(b.salesVolume / (b.volumePerHectare || defaultBusiness.volumePerHectare), 2);
-      delete b.salesVolume;
-    }
     if (b.owned?.machines) b.owned = { ...b.owned, machines: renameKeys(b.owned.machines) };
     out.business = b;
   }
@@ -274,7 +286,7 @@ export function readBusiness(raw = {}) {
   const volumePerHectare = positive("business.volumePerHectare", pick("volumePerHectare"));
   const annualArea = blank(raw.annualArea) ? null : nonNegative("business.annualArea", raw.annualArea);
   const salesVolume = annualArea === null ? null : annualArea * volumePerHectare;
-  const annualRoadLength = nonNegative("business.annualRoadLength", pick("annualRoadLength"));
+  const roadLengthPerHectare = nonNegative("business.roadLengthPerHectare", pick("roadLengthPerHectare"));
   const ownerPayment = nonNegative("business.ownerPayment", pick("ownerPayment"));
   const delivery = nonNegative("business.delivery", pick("delivery"));
   const salesExpense = nonNegative("business.salesExpense", pick("salesExpense"));
@@ -298,7 +310,7 @@ export function readBusiness(raw = {}) {
   return {
     business: {
       salary, benefits, benefitsRate: defaultBusiness.benefitsRate, workDays, management, managementTotal: sum(management.map(({ amount }) => amount)), overhead,
-      machines, owned, mix, ratios, prices, annualArea, salesVolume, volumePerHectare, annualRoadLength, roadSubsidyPerMeter, ownerPayment, delivery, salesExpense,
+      machines, owned, mix, ratios, prices, annualArea, salesVolume, volumePerHectare, roadLengthPerHectare, roadSubsidyPerMeter, ownerPayment, delivery, salesExpense,
       subsidyRate, targetProfit, averagePrice, forwarder,
     },
     filled, errors,

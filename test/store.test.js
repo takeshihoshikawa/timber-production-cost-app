@@ -8,7 +8,7 @@ import { compute, computeRefs } from "../web/compute.js";
 import {
   align, choose, create, duplicate, edit, find, isExample, listOf, openScenario, refKey, refsOf, remove, rename, setPartner, split, swap, uniqueName,
 } from "../web/objects.js";
-import { blankSaved, exportFile, fromV4, importFile, includedIn, load, loadsOld, save } from "../web/store.js";
+import { blankSaved, exportFile, fromV4, importFile, includedIn, load, loadsOld, loadsRoadDropped, save } from "../web/store.js";
 
 const memory = (items = {}) => {
   const map = new Map(Object.entries(items));
@@ -399,6 +399,16 @@ test("v4 を開いても、選んでいた2つのシナリオの利益と日数�
   assert.equal(saved.scenarios[0].crewId, "example-mechanical", "割り当てがテンプレートのままなら例の作業班を使う");
   assert.equal(saved.crews.length, 1);
   assert.deepEqual(load(memory({ "timber-production-cost:v4": JSON.stringify(v4({})) })), { ...blankSaved(), calcVersion: "2026-12-25.4" });
+});
+
+test("作業道の開設延長を ha あたりに直せないときだけ、引き継ぎとインポートで知らせる", () => {
+  for (const [business, dropped] of [[{ annualRoadLength: 1000 }, true], [{ annualRoadLength: 1000, annualArea: 40 }, false], [{ salary: 4000000 }, false]]) {
+    const storage = memory({ "timber-production-cost:v4": JSON.stringify(v4({ business })) });
+    assert.equal(loadsRoadDropped(storage), dropped);
+    assert.equal(load(storage).businesses[0]?.values.roadLengthPerHectare, business.annualArea ? 25 : undefined);
+    assert.equal(importFile(blankSaved(), v4({ business })).roadDropped, dropped);
+  }
+  assert.equal(loadsRoadDropped(memory()), false);
 });
 
 test("前の版が自動で付けた施業地の名前は、使うシナリオの名前で付け直し、利用者が付けた名前は残す", () => {

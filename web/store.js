@@ -1,7 +1,7 @@
 // 保存データ（v5）の読み書きと、前の版（v3・v4）からの引き継ぎ、ファイルのエクスポートとインポート。
 // 保存データには、利用者が作ったシナリオ・施業地・作業班・経営体と、組ごとの作業方法、選んでいる2つだけを持つ。
 
-import { calcVersion, checkSaved, crewTypes, exampleSaved, formatName, upgradeSaved } from "../src/model/index.js";
+import { calcVersion, checkSaved, crewTypes, dropsRoad, exampleSaved, formatName, upgradeBusiness, upgradeSaved } from "../src/model/index.js";
 import { computeRefs } from "./compute.js";
 import { copyName, find, isExample, kinds, listKey, listOf, newName, normalize, openScenario, pairKey, refKey, uniqueName } from "./objects.js";
 import { t } from "./text.js";
@@ -83,10 +83,17 @@ export function fromV4(v4) {
   return normalize(saved);
 }
 
+// 作業道の開設延長を ha あたりに直せず、値を落としたか（知らせるため）
+const roadDropped = (original) => [original?.business, ...(original?.businesses ?? []).map((b) => b?.values)].some(dropsRoad);
+
 // 保存データ・ファイルを v5 にする。読めないときは誤りを返す。
 function toV5(original) {
   if (original?.format !== formatName) return { errors: [{ id: "notSavedData", values: {} }] };
-  if (original.version === version) return { saved: { ...blankSaved(), ...structuredClone(original) }, errors: [] };
+  if (original.version === version) {
+    const saved = { ...blankSaved(), ...structuredClone(original) };
+    if (Array.isArray(saved.businesses)) saved.businesses = saved.businesses.map((b) => (isObject(b?.values) ? { ...b, values: upgradeBusiness(b.values) } : b));
+    return { saved, errors: [] };
+  }
   const v4 = upgradeSaved(original);
   const base = exampleSaved();
   const errors = checkSaved({ ...v4, districts: [...base.districts, ...(v4.districts ?? [])], plans: [...(v4.plans ?? []), ...base.plans] });
@@ -121,6 +128,11 @@ function isIntact(saved) {
       return isObject(field) && !rest.length && find(saved, "district", d) && find(saved, "crew", c) && !(isExample(d) && isExample(c));
     })
     && isObject(saved.selection) && (!saved.selection.partner || ["scenario", ...kinds].includes(saved.selection.partner.kind)) && isPlain(saved);
+}
+
+// 引き継ぐときに、作業道の開設延長を落とすか
+export function loadsRoadDropped(storage = globalThis.localStorage) {
+  try { return roadDropped(JSON.parse([KEY, V4_KEY, V3_KEY].map((key) => storage?.getItem(key)).find(Boolean) ?? "null")); } catch { return false; }
 }
 
 export function load(storage = globalThis.localStorage) {
@@ -217,6 +229,6 @@ function addFile(saved, original) {
   const partnerId = partner && mapped(partner.kind, partner.id);
   if (file.scenarios.length) saved.selection = { scenarioId: mapped("scenario", scenarioId) ?? "example", partner: partnerId ? { kind: partner.kind, id: partnerId } : null };
   normalize(saved);
-  return { errors: [], calcVersionDiffers: original.calcVersion !== calcVersion, noBusiness: noBusiness && file.scenarios.length > 0,
+  return { errors: [], roadDropped: !noBusiness && roadDropped(original), calcVersionDiffers: original.calcVersion !== calcVersion, noBusiness: noBusiness && file.scenarios.length > 0,
     counts: { scenario: file.scenarios.length, district: file.districts.length, crew: file.crews.length, business: noBusiness ? 0 : file.businesses.length } };
 }

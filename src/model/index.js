@@ -33,7 +33,7 @@ export { defaultBusiness, defaultDistrictConditions, defaultMachines, grades, sp
 export { rowOrder, unitProductivity, unitRows } from "./estimate.js";
 export { treeVolume } from "./productivity.js";
 export { subsidyMethods } from "./subsidy.js";
-export { adjustmentKeys, checkSaved, exampleSaved, formatName, formatVersion, inputFromSaved, measuredKeys, readAdjustments, upgradeSaved } from "./input.js";
+export { adjustmentKeys, checkSaved, dropsRoad, exampleSaved, formatName, formatVersion, inputFromSaved, measuredKeys, readAdjustments, upgradeBusiness, upgradeSaved } from "./input.js";
 export { crewTypes, planFromCrewType } from "./defaults.js";
 export {
   addWorker, applyCrewType, chooseMachine, fitMachines, orderWorkers, planWorkers, processChoice, removeWorker, systemRows, toggleWorker,

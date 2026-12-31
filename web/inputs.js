@@ -396,8 +396,8 @@ export function businessInput(state) {
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g("annualArea", t("unit.haPerYear"), "")}
         ${field(t("business.salesVolume"), `<span class="auto">${b.salesVolume === null ? "—" : `${fmt(b.salesVolume)} ${t("unit.m3PerYear")}`}</span>`)}
-        ${field(t("business.annualRoadLength"), numberInput("b:annualRoadLength", raw.annualRoadLength, b.annualRoadLength, { unit: t("unit.mPerYear"), label: t("business.annualRoadLength") }))}
-        ${b.annualRoadLength > 0 ? field(t("business.roadSubsidyPerMeter"), numberInput("b:roadSubsidyPerMeter", raw.roadSubsidyPerMeter, Math.round(b.roadSubsidyPerMeter), { unit: t("unit.yenPerM"), label: t("business.roadSubsidyPerMeter") })) : ""}
+        ${g("roadLengthPerHectare", t("unit.mPerHa"), b.roadLengthPerHectare)}
+        ${b.roadLengthPerHectare > 0 ? field(t("business.roadSubsidyPerMeter"), numberInput("b:roadSubsidyPerMeter", raw.roadSubsidyPerMeter, Math.round(b.roadSubsidyPerMeter), { unit: t("unit.yenPerM"), label: t("business.roadSubsidyPerMeter") })) : ""}
         ${targetProfit}
       </div>
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
