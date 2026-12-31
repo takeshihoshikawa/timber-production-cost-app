@@ -1,4 +1,4 @@
-// 「図の比較」の部品と、費目・工程を押すと浮いて出る内訳。
+// 「図の比較」の部品と、「数値」の表の行の下に開く、費目・工程の内訳。
 // 項目の並びは固定し、比べる内容が変わっても図の位置を変えない。差は A − B。
 
 import { defaultMachines, rowOrder } from "../src/model/index.js";
@@ -42,14 +42,18 @@ const income = ["sales", "subsidy"];
 const amountOf = (r, id) => (amounts[id] ? amounts[id](r) : r.costs.byCategory[id]);
 const itemName = (id) => t({ sales: "money.sales", subsidy: "money.subsidy", owner: "money.owner" }[id] ?? `cost.${id}`);
 
-// 施業地などの条件の違いは、班の違いによる差と見分けられないので、結果のすぐ下に出す。わざと変えて比べる人もいるので、注意の色にはしない。長くなるときは先頭だけを書く。
-const shownConditions = 5;
+// 施業地などの条件の違いは、班の違いによる差と見分けられないので、結果のすぐ下に出す。わざと変えて比べる人もいるので、注意の色にはしない。
+// そろえるかは人が決める。全部を一度にそろえると、試したい違いまで消えるので、施業地・経営体・作業方法で分ける。
+const shownConditions = 2;
 export function conditionBanner(state) {
-  const items = differentConditions(state);
-  if (!items.length) return "";
-  const rest = items.length - shownConditions;
-  const list = `${dots(items.slice(0, shownConditions).map(esc))}${rest > 0 ? t("fig.moreConditions", { n: rest }) : ""}`;
-  return `<div class="banner plain order-diff" role="status">${t("fig.differentConditions", { list })} <a href="#changes">${t("fig.toConditions")}</a></div>`;
+  const rows = differentConditions(state);
+  if (!rows.length) return "";
+  const list = rows.map(({ target, items }) => {
+    const rest = items.length - shownConditions;
+    const text = `${items.slice(0, shownConditions).map(([name, a, b]) => t("diff.item", { name, a, b })).join(t("list.slash"))}${rest > 0 ? t("fig.moreConditions", { n: rest }) : ""}`;
+    return `<li><span><b>${t(`diff.${target}`)}</b> ${esc(text)}</span><button type="button" data-action="align" data-id="${target}" aria-label="${esc(t("diff.alignOf", { kind: t(`diff.${target}`) }))}">${t("diff.align")}</button></li>`;
+  }).join("");
+  return `<div class="banner plain order-diff" role="status"><div><strong>${t("diff.title")}</strong> <a href="#changes">${t("fig.toConditions")}</a></div><ul>${list}</ul></div>`;
 }
 
 export const resultHead = (state) => `<div class="result-head">${summaryBar(state)}${conditionBanner(state)}</div>`;
@@ -67,7 +71,7 @@ export function moneyFigure(state) {
     const from = income.includes(id) ? `left:${zero}%` : `right:${100 - zero}%`;
     const bars = cols.map((r, i) => `<span class="dbar ${i ? "base" : "cur"} ${both ? "" : "only"}" style="${from};width:${amountOf(r, id) / scale * 100}%"></span>`).join("");
     const amounts = cols.map((r, i) => (both && !i ? `<strong>${tenThousand(amountOf(r, id))}</strong>` : tenThousand(amountOf(r, id)))).join("<br>");
-    return `<button type="button" class="drow" data-action="detail" data-kind="cost" data-id="${id}"><span>${itemName(id)}</span>
+    return `<button type="button" class="drow" data-action="fig-detail" data-kind="cost" data-id="${id}"><span>${itemName(id)}</span>
       <span class="dtrack" style="--zero:${zero}%">${bars}</span><span class="amt">${amounts}</span></button>`;
   }).join("");
   return `<section class="panel order-fig"><h2>${t("fig.money")}</h2>${rows}
@@ -125,7 +129,9 @@ function costDetail(state, id) {
   const total = `<p class="detail-total">${b ? t("fig.totalBoth", { name: itemName(id), a: man(amountOf(a, id)), b: man(amountOf(b, id)), diff: signed(amountOf(a, id) - amountOf(b, id), man) })
     : t("fig.value", { name: itemName(id), value: man(amountOf(a, id)) })}</p>`;
   const assets = [...new Set(all.flatMap((r) => Object.keys(machineDays(r))))].sort(assetOrder);
-  const perAsset = (rate, waiting) => money(assets.map((m) => [assetName(m), (r) => {
+  // 機械の名前は、その機械の費用の行へのリンクにする
+  const machineLink = (m) => `<a href="#business/machine-${m.split(":")[0]}">${assetName(m)}</a>`;
+  const perAsset = (rate, waiting) => money(assets.map((m) => [machineLink(m), (r) => {
     const d = machineDays(r)[m];
     return d ? (d.work + (waiting ? d.wait : 0)) * r.rates.machines[m.split(":")[0]][rate] : 0;
   }]));
@@ -212,8 +218,8 @@ function stageDetail(state, id) {
     [t(id === "road" ? "fig.perPersonRoad" : "fig.perPerson"), (r) => perPersonDay(row(r)), one],
     [t("fig.stageDays"), (r) => row(r)?.days ?? 0, one],
   ]));
-  const costs = part(t("fig.stageBreakdown"), compareRows(state, [[t("fig.stageWork"), work], [t("fig.stageRunning"), running], [t("fig.stageWait"), wait],
-    [t("fig.stageCost"), (r) => work(r) + running(r) + wait(r)]]));
+  const costs = part(t("fig.stageBreakdown"), compareRows(state, [[t("fig.stageWork"), work], [t("fig.stageWait"), wait],
+    [t("fig.stageRow"), (r) => work(r) + wait(r)], [t("fig.stageRunning"), running], [t("fig.stageCost"), (r) => work(r) + running(r) + wait(r)]]));
   // 作業道開設の日数は木の大きさによらない
   const trees = id === "road" ? "" : part(t("fig.tree"), compareRows(state, [
     [t("changes.treeSize.label"), (r) => size(r === result(state.cur) ? tree : treeB)],
@@ -222,20 +228,11 @@ function stageDetail(state, id) {
   return `${grid(days1, costs, trees)}<p class="note">${t("fig.perPersonNote")} <a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
 }
 
-// 図の配置を動かさないように、内訳は図の上に浮かせて出す。閉じずに次を見られるように、上に費目と工程を並べる。
-export function detailWindow(state) {
-  const d = state.detail;
-  if (!d || !result(state.cur)) return "";
-  const stages = rowOrder.filter((id) => pair(state).some((r) => r?.rows.some((x) => x.id === id)));
-  const items = pair(state)[1] ? costItems : costItems.filter((id) => !income.includes(id));
-  const known = d.kind === "cost" ? costItems.includes(d.id) : rowOrder.includes(d.id);
-  if (!known) return "";
-  const title = d.kind === "cost" ? itemName(d.id) : rowName(d.id);
-  const picks = (kind, ids, name) => ids.map((id) => `<button type="button" data-action="detail-pick" data-kind="${kind}" data-id="${id}" aria-pressed="${d.kind === kind && d.id === id}">${name(id)}</button>`).join("");
-  return `<div class="overlay detail-overlay"><div class="overlay-box detail-box" role="dialog" aria-modal="true" aria-label="${esc(t("fig.detailTitle", { name: title }))}">
-    <div class="panel-head"><h2>${t("fig.detailTitle", { name: esc(title) })}</h2><button type="button" data-action="close-detail">${t("fig.close")}</button></div>
-    <nav class="detail-picks"><div><span>${t("fig.pickCost")}</span>${picks("cost", items, itemName)}</div><div><span>${t("fig.pickStage")}</span>${picks("stage", stages, rowName)}</div></nav>
-    ${d.kind === "cost" ? costDetail(state, d.id) : stageDetail(state, d.id)}
-    ${basisFold(state, d.kind === "cost" ? d.id : `stage-${d.id}`)}
-    ${d.kind === "cost" && settingsOf[d.id] ? `<p class="note"><a href="#business/${settingsOf[d.id]}">${t("link.business")}</a></p>` : ""}${d.kind === "cost" && inSales[d.id] ? `<p class="note"><a href="#district/${inSales[d.id]}">${t("link.sales")}</a></p>` : ""}</div></div>`;
+// 開いている行なら、内訳の行を返す。同じ費目が2つの表にあっても、行は表ごとに1つだけなので、開くのは1か所になる。
+export function detailRow(state, kind, id, columns) {
+  if (state.detail?.kind !== kind || state.detail.id !== id || !result(state.cur)) return "";
+  const links = [kind === "cost" && settingsOf[id] ? `<a href="#business/${settingsOf[id]}">${t("link.business")}</a>` : "",
+    kind === "cost" && inSales[id] ? `<a href="#district/${inSales[id]}">${t("link.sales")}</a>` : ""].filter(Boolean).join(" ");
+  return `<tr class="detail-row"><td colspan="${columns}">${kind === "cost" ? costDetail(state, id) : stageDetail(state, id)}
+    ${basisFold(state, kind === "cost" ? id : `stage-${id}`)}${links ? `<p class="note">${links}</p>` : ""}</td></tr>`;
 }

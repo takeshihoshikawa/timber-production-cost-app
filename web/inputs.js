@@ -1,5 +1,6 @@
 // 左の入力：施業地・作業班とその詳細・経営体。
-// 入力欄は data-path で保存データの場所を指す（d: このシナリオの施業地、b: 経営体、p: このシナリオ、k: 補正）。
+// 入力欄は data-path で保存データの場所を指す（d: 施業地、c: 作業班、m: 作業班の機械、w: 作業方法、b: 経営体、a: 生産性の補正）。
+// 値は、組み合わせごとに作った計算用のデータ（state.cur.saved）から読む。
 // 入れていない欄は、使う値（経営体の値・初期値）をグレーの字（placeholder）で出す。
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
@@ -43,9 +44,8 @@ const check = (path, value, label) => `<label class="check"><input type="checkbo
 const options = (prefix, ids) => ids.map((id) => [id, t(`${prefix}.${id}`)]);
 
 export function districtInput(state) {
-  const { cur, saved } = state;
-  if (!cur) return "";
-  const { plan, district } = cur;
+  const { cur } = state;
+  const { district, saved } = cur;
   const d = cur.input?.district;
   const res = cur.result?.district;
 
@@ -80,12 +80,7 @@ export function districtInput(state) {
       </div>
     </details>`;
 
-  // state.left があるときは、左の欄を「施業地」「班」「材と売上」に分けて出す
-  const show = (id) => !state.left || state.left === id;
-  const seg = state.left ? `<span class="seg left-seg" role="group">${["district", "crew", "sales"].map((id) => `<button type="button" data-action="left" data-view="${id}" aria-pressed="${state.left === id}">${t(`fig.left.${id}`)}</button>`).join("")}</span>` : "";
-  return `${seg}<div class="panel editing-panel"><div class="editing"><span class="swatch sw-cur"></span><label for="plan-name">${t("editing")}</label>
-      <input id="plan-name" data-path="p:name" data-type="text" value="${esc(plan.name)}"></div></div>
-    ${show("district") ? conditions + baseConditions(state) : ""}${show("crew") ? crewInput(state) + systemInput(state) : ""}${show("sales") ? salesInput(state) + baseSales(state) + subsidyInput(state) + perM3Input(state, "ownerPayment") + perM3Input(state, "delivery") : ""}`;
+  return `${conditions}${baseConditions(state)}${salesInput(state)}${baseSales(state)}${subsidyInput(state)}${perM3Input(state, "ownerPayment")}${perM3Input(state, "delivery")}`;
 }
 
 // シナリオBで値が違うところは、Aの欄の下に出す（直すときは A と B を入れ替える）。
@@ -146,7 +141,7 @@ const idleRows = (c) => [...(roadUsed(c) ? [] : ["road"]), ...(c.input?.district
 const activeWorkers = (c) => new Set(c.plan.rows.filter((r) => !idleRows(c).includes(r.id)).flatMap((r) => r.workers));
 export const crewSize = (c) => activeWorkers(c).size;
 
-function crewInput(state) {
+export function crewInput(state) {
   const { plan } = state.cur;
   const rows = systemRows(plan);
   const workers = planWorkers(plan);
@@ -185,7 +180,7 @@ function crewInput(state) {
   const rowCounts = dots(counts.map(([id, n]) => t("crew.rowCount", { row: rowName(id), n })));
   return `<details class="panel" ${(state.open.crew ?? !state.narrow) ? "open" : ""} data-open="crew">
     <summary>${t("crew.title")} <small>${t("crew.summary", { type: esc(typeName), n: size })}</small></summary>
-    <div class="fields">${field(t("crew.type"), select("p:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
+    <div class="fields">${field(t("crew.type"), select("c:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
     ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: size })}</p>` : ""}
     ${idleNotes}
@@ -252,7 +247,7 @@ function salesInput(state) {
   const avg = res && res.volumes.salesVolume > 0 ? res.volumes.sales / res.volumes.salesVolume : null;
   return `<details class="panel" ${state.open.sales ? "open" : ""} data-open="sales">
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
-    ${speciesTable(state.saved.business?.otherName, rows)}
+    ${speciesTable(state.cur.saved.business.otherName, rows)}
     ${partial.length ? `<p class="note">${t("sales.partial", { species: esc(dots(partial.map(speciesName))) })}</p>` : ""}
     <p class="note">${t("sales.note")} <a href="#business/sales">${t("link.business")}</a></p>
   </details>`;
@@ -282,7 +277,7 @@ function subsidyInput(state) {
 
 // 生産性の表：シナリオで使うかによらず、全部の工程と機械を出す。
 function adjustInput(state) {
-  const { k = {}, measured = {} } = state.saved.adjustments ?? {};
+  const { k = {}, measured = {} } = state.cur.saved.adjustments ?? {};
   const given = (v) => v !== null && v !== undefined;
   // 計算値は、調整係数と実測値を使う前の値。シナリオA の施業地の条件で求める。
   const units = { ...(state.cur?.input ? unitProductivity({ ...state.cur.input, adjustments: readAdjustments().adjustments }) : {}),
@@ -294,18 +289,18 @@ function adjustInput(state) {
     // 調整係数が共通の行（木寄せの人数違い、フォワーダの大きさ違い）は、欄を1つにまとめる。
     const shared = unitRows.filter((r) => keyOf[r.id] === key).map((r) => r.id);
     const k1 = shared[0] !== id ? "" : `<td${shared.length > 1 ? ` rowspan="${shared.length}"` : ""}>${shared.every((x) => given(measured[x])) ? "—"
-      : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name: t(`adjust.${key}`) }), width: state.narrow ? "3.2rem" : "4rem" })}</td>`;
+      : numberInput(`a:k.${key}`, k[key], "1", { label: t("adjust.kOf", { name: t(`adjust.${key}`) }), width: "3.2rem" })}</td>`;
     const daily = units[id]?.daily ?? {};
     const unit = t(`adjust.unit.${["fell", "handBuck"].includes(id) ? "person" : id === "road" ? "road" : "machine"}`);
     const finite = ["all", "sugi", "hinoki"].filter((x) => Number.isFinite(daily[x]));
     const same = new Set(finite.map((x) => fmt(daily[x], 1))).size === 1;
     const calculated = !finite.length ? "—" : same ? fmt(daily[finite[0]], 1) : finite.map((x) => `${speciesName(x)} ${fmt(daily[x], 1)}`).join("<br>");
-    // 狭い画面では、作業班の表と同じように機械を工程の下に書く
+    // 左の欄に収まるように、作業班の表と同じく機械を工程の下に書く
     const machine = dots(machines.map(machineName));
-    return `<tr><th scope="row">${workers ? name : rowName(row)}${state.narrow ? `<small>${machine}</small></th>` : `</th><td>${machine}</td>`}<td class="r">${calculated}</td>${k1}
+    return `<tr><th scope="row">${workers ? name : rowName(row)}<small>${machine}</small></th><td class="r">${calculated}</td>${k1}
       <td>${numberInput(`a:measured.${id}`, measured[id], "", { unit, label: t("adjust.measuredOf", { name }), width: "4.4rem" })}</td></tr>`;
   }).join("");
-  const f = state.saved.business?.forwarder ?? {};
+  const f = state.cur.saved.business.forwarder ?? {};
   const types = Object.keys(coefficients.forwarder.payloads);
   const c = coefficients.forwarder;
   const forwarder = `<div class="fields">
@@ -313,10 +308,10 @@ function adjustInput(state) {
       ${types.map((type) => { const label = t("business.forwarder.loadOf", { machine: machineName(type) }); return field(label, numberInput(`b:forwarder.loads.${type}`, f.loads?.[type], loadStandard(type), { unit: t("unit.m3PerTrip"), label })); }).join("")}
     </div>
     <p class="note">${t("business.forwarder.note", { share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) })}</p>`;
-  return `<table class="adjust"><thead><tr>${state.narrow ? `<th>${t("crew.col.stage")}</th>` : `<th>${t("col.stage")}</th><th>${t("business.col.machine")}</th>`}<th class="r">${t("adjust.calculated")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
+  return `<table class="adjust"><thead><tr><th>${t("crew.col.stage")}</th><th class="r">${t("adjust.calculated")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
 }
 
-// 作業班の下の「詳細」：施業地や作業のしかたで決まり、シナリオごとに変わる条件だけを置く。人と機械の力で決まる値は経営体に置く。
+// 作業方法：施業地と作業班の組ごとに持つ条件だけを置く。人と機械の力で決まる値は経営体に置く。
 export function systemInput(state) {
   const { plan, district } = state.cur;
   const d = state.cur.input?.district;
@@ -324,50 +319,36 @@ export function systemInput(state) {
   const raw = district.field ?? {};
   const isCable = plan.rows.some((r) => r.id === "cable");
   const fellFields = `
-        ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
-        ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}`;
+        ${field(t("system.direction"), select("w:direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
+        ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("w:uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}`;
   // 前の版で「自分の値」を入れたデータだけ、その欄を残す。新しく入れるときは生産性の補正を使う
   const oldSolo = f.soloWinch?.source === "input";
   const winchFields = `
-        ${field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }))}
-        ${oldSolo ? field(t("system.soloDaily"), numberInput("d:field.soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDaily") }))
-          + field(t("system.soloEvidence"), `<input data-path="d:field.soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidence")}">`) : ""}`;
+        ${field(t("system.winchShare"), numberInput("w:winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }))}
+        ${oldSolo ? field(t("system.soloDaily"), numberInput("w:soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDaily") }))
+          + field(t("system.soloEvidence"), `<input data-path="w:soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidence")}">`) : ""}`;
   const cableFields = `
-        ${field(t("system.cableDistance"), numberInput("d:field.cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") }))}
-        ${field(t("system.machineReach"), numberInput("d:field.machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") }))}
-        ${field(t("system.fellReach"), numberInput("d:field.fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}`;
+        ${field(t("system.cableDistance"), numberInput("w:cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") }))}
+        ${field(t("system.machineReach"), numberInput("w:machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") }))}
+        ${field(t("system.fellReach"), numberInput("w:fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}`;
 
   // 効く欄だけを出す（ウインチの材積割合は車両系、距離は架線系だけに効く）
-  return `<details class="panel crew-detail" ${state.open.detail ? "open" : ""} data-open="detail"><summary>${t("system.title")}</summary>
+  return `<details class="panel crew-detail" ${state.open.detail ? "open" : ""} data-open="detail" id="crew-method"><summary>${t("system.titleOf", { district: esc(state.cur.district.name) })}</summary>
     <div class="fields">${fellFields}${isCable ? cableFields : winchFields}
     </div></details>`;
 }
 
 export function businessInput(state) {
-  const raw = state.saved.business ?? {};
+  const raw = state.cur.saved.business;
   const b = state.cur?.input?.business;
   if (!b) return `<div class="panel"><p>${t("business.unavailable")}</p></div>`;
   const rt = state.cur.result?.district.rates;
-  const machinesRaw = raw.machines ?? {};
   const types = Object.keys(defaultMachines);
-  const machineTable = types.map((type) => {
-    const m = b.machines[type];
-    const r = machinesRaw[type] ?? {};
-    const def = defaultMachines[type];
-    const cell = (key, value, w = "5.6rem", scale = 1) => `<td>${numberInput(`b:machines.${type}.${key}`, r[key], value, { label: t("business.machineOf", { machine: machineName(type), item: t(`business.machine.${key}`) }), width: w, scale })}</td>`;
-    return `<tr><th scope="row">${machineName(type)}</th>
-      ${cell("purchasePrice", def.purchasePrice, "6rem", 1000)}${cell("purchaseSubsidy", m.purchaseSubsidy, "5.4rem", 1000)}
-      ${cell("lifeYears", def.lifeYears, "3.6rem")}
-      ${cell("repairRate", def.repairRate, "3.8rem")}${cell("ratedHours", def.ratedHours, "4.6rem")}
-      ${cell("fuelPerDay", Math.round(m.fuelPerDay * 10) / 10, "6.6rem")}${cell("wearPerM3", def.wearPerM3, "4rem")}
-      <td class="r">${rt ? fmt(rt.machines[type].daily) : "—"}</td></tr>`;
-  }).join("");
   const mgmt = b.management;
   const g = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`) }));
   const g1000 = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`), scale: 1000 }));
   // 目標利益は結果の利益と見比べるので、結果と同じ万円で入れる。
   const targetProfit = field(t("business.targetProfit"), numberInput("b:targetProfit", get(raw, "targetProfit"), b.targetProfit, { unit: t("unit.manYenPerYear"), label: t("business.targetProfit"), scale: 10000 }));
-  const ownedPanel = ownedInput(raw, types, state);
   const mix = b.mix;
   const productRows = [[t("sales.row.share"), (sp) => (sp === "sugi" ? `<span class="auto">${fmt(mix.sugi * 100, 1)}</span>`
     : numberInput(`b:mix.${sp}`, raw.mix?.[sp], fmt(mix[sp] * 100), { label: t("business.mixOf", { species: speciesName(sp) }), width: "5.4rem" }))],
@@ -396,12 +377,9 @@ export function businessInput(state) {
       <p class="note">${t(b.overhead.method === "rate" ? "business.overheadNoteRate" : "business.overheadNote", { total: sen(b.managementTotal), workDays: fmt(b.workDays) })}</p>
     </details>
     <details class="panel" ${(state.open["b-machines"] ?? !state.narrow) ? "open" : ""} data-open="b-machines" id="business-machines"><summary>${t("business.machines")}</summary>
-      <div class="table-scroll"><table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.purchasePrice")}</th><th>${t("business.col.purchaseSubsidy")}</th><th>${t("business.machine.lifeYears")}</th>
-        <th>${t("business.machine.repairRate")}</th><th>${t("business.machine.ratedHours")}</th><th>${t("business.machine.fuelPerDay")}</th><th>${t("business.machine.wearPerM3")}</th><th class="r">${t("business.col.daily")}</th></tr></thead>
-        <tbody>${machineTable}</tbody></table></div>
+      ${machinesInput(state, types, b, rt)}
       <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>
-    ${ownedPanel}
     <details class="panel" ${(state.open["b-productivity"] ?? !state.narrow) ? "open" : ""} data-open="b-productivity" id="business-productivity"><summary>${t("adjust.title")}</summary>
       ${adjustInput(state)}
     </details>
@@ -426,24 +404,33 @@ export function businessInput(state) {
     </details>`;
 }
 
-// 保有する人と機械（計算仕様 2章）：初めは「シナリオの班に合わせる」。「保有する人数と台数を指定する」のときだけ人数と台数の欄を出す。
-function ownedInput(raw, types, state) {
-  const mode = raw.owned ? "entered" : "plan";
-  const chooser = `<label class="check"><input type="checkbox" data-action="owned-mode" ${mode === "entered" ? "checked" : ""}>${t("business.ownedMode")}</label>`;
-  if (mode === "plan") {
-    return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
-      ${chooser}
-    </details>`;
-  }
-  const have = raw.owned ?? {};
-  const rows = types.map((type) => `<tr><th scope="row">${machineName(type)}</th>
-    <td>${numberInput(`b:owned.machines.${type}`, have.machines?.[type], 0, { label: t("business.ownedOf", { machine: machineName(type) }), width: "3.4rem", step: 1 })}</td></tr>`).join("");
-  return `<details class="panel" ${(state.open["b-owned"] ?? !state.narrow) ? "open" : ""} data-open="b-owned" id="business-owned"><summary>${t("business.owned")}</summary>
-    ${chooser}
-    <div class="fields">
-      ${field(t("business.workers"), numberInput("b:owned.workers", have.workers, "", { unit: t("unit.personsShort"), label: t("business.workersLabel"), step: 1 }))}</div>
-    <div class="table-scroll"><table class="owned-table"><thead><tr><th>${t("business.col.machine")}</th><th>${t("business.col.owned")}</th></tr></thead><tbody>${rows}</tbody></table></div>
-  </details>`;
+const isGiven = (x) => Object.values(x ?? {}).some((v) => v !== null && v !== undefined);
+const machineFields = [["purchasePrice", 1000], ["purchaseSubsidy", 1000], ["lifeYears"], ["repairRate"], ["ratedHours"], ["fuelPerDay"], ["wearPerM3"]];
+
+// 機械ごとに1行。7つの値は行を押すと開く。横に並べると左の欄に入らず、見比べるのはふつう日額だけのため。
+// 保有台数は「保有する人数と台数を指定する」のときだけ出す（初めは班に合わせる。計算仕様 2章）。
+function machinesInput(state, types, b, rates) {
+  const raw = state.cur.saved.business;
+  const have = raw.owned;
+  const used = new Set(state.cur.plan.rows.flatMap((r) => r.machines.map((m) => m.split(":")[0])));
+  const columns = have ? 3 : 2;
+  const rows = types.map((type) => {
+    const given = raw.machines?.[type] ?? {};
+    const def = defaultMachines[type];
+    const open = state.openMachine === type;
+    const shown = { ...def, purchaseSubsidy: b.machines[type].purchaseSubsidy, fuelPerDay: Math.round(b.machines[type].fuelPerDay * 10) / 10 };
+    const tags = [used.has(type) ? t("machines.used") : "", isGiven(given) ? t("machines.changed") : ""].filter(Boolean).map((x) => `<em>${x}</em>`).join("");
+    const fields = machineFields.map(([key, scale = 1]) => {
+      const label = t("business.machineOf", { machine: machineName(type), item: t(`business.machine.${key}`) });
+      return field(t(`machines.field.${key}`), numberInput(`b:machines.${type}.${key}`, given[key], shown[key], { label, scale }));
+    }).join("");
+    return `<tr id="business-machine-${type}"><th scope="row"><button type="button" class="row-open" data-action="open-machine" data-id="${type}" aria-expanded="${open}">${machineName(type)}</button>${tags}</th>
+      ${have ? `<td>${numberInput(`b:owned.machines.${type}`, have.machines?.[type], 0, { label: t("business.ownedOf", { machine: machineName(type) }), width: "3.4rem", step: 1 })}</td>` : ""}
+      <td class="r">${rates ? fmt(rates.machines[type].daily) : "—"}</td></tr>${open ? `<tr class="machine-detail"><td colspan="${columns}"><div class="fields">${fields}</div></td></tr>` : ""}`;
+  }).join("");
+  return `<div id="business-owned"><label class="check"><input type="checkbox" data-action="owned-mode" ${have ? "checked" : ""}>${t("business.ownedMode")}</label>
+      ${have ? `<div class="fields">${field(t("business.workers"), numberInput("b:owned.workers", have.workers, "", { unit: t("unit.personsShort"), label: t("business.workersLabel"), step: 1 }))}</div>` : ""}</div>
+    <table class="machines-table"><thead><tr><th>${t("business.col.machine")}</th>${have ? `<th>${t("business.col.owned")}</th>` : ""}<th class="r">${t("business.col.daily")}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 // 誤りの文に出す入力欄の名前。計算が返す保存データの場所（business.salary など）から、入力欄と同じ名前を作る。

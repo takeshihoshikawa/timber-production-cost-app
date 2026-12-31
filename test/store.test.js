@@ -1,78 +1,247 @@
-// 保存データの読み書き（web/store.js）。例のシナリオと例の施業地は書き換えず、複製に移る。
+// 保存データ（web/store.js）と、シナリオ・施業地・作業班・経営体の操作（web/objects.js）。
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { calculateSaved, exampleSaved, planWorkers, treeVolume, upgradeSaved } from "../src/model/index.js";
+import { compute, computeRefs } from "../web/compute.js";
 import {
-  blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, load, loadsOld, newPlanFromType,
-  removePlan, save, uniqueName,
-} from "../web/store.js";
-import { treeVolume, upgradeSaved } from "../src/model/index.js";
-import { compute } from "../web/compute.js";
+  align, choose, create, duplicate, edit, find, isExample, listOf, openScenario, refKey, refsOf, remove, rename, setPartner, split, swap, uniqueName,
+} from "../web/objects.js";
+import { blankSaved, exportFile, fromV4, importFile, includedIn, load, loadsOld, save } from "../web/store.js";
 
-const memory = () => {
-  const items = new Map();
-  return { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, v) };
+const memory = (items = {}) => {
+  const map = new Map(Object.entries(items));
+  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
 };
+const profit = (saved, side = "a") => compute(saved, side).result.district.money.profit;
+const holding = (saved, side = "a") => compute(saved, side).result.district.hold.days;
+const man = (saved, side) => Math.round(profit(saved, side) / 1000) / 10;
+const salary = (value) => (b) => { b.values.salary = value; };
+const distance = (value) => (d) => { d.distance = value; };
+const winch = (value) => (f) => { f.winchShare = value; };
+const scenarioProfit = (saved, id) => computeRefs(saved, find(saved, "scenario", id)).result.district.money.profit;
+
+// 同じ施業地・作業班・経営体を使う、自分のシナリオ2つ（A を複製して A2 を開き、A が相手）
+function pair() {
+  const saved = blankSaved();
+  edit(saved, "district", distance(250));
+  edit(saved, "crew", (c) => { c.workers.push("Z"); });
+  edit(saved, "business", salary(4000000));
+  const first = saved.selection.scenarioId;
+  duplicate(saved, "scenario", first);
+  return { saved, first };
+}
 
 test("保存して読み直すと同じ。読めない中身なら空の保存データ", () => {
   const storage = memory();
-  const saved = blankSaved();
-  saved.business.salary = 4000000;
+  const { saved } = pair();
+  edit(saved, "method", winch(30));
   assert.equal(save(saved, storage), true);
   assert.deepEqual(load(storage), saved);
-  storage.setItem("timber-production-cost:v4", "{壊れた");
-  assert.deepEqual(load(storage), blankSaved());
-  storage.setItem("timber-production-cost:v4", JSON.stringify({ format: "timber-production-cost", version: 2 }));
-  assert.deepEqual(load(storage), blankSaved());
+  for (const text of ["{壊れた", JSON.stringify({ format: "timber-production-cost", version: 2 }), JSON.stringify({ ...saved, scenarios: [{ id: "x", name: "x", districtId: "none" }] })]) {
+    assert.deepEqual(load(memory({ "timber-production-cost:v5": text })), blankSaved());
+  }
   assert.equal(save(saved, { setItem() { throw new Error("full"); } }), false);
 });
 
-test("例のシナリオを書き換えようとすると複製に移り、シナリオBは自動で作らない", () => {
+test("例のシナリオを変えると、写した自分のシナリオだけが変わり、例と相手は変わらない", () => {
   const saved = blankSaved();
-  const plan = editablePlan(saved, "example-mechanical");
-  assert.notEqual(plan.id, "example-mechanical");
-  assert.equal(plan.name, "シナリオ1");
-  assert.deepEqual(saved.selection, { planId: plan.id, baseId: null });
-  assert.equal(saved.plans.length, 1);
-  assert.equal(editablePlan(saved, plan.id), plan); // 保存したシナリオはそのまま
+  setPartner(saved, { kind: "crew", id: "example-manual" });
+  const example = profit(blankSaved());
+  const { others } = edit(saved, "business", salary(5000000));
+  assert.deepEqual(others, []);
+  assert.equal(openScenario(saved).name, "シナリオ1");
+  assert.deepEqual(saved.selection.partner, { kind: "crew", id: "example-manual" });
+  assert.equal(scenarioProfit(saved, "example"), example);
+  assert.equal(man(saved), 627.1);
 });
 
-test("シナリオBの例のシナリオを書き換えるときは、シナリオBを複製に付け替える", () => {
-  const saved = blankSaved();
-  saved.selection = { planId: "example-manual", baseId: "example-mechanical" };
-  const copy = editablePlan(saved, "example-mechanical");
-  assert.deepEqual(saved.selection, { planId: "example-manual", baseId: copy.id });
+test("値を変えると、同じものを使うほかのシナリオにも効く", () => {
+  const { saved, first } = pair();
+  for (const [target, change] of [["district", distance(400)], ["business", salary(5000000)], ["method", winch(30)]]) {
+    const before = profit(saved);
+    assert.deepEqual(edit(saved, target, change).others, [first], target);
+    assert.notEqual(profit(saved), before, target);
+    assert.equal(profit(saved), profit(saved, "b"), target);
+  }
 });
 
-test("施業地の条件を変えると、そのシナリオだけの記録に複製する。シナリオBは変わらない", () => {
+test("例の施業地を使う自分のシナリオは、値を変えると一緒に写しへ移り、名前だけの変更では移らない", () => {
   const saved = blankSaved();
-  saved.selection = { planId: "example-manual", baseId: "example-mechanical" };
-  const district = editableDistrict(saved);
-  assert.notEqual(district.id, "example");
-  assert.equal(district.example, false);
-  assert.equal(findPlan(saved, saved.selection.planId).districtId, district.id);
-  assert.equal(findPlan(saved, saved.selection.baseId).districtId, "example");
-  assert.equal(editableDistrict(saved), district); // 2回目は同じ記録
-  // 複製したシナリオは、変えるまで同じ記録を指し、変えるときに分かれる
-  saved.selection = { planId: duplicatePlan(saved, saved.selection.planId).id, baseId: saved.selection.planId };
-  const copy = editableDistrict(saved);
-  assert.notEqual(copy.id, district.id);
-  assert.equal(findPlan(saved, saved.selection.baseId).districtId, district.id);
+  edit(saved, "business", salary(4000000));
+  duplicate(saved, "scenario", saved.selection.scenarioId);
+  const other = saved.selection.partner.id;
+  const named = structuredClone(saved);
+  rename(named, "district", "田中山");
+  assert.equal(find(named, "scenario", other).districtId, "example");
+  assert.equal(find(named, "district", openScenario(named).districtId).name, "田中山");
+  assert.deepEqual(edit(saved, "district", distance(400)).others, [other]);
+  assert.equal(find(saved, "scenario", other).districtId, openScenario(saved).districtId);
 });
 
-test("シナリオを消すと、そのシナリオだけが使っていた施業地の条件も消える", () => {
+test("このシナリオだけにすると、ほかのシナリオは変える前に戻り、続けて変えても動かない", () => {
+  for (const [target, change] of [["district", distance(400)], ["business", salary(5000000)], ["crew", (c) => { Object.assign(c.rows.find((r) => r.id === "fell"), { workers: ["A"], machines: ["chainsaw:1"] }); }], ["method", winch(30)]]) {
+    const { saved, first } = pair();
+    const base = structuredClone(saved);
+    const before = profit(saved);
+    const { kind } = edit(saved, target, change);
+    const after = profit(saved);
+    const out = split(saved, { kind, base });
+    assert.equal(profit(out), after, target);
+    assert.equal(scenarioProfit(out, first), before, target);
+    edit(out, target, change);
+    assert.equal(scenarioProfit(out, first), before, target);
+    assert.ok(find(out, kind, openScenario(out)[refKey[kind]]).name.endsWith("（2）") || kind === "crew", target);
+  }
+});
+
+test("続けて変えた値は、知らせが出る前まで戻して分ける。例から移ったシナリオは例に戻る", () => {
   const saved = blankSaved();
-  const district = editableDistrict(saved);
-  const planId = saved.selection.planId;
-  const other = newPlanFromType(saved, "manual", district.id);
-  assert.equal(other.name, "シナリオ2");
-  saved.selection.baseId = other.id;
-  removePlan(saved, other.id);
-  assert.equal(saved.selection.baseId, null);
-  assert.equal(saved.districts.length, 1);
-  removePlan(saved, planId);
-  assert.equal(saved.districts.length, 0);
-  assert.equal(saved.selection.planId, "example-mechanical");
+  edit(saved, "business", salary(4000000));
+  duplicate(saved, "scenario", saved.selection.scenarioId);
+  const other = saved.selection.partner.id;
+  const base = structuredClone(saved);
+  const before = profit(saved);
+  edit(saved, "district", distance(300));
+  edit(saved, "district", distance(500));
+  const out = split(saved, { kind: "district", base });
+  assert.equal(find(out, "scenario", other).districtId, "example");
+  assert.equal(scenarioProfit(out, other), before);
+  assert.equal(compute(out).input.district.distance, 500);
+  assert.equal(out.districts.length, 1);
+});
+
+test("例の施業地と例の作業班の組には、作業方法を書き込まない", () => {
+  const saved = blankSaved();
+  edit(saved, "method", winch(30));
+  assert.ok(Object.keys(saved.methods).every((key) => key !== "example|example-mechanical"));
+  assert.equal(scenarioProfit(saved, "example"), profit(blankSaved()));
+  assert.equal(man(saved), 611.2);
+});
+
+test("複製した直後は、コピーとコピー元の利益と日数が同じで、コピー元は変わらない", () => {
+  const own = pair().saved;
+  edit(own, "method", winch(30));
+  for (const start of [blankSaved(), own]) {
+    for (const kind of ["scenario", "district", "crew", "business"]) {
+      const saved = structuredClone(start);
+      const id = kind === "scenario" ? saved.selection.scenarioId : openScenario(saved)[refKey[kind]];
+      const source = structuredClone(find(saved, kind, id));
+      const [p, d] = [profit(saved), holding(saved)];
+      duplicate(saved, kind, id);
+      assert.deepEqual([profit(saved), holding(saved)], [p, d], kind);
+      assert.deepEqual(find(saved, kind, id), source, kind);
+      assert.notEqual(kind === "scenario" ? saved.selection.scenarioId : openScenario(saved)[refKey[kind]], id);
+      if (kind === "scenario") assert.equal(profit(saved, "b"), p);
+    }
+  }
+});
+
+test("例を複製して給与を変えると相手は動かず、そろえると同じ経営体を使う", () => {
+  const saved = blankSaved();
+  duplicate(saved, "scenario", "example");
+  edit(saved, "business", salary(5000000));
+  assert.deepEqual([man(saved, "a"), man(saved, "b")], [627.1, 703.1]);
+  align(saved, "business");
+  assert.deepEqual([man(saved, "a"), man(saved, "b")], [627.1, 627.1]);
+  assert.ok(!isExample(saved.selection.partner.id), "例は書き換えず、写しを相手にする");
+  assert.equal(scenarioProfit(saved, "example"), profit(blankSaved()));
+});
+
+test("班を替えて比べると作業方法は標準値になり、そろえると A の値になる", () => {
+  const saved = blankSaved();
+  edit(saved, "method", winch(30));
+  setPartner(saved, { kind: "crew", id: "example-manual" });
+  assert.deepEqual([man(saved, "a"), man(saved, "b")], [611.2, 627.1]);
+  align(saved, "method");
+  assert.deepEqual([man(saved, "a"), man(saved, "b")], [611.2, 597.8]);
+  // A が空欄なら B も空欄に戻す
+  edit(saved, "method", (f) => { delete f.winchShare; });
+  align(saved, "method");
+  assert.equal(compute(saved, "b").input.district.field.winchShare, 0.1);
+});
+
+test("施業地を替えた相手の作業方法をそろえても、A の結果は変わらない", () => {
+  const saved = blankSaved();
+  edit(saved, "district", distance(300));
+  edit(saved, "method", winch(30));
+  setPartner(saved, { kind: "district", id: "example" });
+  const before = profit(saved);
+  align(saved, "method");
+  assert.equal(profit(saved), before);
+  assert.equal(compute(saved, "b").input.district.field.winchShare, 0.3);
+  assert.equal(scenarioProfit(saved, "example"), profit(blankSaved()));
+});
+
+test("そろえた組をほかのシナリオも使っていたら一緒に変わり、B だけにすると戻る", () => {
+  const saved = blankSaved();
+  edit(saved, "district", distance(300));
+  duplicate(saved, "crew", "example-manual");
+  const manual = openScenario(saved).crewId;
+  const other = saved.selection.scenarioId;
+  duplicate(saved, "scenario", other);
+  choose(saved, "crew", "example-mechanical");
+  edit(saved, "method", winch(30));
+  setPartner(saved, { kind: "crew", id: manual });
+  const base = structuredClone(saved);
+  const before = scenarioProfit(saved, other);
+  const { kind, others } = align(saved, "method");
+  assert.deepEqual([kind, others], ["crew", [other]]);
+  assert.equal(profit(saved, "b"), scenarioProfit(saved, other));
+  const out = split(saved, { kind, side: "b", base });
+  assert.equal(scenarioProfit(out, other), before);
+  assert.deepEqual([profit(out, "a"), profit(out, "b")], [profit(saved, "a"), profit(saved, "b")]);
+});
+
+test("相手は、開いているものと同じになったら空になり、入れ替えると A と B が逆になる", () => {
+  const saved = blankSaved();
+  setPartner(saved, { kind: "crew", id: "example-manual" });
+  const [a, b] = [profit(saved, "a"), profit(saved, "b")];
+  swap(saved);
+  assert.deepEqual([profit(saved, "a"), profit(saved, "b")], [b, a]);
+  choose(saved, "crew", "example-mechanical");
+  assert.equal(saved.selection.partner, null);
+  const two = pair().saved;
+  const { scenarioId, partner } = two.selection;
+  swap(two);
+  assert.deepEqual(two.selection, { scenarioId: partner.id, partner: { kind: "scenario", id: scenarioId } });
+  choose(two, "scenario", scenarioId);
+  assert.equal(two.selection.partner, null);
+});
+
+test("使っているものを削除すると、使うシナリオと組の作業方法も消え、相手だけが使うものは使用中と数えない", () => {
+  const { saved } = pair();
+  edit(saved, "method", winch(30));
+  const { districtId } = openScenario(saved);
+  remove(saved, "district", districtId);
+  assert.deepEqual([saved.scenarios, saved.districts, saved.methods], [[], [], {}]);
+  assert.deepEqual(saved.selection, blankSaved().selection);
+  assert.equal(saved.crews.length, 1, "ほかの種類は残す");
+
+  const { saved: next, first: rest } = pair();
+  remove(next, "scenario", next.selection.scenarioId);
+  assert.equal(next.selection.scenarioId, rest, "残った相手のシナリオを開く");
+  assert.equal(next.districts.length, 1, "シナリオだけを消しても、施業地は残す");
+  duplicate(next, "crew", openScenario(next).crewId);
+  const spare = openScenario(next).crewId;
+  choose(next, "crew", "example-manual");
+  setPartner(next, { kind: "crew", id: spare });
+  remove(next, "crew", spare);
+  assert.equal(next.scenarios.length, 1);
+  assert.equal(next.selection.partner, null);
+});
+
+test("新規のシナリオは、開いているシナリオの経営体を引き継ぐ", () => {
+  const { saved } = pair();
+  const { businessId } = openScenario(saved);
+  create(saved, "scenario");
+  assert.equal(openScenario(saved).businessId, businessId);
+  assert.equal(openScenario(saved).districtId, "example");
+  for (const [kind, name] of [["crew", "作業班1"], ["district", "施業地2"], ["business", "経営体2"]]) {
+    create(saved, kind);
+    assert.equal(find(saved, kind, openScenario(saved)[refKey[kind]]).name, name);
+  }
 });
 
 test("同じ名前には（2）（3）を付ける", () => {
@@ -80,115 +249,198 @@ test("同じ名前には（2）（3）を付ける", () => {
   assert.equal(uniqueName("シナリオ（2）", ["シナリオ（2）"]), "シナリオ（3）");
 });
 
-test("書き出して読み込むと、施業地とシナリオを新しい id で足し、シナリオは読み込んだ施業地を指す", () => {
+// ---- ファイル ----
+
+test("エクスポートしてインポートすると同じ利益になり、2回インポートしても互いに独立している", () => {
+  const { saved: from } = pair();
+  edit(from, "method", winch(30));
+  setPartner(from, { kind: "crew", id: "example-manual" });
+  const expected = [profit(from, "a"), profit(from, "b")];
+  const to = blankSaved();
+  edit(to, "business", salary(6000000));
+  const mine = to.selection.scenarioId;
+  const myProfit = profit(to);
+  for (let i = 0; i < 2; i += 1) {
+    assert.deepEqual(importFile(to, structuredClone(exportFile(from))).errors, []);
+    assert.deepEqual([profit(to, "a"), profit(to, "b")], expected);
+  }
+  const second = to.selection.scenarioId;
+  const firstCopy = to.scenarios.find((s) => s.id !== mine && s.id !== second && s.crewId !== openScenario(to).crewId).id;
+  edit(to, "method", winch(50));
+  assert.equal(scenarioProfit(to, firstCopy), expected[0]);
+  assert.equal(scenarioProfit(to, mine), myProfit, "今あるものは変わらない");
+  assert.equal(new Set(to.scenarios.map((s) => s.name)).size, to.scenarios.length);
+});
+
+test("例の経営体を使うファイルは例の経営体で、経営体を除いたファイルは今の経営体で計算する", () => {
   const from = blankSaved();
-  from.business.salary = 4000000;
-  from.adjustments.k.fell = 0.85;
-  editableDistrict(from);
-  const file = exportFile(from);
-  assert.equal(file.adjustments.k.fell, 0.85);
-  assert.equal(file.districts.length, 1);
-  assert.equal(exportFile(from, { business: false }).business.salary, undefined);
-  assert.deepEqual(exportFile(from, { business: false }).adjustments, { k: {} });
-
+  edit(from, "district", distance(300));
+  const expected = profit(from);
   const to = blankSaved();
-  const result = importFile(to, structuredClone(file));
-  assert.deepEqual(result.errors, []);
-  assert.equal(to.districts.length, 1);
-  assert.notEqual(to.districts[0].id, file.districts[0].id);
-  assert.equal(to.plans[0].districtId, to.districts[0].id);
-  assert.equal(to.selection.planId, to.plans[0].id);
-  assert.equal(to.business.salary, undefined); // 経営体は読み込まない
-
-  importFile(to, structuredClone(file), { useBusiness: true });
-  assert.equal(to.business.salary, 4000000);
-  assert.equal(to.plans[1].name, "シナリオ2");
-  assert.equal(full(to).districts.length, 3);
+  edit(to, "business", salary(4000000));
+  const { businessId } = openScenario(to);
+  const all = structuredClone(to);
+  assert.equal(importFile(all, exportFile(from)).noBusiness, false);
+  assert.equal(profit(all), expected);
+  // 前の版で「経営体を除いて」出したファイル
+  const without = { ...exportFile(from), businesses: [], includesBusiness: false };
+  assert.equal(importFile(to, without).noBusiness, true);
+  assert.equal(openScenario(to).businessId, businessId);
 });
 
-test("例の施業地を使うシナリオは、開き直しても消えない", () => {
-  const saved = blankSaved();
-  duplicatePlan(saved, "example-mechanical");
-  const storage = new Map();
-  save(saved, { setItem: (k, v) => storage.set(k, v) });
-  const loaded = load({ getItem: (k) => storage.get(k) });
-  assert.equal(loaded.plans.length, 1);
-  assert.equal(loaded.plans[0].districtId, "example");
+test("シナリオ1つのファイルには使っているものと作業方法だけが入り、別のブラウザでも同じ利益になる", () => {
+  const { saved: from } = pair();
+  edit(from, "method", winch(30));
+  duplicate(from, "district", openScenario(from).districtId); // 別の施業地を使わせ、元の施業地はほかのシナリオに残す
+  const a = openScenario(from);
+  const target = { kind: "scenario", id: a.id };
+  const file = JSON.parse(JSON.stringify(exportFile(from, target)));
+  assert.deepEqual([file.scenarios, file.districts, file.crews, file.businesses].map((x) => x.length), [1, 1, 1, 1]);
+  assert.deepEqual(includedIn(from, target).map(({ item }) => item.id), [a.districtId, a.crewId, a.businessId]);
+  const to = blankSaved();
+  const { errors, counts } = importFile(to, file);
+  assert.deepEqual([errors, counts], [[], { scenario: 1, district: 1, crew: 1, business: 1 }]);
+  assert.equal(profit(to), profit(from));
+  assert.equal(to.selection.partner, null);
+  choose(from, "business", "example");
+  assert.ok(!JSON.stringify(exportFile(from, target)).includes("4000000"), "経営体を例に替えれば、会社の値は入らない");
 });
 
-test("例の施業地を使うシナリオは、書き出して読み込める", () => {
+test("施業地・作業班・経営体だけのファイルは一覧に加わるだけで、開いているシナリオは選ぶまで変わらない", () => {
   const from = blankSaved();
-  duplicatePlan(from, "example-mechanical");
-  const to = blankSaved();
-  assert.deepEqual(importFile(to, structuredClone(exportFile(from))).errors, []);
-  assert.equal(to.plans[0].districtId, "example");
-  assert.equal(to.districts.length, 0);
+  edit(from, "district", distance(400));
+  edit(from, "business", salary(5000000));
+  edit(from, "crew", (c) => { c.workers = [...planWorkers(c), "Z"]; });
+  const own = openScenario(from);
+  for (const kind of ["district", "crew", "business"]) {
+    const { saved: to } = pair();
+    const before = [structuredClone(to.selection), profit(to), listOf(to, kind).length];
+    const result = importFile(to, exportFile(from, { kind, id: own[`${kind}Id`] }));
+    assert.deepEqual([result.errors, result.noBusiness], [[], false]);
+    assert.deepEqual([to.selection, profit(to), listOf(to, kind).length], [before[0], before[1], before[2] + 1], kind);
+    const key = { district: "districts", crew: "crews", business: "businesses" }[kind];
+    choose(to, kind, to[key].at(-1).id);
+    if (kind !== "crew") assert.notEqual(profit(to), before[1], kind);
+  }
 });
 
-test("設定ファイルでないものは読み込まない", () => {
+test("すべてのファイルには、どのシナリオも使っていないものも入る", () => {
+  const from = blankSaved();
+  edit(from, "district", distance(300));
+  const unused = openScenario(from).districtId;
+  choose(from, "district", "example");
   const to = blankSaved();
+  importFile(to, exportFile(from));
+  assert.ok(from.districts.some((d) => d.id === unused));
+  assert.equal(to.districts.length, from.districts.length);
+});
+
+test("壊れたファイルや、HTML になる文字を含むファイルは読まず、今の保存データを変えない", () => {
+  const { saved: from } = pair();
+  edit(from, "method", winch(30));
+  const good = exportFile(from);
+  const change = (fn) => { const file = structuredClone(good); fn(file); return file; };
+  const to = blankSaved();
+  const before = structuredClone(to);
+  for (const file of [null, { format: "other" }, change((f) => { f.scenarios.push(null); }), change((f) => { delete f.districts; }), change((f) => { delete f.crews[0].rows; }),
+    change((f) => { f.crews[0].rows[1].machines = ["<img src=x onerror=alert(1)>:1"]; }), change((f) => { f.businesses[0].values = { machines: { "<b>": {} } }; }),
+    change((f) => { f.scenarios[0].crewId = "none"; }), change((f) => { f.crews.push(f.crews[0]); }), change((f) => { f.methods = { "example|example-tower": {} }; }),
+    change((f) => { f.methods = { "none|none": {} }; }), change((f) => { f.selection.partner = { kind: "none", id: "x" }; })]) {
+    assert.equal(importFile(to, file).errors.length, 1);
+    assert.deepEqual(to, before);
+  }
   assert.deepEqual(importFile(to, { format: "other" }).errors, [{ id: "notSavedData", values: {} }]);
-  assert.equal(to.plans.length, 0);
+  assert.deepEqual(importFile(to, change((f) => { f.scenarios[0].name = "A & B <案>"; })).errors, [], "名前には使える");
+  assert.deepEqual(importFile(to, change((f) => { f.districts[0].species.sugi.ratios = { A: 90, B: 90, C: 0 }; })).errors, [], "入力の誤りは、開いてから直せる");
 });
 
-test("名前を付けたシナリオの複製は（2）を付ける", () => {
-  const saved = blankSaved();
-  const plan = editablePlan(saved, "example-mechanical");
-  plan.name = "手造材";
-  assert.equal(duplicatePlan(saved, plan.id).name, "手造材（2）");
+// ---- 前の版からの引き継ぎ ----
+
+const v4 = (changes) => ({ format: "timber-production-cost", version: 4, calcVersion: "2026-12-25.4", business: {}, districts: [], plans: [],
+  adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: null }, ...changes });
+const oldResult = (file, id) => {
+  const base = exampleSaved();
+  const up = upgradeSaved(file);
+  const { district } = calculateSaved({ ...up, districts: [...base.districts, ...up.districts], plans: [...up.plans, ...base.plans] }, id);
+  return district ? [district.money.profit, district.hold.days] : null;
+};
+
+test("v4 を開いても、選んでいた2つのシナリオの利益と日数は変わらず、元の保存先は残る", () => {
+  const example = exampleSaved();
+  const district = { ...structuredClone(example.districts[0]), id: "d1", name: "例の施業地（2）", example: false, distance: 350, field: { winchShare: 25, direction: "uphill" } };
+  const plan = { ...structuredClone(example.plans[0]), id: "p1", name: "シナリオ1", districtId: "d1" };
+  const changed = { ...structuredClone(example.plans[1]), id: "p2", name: "手造材の案", districtId: "d1" };
+  Object.assign(changed.rows.find((r) => r.id === "fell"), { workers: ["A"], machines: ["chainsaw:1"] });
+  const solo = { ...structuredClone(district), id: "d2", name: "田中山", field: { soloWinch: { source: "input", daily: 20, evidence: "手元の記録" } } };
+  const soloPlan = { ...structuredClone(plan), id: "p3", name: "ひとり", districtId: "d2" };
+  const bodies = { districts: [district, solo], plans: [plan, changed, soloPlan], business: { salary: 4000000 }, adjustments: { k: { fell: 0.9 } } };
+  const files = [["p1", "p2"], ["p3", "example-manual"], ["example-tower", "example-mechanical"]].map(([planId, baseId]) => v4({ ...bodies, selection: { planId, baseId } }));
+  files.push(v4({ selection: { planId: "example-manual", baseId: "example-mechanical" } }), v4({ business: { salary: 4000000 }, selection: { planId: "example-manual", baseId: "example-swing" } }),
+    { ...JSON.parse(readFileSync(new URL("../examples/example-plans.json", import.meta.url), "utf8")) });
+  for (const file of files) {
+    if (file.version !== 4) continue;
+    const text = JSON.stringify(file);
+    const storage = memory({ "timber-production-cost:v4": text });
+    const saved = load(storage);
+    const { planId, baseId } = file.selection;
+    assert.deepEqual([profit(saved), holding(saved)], oldResult(file, planId), planId);
+    if (baseId) assert.deepEqual([profit(saved, "b"), holding(saved, "b")], oldResult(file, baseId), baseId);
+    save(saved, storage);
+    assert.equal(storage.getItem("timber-production-cost:v4"), text);
+    assert.deepEqual(load(storage), saved);
+    const to = blankSaved();
+    assert.deepEqual(importFile(to, file).errors, []);
+    // 印の無いファイルは、経営体の中身が無ければ今の経営体（ここでは例）を使うので、結果は同じになる
+    assert.deepEqual([profit(to), holding(to)], oldResult(file, planId), planId);
+  }
+  const saved = fromV4(files[0]);
+  assert.deepEqual(saved.districts.map((d) => d.name), ["シナリオ1の施業地", "田中山"]);
+  assert.equal(saved.scenarios[0].crewId, "example-mechanical", "割り当てがテンプレートのままなら例の作業班を使う");
+  assert.equal(saved.crews.length, 1);
+  assert.deepEqual(load(memory({ "timber-production-cost:v4": JSON.stringify(v4({})) })), { ...blankSaved(), calcVersion: "2026-12-25.4" });
 });
 
-test("表示中のシナリオのクリアは、AとBとそれだけが使う施業地を消し、ほかは残す", () => {
-  const saved = blankSaved();
-  saved.business.salary = 4000000;
-  const other = duplicatePlan(saved, "example-manual"); // 例の施業地を使う、表示していないシナリオ
-  const district = editableDistrict(saved);
-  assert.equal(saved.selection.baseId, null);
-  clearShown(saved);
-  assert.deepEqual(saved.plans.map((p) => p.id), [other.id]);
-  assert.ok(!saved.districts.some((d) => d.id === district.id));
-  assert.deepEqual(saved.selection, blankSaved().selection);
-  assert.equal(saved.business.salary, 4000000);
+test("すべて消した後は空の v5 が残り、前の版のデータは戻らない", () => {
+  const storage = memory({ "timber-production-cost:v4": JSON.stringify(v4({ business: { salary: 4000000 } })) });
+  assert.equal(load(storage).businesses.length, 1);
+  save(blankSaved(), storage);
+  assert.deepEqual(load(storage), blankSaved());
 });
 
 test("v3 の保存データは、直径・樹高・構成比を1組にして開き、元の保存先は残す", () => {
-  const storage = memory();
-  const v3 = { format: "timber-production-cost", version: 3, calcVersion: "2026-12-21", business: {},
+  const old = JSON.stringify({ format: "timber-production-cost", version: 3, calcVersion: "2026-12-21", business: {},
     districts: [{ id: "d1", name: "施業地1", species: {
       sugi: { standing: 750, dbh: 30, height: null, ratios: null, prices: null },
       hinoki: { standing: 250, dbh: null, height: null, ratios: { A: 10, B: 10, C: 10 }, prices: null } }, standingTotal: null }],
-    plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: null } };
-  const old = JSON.stringify(v3);
-  storage.setItem("timber-production-cost:v3", old);
+    plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: null } });
+  const storage = memory({ "timber-production-cost:v3": old });
   assert.equal(loadsOld(storage), true);
   const saved = load(storage);
   const d = saved.districts[0];
-  assert.deepEqual([saved.version, d.standingTotal, d.sugiShare, d.dbh, d.height], [4, 1000, 75, 27.4, null]);
+  assert.deepEqual([saved.version, d.standingTotal, d.sugiShare, d.dbh, d.height], [5, 1000, 75, 27.4, null]);
   assert.deepEqual(d.species.hinoki.ratios, { A: 10, B: 10, C: 10 });
   save(saved, storage);
   assert.equal(storage.getItem("timber-production-cost:v3"), old);
   assert.equal(loadsOld(storage), false);
-  assert.deepEqual(load(storage), saved);
+});
+
+// 前の版は、経営体の単価か比率を1樹種だけ変えると画面が止まり、そのままブラウザに残った。その保存データも開けるようにする。
+test("v3 で経営体の単価・比率が1樹種だけでも、残りは標準値で計算する", () => {
+  const saved = load(memory({ "timber-production-cost:v3": JSON.stringify({ format: "timber-production-cost", version: 3, calcVersion: "2026-12-21",
+    business: { prices: { hinoki: { A: 18000 } }, ratios: { hinoki: { A: 35, B: 30, C: 15 } } },
+    districts: [], plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: "example-manual" } }) }));
+  for (const side of ["a", "b"]) {
+    const { errors, input, result } = compute(saved, side);
+    assert.deepEqual(errors, []);
+    assert.deepEqual([input.business.prices.hinoki.A, input.business.prices.sugi.A], [18000, 15000]);
+    assert.ok(Number.isFinite(result.district.money.profit));
+  }
 });
 
 test("v3 で直径・樹高が空欄、合計材積だけの施業地は、空欄のまま合計を引き継ぐ", () => {
   const d = upgradeSaved({ format: "timber-production-cost", version: 3,
     districts: [{ id: "d1", standingTotal: 600, species: { sugi: {}, hinoki: {} } }], plans: [] }).districts[0];
   assert.deepEqual([d.standingTotal, d.sugiShare, d.dbh, d.height], [600, null, null, null]);
-});
-// 前の版は、経営体の単価か比率を1樹種だけ変えると画面が止まり、そのままブラウザに残った。その保存データも開けるようにする。
-test("v3 で経営体の単価・比率が1樹種だけでも、残りは標準値で計算する", () => {
-  const storage = memory();
-  storage.setItem("timber-production-cost:v3", JSON.stringify({ format: "timber-production-cost", version: 3, calcVersion: "2026-12-21",
-    business: { prices: { hinoki: { A: 18000 } }, ratios: { hinoki: { A: 35, B: 30, C: 15 } } },
-    districts: [], plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: "example-manual" } }));
-  const saved = load(storage);
-  for (const id of ["example-mechanical", "example-manual"]) {
-    const { errors, input, result } = compute(saved, id);
-    assert.deepEqual(errors, []);
-    assert.deepEqual([input.business.prices.hinoki.A, input.business.prices.sugi.A], [18000, 15000]);
-    assert.ok(Number.isFinite(result.district.money.profit));
-  }
 });
 // 材積で重み付けした平均だと、太さが大きく違うときに本数が半分ほどになり、日数が短く出る。
 test("v3 で樹種の太さが違っても、1組にまとめた木で総本数が変わらない", () => {
@@ -230,36 +482,4 @@ test("前の保存データのフォワーダの値は、シナリオA が空欄
   assert.deepEqual(at("pa"), { loads: {} });
   assert.deepEqual(at("pb"), { condition: "mie", loads: { "forwarder-4t": 2 } });
   assert.deepEqual(at("example-mechanical"), { condition: "mie", loads: { "forwarder-4t": 2 } });
-});
-
-test("経営体の設定を含まないファイルを「使う」で開いても、今の設定は消えない", () => {
-  const from = blankSaved();
-  duplicatePlan(from, "example-mechanical");
-  const to = blankSaved();
-  to.business.salary = 4000000;
-  to.adjustments.k.fell = 1.2;
-  const without = exportFile(from, { business: false });
-  const { includesBusiness, ...older } = without; // 印の無い前の版のファイル
-  for (const file of [without, older]) {
-    assert.equal(importFile(to, file, { useBusiness: true }).noBusiness, true);
-    assert.deepEqual([to.business.salary, to.adjustments.k.fell], [4000000, 1.2]);
-  }
-  assert.equal(importFile(to, exportFile(from), { useBusiness: true }).noBusiness, false);
-  assert.deepEqual(to.business, {}, "含めて保存した標準値のままの設定は、そのまま使う");
-});
-
-test("壊れたファイルや、HTML になる文字を含むファイルは読まず、今の保存データを変えない", () => {
-  const from = blankSaved();
-  duplicatePlan(from, "example-mechanical");
-  const good = exportFile(from);
-  const change = (fn) => { const file = structuredClone(good); fn(file); return file; };
-  const to = blankSaved();
-  const before = structuredClone(to);
-  for (const file of [null, change((f) => { f.plans.push(null); }), change((f) => { delete f.districts; }), change((f) => { delete f.plans[0].rows; }),
-    change((f) => { delete f.plans[0].rows[0].workers; }), change((f) => { f.plans[0].rows[1].machines = ["<img src=x onerror=alert(1)>:1"]; }),
-    change((f) => { f.business = { machines: { "<b>": {} } }; })]) {
-    assert.equal(importFile(to, file).errors.length, 1);
-    assert.deepEqual(to, before);
-  }
-  assert.deepEqual(importFile(to, change((f) => { f.plans[0].name = "A & B <案>"; })).errors, [], "名前には使える");
 });

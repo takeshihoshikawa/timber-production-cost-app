@@ -1,28 +1,28 @@
-// 状態は保存データ（saved）と、画面だけの状態（開いている欄・前→後の値など）に分ける。
+// 画面の状態と操作。状態は保存データ（saved）と、画面だけの状態（開いている欄・変更前の値など）に分ける。
 
 import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
-import { annualPanel, changedConditions, compareHead, comparisonTable, costBreakdown } from "./answers.js";
+import { annualPanel, changedConditions, comparisonTable, costBreakdown } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
-import { conditionBanner, detailWindow, figuresView, resultHead, viewTabs } from "./figures.js";
-import { businessInput, districtInput } from "./inputs.js";
-import { plansOverlay, sourcesPage } from "./sources.js";
-import {
-  blankSaved, clearShown, duplicatePlan, editableDistrict, editablePlan, exportFile, findPlan, full, importFile, isExampleDistrict,
-  isExamplePlan, load, loadsOld, newPlanFromType, removePlan, save, shownPlans,
-} from "./store.js";
-import { esc, setOtherName, t } from "./text.js";
+import { conditionBanner, figuresView, resultHead, viewTabs } from "./figures.js";
+import { businessInput, crewInput, districtInput, systemInput } from "./inputs.js";
+import { collection, compareHead, navigation, notices, singleHead } from "./lists.js";
+import { align, choose, create, duplicate, edit, find, isExample, openScenario, remove, rename, setPartner, split, swap, usersOf } from "./objects.js";
+import { sourcesPage } from "./sources.js";
+import { blankSaved, exportFile, importFile, includedIn, load, loadsOld, save } from "./store.js";
+import { commas, dots, esc, setOtherName, t } from "./text.js";
 
 const app = document.querySelector("#app");
-// 説明を出すか（上部の「説明」。既定は出す）。画面だけの好みなので、保存データ・設定ファイルには入れない。
-// 保存できないブラウザでも、切り替えはその場では効く
+const historyLimit = 100;
 // 保存先を書き換える前に調べる
 const upgraded = loadsOld();
 const state = {
-  // 左の欄は区分で切り替えるので、中の欄は初めから開いておく
-  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true }, costView: "stage", before: null,
-  view: "figures", bizView: "input", left: "district", detail: null, refs: {}, query: "", route: "district", section: null, back: "district", saveOk: true, importMessage: null, menuOpen: false,
-  // ファイルに保存・開くの選び方は画面だけの状態で、保存データに入れない
-  exportBusiness: true, importBusiness: false,
+  // 左の欄は種類で切り替えるので、中の欄は初めから開いておく
+  upgraded, saved: load(), open: { conditions: true, crew: true, sales: true, detail: true }, costView: "stage", before: null,
+  // kind：左で選んだ種類。right：経営体を選んだときの右の欄（year は1年間、site はこの施業）。
+  kind: "district", right: "site", view: "figures", detail: null, removing: null, openMachine: null,
+  // notice：ほかのシナリオも変わったという知らせ。toast：そのほかの知らせ。
+  undo: [], redo: [], notice: null, toast: null,
+  refs: {}, query: "", route: "district", saveOk: true, menuOpen: false, scroll: {},
   treeVolume: (s, tree) => treeVolume(s, tree),
 };
 
@@ -52,84 +52,130 @@ const readValue = (el) => {
   return el.dataset.scale ? Math.round(n * Number(el.dataset.scale)) : n;
 };
 
-const curPlan = () => editablePlan(state.saved, state.saved.selection.planId);
+const labelOf = (el) => el.getAttribute("aria-label") || el.closest("label")?.textContent.trim() || "";
+
+// ---- 保存データの変更と、元に戻す ----
+
+function commit() {
+  const ok = save(state.saved);
+  if (!ok && state.saveOk) state.toast = { text: t("app.saveFailed"), error: true };
+  state.saveOk = ok;
+  render();
+}
+
+// 保存データを変える操作は、すべてここを通す。変える前の保存データと知らせを、元に戻すために取っておく。
+function change(label, act) {
+  const saved = structuredClone(state.saved);
+  state.undo = [...state.undo, { label, saved, notice: state.notice }].slice(-historyLimit);
+  state.redo = [];
+  state.toast = null;
+  return act(saved);
+}
+
+// 値の変更。変更前の値は、書き換える直前に取る。前に取った値を使い回すと、シナリオを切り替えたあとに別のシナリオの値が出る
+function editValue(label, target, act) {
+  state.before = snapshot(state.saved);
+  change(label, (base) => noteOthers(edit(state.saved, target, act), base));
+  return commit();
+}
+
+// 同じ対象を続けて変えるあいだは、知らせが出る直前の保存データ（base）を持ち続ける。別の対象に移ったら、前の知らせは終わる。
+function noteOthers({ kind, id, others }, base, side = "a") {
+  const n = state.notice;
+  if (n && n.kind === kind && n.id === id && n.side === side) state.notice = { ...n, others: [...new Set([...n.others, ...others])] };
+  else state.notice = others.length ? { kind, id, others, base, side } : null;
+}
+
+// 値の変更ではない操作（複製・削除・入れ替えなど）
+function operate(label, act, toast = null) {
+  change(label, () => act(state.saved));
+  Object.assign(state, { notice: null, before: null, removing: null, toast });
+  return commit();
+}
+
+// どれを見るかを選ぶだけの操作は、元に戻す回数に入れない
+function look(act) {
+  act(state.saved);
+  Object.assign(state, { notice: null, before: null, removing: null, toast: null });
+  return commit();
+}
+
+function travel(from, to) {
+  const entry = state[from].pop();
+  if (!entry) return;
+  state[to].push({ label: entry.label, saved: state.saved, notice: state.notice });
+  Object.assign(state, { saved: entry.saved, notice: entry.notice, before: null, removing: null, crewDirty: false,
+    toast: { text: t(`history.${from}Done`, { label: entry.label }) } });
+  commit();
+}
 
 function applyInput(el) {
   const [scope, path] = el.dataset.path.split(/:(.*)/s);
   const value = readValue(el);
-  if (scope === "d" && path === "hinokiShare") setPath(editableDistrict(state.saved), "sugiShare", typeof value === "number" ? Math.round((100 - value) * 1e6) / 1e6 : value);
-  else if (scope === "d") {
-    const district = editableDistrict(state.saved);
-    setPath(district, path, value);
-  }
-  else if (scope === "b") {
-    setPath(state.saved.business, path, value);
-    // 樹種比率はヒノキと3つ目を入れ、スギは残り。前の保存データのスギの値は消す
-    if (path.startsWith("mix.")) delete state.saved.business.mix?.sugi;
-  } else if (scope === "p") {
-    const plan = curPlan();
-    if (path === "crewTypeId") applyCrewType(plan, value);
-    else setPath(plan, path, value ?? "");
-  } else if (scope === "m") chooseMachine(curPlan(), path, value);
-  else if (scope === "a") setPath(state.saved.adjustments, path, value);
+  const label = labelOf(el);
+  const acts = {
+    d: ["district", (d) => (path === "hinokiShare" ? setPath(d, "sugiShare", typeof value === "number" ? Math.round((100 - value) * 1e6) / 1e6 : value) : setPath(d, path, value))],
+    w: ["method", (f) => setPath(f, path, value)],
+    c: ["crew", (c) => applyCrewType(c, value)],
+    m: ["crew", (c) => chooseMachine(c, path, value)],
+    a: ["business", (b) => setPath(b.adjustments, path, value)],
+    b: ["business", (b) => {
+      setPath(b.values, path, value);
+      // 樹種比率はヒノキと3つ目を入れ、スギは残り。前の保存データのスギの値は消す
+      if (path.startsWith("mix.")) delete b.values.mix?.sugi;
+    }],
+  };
+  return editValue(label, ...acts[scope]);
 }
 
-function commit() {
-  state.saveOk = save(state.saved);
-  render();
-}
+// ---- 行き先 ----
 
-const routes = ["district", "business", "system", "sources", "plans"];
+const routes = ["scenario", "district", "crew", "business", "sources"];
+// 前の版の行き先。ブックマークから来たときに読み替える
+const oldHashes = { system: "crew/method", plans: "scenario", "district/crew": "crew", "district/detail": "crew/method", "business/owned": "business/machines" };
 function readHash() {
-  const [route, section] = location.hash.replace(/^#/, "").split("/");
-  if (!routes.includes(route)) return { route: "district", section: null };
-  return { route, section: section ?? null };
+  const hash = location.hash.replace(/^#/, "");
+  const [route, section] = (oldHashes[hash] ?? hash).split("/");
+  return routes.includes(route) ? { route, section: section ?? null } : { route: "district", section: null };
 }
 
 const caretIcon = `<svg class="icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
 const gearIcon = `<svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
 
 function header() {
-  const r = state.route === "plans" ? state.back : state.route;
-  const left = r === "business" ? "business" : "district";
   return `<header class="masthead"><div class="wrap masthead-inner">
     <div><h1>${t("app.title")} <small class="ver">ver. ${calcVersion}</small></h1></div>
-    <nav class="switch" aria-label="${t("nav.inputs")}"><a href="#district" aria-current="${left === "district" && r !== "sources"}">${t("nav.district")}</a>
-      <a href="#business" aria-current="${left === "business"}">${t("nav.business")}</a></nav>
     <div class="tools">
       <div class="menu-wrap">
         <button type="button" class="menu-btn" data-action="toggle-menu" aria-expanded="${state.menuOpen}" aria-controls="app-menu" aria-label="${t("nav.menu")}">${gearIcon}${caretIcon}</button>
         ${state.menuOpen ? `<div class="menu" id="app-menu">
-          <label class="menu-item file-open">${t("nav.openFile")}<input type="file" accept=".json,application/json" data-action="import"></label>
-          <button type="button" class="menu-item" data-action="export">${t("nav.saveFile")}</button>
-          <small role="status" class="menu-status ${state.importMessage?.error || !state.saveOk ? "err" : ""}">${state.importMessage ? esc(state.importMessage.text) : state.saveOk ? t("app.saved") : t("app.saveFailed")}</small>
+          <small class="menu-status ${state.saveOk ? "" : "err"}">${state.saveOk ? t("app.saved") : t("app.saveFailed")}</small>
+          <button type="button" class="menu-item" data-action="export-all">${t("nav.exportAll")}</button>
           <button type="button" class="menu-item" data-action="clear-all">${t("nav.clearAll")}</button>
-          <a href="#plans" class="menu-item" aria-current="${state.route === "plans"}">${t("nav.plans")}</a>
-          <a href="#sources" class="menu-item" aria-current="${r === "sources"}">${t("nav.sources")}</a>
+          <a href="#sources" class="menu-item" aria-current="${state.route === "sources"}">${t("nav.sources")}</a>
         </div>` : ""}
       </div>
     </div>
-  </div></header>`;
+  </div></header>${navigation(state)}`;
 }
 
-// 経営体の画面は、結果を見ながら入力するものではないので、入力と事業量と利益を分けて幅いっぱいに出す
-function businessPage() {
-  const tabs = ["input", "result"].map((id) => `<button type="button" data-action="biz-view" data-view="${id}" aria-pressed="${state.bizView === id}">${t(`biz.${id}`)}</button>`).join("");
-  // 計算できないときは、理由を比較表で出す
-  const result = state.bizView === "result";
-  const failed = !state.cur?.result || (result && state.base && !state.base.result);
-  const errors = failed ? comparisonTable(state) : "";
-  const body = result ? annualPanel(state) : `<div class="business-inputs">${businessInput(state)}</div>`;
-  return `<main class="wrap business"><div class="biz-bar"><div class="tabs" role="group">${tabs}</div></div>${result ? compareHead(state, { plansOnly: true }) + conditionBanner(state) : ""}${errors}${body}</main>`;
+function inputColumn() {
+  const inputs = { scenario: () => "", district: () => districtInput(state), crew: () => crewInput(state) + systemInput(state), business: () => businessInput(state) };
+  return collection(state) + singleHead(state) + inputs[state.kind]();
 }
 
 function answersColumn() {
+  // 計算できないときは、理由を比較表で出す
+  const failed = !state.cur.result || (state.base && !state.base.result);
+  const year = state.kind === "business" && state.right === "year";
+  const range = state.kind !== "business" ? "" : `<div class="seg right-seg order-tabs" role="group" aria-label="${t("right.label")}">${["year", "site"].map((id) => `<button type="button" data-action="right" data-view="${id}" aria-pressed="${state.right === id}">${t(`right.${id}`)}</button>`).join("")}</div>`;
+  if (year) return [compareHead(state), range, failed ? comparisonTable(state) : `<div class="result-head">${conditionBanner(state)}</div>${annualPanel(state)}`].join("");
   const body = state.view === "tables" ? [comparisonTable(state), costBreakdown(state), changedConditions(state)]
-    // 計算できないときは、比較表に理由が出る
-    : !state.cur?.result || (state.base && !state.base.result) ? [comparisonTable(state)]
-      : [figuresView(state)];
-  return [compareHead(state), resultHead(state), viewTabs(state), ...body].join("");
+    : failed ? [comparisonTable(state)] : [figuresView(state)];
+  return [compareHead(state), range, resultHead(state), viewTabs(state), ...body].join("");
 }
+
+// ---- 描画 ----
 
 function focusKey(el) {
   if (!el || el === document.body) return null;
@@ -143,59 +189,92 @@ function focusKey(el) {
   return null;
 }
 
+const columns = () => [...app.querySelectorAll(".layout > .col")];
+// 答えの欄のスクロール位置。狭い画面では、ページ全体が1つの欄になる
+const answersScroll = {
+  get: () => (state.narrow ? window.scrollY : columns()[1]?.scrollTop ?? 0),
+  set: (y) => { if (state.narrow) window.scrollTo(0, y); else if (columns()[1]) columns()[1].scrollTop = y; },
+};
+
 function render() {
-  setOtherName(state.saved.business?.otherName);
   const key = focusKey(document.activeElement);
   const scrollY = window.scrollY;
   // 幅の広い画面では左右の欄が別々にスクロールするので、描き直しの前後で欄ごとの位置も保つ
-  const colScroll = [...app.querySelectorAll(".layout > .col")].map((c) => c.scrollTop);
-  const { planId, baseId } = state.saved.selection;
-  if (!findPlan(state.saved, planId)) state.saved.selection.planId = "example-mechanical";
-  if (baseId && (!findPlan(state.saved, baseId) || baseId === state.saved.selection.planId)) state.saved.selection.baseId = null;
-  state.cur = compute(state.saved, state.saved.selection.planId);
-  state.base = compute(state.saved, state.saved.selection.baseId);
-  const route = state.route === "plans" ? state.back : state.route;
+  const colScroll = columns().map((c) => c.scrollTop);
+  const listScroll = app.querySelector(".object-list")?.scrollTop ?? 0;
+  state.cur = compute(state.saved, "a");
+  state.base = compute(state.saved, "b");
+  // 3つ目の樹種の名前は経営体ごとに付ける。左は A の経営体、右は A と B で違えば両方を書く
+  const names = [state.cur, state.base].filter(Boolean).map((c) => c.saved.business.otherName?.trim() || t("species.other"));
+  setOtherName(names[0]);
   let main;
-  if (route === "sources") main = `<main class="wrap single">${sourcesPage(state)}</main>`;
-  else if (route === "business") main = businessPage();
+  if (state.route === "sources") main = `<main class="wrap single">${sourcesPage(state)}</main>`;
   else {
-    const left = districtInput(state);
+    const left = inputColumn();
+    setOtherName([...new Set(names)].join(t("list.slash")));
     main = `<main class="wrap layout"><div class="col order-input" aria-label="${t("layout.input")}">${left}</div>
-      <div class="col answers" aria-label="${t("layout.answers")}" aria-live="polite">${answersColumn()}</div></main>`;
+      <div class="col answers" aria-label="${t("layout.answers")}">${answersColumn()}</div></main>`;
   }
-  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + (route === "district" ? detailWindow(state) : "") + (state.route === "plans" ? plansOverlay(state) : "");
-  app.querySelectorAll(".layout > .col").forEach((c, i) => { c.scrollTop = colScroll[i] ?? 0; });
+  app.innerHTML = header() + (state.upgraded ? `<div class="wrap"><div class="banner">${t("upgraded.notice")} <button type="button" data-action="close-upgraded">${t("upgraded.close")}</button></div></div>` : "") + main + notices(state);
+  columns().forEach((c, i) => { c.scrollTop = colScroll[i] ?? 0; });
+  showRow(listScroll);
   if (state.route === "sources" && state.query) filterSources(state.query);
   const target = key && app.querySelector(key);
-  if (target) { target.focus({ preventScroll: true }); window.scrollTo(0, scrollY); }
+  if (target) target.focus({ preventScroll: true });
+  window.scrollTo(0, scrollY);
+}
+
+// 一覧の中だけのスクロール。選んだ行（種類や選んだものが変わったとき）と、削除を確かめている行が見えるようにする。
+let shownRow = null;
+function showRow(scrollTop) {
+  const list = app.querySelector(".object-list");
+  if (!list) { shownRow = null; return; }
+  list.scrollTop = scrollTop;
+  const row = list.querySelector(".removing")?.closest("li") ?? list.querySelector('[aria-current="true"]');
+  const key = `${state.kind}/${row.querySelector(".pick").dataset.id}/${Boolean(state.removing)}`;
+  if (key === shownRow) return;
+  shownRow = key;
+  const [box, r] = [list, row].map((x) => x.getBoundingClientRect());
+  if (r.top < box.top) list.scrollTop -= box.top - r.top;
+  else if (r.bottom > box.bottom) list.scrollTop += r.bottom - box.bottom;
+}
+
+// リンクの先の欄を開き、その要素を返す
+function openSection(route, section) {
+  if (route === "business") {
+    const machine = section.startsWith("machine-") ? section.slice(8) : null;
+    if (machine) state.openMachine = machine;
+    state.open[`b-${machine ? "machines" : section}`] = true; // 狭い画面では閉じているので、リンクの先は開く
+  } else state.open[section === "method" ? "detail" : section] = true;
+  if (route === "sources" && section !== "business") state.open.allSources = true;
 }
 
 function go() {
-  let { route, section } = readHash();
-  // 詳細は、作業班の表の下にある閉じた項目。リンクから来たときは開く
-  if (route === "system") {
-    route = "district";
-    section = "detail";
-    history.replaceState(null, "", "#district");
-  }
-  if (section) state.detail = null; // 内訳のリンクから移るとき、内訳を閉じる
-  if (route !== "plans") state.back = route;
+  const { route, section } = readHash();
+  const from = state.route;
+  const right = state.right;
+  if (from !== "sources" && route === "sources") state.sourcesFrom = { right: answersScroll.get(), left: columns()[0]?.scrollTop ?? 0, kind: state.kind };
+  const back = from === "sources" && state.sourcesFrom?.kind === route && !section;
   state.route = route;
-  state.section = section;
-  if (route === "business" && section) {
-    state.bizView = "input";
-    state.open[`b-${section}`] = true; // 狭い画面では閉じているので、リンクの先は開く
+  state.removing = null;
+  if (route !== "sources") {
+    // 内訳などのリンクから欄を直しに来たときは、見ていた結果をそのまま出しておく。値と出典から戻るときも変えない
+    if (!section && !back) state.right = route === "business" ? "year" : "site";
+    else if (route !== "business") state.right = "site";
+    state.kind = route;
   }
-  if (route === "district" && section) {
-    state.open[section] = true;
-    state.left = section === "crew" || section === "detail" ? "crew" : section === "conditions" ? "district" : "sales";
-  }
-  if (route === "sources" && section && section !== "business") state.open.allSources = true;
+  if (section) openSection(route, section);
   render();
-  const anchor = section && (app.querySelector(`[data-open="${section}"]`) ?? document.getElementById(`${route}-${section}`) ?? document.getElementById(`sources-${section}`));
-  if (anchor) { anchor.scrollIntoView({ block: "start" }); anchor.classList.add("flash"); }
-  else if (route !== "plans") { window.scrollTo(0, 0); app.querySelectorAll(".layout > .col").forEach((c) => { c.scrollTop = 0; }); }
-  if (route === "plans") app.querySelector(".overlay button, .overlay input")?.focus();
+  if (back) {
+    if (columns()[0]) columns()[0].scrollTop = state.sourcesFrom.left;
+    return answersScroll.set(state.sourcesFrom.right);
+  }
+  const anchor = section && (document.getElementById(`${route}-${section}`) ?? app.querySelector(`[data-open="${section}"]`));
+  if (anchor) { anchor.scrollIntoView({ block: "start" }); anchor.classList.add("flash"); return undefined; }
+  window.scrollTo(0, 0);
+  if (columns()[0]) columns()[0].scrollTop = 0;
+  if (right !== state.right && columns()[1]) columns()[1].scrollTop = 0;
+  return undefined;
 }
 
 function filterSources(query) {
@@ -203,72 +282,110 @@ function filterSources(query) {
   for (const el of app.querySelectorAll("[data-search]")) el.hidden = Boolean(q) && !el.dataset.search.toLowerCase().includes(q);
 }
 
-// 班の表を操作したあと、表の外を操作したら作業者を工程順に並べ直す。
+// 班の表を操作したあと、表の外を操作したら作業者を工程順に並べ直す。直前の操作の続きなので、元に戻す回数には入れない。
 // 印を付けているあいだは列を動かさない。focusin や pointerdown で描き直すとクリックが失われるので、change・click・hashchange で行う。
 const inCrew = (el) => Boolean(el?.closest?.('[data-open="crew"]'));
 function settleCrew(el) {
   if (!state.crewDirty || inCrew(el)) return;
   state.crewDirty = false;
-  const plan = findPlan(state.saved, state.saved.selection.planId);
-  if (plan && orderWorkers(plan)) { state.saveOk = save(state.saved); render(); }
+  const { crewId } = openScenario(state.saved);
+  if (!isExample(crewId) && orderWorkers(find(state.saved, "crew", crewId))) commit();
 }
+
+// 押した行の画面での位置を変えずに描き直す
+function keepPlace(el, act) {
+  const key = focusKey(el);
+  const row = el.isConnected ? el : app.querySelector(key); // 作業者を並べ直した直後は、描き直しで外れている
+  const top = row?.getBoundingClientRect().top ?? 0;
+  act();
+  render();
+  const moved = key && app.querySelector(key);
+  if (moved) answersScroll.set(answersScroll.get() + moved.getBoundingClientRect().top - top);
+}
+
+// 開いているシナリオが使う施業地・作業班・経営体を選び替える
+function chooseRef(kind, id) {
+  if (state.cur.refs[`${kind}Id`] === id) return undefined;
+  return operate(t("list.chooseOf", { name: find(state.saved, kind, id).name }), (saved) => choose(saved, kind, id));
+}
+
+const isOpen = (kind, id) => state.detail?.kind === kind && state.detail.id === id;
+
+function showView(view) {
+  state.scroll[state.view] = answersScroll.get();
+  state.view = view;
+  render();
+}
+
+function importText(text) {
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { parsed = null; }
+  const draft = structuredClone(state.saved);
+  const { errors, calcVersionDiffers, noBusiness, counts } = parsed === null ? { errors: [{ id: "notSavedData", values: {} }] } : importFile(draft, parsed);
+  if (errors.length) {
+    state.toast = { error: true, text: errors.map((x) => t(`error.${x.id}`, x.values ?? {})).join(" ") };
+    return render();
+  }
+  const added = Object.entries(counts).filter(([, n]) => n > 0).map(([kind, n]) => t("import.count", { kind: t(`object.${kind}`), n }));
+  if (!added.length) { state.toast = { text: t("import.nothing") }; return render(); }
+  return operate(t("list.import"), () => { state.saved = draft; },
+    { undo: true, text: `${t("import.done", { list: commas(added) })}${calcVersionDiffers ? t("import.calcVersionDiffers") : ""}${noBusiness ? t("import.noBusiness") : ""}` });
+}
+
+// target を省くと全部。渡した中身に会社の値が入っていることに気づけるように、一緒に入れたものの名前を知らせる。
+function download(target = null) {
+  const name = target && find(state.saved, target.kind, target.id).name;
+  const blob = new Blob([JSON.stringify(exportFile(state.saved, target), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${name?.replace(/[\\/:*?"<>|]/g, "_") ?? "timber-production-cost"}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  state.menuOpen = false;
+  const included = target ? includedIn(state.saved, target).map(({ item }) => item.name) : [];
+  state.toast = { text: `${name ? t("export.done", { name }) : t("export.allDone")}${included.length ? t("export.includes", { names: dots(included) }) : ""}` };
+  return render();
+}
+
+// ---- 出来事 ----
 
 app.addEventListener("change", (e) => {
   const el = e.target;
-  const action = el.dataset.action;
+  const { action } = el.dataset;
   settleCrew(el);
-  // 開いた結果の知らせは、次に何かを変えるまで上部に出す
-  if (action !== "import") state.importMessage = null;
-  if (action === "opt-export-business") { state.exportBusiness = el.checked; return undefined; }
-  if (action === "opt-import-business") { state.importBusiness = el.checked; return undefined; }
-  if (el.dataset.path) {
-    // 変更前の値は、書き換える直前に取る。前に取った値を使い回すと、シナリオを切り替えたあとに別のシナリオの値が出る
-    state.before = snapshot(state.saved);
-    applyInput(el);
-    return commit();
-  }
+  if (el.dataset.path) return applyInput(el);
   if (action === "owned-mode") {
-    // 「保有する人数と台数を指定する」に切り替えたら、その時点のこのシナリオの班を初期値にする（答えは変わらない）。シナリオの班に合わせるなら消す。
-    state.before = snapshot(state.saved);
-    const owned = state.cur?.result?.annual?.owned;
-    if (el.checked) {
-      state.saved.business.owned = owned ? { workers: owned.workers, machines: { ...owned.machines } } : { workers: 1, machines: {} };
-    } else delete state.saved.business.owned;
-    return commit();
+    // 初めて指定するときは、いまの班を初めの値にする（答えは変わらない）。外しても、入れた値は次に指定するときのために残す
+    const owned = state.cur.result?.annual.owned;
+    const { checked } = el;
+    return editValue(t("business.ownedMode"), "business", (b) => {
+      if (checked) b.values.owned = b.ownedOff ?? (owned ? { workers: owned.workers, machines: { ...owned.machines } } : { workers: 1, machines: {} });
+      else { b.ownedOff = b.values.owned; delete b.values.owned; }
+      if (checked) delete b.ownedOff;
+    });
   }
   if (action === "toggle-worker") {
     state.crewDirty = true;
-    state.before = snapshot(state.saved);
-    toggleWorker(curPlan(), el.dataset.row, el.dataset.worker);
-    return commit();
+    return editValue(labelOf(el), "crew", (c) => toggleWorker(c, el.dataset.row, el.dataset.worker));
   }
-  if (action === "select-plan" || action === "select-base") {
-    const sel = state.saved.selection;
-    sel[action === "select-plan" ? "planId" : "baseId"] = el.value || null;
-    state.before = null;
-    return commit();
+  if (action === "select-partner") {
+    const [kind, ...id] = el.value.split(":");
+    return look((saved) => setPartner(saved, el.value ? { kind, id: id.join(":") } : null));
   }
-  if (action === "rename-plan") {
-    const item = state.saved.plans.find((x) => x.id === el.dataset.id);
-    if (item && el.value.trim()) item.name = el.value.trim();
-    return commit();
+  if (action === "choose-ref") return chooseRef(el.dataset.kind, el.value);
+  if (action === "rename") {
+    const name = el.value.trim();
+    if (!name) return render();
+    const { before } = state; // 名前は結果を変えないので、変更前の値の表示は残す
+    operate(t("list.name"), (saved) => rename(saved, state.kind, name));
+    state.before = before;
+    return render();
   }
   if (action === "all-sources") { state.open.allSources = el.checked; return render(); }
-  if (action === "import") {
-    const file = el.files?.[0];
-    if (!file) return;
-    file.text().then((text) => {
-      let parsed;
-      try { parsed = JSON.parse(text); } catch { state.importMessage = { error: true, text: t("error.notSavedData") }; return render(); }
-      const useBusiness = state.importBusiness;
-      const { errors, calcVersionDiffers, noBusiness } = importFile(state.saved, parsed, { useBusiness });
-      state.importMessage = errors.length
-        ? { error: true, text: errors.map((x) => t(`error.${x.id}`, x.values ?? {})).join(" ") }
-        : { error: false, text: `${t("import.done")}${calcVersionDiffers ? t("import.calcVersionDiffers") : ""}${noBusiness ? t("import.noBusiness") : ""}` };
-      if (!errors.length) state.before = null;
-      commit();
-    });
+  if (action === "import" && el.files?.[0]) {
+    return el.files[0].text().then(importText);
   }
+  return undefined;
 });
 
 app.addEventListener("input", (e) => {
@@ -280,139 +397,118 @@ app.addEventListener("toggle", (e) => {
   if (el.dataset?.open) state.open[el.dataset.open] = el.open;
 }, true);
 
-// 閉じたら、内訳を開いた行へフォーカスを戻す
-function closeDetail() {
-  const { kind, id } = state.detail ?? {};
-  state.detail = null;
-  render();
-  app.querySelector(`[data-action="detail"][data-kind="${kind}"][data-id="${id}"]`)?.focus({ preventScroll: true });
-}
-
 app.addEventListener("click", (e) => {
   if (e.target.closest('a[href="#changes"]')) {
     e.preventDefault();
-    state.view = "tables";
+    if (state.kind === "business") state.right = "site";
     state.open.changes = true;
-    // 違いの表は施業の画面にだけある。経営体の画面からは、戻れるように履歴を残して移る。
-    if (state.route !== "district") {
-      history.pushState(null, "", "#district");
-      Object.assign(state, readHash());
-    }
-    render();
+    showView("tables");
     app.querySelector(".order-changes")?.scrollIntoView({ block: "center" });
-    return;
+    return undefined;
   }
   const link = e.target.closest('a[href^="#ref-"]');
   if (link) {
     e.preventDefault();
-    const id = link.getAttribute("href").slice(1);
-    const el = document.getElementById(id);
+    const el = document.getElementById(link.getAttribute("href").slice(1));
     el?.scrollIntoView({ block: "center" });
     el?.classList.add("flash");
-    return;
+    return undefined;
   }
-  // 歯車のメニューは、メニューの外を押すと閉じる。中のリンク（設定・値と出典）は移った先で閉じる
+  // 歯車のメニューは、メニューの外を押すと閉じる。中のリンクは移った先で閉じる
   if (state.menuOpen && !e.target.closest(".menu-wrap")) { state.menuOpen = false; render(); }
   const menuLink = e.target.closest(".menu a");
   if (menuLink) {
     state.menuOpen = false;
     if (menuLink.getAttribute("href") === location.hash) render();
-    return;
+    return undefined;
   }
   // いまの行き先と同じリンクを押しても hashchange は起きないので、ここで移る
   const sameLink = e.target.closest('a[href^="#"]');
   if (sameLink && sameLink.getAttribute("href") === location.hash) {
     e.preventDefault();
     settleCrew(e.target);
-    go();
-    return;
+    return go();
   }
-  if (e.target.classList.contains("detail-overlay")) return closeDetail();
   const el = e.target.closest("button[data-action]");
   settleCrew(e.target);
-  if (!el) return;
-  const s = state.saved;
-  const id = el.dataset.id;
-  switch (el.dataset.action) {
-    case "duplicate": {
-      const old = s.selection.planId;
-      const copy = duplicatePlan(s, old);
-      s.selection = { baseId: old, planId: copy.id }; // 今のシナリオがシナリオBになる
+  if (!el) return undefined;
+  const { action, id, kind, view } = el.dataset;
+  const nameOf = () => find(state.saved, kind, id).name;
+  switch (action) {
+    case "undo": return travel("undo", "redo");
+    case "redo": return travel("redo", "undo");
+    case "close-toast": state.toast = null; return render();
+    case "close-notice": state.notice = null; return render();
+    case "split": return change(el.textContent, () => {
+      state.saved = split(state.saved, state.notice);
+      Object.assign(state, { notice: null, before: null });
+      return commit();
+    });
+    case "align": {
+      const label = el.getAttribute("aria-label");
       state.before = null;
+      change(label, (base) => { state.notice = null; noteOthers(align(state.saved, id), base, "b"); });
       return commit();
     }
     case "swap": {
-      s.selection = { planId: s.selection.baseId, baseId: s.selection.planId };
-      state.before = null;
-      return commit();
+      const label = t("compare.swap");
+      return state.saved.selection.partner.kind === "scenario" ? look(swap) : operate(label, swap);
     }
-    case "biz-view": state.bizView = el.dataset.view; window.scrollTo(0, 0); return render();
-    case "view": state.view = el.dataset.view; return render();
-    case "left": state.left = el.dataset.view; return render();
-    case "detail": {
-      state.detail = { kind: el.dataset.kind, id: el.dataset.id };
-      render();
-      return app.querySelector('[data-action="close-detail"]')?.focus();
+    case "choose": {
+      if (kind === "scenario") return look((saved) => choose(saved, kind, id));
+      return chooseRef(kind, id);
     }
-    case "detail-pick": state.detail = { kind: el.dataset.kind, id: el.dataset.id }; return render();
-    case "close-detail": return closeDetail();
+    case "create-object": return operate(t("list.new", { kind: t(`object.${kind}`) }), (saved) => create(saved, kind));
+    case "duplicate-object": return operate(el.getAttribute("aria-label"), (saved) => duplicate(saved, kind, id));
+    case "remove-object": {
+      if (usersOf(state.saved, kind, id).length) {
+        state.removing = state.removing?.id === id ? null : { kind, id };
+        return render();
+      }
+      return operate(el.getAttribute("aria-label"), (saved) => remove(saved, kind, id), { undo: true, text: t("list.removed", { name: nameOf() }) });
+    }
+    case "remove-users": return operate(t("list.removeOf", { name: nameOf() }), (saved) => remove(saved, kind, id),
+      { undo: true, text: t("list.removedWith", { name: nameOf(), n: usersOf(state.saved, kind, id).length }) });
+    case "right": state.right = view; render(); return answersScroll.set(0);
+    case "view": {
+      if (view === state.view) return undefined;
+      showView(view);
+      return answersScroll.set(state.scroll[view] ?? (state.narrow ? window.scrollY : 0));
+    }
+    case "detail": return keepPlace(el, () => { state.detail = isOpen(kind, id) ? null : { kind, id }; });
+    case "fig-detail": {
+      state.detail = { kind, id };
+      // 売上・補助金・所有者返却金は比較表に、ほかは費用の内訳に行がある
+      if (!["sales", "subsidy", "owner"].includes(id)) { state.costView = kind === "stage" ? "stage" : "category"; state.open.cost = true; }
+      showView("tables");
+      const row = app.querySelector(`.answers [data-action="detail"][data-kind="${kind}"][data-id="${id}"]`);
+      row?.closest("tr").scrollIntoView({ block: "start" });
+      return row?.focus({ preventScroll: true });
+    }
+    case "cost-view": return keepPlace(el, () => { state.costView = view; });
+    case "open-machine": state.openMachine = state.openMachine === id ? null : id; return render();
     case "close-upgraded": state.upgraded = false; return render();
-    case "add-worker": state.before = null; addWorker(curPlan()); state.crewDirty = true; return commit();
-    case "remove-worker": {
-      const plan = curPlan();
-      state.before = snapshot(s);
-      removeWorker(plan, el.dataset.worker);
-      state.crewDirty = true;
-      return commit();
-    }
-    case "cost-view": state.costView = el.dataset.view; return render();
+    case "add-worker": state.crewDirty = true; return editValue(labelOf(el), "crew", addWorker);
+    case "remove-worker": state.crewDirty = true; return editValue(labelOf(el), "crew", (c) => removeWorker(c, el.dataset.worker));
     case "toggle-menu": state.menuOpen = !state.menuOpen; return render();
-    case "open-plan": s.selection.planId = id; if (s.selection.baseId === id) s.selection.baseId = null; state.before = null; location.hash = state.back; return commit();
-    case "duplicate-plan": duplicatePlan(s, id); return commit();
-    case "remove-plan": {
-      const plan = s.plans.find((p) => p.id === id);
-      if (plan && confirm(t("confirm.removePlan", { name: plan.name }))) { removePlan(s, id); state.before = null; }
-      return commit();
-    }
-    case "clear-shown":
-    case "clear-all": {
-      const all = el.dataset.action === "clear-all";
-      const names = shownPlans(s).map((p) => t("confirm.planName", { name: p.name })).join("");
+    case "clear-all":
       state.menuOpen = false;
-      // 例を見ているだけなら消すものがないので、確かめずに最初の選び方へ戻す
-      if ((all || names) && !confirm(all ? t("confirm.clearAll") : t("confirm.clearShown", { names }))) return render();
-      if (all) state.saved = blankSaved();
-      else clearShown(s);
-      Object.assign(state, { before: null, importMessage: null, crewDirty: false });
-      return commit();
-    }
-    case "new-plan": {
-      const districtId = findPlan(s, s.selection.planId)?.districtId ?? "example";
-      const plan = newPlanFromType(s, el.dataset.type, districtId);
-      s.selection.planId = plan.id;
-      state.before = null;
-      location.hash = state.back;
-      return commit();
-    }
-    case "export": {
-      const withBusiness = state.exportBusiness;
-      const blob = new Blob([JSON.stringify(exportFile(s, { business: withBusiness }), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "timber-production-cost.json";
-      a.click();
-      URL.revokeObjectURL(a.href);
-      state.menuOpen = false;
-      return render();
-    }
+      if (!confirm(t("confirm.clearAll"))) return render();
+      state.crewDirty = false;
+      return operate(t("nav.clearAll"), () => { state.saved = blankSaved(); });
+    case "export-object": return download({ kind, id });
+    case "export-all": return download();
     default: return undefined;
   }
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && state.menuOpen) { state.menuOpen = false; render(); app.querySelector(".menu-btn")?.focus(); return; }
-  if (e.key === "Escape" && state.route === "plans") location.hash = state.back;
-  else if (e.key === "Escape" && state.detail) closeDetail();
+  // 文字や数を入れている欄では、ブラウザの「元に戻す」に任せる
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !e.target.matches?.('input:not([type="checkbox"]), textarea')) {
+    e.preventDefault();
+    if (e.shiftKey) travel("redo", "undo"); else travel("undo", "redo");
+  }
 });
 
 window.addEventListener("hashchange", () => { settleCrew(null); state.menuOpen = false; go(); });
@@ -420,4 +516,4 @@ fetch("refs.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((r
 go();
 
 // 確かめ用（ブラウザの開発者ツールから）
-globalThis.timberApp = { state, full: () => full(state.saved), isExamplePlan, isExampleDistrict, esc };
+globalThis.timberApp = { state };

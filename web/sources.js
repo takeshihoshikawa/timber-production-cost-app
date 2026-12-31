@@ -1,13 +1,12 @@
-// 値と出典・設定。
+// 値と出典。
 // 値と出典は係数のデータ（src/model/coefficients.js）と標準値から作り、計算仕様と食い違わないようにする。
 // 文献は docs/refs.bib から作る refs.json（build のときに作る）と、refs.bib に無い資料（pendingSources）。
 // 文は文言の表（web/text/ja.js）の source.* と sources.* に置き、式の数はここで係数から渡す。
 
 import {
-  calcVersion, coefficients, crewTypes, defaultBusiness, defaultDistrictConditions, defaultMachines, pendingSources, standardHours,
+  calcVersion, coefficients, defaultBusiness, defaultDistrictConditions, defaultMachines, pendingSources, standardHours,
 } from "../src/model/index.js";
-import { commas, crewTypeName, days, dots, esc, fmt, machineName, managementLabel, rowName, speciesName, t } from "./text.js";
-import { full, isExamplePlan } from "./store.js";
+import { commas, days, dots, esc, fmt, machineName, managementLabel, rowName, speciesName, t } from "./text.js";
 
 // 工程ごとの説明（計算仕様 7章の形：式・適用条件・選んだ理由・限界）。式に入れる数を coefficients から出す。
 const c = coefficients;
@@ -71,7 +70,7 @@ const refList = (ids, refs) => commas(ids.map((id) => {
   return p ? `<a href="#ref-${esc(id)}">${esc(p.title)}</a>` : esc(id);
 }));
 
-// 「詳細」に条件がある工程
+// 「作業方法」に条件がある工程
 const inDetail = ["fell", "direct", "winch", "setup"];
 
 function stageItems(state, refs, only) {
@@ -93,7 +92,7 @@ function stageItems(state, refs, only) {
         <dt>${t("sources.reason")}</dt><dd>${esc(text("reason"))}</dd>
         ${limit ? `<dt>${t("sources.limit")}</dt><dd>${esc(limit)}</dd>` : ""}
         ${r ? `<dt>${t("sources.current")}</dt><dd>${id === "setup" ? t("sources.lines", { n: r.geometry.lines }) : `${value} ${unit}`}${t("list.dot")}${days(r.days)}</dd>` : ""}</dl>
-      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#system">${t("sources.system")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
+      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#crew/method">${t("sources.system")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
   }).join("");
 }
 
@@ -145,7 +144,7 @@ export function sourcesPage(state) {
   const refs = state.refs ?? {};
   const all = state.open.allSources;
   return `<div class="panel sources-page">
-    <div class="panel-head"><h2>${t("sources.title")}</h2><a href="#district">${t("nav.backToDistrict")}</a></div>
+    <div class="panel-head"><h2>${t("sources.title")}</h2><a href="#${esc(state.kind ?? "district")}">${t("nav.back")}</a></div>
     <p class="note">${t("sources.lead", { version: esc(calcVersion) })}</p>
     <label class="search">${t("sources.search")} <input type="search" data-action="search-sources" value="${esc(state.query ?? "")}" placeholder="${esc(t("sources.searchExample"))}"></label>
     <h3>${t("sources.stages")}</h3>
@@ -157,26 +156,4 @@ export function sourcesPage(state) {
     <h3>${t("sources.stemVolumeHeading")}</h3><p class="note">${esc(t("sources.stemVolume"))}</p>
     <h3>${t("sources.bibliography")}</h3>${bibliography(refs)}
   </div>`;
-}
-
-export function plansOverlay(state) {
-  const all = full(state.saved);
-  const planRows = all.plans.map((p) => {
-    const ex = isExamplePlan(p.id);
-    return `<tr><td>${ex ? esc(p.name) : `<input data-action="rename-plan" data-id="${esc(p.id)}" value="${esc(p.name)}" aria-label="${t("plans.planName")}">`}</td>
-      <td>${esc(crewTypeName(p.crewTypeId))}</td>
-      <td class="actions"><button type="button" data-action="open-plan" data-id="${esc(p.id)}">${t("plans.open")}</button>
-        <button type="button" data-action="duplicate-plan" data-id="${esc(p.id)}">${t("plans.duplicate")}</button>
-        ${ex ? "" : `<button type="button" data-action="remove-plan" data-id="${esc(p.id)}">${t("plans.remove")}</button>`}</td></tr>`;
-  }).join("");
-  const types = Object.entries(crewTypes).map(([id, type]) => `<tr><td>${esc(crewTypeName(id))}</td><td>${t("unit.persons", { n: type.workers.length })}</td>
-    <td class="actions"><button type="button" data-action="new-plan" data-type="${esc(id)}">${t("plans.newFromType")}</button></td></tr>`).join("");
-  return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="plans-h"><div class="overlay-box">
-    <div class="panel-head"><h2 id="plans-h">${t("plans.title")}</h2><a href="#${esc(state.back ?? "district")}" class="close">${t("plans.close")}</a></div>
-    <h3>${t("plans.plans")}</h3><div class="table-scroll"><table>${planRows}</table></div>
-    <h3>${t("plans.crewTypes")}</h3><div class="table-scroll"><table>${types}</table></div>
-    <h3>${t("plans.exportImport")}</h3>
-    <div class="inline"><label class="check"><input type="checkbox" data-action="opt-export-business"${state.exportBusiness ? " checked" : ""}>${t("plans.exportBusiness")}</label></div>
-    <div class="inline"><label class="check"><input type="checkbox" data-action="opt-import-business"${state.importBusiness ? " checked" : ""}>${t("plans.importBusiness")}</label></div>
-  </div></div>`;
 }
