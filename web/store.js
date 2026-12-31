@@ -69,16 +69,17 @@ export function fromV4(v4) {
   const a = opened(v4.selection?.planId) ?? "example";
   const b = v4.selection?.baseId ? opened(v4.selection.baseId) : null;
   saved.selection = { scenarioId: a, partner: b ? { kind: "scenario", id: b } : null };
-  // 前の版では施業地の名前を画面に出さず、「例の施業地（2）」のように自動で付けていた。利用者は見たことがないので、使うシナリオの名前で付け直す
+  // 前の版では施業地の名前を画面に出さず、「例の施業地（2）」のように自動で付けていた。1つのシナリオだけが使うものは、その名前で付け直す。
+  // 2つ以上が使うものに片方の名前を付けると、もう片方では別の施業地に見えるので「名称未設定」にする
   // さらに前の版（v3）では「例の団地（2）」だった
   const automaticNames = ["example.district", "example.districtBefore"].map((key) => t("copy.name", { name: t(key) }).split("{n}"));
   for (const d of saved.districts) {
-    const user = saved.scenarios.find((s) => s.districtId === d.id);
     const automatic = !d.name || automaticNames.some(([head, tail]) => d.name.startsWith(head) && d.name.endsWith(tail));
     if (!automatic) continue;
-    if (!user) { d.name ??= newName("district", saved.districts.map((x) => x.name)); continue; }
-    const name = t("district.ofScenario", { name: user.name });
-    d.name = saved.districts.some((x) => x !== d && x.name === name) ? uniqueName(name, saved.districts.map((x) => x.name)) : name;
+    const users = saved.scenarios.filter((s) => s.districtId === d.id);
+    const taken = saved.districts.filter((x) => x !== d).map((x) => x.name);
+    const name = users.length === 1 ? t("district.ofScenario", { name: users[0].name }) : newName("district", taken);
+    d.name = taken.includes(name) ? uniqueName(name, taken) : name;
   }
   return normalize(saved);
 }

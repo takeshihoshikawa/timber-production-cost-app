@@ -395,7 +395,7 @@ test("v4 を開いても、選んでいた2つのシナリオの利益と日数�
     assert.deepEqual([profit(to), holding(to)], oldResult(file, planId), planId);
   }
   const saved = fromV4(files[0]);
-  assert.deepEqual(saved.districts.map((d) => d.name), ["シナリオ1の施業地", "田中山"]);
+  assert.deepEqual(saved.districts.map((d) => d.name), ["名称未設定の施業地", "田中山"], "2つのシナリオが使う");
   assert.equal(saved.scenarios[0].crewId, "example-mechanical", "割り当てがテンプレートのままなら例の作業班を使う");
   assert.equal(saved.crews.length, 1);
   assert.deepEqual(load(memory({ "timber-production-cost:v4": JSON.stringify(v4({})) })), { ...blankSaved(), calcVersion: "2026-12-25.4" });
@@ -411,12 +411,15 @@ test("作業道の開設延長を ha あたりに直せないときだけ、引�
   assert.equal(loadsRoadDropped(memory()), false);
 });
 
-test("前の版が自動で付けた施業地の名前は、使うシナリオの名前で付け直し、利用者が付けた名前は残す", () => {
+test("前の版が自動で付けた施業地の名前は、1つのシナリオだけが使えばその名前に、2つ以上なら名称未設定にし、利用者が付けた名前は残す", () => {
   const district = (id, name) => ({ ...structuredClone(exampleSaved().districts[0]), id, name });
   const plan = (id, name, districtId) => ({ ...structuredClone(exampleSaved().plans[0]), id, name, districtId });
   const saved = fromV4(v4({ districts: [district("d1", "例の団地（2）"), district("d2", "例の施業地（3）"), district("d3", "北山")],
     plans: [plan("p1", "シナリオ1", "d1"), plan("p2", "シナリオ2", "d2"), plan("p3", "シナリオ3", "d3")] }));
   assert.deepEqual(saved.districts.map((d) => d.name), ["シナリオ1の施業地", "シナリオ2の施業地", "北山"]);
+  const shared = fromV4(v4({ districts: [district("d1", "例の団地（2）"), district("d2", "例の施業地（3）"), district("d3", "北山")],
+    plans: [plan("p1", "機械造材", "d1"), plan("p2", "手造材", "d1"), plan("p3", "案1", "d3"), plan("p4", "案2", "d3")] }));
+  assert.deepEqual(shared.districts.map((d) => d.name), ["名称未設定の施業地", "名称未設定の施業地（2）", "北山"]);
 });
 
 test("すべて消した後は空の v5 が残り、前の版のデータは戻らない", () => {
