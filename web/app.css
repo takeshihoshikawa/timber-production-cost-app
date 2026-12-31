@@ -85,6 +85,8 @@ details.panel[open] > summary::before { content: "\25BE"; }
 
 .fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem .8rem; align-items: center; }
 .fields > label { font-size: .9rem; }
+/* 左の欄が狭いときは、名前の方を折り返す。数の欄を縮めると、値の末尾が切れる */
+.order-input .fields { grid-template-columns: minmax(0, max-content) minmax(9.5rem, 1fr); }
 .inline { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
 .note { margin-top: .55rem; font-size: .82rem; color: var(--muted); }
 .check { display: flex; gap: .45rem; align-items: center; font-size: .9rem; min-height: var(--control); }
@@ -477,14 +479,17 @@ main.wrap { padding-top: 1rem; }
 .banner.plain li { display: flex; align-items: center; justify-content: space-between; gap: .2rem .6rem; flex-wrap: wrap; }
 .banner.plain li > span { flex: 1 1 16rem; min-width: 0; }
 .banner.plain button { font-size: .8rem; padding: .15rem .5rem; color: var(--blue); }
-/* 操作を止めない知らせ。続けて直せるように、左の入力欄には重ねない。狭い画面では、下に出す利益の変化にも重ねない */
-.notices { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 20; display: grid; gap: .4rem; width: min(100% - 2rem, 44rem); pointer-events: none; }
-.notice { pointer-events: auto; display: flex; align-items: center; gap: .4rem .6rem; flex-wrap: wrap; background: #132846; color: white; border-radius: .5rem; padding: .5rem .8rem; box-shadow: 0 4px 16px rgb(19 40 70 / .35); font-size: .9rem; }
+/* 操作を止めない知らせ。重ねると入力欄や読んでいる表が隠れるので、画面の下に場所を取る。
+   幅の広い画面では左右の欄がその分だけ縮む。ページ全体が動く画面では下に張り付き、一番下まで送れば重ならない */
+.notices { display: grid; gap: .4rem; position: sticky; bottom: 0; z-index: 20; }
+.notices:not(:empty) { padding: .4rem 1rem .6rem; }
+.notice { display: flex; align-items: center; gap: .4rem .6rem; flex-wrap: wrap; background: #132846; color: white; border-radius: .5rem; padding: .5rem .8rem; font-size: .9rem; }
 .notice.error { background: var(--red); }
 .notice span { flex: 1 1 14rem; }
 .notice button { background: transparent; color: white; border-color: #c5d3e8; font-weight: 700; }
 .notice button:hover { background: rgb(255 255 255 / .16); }
-@media (min-width: 920px) { .notices { left: auto; right: max(1rem, calc((100vw - 1280px) / 2)); transform: none; width: min(100% - 2rem, 38rem); } }
+@media (min-width: 920px) { .notices { flex: none; width: min(100%, 1280px); box-sizing: border-box; margin-inline: auto; } .notice { justify-self: end; max-width: 100%; box-sizing: border-box; } }
+/* 下に張り付く利益の変化の上に出す */
 @media (max-width: 919.98px) { #app:has(.mini-after) .notices { bottom: 4.6rem; } }
 @media (max-width: 599.98px) {
   .objects-bar > .wrap { width: 100%; padding-inline: .3rem; }

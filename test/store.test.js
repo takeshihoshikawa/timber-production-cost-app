@@ -401,6 +401,14 @@ test("v4 を開いても、選んでいた2つのシナリオの利益と日数�
   assert.deepEqual(load(memory({ "timber-production-cost:v4": JSON.stringify(v4({})) })), { ...blankSaved(), calcVersion: "2026-12-25.4" });
 });
 
+test("前の版が自動で付けた施業地の名前は、使うシナリオの名前で付け直し、利用者が付けた名前は残す", () => {
+  const district = (id, name) => ({ ...structuredClone(exampleSaved().districts[0]), id, name });
+  const plan = (id, name, districtId) => ({ ...structuredClone(exampleSaved().plans[0]), id, name, districtId });
+  const saved = fromV4(v4({ districts: [district("d1", "例の団地（2）"), district("d2", "例の施業地（3）"), district("d3", "北山")],
+    plans: [plan("p1", "シナリオ1", "d1"), plan("p2", "シナリオ2", "d2"), plan("p3", "シナリオ3", "d3")] }));
+  assert.deepEqual(saved.districts.map((d) => d.name), ["シナリオ1の施業地", "シナリオ2の施業地", "北山"]);
+});
+
 test("すべて消した後は空の v5 が残り、前の版のデータは戻らない", () => {
   const storage = memory({ "timber-production-cost:v4": JSON.stringify(v4({ business: { salary: 4000000 } })) });
   assert.equal(load(storage).businesses.length, 1);

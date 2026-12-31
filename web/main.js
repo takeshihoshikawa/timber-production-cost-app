@@ -1,6 +1,6 @@
 // 画面の状態と操作。状態は保存データ（saved）と、画面だけの状態（開いている欄・変更前の値など）に分ける。
 
-import { addWorker, applyCrewType, calcVersion, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
+import { addWorker, applyCrewType, chooseMachine, orderWorkers, removeWorker, toggleWorker, treeVolume } from "../src/model/index.js";
 import { annualPanel, changedConditions, comparisonTable, costBreakdown } from "./answers.js";
 import { compute, snapshot } from "./compute.js";
 import { conditionBanner, figuresView, resultHead, viewTabs } from "./figures.js";
@@ -10,6 +10,7 @@ import { align, choose, create, duplicate, edit, find, isExample, openScenario, 
 import { sourcesPage } from "./sources.js";
 import { blankSaved, exportFile, importFile, includedIn, load, loadsOld, save } from "./store.js";
 import { commas, dots, esc, setOtherName, t } from "./text.js";
+import { appVersion } from "./version.js";
 
 const app = document.querySelector("#app");
 const historyLimit = 100;
@@ -144,7 +145,7 @@ const gearIcon = `<svg class="icon" viewBox="0 0 24 24" width="16" height="16" a
 
 function header() {
   return `<header class="masthead"><div class="wrap masthead-inner">
-    <div><h1>${t("app.title")} <small class="ver">ver. ${calcVersion}</small></h1></div>
+    <div><h1>${t("app.title")} <small class="ver">ver. ${appVersion}</small></h1></div>
     <div class="tools">
       <div class="menu-wrap">
         <button type="button" class="menu-btn" data-action="toggle-menu" aria-expanded="${state.menuOpen}" aria-controls="app-menu" aria-label="${t("nav.menu")}">${gearIcon}${caretIcon}</button>

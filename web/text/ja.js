@@ -21,6 +21,7 @@ export const ja = {
   "crewType.mechanical": "車両系・機械造材", "crewType.manual": "車両系・手造材",
   "crewType.tower": "架線系・タワーヤーダ", "crewType.swing": "架線系・スイングヤーダ",
   "example.district": "例の施業地",
+  "example.districtBefore": "例の団地",
   "example.business": "例の経営体",
   "example.scenario": "例のシナリオ",
   "plan.numbered": "シナリオ{n}",
