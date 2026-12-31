@@ -18,7 +18,7 @@ export const ja = {
 
   "species.sugi": "スギ", "species.hinoki": "ヒノキ", "species.other": "その他", "species.otherName": "3つ目の樹種の名前",
 
-  "crewType.mechanical": "車両系・機械造材", "crewType.manual": "車両系・手造材",
+  "crewType.mechanical": "車両系・機械造材", "crewType.manual": "車両系・手造材", "crewType.manualOneFeller": "車両系・手造材（伐倒1人）",
   "crewType.tower": "架線系・タワーヤーダ", "crewType.swing": "架線系・スイングヤーダ",
   "example.district": "例の施業地",
   "example.districtBefore": "例の団地",

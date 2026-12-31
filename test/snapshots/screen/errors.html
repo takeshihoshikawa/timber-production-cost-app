@@ -16,7 +16,7 @@
 <!-- singleHead -->
 <section class="panel single-head"><div class="object-now"><label for="object-name">名前</label>
       <input id="object-name" data-action="rename" value="造材なし"></div>
-    <div class="scenario-refs"><label for="ref-district">施業地</label><select id="ref-district" data-action="choose-ref" data-kind="district"><option value="d-over" >比率の誤り</option><option value="example" selected>例の施業地</option></select><label for="ref-crew">作業班</label><select id="ref-crew" data-action="choose-ref" data-kind="crew"><option value="c-p-broken" selected>車両系・手造材（2）</option><option value="c-p-over" >車両系・機械造材（2）</option><option value="example-mechanical" >車両系・機械造材</option><option value="example-manual" >車両系・手造材</option><option value="example-tower" >架線系・タワーヤーダ</option><option value="example-swing" >架線系・スイングヤーダ</option></select><label for="ref-business">経営体</label><select id="ref-business" data-action="choose-ref" data-kind="business"><option value="example" selected>例の経営体</option></select></div></section>
+    <div class="scenario-refs"><label for="ref-district">施業地</label><select id="ref-district" data-action="choose-ref" data-kind="district"><option value="d-over" >比率の誤り</option><option value="example" selected>例の施業地</option></select><label for="ref-crew">作業班</label><select id="ref-crew" data-action="choose-ref" data-kind="crew"><option value="c-p-broken" selected>車両系・手造材（2）</option><option value="c-p-over" >車両系・機械造材（2）</option><option value="example-mechanical" >車両系・機械造材</option><option value="example-manual" >車両系・手造材</option><option value="example-manualOneFeller" >車両系・手造材（伐倒1人）</option><option value="example-tower" >架線系・タワーヤーダ</option><option value="example-swing" >架線系・スイングヤーダ</option></select><label for="ref-business">経営体</label><select id="ref-business" data-action="choose-ref" data-kind="business"><option value="example" selected>例の経営体</option></select></div></section>
 
 <!-- districtInput -->
 
@@ -94,7 +94,7 @@
 <!-- crewInput -->
 <details class="panel" open data-open="crew">
     <summary>作業班 <small>車両系・手造材・2人</small></summary>
-    <div class="fields"><label>テンプレート</label><div><select data-path="c:crewTypeId" aria-label="テンプレート"><option value="mechanical" >車両系・機械造材</option><option value="manual" selected>車両系・手造材</option><option value="tower" >架線系・タワーヤーダ</option><option value="swing" >架線系・スイングヤーダ</option></select></div></div>
+    <div class="fields"><label>テンプレート</label><div><select data-path="c:crewTypeId" aria-label="テンプレート"><option value="mechanical" >車両系・機械造材</option><option value="manual" selected>車両系・手造材</option><option value="manualOneFeller" >車両系・手造材（伐倒1人）</option><option value="tower" >架線系・タワーヤーダ</option><option value="swing" >架線系・スイングヤーダ</option></select></div></div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>工程（下は機械）</th><th class="c">1<button type="button" class="icon" data-action="remove-worker" data-worker="A"
     aria-label="作業者1を減らす" title="作業者1を減らす" >−</button></th><th class="c">2<button type="button" class="icon" data-action="remove-worker" data-worker="B"
     aria-label="作業者2を減らす" title="作業者2を減らす" >−</button></th><th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="作業者を足す" title="作業者を足す">＋</button></th></tr></thead><tbody><tr><th scope="row">作業道開設</th><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="road" data-worker="A"
@@ -280,7 +280,7 @@
 <section class="panel order-compare compare-bar" aria-label="比べるシナリオ">
     <div class="compare-now"><span class="swatch sw-cur"></span><strong>A</strong> <b>造材なし</b> <small>例の施業地 × 車両系・手造材（2） × 例の経営体</small></div>
     <div class="compare-with"><label for="base-select"><span class="swatch sw-base"></span>B</label>
-    <select id="base-select" data-action="select-partner" aria-label="シナリオB" class=""><option value="">比べる相手を選ぶ（なし）</option><optgroup label="シナリオ"><option value="scenario:p-over" selected>比率の誤りのシナリオ</option><option value="scenario:example" >例のシナリオ</option></optgroup><optgroup label="作業班を替える"><option value="crew:c-p-over" >車両系・機械造材（2）に替えた場合</option><option value="crew:example-mechanical" >車両系・機械造材に替えた場合</option><option value="crew:example-manual" >車両系・手造材に替えた場合</option><option value="crew:example-tower" >架線系・タワーヤーダに替えた場合</option><option value="crew:example-swing" >架線系・スイングヤーダに替えた場合</option></optgroup><optgroup label="施業地を替える"><option value="district:d-over" >比率の誤りに替えた場合</option></optgroup></select>
+    <select id="base-select" data-action="select-partner" aria-label="シナリオB" class=""><option value="">比べる相手を選ぶ（なし）</option><optgroup label="シナリオ"><option value="scenario:p-over" selected>比率の誤りのシナリオ</option><option value="scenario:example" >例のシナリオ</option></optgroup><optgroup label="作業班を替える"><option value="crew:c-p-over" >車両系・機械造材（2）に替えた場合</option><option value="crew:example-mechanical" >車両系・機械造材に替えた場合</option><option value="crew:example-manual" >車両系・手造材に替えた場合</option><option value="crew:example-manualOneFeller" >車両系・手造材（伐倒1人）に替えた場合</option><option value="crew:example-tower" >架線系・タワーヤーダに替えた場合</option><option value="crew:example-swing" >架線系・スイングヤーダに替えた場合</option></optgroup><optgroup label="施業地を替える"><option value="district:d-over" >比率の誤りに替えた場合</option></optgroup></select>
     <button type="button" data-action="swap" title="シナリオAとシナリオBを入れ替える" aria-label="シナリオAとシナリオBを入れ替える" >⇄</button></div></section>
 
 <!-- comparisonTable -->

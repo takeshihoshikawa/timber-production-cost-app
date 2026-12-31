@@ -99,10 +99,10 @@ test("工程のボトルネックと作業者のボトルネックを分けて�
   }
 });
 
-test("車両系のテンプレートは、計算仕様 6.1 の (5) と (3) の割り当て", () => {
+test("車両系のテンプレートは、計算仕様 6.1 の (5)・(3)・(2) の割り当て", () => {
   const { mechanical2, shared } = examplePlans();
   // テンプレートは作業道だけを受け持つ1人が最後にいる（6.1 の表は開設延長 0 なので数えない）
-  for (const [type, want, road] of [["manual", shared, "F"], ["mechanical", mechanical2, "E"]]) {
+  for (const [type, want, road] of [["manual", shared, "F"], ["mechanical", mechanical2, "E"], ["manualOneFeller", fellOnePlan("manual"), "E"]]) {
     const { rows } = planFromCrewType(type);
     assert.deepEqual(rows[0], { id: "road", workers: [road], machines: ["backhoe:1"] }, type);
     assert.deepEqual(rows.slice(1), want.rows.slice(1), type);

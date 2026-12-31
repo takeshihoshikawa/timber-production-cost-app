@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculate, calculateSaved, defaultMachines, dropsRoad, measuredKeys, removeWorker, unitProductivity, unitRows, upgradeBusiness } from "../src/model/index.js";
+import { calculate, calculateSaved, defaultMachines, dropsRoad, measuredKeys, unitProductivity, unitRows, upgradeBusiness } from "../src/model/index.js";
 import { exampleSaved, inputFromSaved, readBusiness, readDistrict } from "../src/model/input.js";
 import { fellOnePlan, fellOneSaved } from "./fixtures/fell-one.js";
 import { stemVolume } from "../src/model/stem-volume.js";
@@ -258,7 +258,7 @@ test("入力をそのまま calculate に渡しても同じ結果になる", () 
 });
 
 test("年間の売上と利益：必要な年間事業量で働けば利益は目標利益になり、収入から費用を引くと利益になる", () => {
-  for (const planId of ["example-mechanical", "example-manual", "example-tower", "example-swing"]) {
+  for (const planId of ["example-mechanical", "example-manual", "example-manualOneFeller", "example-tower", "example-swing"]) {
     const saved = exampleSaved();
     saved.business.targetProfit = 3000000;
     const r = calculateSaved(saved, planId);
@@ -411,14 +411,14 @@ test("年間の作業道開設：費用と補助は事業量に比例し、担�
   near(at({ roadLengthPerHectare: 100, roadSubsidyPerMeter: 0 }).annual.margin.roadSubsidy, 0, "0 も入れた値として扱う");
 });
 
-// 値は、年間の延長（m/年）で入れていた前の版（計算の版 2026-12-25.4）の結果と、手計算
-test("年間の作業道開設を 100 m/ha としたときの、手造材4人と機械造材の損益分岐点と利益", () => {
-  const at = (id, annualArea, drop) => { const s = exampleSaved(); Object.assign(s.business, { annualArea, roadLengthPerHectare: 100 });
-    if (drop) removeWorker(s.plans.find((p) => p.id === id), drop); return calculateSaved(s, id).annual; };
+// 機械造材の利益は、年間の延長（m/年）で入れていた前の版（計算の版 2026-12-25.4）の結果。固定費・限界利益・損益分岐点は手計算
+test("年間の作業道開設を 100 m/ha としたときの、同じ人数の手造材と機械造材の損益分岐点と利益", () => {
+  const at = (id, annualArea) => { const s = exampleSaved(); Object.assign(s.business, { annualArea, roadLengthPerHectare: 100 }); return calculateSaved(s, id).annual; };
   const man = (v) => Math.round(v / 1e4);
-  const [few, many] = [(ha) => at("example-manual", ha, "D"), (ha) => at("example-mechanical", ha)];
-  assert.deepEqual([few(30), many(30)].map((a) => [man(a.fixed.total), Math.round(a.margin.total), Math.round(a.breakEven.volume)]), [[3763, 15903, 2366], [3923, 15798, 2483]]);
-  assert.deepEqual([man(few(30).year.secured.profit), ...[30, 40, 60].map((ha) => man(many(ha).year.secured.profit))], [54, -131, 1133, 3660]);
+  const [hand, machine] = [(ha) => at("example-manualOneFeller", ha), (ha) => at("example-mechanical", ha)];
+  assert.deepEqual([hand(30), machine(30)].map((a) => [man(a.fixed.total), Math.round(a.margin.total), Math.round(a.breakEven.volume), a.owned.workers]), [[3763, 15903, 2366, 5], [3923, 15798, 2483, 5]]);
+  assert.deepEqual([hand(30).year.secured.profit, ...[30, 40, 60].map((ha) => machine(ha).year.secured.profit)].map(man), [54, -131, 1133, 3660]);
+  assert.ok(hand(60).salesVolume > hand(60).capacity && machine(60).salesVolume < machine(60).capacity);
 });
 
 test("前の版の年間の開設延長は、事業面積で割って ha あたりに直し、面積が無ければ落とす", () => {

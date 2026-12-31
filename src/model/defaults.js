@@ -129,7 +129,7 @@ export const exampleDistrict = {
 // 車両系の木寄せは、木寄せ（直取り、direct）と木寄せ（winch）の2行。ウインチの材積割合は施業地の現場条件。
 // 機械造材では、直取りの分をプロセッサが伐倒位置から掴む（造材に含める）ので、直取りの行を置かない。
 export const crewTypes = {
-  // 車両系の2つのテンプレートは伐倒を2人にする。伐倒1人ではどちらのシナリオも伐倒が詰まり、造材の方法を
+  // 機械造材（mechanical）と手造材（manual）は伐倒を2人にする。伐倒1人ではどちらのシナリオも伐倒が詰まり、造材の方法を
   // 変えても工期が変わらないため。伐倒2人ではボトルネックが造材を受け持つ人に移る（計算仕様 6.1 の (5) と (3)）。
   mechanical: {
     system: "vehicle",
@@ -152,6 +152,19 @@ export const crewTypes = {
       { id: "winch", workers: ["C"], machines: ["grapple:1", "winch:1"] },
       { id: "process", workers: ["C", "D"], machines: ["chainsaw:3", "chainsaw:4"] },
       { id: "carry", workers: ["E"], machines: ["forwarder-4t:1"] },
+    ],
+  },
+  // 機械造材と同じ人数の手造材（計算仕様 6.1 の (2)）。人件費をそろえて、プロセッサを入れる班と入れない班の年間の採算を比べるため。
+  manualOneFeller: {
+    system: "vehicle",
+    workers: ["A", "B", "C", "D", "E"],
+    rows: [
+      { id: "road", workers: ["E"], machines: ["backhoe:1"] },
+      { id: "fell", workers: ["A"], machines: ["chainsaw:1"] },
+      { id: "direct", workers: ["B"], machines: ["grapple:1"] },
+      { id: "winch", workers: ["B"], machines: ["grapple:1", "winch:1"] },
+      { id: "process", workers: ["B", "C"], machines: ["chainsaw:2", "chainsaw:3"] },
+      { id: "carry", workers: ["D"], machines: ["forwarder-4t:1"] },
     ],
   },
   // 架設・撤去は班の全員で受け持つ（設計基準の人員より多いので、そのぶん日数が縮む。計算仕様 4章）。

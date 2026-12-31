@@ -90,7 +90,7 @@
 <!-- crewInput -->
 <details class="panel" open data-open="crew">
     <summary>作業班 <small>車両系・機械造材・4人</small></summary>
-    <div class="fields"><label>テンプレート</label><div><select data-path="c:crewTypeId" aria-label="テンプレート"><option value="mechanical" selected>車両系・機械造材</option><option value="manual" >車両系・手造材</option><option value="tower" >架線系・タワーヤーダ</option><option value="swing" >架線系・スイングヤーダ</option></select></div></div>
+    <div class="fields"><label>テンプレート</label><div><select data-path="c:crewTypeId" aria-label="テンプレート"><option value="mechanical" selected>車両系・機械造材</option><option value="manual" >車両系・手造材</option><option value="manualOneFeller" >車両系・手造材（伐倒1人）</option><option value="tower" >架線系・タワーヤーダ</option><option value="swing" >架線系・スイングヤーダ</option></select></div></div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>工程（下は機械）</th><th class="c">1<button type="button" class="icon" data-action="remove-worker" data-worker="A"
     aria-label="作業者1を減らす" title="作業者1を減らす" >−</button></th><th class="c">2<button type="button" class="icon" data-action="remove-worker" data-worker="B"
     aria-label="作業者2を減らす" title="作業者2を減らす" >−</button></th><th class="c">3<button type="button" class="icon" data-action="remove-worker" data-worker="C"
@@ -300,7 +300,7 @@
 <section class="panel order-compare compare-bar" aria-label="比べるシナリオ">
     <div class="compare-now"><span class="swatch sw-cur"></span><strong>A</strong> <b>例のシナリオ</b> <small>例の施業地 × 車両系・機械造材 × 例の経営体</small></div>
     <div class="compare-with"><label for="base-select"><span class="swatch sw-base"></span>B</label>
-    <select id="base-select" data-action="select-partner" aria-label="シナリオB" class=""><option value="">比べる相手を選ぶ（なし）</option><optgroup label="シナリオ"><option value="scenario:s-example-manual" selected>シナリオ1</option></optgroup><optgroup label="作業班を替える"><option value="crew:example-manual" >車両系・手造材に替えた場合</option><option value="crew:example-tower" >架線系・タワーヤーダに替えた場合</option><option value="crew:example-swing" >架線系・スイングヤーダに替えた場合</option></optgroup></select>
+    <select id="base-select" data-action="select-partner" aria-label="シナリオB" class=""><option value="">比べる相手を選ぶ（なし）</option><optgroup label="シナリオ"><option value="scenario:s-example-manual" selected>シナリオ1</option></optgroup><optgroup label="作業班を替える"><option value="crew:example-manual" >車両系・手造材に替えた場合</option><option value="crew:example-manualOneFeller" >車両系・手造材（伐倒1人）に替えた場合</option><option value="crew:example-tower" >架線系・タワーヤーダに替えた場合</option><option value="crew:example-swing" >架線系・スイングヤーダに替えた場合</option></optgroup></select>
     <button type="button" data-action="swap" title="シナリオAとシナリオBを入れ替える" aria-label="シナリオAとシナリオBを入れ替える" >⇄</button></div></section>
 
 <!-- comparisonTable -->
