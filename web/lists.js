@@ -16,6 +16,8 @@ const icons = {
   business: svg('<path d="M4 21V5l9-2v18M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/>'),
   duplicate: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
   export: svg('<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
+  undo: svg('<path d="M8 4 3.5 8.5 8 13M4 8.5h10a6 6 0 0 1 0 12H8"/>'),
+  redo: svg('<path d="M16 4l4.5 4.5L16 13M20 8.5H10a6 6 0 0 0 0 12h6"/>'),
   remove: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
 };
 
@@ -27,7 +29,8 @@ export function navigation(state) {
   };
   const history = ["undo", "redo"].map((id) => {
     const last = state[id].at(-1);
-    return `<button type="button" data-action="${id}" ${last ? `title="${esc(t(`history.${id}Of`, { label: last.label }))}"` : "disabled"}>${t(`history.${id}`)}</button>`;
+    const label = esc(last ? t(`history.${id}Of`, { label: last.label }) : t(`history.${id}`));
+    return `<button type="button" class="icon" data-action="${id}" title="${label}" aria-label="${label}" ${last ? "" : "disabled"}>${icons[id]}</button>`;
   }).join("");
   return `<div class="objects-bar"><div class="wrap"><nav class="objects" aria-label="${t("nav.objects")}">${link("scenario")}<span class="divider" aria-hidden="true"></span>${kinds.map(link).join("")}</nav>
     <div class="history">${history}</div></div></div>`;

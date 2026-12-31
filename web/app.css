@@ -433,6 +433,7 @@ main.wrap { padding-top: 1rem; }
 .objects a[aria-current="true"] { color: var(--blue); border-bottom-color: var(--blue); }
 .objects .divider { height: 1.4rem; border-left: 1px solid var(--border); margin: 0 .3rem; }
 .history { display: flex; gap: .3rem; }
+.history .icon { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
 .object-now { display: flex; align-items: center; gap: .5rem; }
 .object-now label { font-size: .9rem; white-space: nowrap; }
 .object-now input { flex: 1 1 8rem; font-weight: 700; }
