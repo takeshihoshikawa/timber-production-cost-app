@@ -334,20 +334,28 @@ function render() {
   window.scrollTo(0, scrollY);
 }
 
-// 一覧の中だけのスクロール。選んだ行（種類や選んだものが変わったとき）と、削除を確かめている行が見えるようにする。
+// 一覧の中だけのスクロール。開いた行、削除を確かめている行、新しく表示中にしたシナリオの行が見えるようにする。
+// それ以外の描き直しでは、人がスクロールした位置を動かさない。
 let shownRow = null;
+let shownMarks = [];
 function showRow(scrollTop) {
   const list = app.querySelector(".object-list");
   if (!list) { shownRow = null; return; }
   list.scrollTop = scrollTop;
+  const reveal = (row) => {
+    const [box, r] = [list, row].map((x) => x.getBoundingClientRect());
+    if (r.top < box.top) list.scrollTop -= box.top - r.top;
+    else if (r.bottom > box.bottom) list.scrollTop += r.bottom - box.bottom;
+  };
   const row = list.querySelector(".removing")?.closest("li") ?? list.querySelector('[aria-current="true"]');
-  if (!row) { shownRow = null; return; } // 中身を開いていないとき
-  const key = `${state.kind}/${row.querySelector(".pick").dataset.id}/${Boolean(state.removing)}`;
-  if (key === shownRow) return;
+  const key = row && `${state.kind}/${row.querySelector(".pick").dataset.id}/${Boolean(state.removing)}`;
+  if (row && key !== shownRow) reveal(row);
   shownRow = key;
-  const [box, r] = [list, row].map((x) => x.getBoundingClientRect());
-  if (r.top < box.top) list.scrollTop -= box.top - r.top;
-  else if (r.bottom > box.bottom) list.scrollTop += r.bottom - box.bottom;
+  if (state.kind !== "scenario") return;
+  // 作業班などの画面で作ったシナリオは、次にシナリオの一覧を出したときに見せる
+  const marks = shown(state.saved).map((s) => s.id);
+  for (const id of marks.filter((x) => !shownMarks.includes(x))) reveal(list.querySelector(`.pick[data-id="${CSS.escape(id)}"]`).closest("li"));
+  shownMarks = marks;
 }
 
 // リンクの先の欄を開き、その要素を返す

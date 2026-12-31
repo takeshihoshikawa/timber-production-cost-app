@@ -80,9 +80,8 @@ function copyMethods(saved, kind, from, to) {
   }
 }
 
-function copyObject(saved, kind, id) {
-  const source = find(saved, kind, id);
-  const copy = { ...structuredClone(source), id: newId(kind[0]), name: copyName(saved, kind, source) };
+function copyObject(saved, kind, id, name = copyName(saved, kind, find(saved, kind, id))) {
+  const copy = { ...structuredClone(find(saved, kind, id)), id: newId(kind[0]), name };
   delete copy.example;
   saved[listKey[kind]].push(copy);
   copyMethods(saved, kind, id, copy.id);
@@ -200,7 +199,8 @@ export function duplicate(saved, kind, id) {
 
 // もとにするシナリオ（base）を写し、1つだけを替えたシナリオを作って、もとと並べて表示する。返すのは作ったシナリオの id。
 export function makeScenario(saved, base, kind, id) {
-  const copy = copyObject(saved, "scenario", base);
+  // もとの名前に番号を付けると、替えた後の中身と食い違う（「機械造材（2）」が手造材の班を使う）ので、通し番号にする
+  const copy = copyObject(saved, "scenario", base, newName("scenario", listOf(saved, "scenario").map((s) => s.name)));
   copy[refKey[kind]] = id;
   show(saved, [base, copy.id]);
   return copy.id;

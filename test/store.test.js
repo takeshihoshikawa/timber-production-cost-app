@@ -180,6 +180,15 @@ test("作業班からシナリオを作ると、表示中のシナリオを写�
   assert.equal(compute(saved, "b").input.district.distance, 700, "共有する施業地の値は両方に効く");
 });
 
+test("自分で名前を付けたシナリオをもとに作っても、名前は通し番号になる。複製なら元の名前に番号を付ける", () => {
+  const { saved, first } = pair();
+  rename(saved, "scenario", first, "機械造材");
+  rename(saved, "scenario", refsOf(saved, "b").id, "手造材");
+  assert.equal(find(saved, "scenario", makeScenario(saved, first, "crew", "example-manual")).name, "シナリオ1");
+  assert.equal(find(saved, "scenario", makeScenario(saved, first, "crew", "example-tower")).name, "シナリオ2");
+  assert.equal(find(saved, "scenario", duplicate(saved, "scenario", first)).name, "機械造材（2）");
+});
+
 test("A と B は一覧の順で、例はいつも下になる。表示は2つまでで、なくなれば例を出す", () => {
   const { saved, first, second } = pair();
   show(saved, [second, first]);

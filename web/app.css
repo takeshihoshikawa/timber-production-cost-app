@@ -436,8 +436,9 @@ main.wrap { padding-top: 1rem; }
 .object-now { display: flex; align-items: center; gap: .5rem; }
 .object-now label { font-size: .9rem; white-space: nowrap; }
 .object-now input { flex: 1 1 8rem; font-weight: 700; }
-/* 件数が多くても下のシングルが下がりすぎないように、一覧の中だけをスクロールさせる */
-.object-list { list-style: none; margin: 0; padding: 0; max-height: 17rem; overflow-y: auto; }
+.object-list { list-style: none; margin: 0; padding: 0; }
+/* 下にシングルがあるときは、件数が多くても下がりすぎないように、一覧の中だけをスクロールさせる */
+.collection:has(+ *) .object-list { max-height: 17rem; overflow-y: auto; }
 .object-list li { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; padding: .25rem .6rem .25rem 0; border-bottom: 1px solid var(--border); }
 .row-actions { display: inline-flex; }
 .object-list .icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; min-height: 2.75rem; padding: 0; border-color: transparent; background: transparent; color: var(--muted); }
