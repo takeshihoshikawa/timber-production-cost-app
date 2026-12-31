@@ -2,13 +2,13 @@
 // 丸めは表示にだけ掛け、差は丸める前の値から求める。
 // 2つのシナリオは シナリオA（state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
 
-import { adjustmentKeys, defaultMachines, grades, measuredKeys, rowOrder, species, workerRoles } from "../src/model/index.js";
+import { adjustmentKeys, defaultMachines, grades, measuredKeys, rowOrder, species, systemOf, workerRoles } from "../src/model/index.js";
 import { computeRefs } from "./compute.js";
 import { detailRow } from "./figures.js";
 import { ageText, crewSize, fieldLabel, shortageText } from "./inputs.js";
 import { sharedMethods } from "./objects.js";
 import {
-  assetName, commas, crewTypeName, days, dots, esc, fmt, machineName, man, managementLabel, message, rowName, signed, speciesName, t, tenThousand, workerNo, yen,
+  assetName, commas, days, dots, esc, fmt, machineName, man, managementLabel, message, rowName, signed, speciesName, t, tenThousand, workerNo, yen,
 } from "./text.js";
 
 // 狭い画面では答えが入力の下に長く続くので、欄を見出しと1行の要約だけにして、押すと開く。比べるシナリオと比較表は比べる中心なので畳まない。
@@ -253,7 +253,8 @@ export function changedConditions(state) {
     for (const [name, x, y] of methodFacts(state)) changed.system.push([name, y, x]);
     for (const [name, x, y, section] of businessDifferences(state)) changed.business.push([name, y, x, section]);
   }
-  if (a.plan.crewTypeId !== b.plan.crewTypeId) changed.crew.push([t("crew.type"), crewTypeName(a.plan.crewTypeId), crewTypeName(b.plan.crewTypeId)]);
+  const [systemA, systemB] = [a, b].map((c) => t(`crewSystem.${systemOf(c.plan)}`));
+  if (systemA !== systemB) changed.crew.push([t("crew.system"), systemA, systemB]);
   const [crewA, crewB] = [a, b].map(crewSize);
   const workers = [...new Set([...a.plan.rows, ...b.plan.rows].flatMap((r) => r.workers))].sort();
   for (const w of workers) {

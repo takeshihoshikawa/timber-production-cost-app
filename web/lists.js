@@ -1,11 +1,11 @@
 // ナビゲーション、シナリオ・施業地・作業班・経営体の一覧とシングルの始まり、表示中のシナリオの見出し、画面の下の帯と知らせ。
 
-import { processChoice } from "../src/model/index.js";
+import { crewTypes, processChoice } from "../src/model/index.js";
 import { businessFacts, pairFacts } from "./answers.js";
-import { computeRefs } from "./compute.js";
+import { computeRefs, refsWith } from "./compute.js";
 import { idleNotes, peopleText } from "./inputs.js";
-import { find, isExample, kinds, listOf, refKey, refsOf, shown, usersOf } from "./objects.js";
-import { days, dots, esc, fmt, machineName, man, t } from "./text.js";
+import { find, kinds, listOf, refKey, shown, usersOf } from "./objects.js";
+import { crewTypeName, days, dots, esc, fmt, machineName, man, t } from "./text.js";
 
 const svg = (body) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const icons = {
@@ -46,19 +46,20 @@ const about = {
   },
   // 空欄の面積は経営体の値から出すので、表示中のシナリオの経営体で計算する
   district: (saved, x) => {
-    const c = computeRefs(saved, { ...refsOf(saved), districtId: x.id, crewId: "example-mechanical" });
+    const c = computeRefs(saved, refsWith(saved, { districtId: x.id, crewId: null }));
     const d = c.input?.district;
     return d ? [t("list.district", { area: fmt(c.result?.district.area ?? d.area, 1), standing: fmt(d.standingTotal), distance: fmt(d.distance) })] : [];
   },
   crew: (saved, x) => {
-    const c = computeRefs(saved, { ...refsOf(saved), crewId: x.id });
+    const c = computeRefs(saved, refsWith(saved, { crewId: x.id }));
     const machine = (id) => c.plan.rows.find((r) => r.id === id && r.workers.length)?.machines[0]?.split(":")[0];
+    if (!machine("process") && !c.plan.rows.some((r) => r.workers.length)) return [t("list.noWorkers")];
     const names = [machine("cable"), machine("carry")].map((type) => type && machineName(type));
-    return [dots([peopleText(c.plan), names[0], t(`processChoice.${processChoice(c.plan)}`), names[1]].filter(Boolean))];
+    return [dots([peopleText(c.plan), names[0], machine("process") && t(`processChoice.${processChoice(c.plan)}`), names[1]].filter(Boolean))];
   },
-  // 値が多いので、例から変えた値を出す。変えていなければ給与と勤務日数
+  // 値が多いので、標準値から変えた値を出す。変えていなければ給与と勤務日数
   business: (saved, x) => {
-    const [facts, base] = [x.id, "example"].map((businessId) => businessFacts(computeRefs(saved, { id: "example", districtId: "example", crewId: "example-mechanical", businessId })));
+    const [facts, base] = [x.id, null].map((businessId) => businessFacts(computeRefs(saved, refsWith(saved, { districtId: null, crewId: null, businessId }))));
     const changed = pairFacts(facts, base);
     const shown = changed.length ? changed.slice(0, 2) : facts.filter(([name]) => [t("business.salary"), t("business.workDays")].includes(name));
     const rest = changed.length - shown.length;
@@ -78,7 +79,7 @@ function item(state, kind, x) {
   const current = state.isOpen[kind] && state.opened[kind] === x.id;
   const users = usersOf(saved, kind, x.id);
   const using = scenario ? [] : now.map((s, i) => (s[refKey[kind]] === x.id ? i : -1)).filter((i) => i >= 0);
-  const tags = [isExample(x.id) ? t("list.example") : !scenario && !users.length ? t("list.unused") : "",
+  const tags = [!scenario && !users.length ? t("list.unused") : "",
     !using.length ? "" : now.length > 1 ? t("list.usingBy", { sides: dots(using.map(sideName)) }) : t("list.using")].filter(Boolean);
   const detail = about[kind](saved, x).map((line) => `<small>${esc(line)}</small>`).join("");
   const data = `data-kind="${kind}" data-id="${esc(x.id)}"`;
@@ -87,20 +88,36 @@ function item(state, kind, x) {
   // 印は2つまで。先に付けたものを自動で外すと、頼んでいないものが消える。最後の1つを外すと右に出すものがなくなる
   const locked = place < 0 ? now.length > 1 : now.length === 1;
   const mark = scenario ? `<label class="mark"><input type="checkbox" data-action="show" data-id="${esc(x.id)}" ${place >= 0 ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(t("compare.show", { name: x.name }))}"></label>` : "";
-  // 例はどのブラウザにもあり、削除もできないので、複製だけを置く
   return `<li ${current ? 'aria-current="true"' : ""}>${mark}<button type="button" class="pick" data-action="open-object" ${data}><span>${scenario && place >= 0 && now.length > 1 ? badge(place) : ""}${esc(x.name)}${tags.map((tag) => ` <em>${tag}</em>`).join("")}</span>${detail}</button>
-    <span class="row-actions">${action("duplicate")}${isExample(x.id) ? "" : `${action("export")}${action("remove", users.length ? `aria-expanded="${removing}"` : "")}`}</span>
+    <span class="row-actions">${action("duplicate")}${action("export")}${action("remove", users.length ? `aria-expanded="${removing}"` : "")}</span>
     ${removing && users.length ? `<div class="removing" role="status">${t("list.usedBy", { names: esc(dots(users.map((s) => s.name))) })}
       <button type="button" class="danger" data-action="remove-users" ${data}>${t("list.removeUsers", { n: users.length })}</button></div>` : ""}</li>`;
 }
+
+// 新規のボタン。作業班とシナリオは、出発点にする作業班をメニューで選んでから作る（施業地と経営体は出発点が1つなので、すぐ作る）。
+function newButton(state) {
+  const { kind, saved } = state;
+  const label = t("list.new", { kind: t(`object.${kind}`) });
+  if (kind === "district" || kind === "business") return `<button type="button" data-action="create-object" data-kind="${kind}">${label}</button>`;
+  const item = (data, text) => `<button type="button" data-action="create-object" data-kind="${kind}" ${data}>${esc(text)}</button>`;
+  const templates = Object.keys(crewTypes).map((id) => item(`data-template="${id}"`, crewTypeName(id))).join("");
+  const own = kind === "scenario" ? saved.crews.map((c) => item(`data-id="${esc(c.id)}"`, c.name)).join("") : "";
+  const group = (key, items) => (items ? `<div role="group" aria-label="${t(key)}"><small>${t(key)}</small>${items}</div>` : "");
+  const blank = item('data-template=""', t("new.blank"));
+  return `<span class="new-wrap"><button type="button" data-action="toggle-new" aria-expanded="${Boolean(state.newOpen)}">${label}</button>${state.newOpen
+    ? `<div class="new-menu">${kind === "scenario" ? group("new.own", own) + group("new.templates", templates) + blank : blank + group("new.templates", templates)}</div>` : ""}</span>`;
+}
+
+// シナリオが1つも無いときに、結果の代わりに出す
+export const noScenario = () => `<p class="note no-scenario">${t("shown.none")}</p>`;
 
 // コレクション。行を押すと、下のシングルに中身が開く。シナリオは、印を付けたものを右に並べて比べる。
 export function collection(state) {
   const { kind, saved } = state;
   return `<section class="panel collection" aria-label="${t("list.label", { kind: t(`object.${kind}`) })}">
-    ${kind === "scenario" ? `<p class="mark-head">${t("compare.mark")}</p>` : ""}
-    <ul class="object-list">${listOf(saved, kind).map((x) => item(state, kind, x)).join("")}</ul>
-    <div class="new-items"><button type="button" data-action="create-object" data-kind="${kind}">${t("list.new", { kind: t(`object.${kind}`) })}</button><label class="file-open">${t("list.import")}<input type="file" accept=".json,application/json" data-action="import"></label></div></section>`;
+    ${kind === "scenario" && saved.scenarios.length ? `<p class="mark-head">${t("compare.mark")}</p>` : ""}
+    ${listOf(saved, kind).length ? `<ul class="object-list">${listOf(saved, kind).map((x) => item(state, kind, x)).join("")}</ul>` : ""}
+    <div class="new-items">${newButton(state)}<label class="file-open">${t("list.import")}<input type="file" accept=".json,application/json" data-action="import"></label></div>${state.narrow && kind === "scenario" && !saved.scenarios.length ? noScenario() : ""}</section>`;
 }
 
 // シングルの始まり。施業地・作業班・経営体の値の欄は、この下に続く（inputs.js）。state.cur は、開いているものを使う組み合わせの計算。
@@ -113,7 +130,7 @@ export function singleHead(state) {
       .map((x) => `<option value="${esc(x.id)}" ${x.id === now[refKey[k]] ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`).join("");
     return `<section class="panel single-head">${name}<div class="scenario-refs">${refs}</div>${idleNotes(state.cur)}</section>`;
   }
-  const count = listOf(saved, "scenario").filter((s) => s[refKey[kind]] === now.id).length;
+  const count = usersOf(saved, kind, now.id).length;
   // 2つ表示しているときは、どちらをもとにするかを名前で選ぶ。既に使っているシナリオから作ると、同じものがもう1つできるだけなので出さない
   const object = t(`object.${kind}`);
   const sides = shown(saved);
@@ -139,6 +156,7 @@ export function backLink(state) {
   return `<a class="back" href="#${kind}${single ? "/open" : ""}">${t("nav.backTo", { name: esc(name) })}</a>`;
 }
 export function resultBand(state) {
+  if (!state.cur) return "";
   const cols = [[state.cur, state.before?.a], [state.base, state.before?.b]].filter(([c]) => c);
   const text = cols.map(([c, before], i) => {
     const profit = c.result?.district.money.profit;

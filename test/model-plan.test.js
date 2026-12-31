@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  addWorker, applyCrewType, calculateSaved, chooseMachine, exampleSaved, orderWorkers, planFromCrewType, workerRoles, planWorkers, processChoice, removeWorker,
-  systemRows, toggleWorker,
+  addWorker, calculateSaved, chooseMachine, exampleSaved, orderWorkers, planFromCrewType, workerRoles, planWorkers, processChoice, removeWorker,
+  setSystem, systemOf, systemRows, toggleWorker,
 } from "../src/model/index.js";
 import { fellOnePlan } from "./fixtures/fell-one.js";
 
@@ -87,14 +87,34 @@ test("架線の行に担当を入れ直すと、もう一方の行のヤーダ�
   calculates(plan);
 });
 
-test("テンプレートを替えると、割り当てをテンプレートに戻す", () => {
-  const plan = fellOnePlan("mechanical", "example", "p1");
-  toggleWorker(plan, "fell", "B");
-  applyCrewType(plan, "manual");
-  assert.deepEqual(plan.rows, planFromCrewType("manual").rows);
-  assert.deepEqual(plan.workers, ["A", "B", "C", "D", "E", "F"]);
-  assert.equal(plan.crewTypeId, "manual");
-  assert.equal(plan.id, "p1");
+test("車両系と架線系を切り替えると、共通の工程の担当と機械だけが残る", () => {
+  const plan = planFromCrewType("mechanical");
+  const kept = structuredClone(["road", "fell", "process"].map((id) => row(plan, id)));
+  setSystem(plan, "cable");
+  assert.equal(systemOf(plan), "cable");
+  assert.deepEqual(["road", "fell", "process"].map((id) => row(plan, id)), kept);
+  assert.deepEqual(plan.rows.map((r) => r.id).sort(), ["cable", "fell", "process", "road", "setup"]);
+  for (const w of ["C", "D"]) toggleWorker(plan, "cable", w);
+  for (const w of ["A", "B", "C", "D"]) toggleWorker(plan, "setup", w);
+  calculates(plan);
+  // 担当を全部外しても架線系のまま。切り替えて戻すと、架線の工程が外れる
+  for (const id of ["cable", "setup"]) for (const w of [...row(plan, id).workers]) toggleWorker(plan, id, w);
+  assert.equal(systemOf(plan), "cable");
+  setSystem(plan, "vehicle");
+  assert.deepEqual([systemOf(plan), plan.rows.length], ["vehicle", 3]);
+});
+
+test("担当のいない班に印を付けて組んでも、テンプレートと同じ結果になる", () => {
+  for (const type of ["mechanical", "manual", "manualOneFeller", "tower", "swing"]) {
+    const want = planFromCrewType(type);
+    const plan = { id: "p", name: null, districtId: "example", workers: [...want.workers], rows: [] };
+    setSystem(plan, systemOf(want));
+    for (const r of want.rows) for (const w of r.workers) toggleWorker(plan, r.id, w);
+    chooseMachine(plan, "process", processChoice(want));
+    if (systemOf(want) === "cable") chooseMachine(plan, "cable", type);
+    const profit = (p) => calculateSaved({ ...exampleSaved(), plans: [p] }, p.id).district.money.profit;
+    assert.equal(profit(plan), profit(want), type);
+  }
 });
 
 test("作業者を足す・減らす。減らした人の割り当ては外し、機械を合わせる", () => {

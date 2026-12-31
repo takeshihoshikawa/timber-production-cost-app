@@ -1,13 +1,14 @@
 // シナリオの編集の規則。画面はここを呼んでシナリオを組み替える。
 // シナリオ（保存データの plans の1つ）をその場で書き換える。組み替えたシナリオが計算の検査（estimate.js）を通るようにする。
 
-import { crewTypes } from "./defaults.js";
 import { machineType, rowOrder } from "./estimate.js";
 
 const vehicleRows = ["road", "fell", "direct", "winch", "process", "carry", "stack"];
 const cableRows = ["road", "fell", "cable", "setup", "process", "stack"];
 
-export const systemRows = (plan) => (plan.rows.some((r) => r.id === "cable" || r.id === "setup") ? cableRows : vehicleRows);
+// 作業班の作業システム（車両系・架線系）。担当がいなくても、架線集材か架設・撤去の行があれば架線系
+export const systemOf = (plan) => (plan.rows.some((r) => r.id === "cable" || r.id === "setup") ? "cable" : "vehicle");
+export const systemRows = (plan) => (systemOf(plan) === "cable" ? cableRows : vehicleRows);
 
 // 作業者の一覧が無いシナリオは、割り当てから作る。
 export const planWorkers = (plan) => plan.workers ?? [...new Set(plan.rows.flatMap((r) => r.workers))].sort();
@@ -30,9 +31,8 @@ function chainsaws(plan, row, count) {
 
 const defaultRowMachines = { road: ["backhoe:1"], direct: ["grapple:1"], winch: ["grapple:1", "winch:1"], carry: ["forwarder-4t:1"], stack: ["grapple:1"], process: ["processor-025:1"] };
 
-// 担当がいなくなる前の機械（無ければテンプレートの機械）。担当を付け直したときに、選んでいた機械へ戻すために使う。
-const earlierMachines = (plan, row) => plan.lastMachines?.[row.id]
-  ?? crewTypes[plan.crewTypeId]?.rows.find((r) => r.id === row.id && r.machines.length)?.machines ?? defaultRowMachines[row.id] ?? [];
+// 担当がいなくなる前の機械（無ければ工程ごとの初めの機械）。担当を付け直したときに、選んでいた機械へ戻すために使う。
+const earlierMachines = (plan, row) => plan.lastMachines?.[row.id] ?? defaultRowMachines[row.id] ?? [];
 
 // 担当者を変えた行の機械を合わせる。担当がいなければ機械も外し、チェーンソーは担当者の数にそろえる。
 export function fitMachines(plan, row) {
@@ -53,8 +53,9 @@ export function fitMachines(plan, row) {
   }
   if (!row.machines.length) {
     if (row.id === "cable" || row.id === "setup") {
-      const yarder = plan.rows.find((r) => (r.id === "cable" || r.id === "setup") && r.machines.length)?.machines[0] ?? `${plan.crewTypeId === "swing" ? "swing" : "tower"}:1`;
-      row.machines = [yarder];
+      // ヤーダは架線集材と架設・撤去で同じ1台を使う
+      const yarder = plan.rows.find((r) => (r.id === "cable" || r.id === "setup") && r.machines.length)?.machines;
+      row.machines = [...(yarder ?? plan.lastMachines?.cable ?? plan.lastMachines?.setup ?? ["tower:1"])];
     } else row.machines = [...earlierMachines(plan, row)];
   }
 }
@@ -82,13 +83,12 @@ export function chooseMachine(plan, kind, value) {
   }
 }
 
-// 割り当てはそのテンプレートに戻す。
-export function applyCrewType(plan, crewTypeId) {
-  const type = crewTypes[crewTypeId];
-  plan.crewTypeId = crewTypeId;
-  delete plan.lastMachines;
-  plan.workers = [...type.workers];
-  plan.rows = type.rows.map((r) => ({ id: r.id, workers: [...r.workers], machines: [...r.machines] }));
+// 車両系と架線系を切り替える。共通の工程の担当と機械は残し、片方にしかない工程は外す。
+export function setSystem(plan, system) {
+  if (systemOf(plan) === system) return;
+  const ids = system === "cable" ? cableRows : vehicleRows;
+  plan.rows = plan.rows.filter((r) => ids.includes(r.id));
+  if (system === "cable") plan.rows.push(...["cable", "setup"].map((id) => ({ id, workers: [], machines: [] })));
 }
 
 export function addWorker(plan) {

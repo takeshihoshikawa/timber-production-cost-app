@@ -436,7 +436,6 @@ export function fillCableField(district, plan, filled = []) {
 export function readPlan(raw) {
   const errors = [];
   if (!raw || !Array.isArray(raw.rows)) return { plan: null, errors: [{ id: "planMissing", values: {} }] };
-  if (!Object.hasOwn(crewTypes, raw.crewTypeId)) errors.push({ id: "crewTypeMissing", values: { crewType: raw.crewTypeId ?? null } });
   const rowIds = new Set();
   for (const row of raw.rows) {
     if (rowIds.has(row.id)) errors.push({ id: "duplicateRow", values: { row: row.id } });
@@ -450,7 +449,7 @@ export function readPlan(raw) {
     }
   }
   return {
-    plan: { id: raw.id, name: raw.name, districtId: raw.districtId, crewTypeId: raw.crewTypeId,
+    plan: { id: raw.id, name: raw.name, districtId: raw.districtId,
       rows: raw.rows.map((row) => ({ id: row.id, workers: [...row.workers], machines: [...row.machines] })) },
     errors,
   };

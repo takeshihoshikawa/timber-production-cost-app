@@ -36,6 +36,6 @@ export { subsidyMethods } from "./subsidy.js";
 export { adjustmentKeys, checkSaved, dropsRoad, exampleSaved, formatName, formatVersion, inputFromSaved, measuredKeys, readAdjustments, upgradeBusiness, upgradeSaved } from "./input.js";
 export { crewTypes, planFromCrewType } from "./defaults.js";
 export {
-  addWorker, applyCrewType, chooseMachine, fitMachines, orderWorkers, planWorkers, processChoice, removeWorker, systemRows, toggleWorker,
+  addWorker, chooseMachine, fitMachines, orderWorkers, planWorkers, processChoice, removeWorker, setSystem, systemOf, systemRows, toggleWorker,
   workerRoles,
 } from "./plan.js";

@@ -5,10 +5,10 @@
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
 import { coefficients,
-  crewTypes, defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, readAdjustments, rowOrder, species, subsidyMethods, systemRows, unitProductivity, unitRows,
+  defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, readAdjustments, rowOrder, species, subsidyMethods, systemOf, systemRows, unitProductivity, unitRows,
 } from "../src/model/index.js";
 import {
-  assetName, commas, crewTypeName, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo,
+  assetName, commas, dots, esc, fmt, machineName, man, managementLabel, rowName, sen, speciesName, t, workerNo,
 } from "./text.js";
 
 const get = (object, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), object);
@@ -164,7 +164,7 @@ export function crewInput(state) {
   const head = workers.map((w) => `<th class="c">${esc(workerNo(w))}<button type="button" class="icon" data-action="remove-worker" data-worker="${esc(w)}"
     aria-label="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" title="${esc(t("crew.removeWorker", { worker: workerNo(w) }))}" ${workers.length <= 1 ? "disabled" : ""}>${t("crew.removeMark")}</button></th>`).join("")
     + `<th class="c"><button type="button" class="icon" data-action="add-worker" aria-label="${esc(t("crew.addWorker"))}" title="${esc(t("crew.addWorker"))}">${t("crew.addMark")}</button></th>`;
-  // 機械を選べる工程は、その場で選ぶ欄にする。ほかの工程の機械はテンプレートで決まる
+  // 機械を選べる工程は、その場で選ぶ欄にする。ほかの工程の機械は1通りに決まる
   const typeOf = (row) => row.machines[0]?.split(":")[0];
   const pick = {
     process: () => select("m:process", processChoice(plan), options("processChoice", processChoices), t("system.processMachine")),
@@ -178,21 +178,19 @@ export function crewInput(state) {
       aria-label="${esc(t("crew.cell", { row: rowName(id), worker: workerNo(w) }))}" ${row.workers.includes(w) ? "checked" : ""}></td>`).join("");
     return `<tr><th scope="row">${rowName(id)}${machineOf(row)}</th>${cells}<td></td></tr>`;
   }).join("");
-  const typeName = crewTypeName(plan.crewTypeId);
+  const system = systemOf(plan);
   const res = state.cur.result;
   const owned = res?.district.owned;
   const size = crewSize(state.cur);
   const counts = rows.map((id) => [id, byId[id]?.workers.length ?? 0]).filter(([, n]) => n > 0);
   const sharedWorkers = workers.filter((w) => plan.rows.filter((r) => r.id !== "road" && r.workers.includes(w)).length > 1).length;
-  const diff = typeDiff(plan);
   const shortages = res?.annual.shortages ?? [];
   const rowCounts = dots(counts.map(([id, n]) => t("crew.rowCount", { row: rowName(id), n })));
   return `<details class="panel" ${(state.open.crew ?? !state.narrow) ? "open" : ""} data-open="crew">
-    <summary>${t("crew.title")} <small>${t("crew.summary", { type: esc(typeName), people: peopleText(plan) })}</small></summary>
-    <div class="fields">${field(t("crew.type"), select("c:crewTypeId", plan.crewTypeId, Object.keys(crewTypes).map((id) => [id, crewTypeName(id)]), t("crew.type")))}</div>
+    <summary>${t("crew.title")} <small>${t("crew.summary", { system: t(`crewSystem.${system}`), people: peopleText(plan) })}</small></summary>
+    <div class="seg" role="group" aria-label="${t("crew.system")}">${["vehicle", "cable"].map((id) => `<button type="button" data-action="crew-system" data-view="${id}" aria-pressed="${system === id}">${t(`crewSystem.${id}`)}</button>`).join("")}</div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
     ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: size })}</p>` : ""}
-    ${diff.length ? `<p class="note">${t("crew.fromType", { type: esc(typeName), diff: esc(commas(diff)) })}</p>` : ""}
     ${shortages.length ? `<p class="err">${commas(shortages.map(shortageText))}</p>` : ""}
   </details>`;
 }
@@ -201,21 +199,6 @@ export function shortageText(s) {
   if (s.kind === "road") return t("shortage.road");
   return s.kind === "workers" ? t("shortage.workers", { needed: s.needed, owned: s.owned })
     : t("shortage.machines", { machine: machineName(s.type), needed: s.needed, owned: s.owned });
-}
-
-function typeDiff(plan) {
-  const type = crewTypes[plan.crewTypeId];
-  if (!type) return [];
-  const out = [];
-  const list = (items) => dots(items.map(workerNo)) || t("none");
-  for (const id of rowOrder) {
-    const a = type.rows.find((r) => r.id === id) ?? { workers: [], machines: [] };
-    const b = plan.rows.find((r) => r.id === id) ?? { workers: [], machines: [] };
-    if (a.workers.length !== b.workers.length) out.push(t("crew.diff.count", { row: rowName(id), from: a.workers.length, to: b.workers.length }));
-    else if (a.workers.join() !== b.workers.join()) out.push(t("crew.diff.workers", { row: rowName(id), from: list(a.workers), to: list(b.workers) }));
-    if (a.machines.join() !== b.machines.join()) out.push(t("crew.diff.machines", { row: rowName(id), from: list(a.machines.map(assetName)), to: list(b.machines.map(assetName)) }));
-  }
-  return out;
 }
 
 // 樹種を横に並べた表。3つ目の列の見出しは、利用者が付ける名前の欄。
@@ -420,7 +403,8 @@ const machineFields = [["purchasePrice", 1000], ["purchaseSubsidy", 1000], ["lif
 function machinesInput(state, types, b, rates) {
   const raw = state.cur.saved.business;
   const have = raw.owned;
-  const used = new Set(state.cur.plan.rows.flatMap((r) => r.machines.map((m) => m.split(":")[0])));
+  // シナリオが無いときは、初めの中身の班で計算しているので、使う機械とは言えない
+  const used = new Set(!state.cur.refs.crewId ? [] : state.cur.plan.rows.flatMap((r) => r.machines.map((m) => m.split(":")[0])));
   const columns = have ? 3 : 2;
   const rows = types.map((type) => {
     const given = raw.machines?.[type] ?? {};

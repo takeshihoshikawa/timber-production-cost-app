@@ -1,38 +1,38 @@
 // シナリオ・施業地・作業班・経営体の操作。保存データ（saved）を書き換えるだけで、画面にも保存先にも触れない。
-// 操作したものだけを変える。例は書き換えず、写しに移ってから変える。
+// 操作したものだけを変える。一覧にあるのは利用者が作ったものだけで、どれも同じように扱う。
 // 見ること（どれを開くか）は画面だけの状態で、ここには持たない（main.js）。
 
-import { exampleSaved } from "../src/model/index.js";
+import { exampleSaved, systemOf } from "../src/model/index.js";
 import { crewTypeName, t } from "./text.js";
 
 export const kinds = ["district", "crew", "business"];
 export const listKey = { scenario: "scenarios", district: "districts", crew: "crews", business: "businesses" };
 export const refKey = { district: "districtId", crew: "crewId", business: "businessId" };
-export const isExample = (id) => id === "example" || Boolean(id?.startsWith("example-"));
 export const pairKey = (districtId, crewId) => `${districtId}|${crewId}`;
 
-// 例は保存せず、いつも標準値から作る。名前は文言の表から付ける（計算は名前を持たない）。
-export function examples() {
-  const base = exampleSaved();
-  return {
-    districts: base.districts.map((d) => ({ ...d, name: t("example.district") })),
-    crews: base.plans.map(({ id, crewTypeId, workers, rows }) => ({ id, name: crewTypeName(crewTypeId), crewTypeId, workers, rows })),
-    businesses: [{ id: "example", name: t("example.business"), values: {}, adjustments: { k: {} } }],
-    scenarios: [{ id: "example", name: t("example.scenario"), districtId: "example", crewId: "example-mechanical", businessId: "example" }],
-  };
-}
-
-export const listOf = (saved, kind) => [...saved[listKey[kind]], ...examples()[listKey[kind]]];
+export const listOf = (saved, kind) => saved[listKey[kind]];
 export const find = (saved, kind, id) => listOf(saved, kind).find((x) => x.id === id) ?? null;
 
-// 表示中のシナリオ（右に結果を出すもの。1つか2つ）。並びは一覧の順で、上が A、下が B。
-export const shown = (saved) => listOf(saved, "scenario").filter((s) => saved.selection.scenarioIds.includes(s.id));
+// 新しく作るものの初めの中身。経営体は空欄で、標準値で計算する。作業班は、テンプレートを省くと担当のいない班になる。
+export function initialValues(kind, template = null) {
+  const base = exampleSaved();
+  if (kind === "business") return { values: {}, adjustments: { k: {} } };
+  if (kind === "district") {
+    const { id, name, example, field, ...values } = base.districts[0];
+    return values;
+  }
+  const plan = base.plans.find((x) => x.crewTypeId === template);
+  return plan ? { workers: plan.workers, rows: plan.rows } : { workers: ["A"], rows: [] };
+}
+
+// 表示中のシナリオ（右に結果を出すもの。1つか2つ。シナリオが無ければ空）。並びは一覧の順で、上が A、下が B。
+export const shown = (saved) => saved.scenarios.filter((s) => saved.selection.scenarioIds.includes(s.id));
 export const refsOf = (saved, side = "a") => shown(saved)[side === "a" ? 0 : 1] ?? null;
 
-// 表示中のシナリオがなくなったら例を出す。どの操作の後にも通す。
+// 表示中のシナリオがなくなったら、一覧の一番上を出す。どの操作の後にも通す。
 export function normalize(saved) {
   const ids = shown(saved).map((s) => s.id);
-  saved.selection.scenarioIds = ids.length ? ids : ["example"];
+  saved.selection.scenarioIds = ids.length ? ids : saved.scenarios.slice(0, 1).map((s) => s.id);
   return saved;
 }
 export function show(saved, ids) {
@@ -62,12 +62,12 @@ export function newName(kind, taken) {
     if (!taken.includes(candidate)) return candidate;
   }
 }
+const namesOf = (saved, kind) => listOf(saved, kind).map((x) => x.name);
 const isNumbered = (name) => new RegExp(`^${t("plan.numbered", { n: "\\d+" })}$`).test(name);
 export function copyName(saved, kind, source) {
-  const taken = listOf(saved, kind).map((x) => x.name);
   // シナリオは写すたびに中身が変わっていくので、元の名前でなく通し番号にする
-  if (kind !== "crew" && (isExample(source.id) || (kind === "scenario" && isNumbered(source.name)))) return newName(kind, taken);
-  return uniqueName(source.name, taken);
+  if (kind === "scenario" && isNumbered(source.name)) return newName(kind, namesOf(saved, kind));
+  return uniqueName(source.name, namesOf(saved, kind));
 }
 
 // 施業地か作業班を写したら、元を含む組の作業方法も写す。写さないと、変えていない作業方法が標準値に戻って結果が動く。
@@ -82,56 +82,28 @@ function copyMethods(saved, kind, from, to) {
 
 function copyObject(saved, kind, id, name = copyName(saved, kind, find(saved, kind, id))) {
   const copy = { ...structuredClone(find(saved, kind, id)), id: newId(kind[0]), name };
-  delete copy.example;
   saved[listKey[kind]].push(copy);
   copyMethods(saved, kind, id, copy.id);
-  return copy;
-}
-
-// 例のシナリオを変えようとしたら、写した自分のシナリオに移る。表示中なら、表示も写しに替える。
-function ownScenario(saved, id) {
-  if (!isExample(id)) return saved.scenarios.find((s) => s.id === id);
-  const copy = copyObject(saved, "scenario", id);
-  saved.selection.scenarioIds = saved.selection.scenarioIds.map((x) => (x === id ? copy.id : x));
   return copy;
 }
 
 const pairOf = (s) => pairKey(s.districtId, s.crewId);
 
 // 施業地・作業班・経営体の値を書き換える。change には書き換えてよい記録を渡す。
-// 返すのは、書き換えたもの（例なら写し）の id と、一緒に変わったシナリオの id。
+// 返すのは、書き換えたものの id と、一緒に変わったシナリオの id。
 export function edit(saved, kind, id, change) {
-  const key = refKey[kind];
-  if (!isExample(id)) {
-    change(find(saved, kind, id));
-    return { kind, id, users: saved.scenarios.filter((s) => s[key] === id).map((s) => s.id) };
-  }
-  const [only, second] = shown(saved);
-  const copy = copyObject(saved, kind, id);
-  // 例のシナリオだけを表示しているときは、それを写しに移す。ほかのシナリオは、表示していないものを黙って変えないように動かさない
-  const users = !second && isExample(only.id) && only[key] === id ? [ownScenario(saved, only.id)] : saved.scenarios.filter((s) => s[key] === id);
-  for (const s of users) s[key] = copy.id;
-  change(copy);
-  normalize(saved);
-  return { kind, id: copy.id, users: users.map((s) => s.id) };
+  change(find(saved, kind, id));
+  return { kind, id, users: usersOf(saved, kind, id).map((s) => s.id) };
 }
 
 // 作業方法は施業地と作業班の組に付くので、同じ組を使うシナリオに一緒に効く。
 export function editMethod(saved, scenarioId, change) {
-  const fromExample = isExample(scenarioId);
-  const scenario = ownScenario(saved, scenarioId);
+  const scenario = find(saved, "scenario", scenarioId);
   const pair = pairOf(scenario);
-  const users = [scenario, ...(fromExample ? [] : saved.scenarios.filter((s) => s !== scenario && pairOf(s) === pair))];
-  // 例どうしの組に書くと例の結果が変わるので、作業班を写す
-  if (isExample(scenario.districtId) && isExample(scenario.crewId)) {
-    const copy = copyObject(saved, "crew", scenario.crewId);
-    for (const s of users) s.crewId = copy.id;
-  }
-  const field = structuredClone(saved.methods[pairOf(scenario)] ?? {});
+  const field = structuredClone(saved.methods[pair] ?? {});
   change(field);
-  setMethod(saved, pairOf(scenario), field);
-  normalize(saved);
-  return { kind: "crew", id: scenario.crewId, scenarioId: scenario.id, users: users.map((s) => s.id) };
+  setMethod(saved, pair, field);
+  return { kind: "crew", id: scenario.crewId, users: saved.scenarios.filter((s) => pairOf(s) === pair).map((s) => s.id) };
 }
 
 function setMethod(saved, key, field) {
@@ -139,12 +111,8 @@ function setMethod(saved, key, field) {
   else delete saved.methods[key];
 }
 
-// 名前の変更は結果を変えないので、例を使うシナリオは写しに移さない。返すのは名前を付けたものの id。
 export function rename(saved, kind, id, name) {
-  const x = !isExample(id) ? find(saved, kind, id) : kind === "scenario" ? ownScenario(saved, id) : copyObject(saved, kind, id);
-  x.name = name;
-  normalize(saved);
-  return x.id;
+  find(saved, kind, id).name = name;
 }
 
 // 「○○だけにする」：変える前（base）に戻し、scenarioId のシナリオだけが、変えた後の値を持つ写しを使う。返すのは新しい保存データ。
@@ -152,42 +120,43 @@ export function split(saved, { kind, id, scenarioId, base }) {
   const now = structuredClone(saved);
   const out = structuredClone(base);
   const source = find(now, kind, id);
-  const isNew = !find(out, kind, id); // 例から写しに移ったものは、ほかのシナリオが例に戻るので、写しをそのまま使う
-  const copy = { ...structuredClone(source), id: isNew ? id : newId(kind[0]), name: isNew ? source.name : copyName(out, kind, source) };
+  const copy = { ...source, id: newId(kind[0]), name: copyName(out, kind, source) };
   out[listKey[kind]].push(copy);
-  out.selection = structuredClone(now.selection);
+  out.selection = now.selection;
   for (const [key, value] of Object.entries(now.methods)) {
     const [d, c] = key.split("|");
     if (kind === "district" && d === id) out.methods[pairKey(copy.id, c)] = value;
     if (kind === "crew" && c === id) out.methods[pairKey(d, copy.id)] = value;
   }
-  // 例から写したばかりのシナリオは、変える前には無い
-  if (!out.scenarios.some((s) => s.id === scenarioId)) out.scenarios.push(structuredClone(find(now, "scenario", scenarioId)));
-  out.scenarios.find((s) => s.id === scenarioId)[refKey[kind]] = copy.id;
+  find(out, "scenario", scenarioId)[refKey[kind]] = copy.id;
   return { saved: normalize(out), id: copy.id };
 }
 
-// シナリオが使う施業地・作業班・経営体を選び替える。返すのはシナリオの id（例なら写し）。
+// シナリオが使う施業地・作業班・経営体を選び替える。
 export function chooseRef(saved, scenarioId, kind, id) {
-  const scenario = ownScenario(saved, scenarioId);
-  scenario[refKey[kind]] = id;
-  normalize(saved);
-  return scenario.id;
+  find(saved, "scenario", scenarioId)[refKey[kind]] = id;
 }
 
-// 新規。返すのは足したものの id。施業地・作業班・経営体は、足しただけではどのシナリオも使わない。
-export function create(saved, kind) {
-  const name = newName(kind, listOf(saved, kind).map((x) => x.name));
-  if (kind === "scenario") {
-    const { businessId } = refsOf(saved); // 経営体は1つを使い続けるのがふつうなので引き継ぐ
-    const scenario = copyObject(saved, "scenario", "example");
-    scenario.businessId = businessId;
-    show(saved, [scenario.id]);
-    return scenario.id;
-  }
-  const copy = copyObject(saved, kind, examples().scenarios[0][refKey[kind]]);
-  copy.name = name; // 作業班は後でテンプレートを選び替えるので、写した班の名前（機械造材など）を付けない
-  return copy.id;
+// 施業地・作業班・経営体の新規。返すのは足したものの id。足しただけではどのシナリオも使わない。
+// template は作業班だけで使う。どのテンプレートから作ったかは持たない（組み替えると中身と食い違うため）。
+export function create(saved, kind, template = null) {
+  const names = namesOf(saved, kind);
+  const name = template ? crewTypeName(template) : newName(kind, names);
+  const id = newId(kind[0]);
+  saved[listKey[kind]].push({ id, name: names.includes(name) ? uniqueName(name, names) : name, ...initialValues(kind, template) });
+  return id;
+}
+
+// シナリオの新規。作業班は選んだものを使い、施業地と経営体は、表示中の A のもの、無ければ最後に作ったもの、それも無ければ新しく作る。
+// 1つだけ表示していたら、それと並べて比べられるようにする。
+export function createScenario(saved, crewId) {
+  const now = shown(saved);
+  const [base] = now;
+  const pick = (kind) => base?.[refKey[kind]] ?? listOf(saved, kind).at(-1)?.id ?? create(saved, kind);
+  const scenario = { id: newId("s"), name: newName("scenario", namesOf(saved, "scenario")), districtId: pick("district"), crewId, businessId: pick("business") };
+  saved.scenarios.push(scenario);
+  show(saved, now.length === 1 ? [base.id, scenario.id] : [scenario.id]);
+  return scenario.id;
 }
 
 // 複製した直後は、コピーとコピー元が一致する。シナリオの複製では、施業地・作業班・経営体は元と共有し、元と並べて表示する。
@@ -200,7 +169,7 @@ export function duplicate(saved, kind, id) {
 // もとにするシナリオ（base）を写し、1つだけを替えたシナリオを作って、もとと並べて表示する。返すのは作ったシナリオの id。
 export function makeScenario(saved, base, kind, id) {
   // もとの名前に番号を付けると、替えた後の中身と食い違う（「機械造材（2）」が手造材の班を使う）ので、通し番号にする
-  const copy = copyObject(saved, "scenario", base, newName("scenario", listOf(saved, "scenario").map((s) => s.name)));
+  const copy = copyObject(saved, "scenario", base, newName("scenario", namesOf(saved, "scenario")));
   copy[refKey[kind]] = id;
   show(saved, [base, copy.id]);
   return copy.id;
@@ -220,7 +189,6 @@ export function remove(saved, kind, id) {
 }
 
 // 作業方法のうち、両方の班に効く項目。片方にしか効かない項目は、そろえても相手の結果が変わらない。
-const systemOf = (crew) => (crew.rows.some((r) => r.id === "cable") ? "cable" : "vehicle");
 export function sharedMethods(crewA, crewB) {
   const both = (system) => [crewA, crewB].every((c) => systemOf(c) === system);
   return ["direction", "uphillShare", ...(both("vehicle") ? ["winchShare", "soloWinch"] : []),
@@ -230,19 +198,17 @@ export function sharedMethods(crewA, crewB) {
 // 表示中の B を A にそろえる。target は district・business・method。返すのは、書き換えたものと、一緒に変わったシナリオの id。
 export function align(saved, target) {
   const a = refsOf(saved, "a");
-  const b = ownScenario(saved, refsOf(saved, "b").id);
+  const b = refsOf(saved, "b");
   if (target !== "method") {
     b[refKey[target]] = a[refKey[target]];
-    normalize(saved);
     return { kind: target, id: b[refKey[target]], users: [] };
   }
   const [crewA, crewB] = [a, b].map((s) => find(saved, "crew", s.crewId));
   const from = saved.methods[pairOf(a)] ?? {};
-  const { kind, id, users } = editMethod(saved, b.id, (field) => {
+  return editMethod(saved, b.id, (field) => {
     for (const key of sharedMethods(crewA, crewB)) {
       if (from[key] === undefined || from[key] === null) delete field[key];
       else field[key] = structuredClone(from[key]);
     }
   });
-  return { kind, id, users };
 }

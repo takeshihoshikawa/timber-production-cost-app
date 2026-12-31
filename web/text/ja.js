@@ -22,8 +22,6 @@ export const ja = {
   "crewType.tower": "架線系・タワーヤーダ", "crewType.swing": "架線系・スイングヤーダ",
   "example.district": "例の施業地",
   "example.districtBefore": "例の団地",
-  "example.business": "例の経営体",
-  "example.scenario": "例のシナリオ",
   "plan.numbered": "シナリオ{n}",
   "unnamed": "名称未設定の{kind}",
   "district.ofScenario": "{name}の施業地",
@@ -75,7 +73,6 @@ export const ja = {
   "error.unknownRow": "工程の指定を確かめてください。",
   "error.duplicateRow": "工程の行が重なっています。",
   "error.duplicateMachine": "同じ機械が1つの工程に2回入っています。",
-  "error.crewTypeMissing": "テンプレートを選んでください。",
   "note.outOfRange.fell": "伐倒の式の観測範囲は胸高直径 10〜35 cm。胸高直径 {dbh} cm は範囲の外へ延ばした値。",
   "note.outOfRange.handBuck": "手造材の式の観測範囲は造材積 0.08〜1.1 m³/本。{species} {logVolume} m³/本は範囲の外へ延ばした値。",
   "note.outOfRange.forwarder": "フォワーダの長野の条件の観測範囲は片道 260 m まで。{distance} m は範囲の外へ延ばした値。",
@@ -94,7 +91,7 @@ export const ja = {
   "export.includes": "{names}を含みます。",
   "export.allDone": "すべてエクスポートしました。",
   "import.calcVersionDiffers": "計算の版がエクスポートした時と違うため、結果が違うことがあります。",
-  "import.noBusiness": "このファイルには経営体が入っていないので、表示中のシナリオの経営体で計算しています。",
+  "import.usedBusiness": "このファイルには経営体が入っていないので、「{name}」で計算しています。",
 
   // 数と単位、区切り（text.js）
   "unit.manYen": "{v}万円",
@@ -276,9 +273,9 @@ export const ja = {
 
   // 班（inputs.js）
   "crew.title": "作業班",
-  "crew.summary": "{type}・{people}",
+  "crew.summary": "{system}・{people}",
+  "crew.system": "作業システム", "crewSystem.vehicle": "車両系", "crewSystem.cable": "架線系",
   "crew.roadPeople": "＋作業道開設{n}人",
-  "crew.type": "テンプレート",
   "crew.cell": "{row}：作業者{worker}",
   "crew.addWorker": "作業者を足す",
   "crew.removeWorker": "作業者{worker}を減らす",
@@ -288,10 +285,6 @@ export const ja = {
   "crew.ownedCount": "保有 {owned}人のうち {crew}人。",
   "crew.idle.road": "作業者{workers}：作業道開設延長が 0 m なので、人数に入れない。",
   "crew.idle.winch": "作業者{workers}：ウインチの材積割合が 0% なので、人数に入れない。",
-  "crew.fromType": "テンプレート（{type}）から：{diff}",
-  "crew.diff.count": "{row} {from}人 → {to}人",
-  "crew.diff.workers": "{row} {from} → {to}",
-  "crew.diff.machines": "{row}の機械 {from} → {to}",
 
   // 材と売上・補助金の条件（inputs.js）
   "sales.title": "生産物",
@@ -685,8 +678,8 @@ export const ja = {
   "list.made": "{name}を作り、{base}と並べました。",
   "list.name": "名前",
   "list.used": "{n}つのシナリオで使用",
-  "list.example": "例",
   "list.unused": "使っていない",
+  "list.noWorkers": "担当なし",
   "list.result": "利益 {profit}・{days}",
   "list.district": "{area} ha・{standing} m³・片道 {distance} m",
   "list.notCalculated": "計算できない",
@@ -701,6 +694,8 @@ export const ja = {
   "list.removed": "{name}を削除しました。",
   "list.removedWith": "{name}と、使っていた{n}つのシナリオを削除しました。",
   "list.new": "新しい{kind}",
+  "new.own": "作業班", "new.templates": "テンプレート", "new.blank": "空の作業班",
+  "shown.none": "シナリオを作ると、ここに結果が出ます。",
   "compare.times": " × ",
   "notice.shared": "{name}を使う{n}つのシナリオが変わりました。",
   "notice.split": "{name}だけにする",

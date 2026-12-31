@@ -454,6 +454,14 @@ main.wrap { padding-top: 1rem; }
 .scenario-refs { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem .8rem; margin-top: .6rem; }
 .scenario-refs label { font-size: .9rem; }
 .scenario-refs select { width: 100%; min-width: 0; }
+/* 新規のメニュー。ボタンの下に重ね、操作は止めない */
+.new-wrap { position: relative; }
+.new-menu { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 20; width: max-content; min-width: 13rem; max-width: 80vw; max-height: 60vh; overflow-y: auto; scroll-margin-bottom: 5rem;
+  background: white; border: 1px solid var(--border); border-radius: .5rem; box-shadow: 0 8px 24px rgba(19, 40, 70, .18); padding: .3rem; }
+.new-menu small { display: block; padding: .4rem .6rem .1rem; }
+.new-menu button { display: block; width: 100%; text-align: left; border-color: transparent; background: transparent; }
+.new-menu button:hover { background: var(--blue-light); }
+.new-wrap .new-menu > * + * { border-top: 1px solid var(--border); border-radius: 0; }
 .new-items { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .6rem; font-size: .86rem; }
 .right-seg { align-self: start; }
 .banner.plain ul { list-style: none; margin: .15rem 0 0; padding: 0; }
