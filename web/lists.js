@@ -12,7 +12,7 @@ const icons = {
   // 3つを1つに組み合わせた図
   scenario: svg('<circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M5 7.2v3.6h14V7.2M12 7.2V15"/><rect x="7.5" y="15" width="9" height="6" rx="1.5"/>'),
   district: svg('<path d="M2 20 9 7l4 7 3-5 6 11z"/>'),
-  crew: svg('<circle cx="6" cy="6" r="2.5"/><path d="M2 20v-5a4 4 0 0 1 7-2.6"/><path d="M11 16v-5h5l3 5"/><rect x="10" y="16" width="12" height="4" rx="2"/>'),
+  crew: svg('<circle cx="4.5" cy="9.5" r="2.6"/><path d="M1.5 21v-2.5a3 3 0 0 1 6 0V21M12 17v-6.5h3.5l2.5 6.5M15 10.5 17 4l5 3.5V13"/><rect x="11" y="17" width="10.5" height="4" rx="2"/>'),
   business: svg('<path d="M4 21V5l9-2v18M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/>'),
   duplicate: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
   export: svg('<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
