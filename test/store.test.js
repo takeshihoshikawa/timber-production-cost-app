@@ -64,14 +64,27 @@ test("初めは空で、テンプレートを選んでシナリオを作ると�
   assert.deepEqual(["scenario", "district", "crew", "business"].map((kind) => listOf(saved, kind).map((x) => x.name)),
     [["シナリオ1"], ["名称未設定の施業地"], ["車両系・機械造材"], ["名称未設定の経営体"]]);
   assert.deepEqual([man(saved), holding(saved).toFixed(1)], [703.1, "24.5"]);
-  // 2つ目は、施業地と経営体を引き継いで並ぶ
-  const second = createScenario(saved, create(saved, "crew", "manual"));
-  assert.deepEqual([saved.selection.scenarioIds, saved.districts.length, saved.businesses.length], [[first, second], 1, 1]);
-  assert.deepEqual([man(saved, "a"), man(saved, "b")], [703.1, 627.1]);
-  // 2つ並べているときは、新しいものだけを出す
-  const third = createScenario(saved, create(saved, "crew", "mechanical"));
-  assert.deepEqual([saved.selection.scenarioIds, a(saved).districtId], [[third], find(saved, "scenario", first).districtId]);
-  assert.equal(saved.crews.at(-1).name, "車両系・機械造材（2）");
+  // 2つ目からは施業地と経営体を引き継ぐ。いくつ表示していても、新しいものだけを出す
+  for (const ids of [[first], [first, duplicate(saved, "scenario", first)]]) {
+    show(saved, ids);
+    const id = createScenario(saved, create(saved, "crew", "manual"));
+    assert.deepEqual([saved.selection.scenarioIds, saved.districts.length, saved.businesses.length, man(saved)], [[id], 1, 1, 627.1]);
+  }
+  assert.equal(saved.crews.at(-1).name, "車両系・手造材（2）");
+});
+
+test("複製して作業班をテンプレートの班に替えると、何を表示していても、元と並んで班だけが違う", () => {
+  for (const marks of [1, 2]) {
+    const saved = started();
+    const first = a(saved).id;
+    const other = createScenario(saved, create(saved, "crew", "tower"));
+    show(saved, marks === 1 ? [first] : [first, other]);
+    const copy = duplicate(saved, "scenario", first);
+    chooseRef(saved, copy, "crew", create(saved, "crew", "manual"));
+    assert.deepEqual([saved.selection.scenarioIds, man(saved, "a"), man(saved, "b")], [[first, copy], 703.1, 627.1]);
+    const [x, y] = shown(saved);
+    assert.deepEqual([y.districtId, y.businessId], [x.districtId, x.businessId]);
+  }
 });
 
 test("シナリオが無くても、先に作った施業地と経営体を使い、空の作業班では計算できない理由を返す", () => {
@@ -175,13 +188,14 @@ test("作業班からシナリオを作ると、表示中のシナリオを写�
   assert.equal(compute(saved, "b").input.district.distance, 700, "共有する施業地の値は両方に効く");
 });
 
-test("自分で名前を付けたシナリオをもとに作っても、名前は通し番号になる。複製なら元の名前に番号を付ける", () => {
+test("自分で名前を付けたシナリオをもとに作っても、複製しても、名前は通し番号になる", () => {
   const { saved, first } = pair();
   rename(saved, "scenario", first, "機械造材");
   rename(saved, "scenario", refsOf(saved, "b").id, "手造材");
   assert.equal(find(saved, "scenario", makeScenario(saved, first, "crew", create(saved, "crew", "manual"))).name, "シナリオ1");
   assert.equal(find(saved, "scenario", makeScenario(saved, first, "crew", create(saved, "crew", "tower"))).name, "シナリオ2");
-  assert.equal(find(saved, "scenario", duplicate(saved, "scenario", first)).name, "機械造材（2）");
+  assert.equal(find(saved, "scenario", duplicate(saved, "scenario", first)).name, "シナリオ3");
+  assert.equal(find(saved, "crew", duplicate(saved, "crew", a(saved).crewId)).name, "車両系・機械造材（2）", "シナリオのほかは、元の名前に番号を付ける");
 });
 
 test("A と B は一覧の順で、表示は2つまで。なくなれば一覧の一番上を出し、シナリオが無ければ何も出さない", () => {

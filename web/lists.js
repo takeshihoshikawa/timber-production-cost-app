@@ -120,14 +120,20 @@ export function collection(state) {
     <div class="new-items">${newButton(state)}<label class="file-open">${t("list.import")}<input type="file" accept=".json,application/json" data-action="import"></label></div>${state.narrow && kind === "scenario" && !saved.scenarios.length ? noScenario() : ""}</section>`;
 }
 
+// 作業班の選択欄で、一覧の id とテンプレートを見分ける
+export const templatePrefix = "template:";
+
 // シングルの始まり。施業地・作業班・経営体の値の欄は、この下に続く（inputs.js）。state.cur は、開いているものを使う組み合わせの計算。
 export function singleHead(state) {
   const { kind, saved } = state;
   const now = find(saved, kind, state.opened[kind]);
   const name = `<div class="object-now"><label for="object-name">${t("list.name")}</label><input id="object-name" data-action="rename" value="${esc(now.name)}"></div>`;
   if (kind === "scenario") {
-    const refs = kinds.map((k) => `<label for="ref-${k}">${t(`object.${k}`)}</label><select id="ref-${k}" data-action="choose-ref" data-kind="${k}">${listOf(saved, k)
-      .map((x) => `<option value="${esc(x.id)}" ${x.id === now[refKey[k]] ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`).join("");
+    const own = (k) => listOf(saved, k).map((x) => `<option value="${esc(x.id)}" ${x.id === now[refKey[k]] ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+    // 複製して作業班だけを替えられるように、テンプレートもここで選べる。選ぶと、その作業班を1つ作って使う
+    const templates = Object.keys(crewTypes).map((id) => `<option value="${templatePrefix}${id}">${esc(crewTypeName(id))}</option>`).join("");
+    const groups = (k) => (k === "crew" ? `<optgroup label="${t("new.own")}">${own(k)}</optgroup><optgroup label="${t("new.templates")}">${templates}</optgroup>` : own(k));
+    const refs = kinds.map((k) => `<label for="ref-${k}">${t(`object.${k}`)}</label><select id="ref-${k}" data-action="choose-ref" data-kind="${k}">${groups(k)}</select>`).join("");
     return `<section class="panel single-head">${name}<div class="scenario-refs">${refs}</div>${idleNotes(state.cur)}</section>`;
   }
   const count = usersOf(saved, kind, now.id).length;

@@ -222,6 +222,7 @@ test("どの行にも、複製・エクスポート・削除を置く", () => {
   }
   const single = lists.singleHead(stateOf(saved, { kind: "scenario" }));
   assert.equal(single.match(/data-action="choose-ref"/g).length, 3);
+  assert.equal(single.match(/value="template:/g).length, 5, "作業班の欄では、テンプレートも選べる");
 });
 
 test("一覧の行に、名前を付けなくても見分けられる中身を添える", () => {

@@ -5,13 +5,13 @@ import { annualPanel, changedConditions, comparisonTable, costBreakdown } from "
 import { compute, computeRefs, refsWith, snapshot } from "./compute.js";
 import { conditionBanner, figuresView, resultHead, viewTabs } from "./figures.js";
 import { businessInput, crewInput, districtInput, systemInput } from "./inputs.js";
-import { backLink, collection, navigation, noScenario, notices, resultBand, shownHead, singleHead } from "./lists.js";
+import { backLink, collection, navigation, noScenario, notices, resultBand, shownHead, singleHead, templatePrefix } from "./lists.js";
 import {
   align, chooseRef, create, createScenario, duplicate, edit, editMethod, find, kinds, makeScenario, refKey, remove, rename, show, shown, split, usersOf,
 } from "./objects.js";
 import { sourcesPage } from "./sources.js";
 import { blankSaved, exportFile, importFile, includedIn, load, loadsOld, loadsRoadDropped, save } from "./store.js";
-import { commas, dots, esc, setOtherName, t } from "./text.js";
+import { commas, crewTypeName, dots, esc, setOtherName, t } from "./text.js";
 import { appVersion } from "./version.js";
 
 const app = document.querySelector("#app");
@@ -499,7 +499,9 @@ app.addEventListener("change", (e) => {
   }
   if (action === "choose-ref") {
     const { kind } = el.dataset;
-    return operate(t("list.chooseOf", { name: find(state.saved, kind, el.value).name }), (saved) => chooseRef(saved, state.opened.scenario, kind, el.value));
+    const template = el.value.startsWith(templatePrefix) ? el.value.slice(templatePrefix.length) : null;
+    return operate(t("list.chooseOf", { name: template ? crewTypeName(template) : find(state.saved, kind, el.value).name }),
+      (saved) => chooseRef(saved, state.opened.scenario, kind, template ? create(saved, "crew", template) : el.value));
   }
   if (action === "rename") {
     const name = el.value.trim();

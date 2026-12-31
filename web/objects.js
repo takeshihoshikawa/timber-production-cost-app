@@ -65,7 +65,7 @@ export function newName(kind, taken) {
 const namesOf = (saved, kind) => listOf(saved, kind).map((x) => x.name);
 const isNumbered = (name) => new RegExp(`^${t("plan.numbered", { n: "\\d+" })}$`).test(name);
 export function copyName(saved, kind, source) {
-  // シナリオは写すたびに中身が変わっていくので、元の名前でなく通し番号にする
+  // 「シナリオ1」のような番号の名前は、「シナリオ1（2）」とせずに次の番号にする
   if (kind === "scenario" && isNumbered(source.name)) return newName(kind, namesOf(saved, kind));
   return uniqueName(source.name, namesOf(saved, kind));
 }
@@ -148,28 +148,30 @@ export function create(saved, kind, template = null) {
 }
 
 // シナリオの新規。作業班は選んだものを使い、施業地と経営体は、表示中の A のもの、無ければ最後に作ったもの、それも無ければ新しく作る。
-// 1つだけ表示していたら、それと並べて比べられるようにする。
+// 作るだけの操作なので、いくつ表示していても新しいものだけを表示する。1つだけ変えて比べるときは複製する。
 export function createScenario(saved, crewId) {
-  const now = shown(saved);
-  const [base] = now;
+  const base = refsOf(saved);
   const pick = (kind) => base?.[refKey[kind]] ?? listOf(saved, kind).at(-1)?.id ?? create(saved, kind);
   const scenario = { id: newId("s"), name: newName("scenario", namesOf(saved, "scenario")), districtId: pick("district"), crewId, businessId: pick("business") };
   saved.scenarios.push(scenario);
-  show(saved, now.length === 1 ? [base.id, scenario.id] : [scenario.id]);
+  show(saved, [scenario.id]);
   return scenario.id;
 }
 
+// シナリオは、写してから1つを替えて比べる。もとの名前に番号を付けると、替えた後の中身と食い違う（「機械造材（2）」が手造材の班を使う）ので、通し番号にする
+const copyScenario = (saved, id) => copyObject(saved, "scenario", id, newName("scenario", namesOf(saved, "scenario")));
+
 // 複製した直後は、コピーとコピー元が一致する。シナリオの複製では、施業地・作業班・経営体は元と共有し、元と並べて表示する。
 export function duplicate(saved, kind, id) {
-  const copy = copyObject(saved, kind, id);
-  if (kind === "scenario") show(saved, [id, copy.id]);
+  if (kind !== "scenario") return copyObject(saved, kind, id).id;
+  const copy = copyScenario(saved, id);
+  show(saved, [id, copy.id]);
   return copy.id;
 }
 
 // もとにするシナリオ（base）を写し、1つだけを替えたシナリオを作って、もとと並べて表示する。返すのは作ったシナリオの id。
 export function makeScenario(saved, base, kind, id) {
-  // もとの名前に番号を付けると、替えた後の中身と食い違う（「機械造材（2）」が手造材の班を使う）ので、通し番号にする
-  const copy = copyObject(saved, "scenario", base, newName("scenario", namesOf(saved, "scenario")));
+  const copy = copyScenario(saved, base);
   copy[refKey[kind]] = id;
   show(saved, [base, copy.id]);
   return copy.id;
