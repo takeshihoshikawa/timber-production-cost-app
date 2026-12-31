@@ -1,6 +1,6 @@
 // 右の答え。部品ごとに独立した関数にし、並びに依存させない（画面の並びを変えるとき、部品の置き場所を替えるだけで済むように）。
 // 丸めは表示にだけ掛け、差は丸める前の値から求める。
-// 2つのシナリオは シナリオA（編集中、state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
+// 2つのシナリオは シナリオA（state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
 
 import { adjustmentKeys, defaultMachines, grades, measuredKeys, rowOrder, species, workerRoles } from "../src/model/index.js";
 import { computeRefs } from "./compute.js";
@@ -33,14 +33,6 @@ const perYear = (v) => t("unit.m3PerYearValue", { v: fmt(v) });
 const beforeNote = (prev, now, render) => (prev === null || prev === undefined || now === null || now === undefined || Math.abs(prev - now) < 1e-6
   ? "" : `<br><small class="before">${t("before.value", { v: render(prev) })}</small>`);
 
-// 狭い画面では答えが入力から遠いので、入力の近くにシナリオAの利益を出す
-export function miniAfter(state) {
-  const b = state.before;
-  const now = state.cur?.result?.district.money.profit;
-  if (!b || b.a.profit === null || now === undefined || Math.abs(b.a.profit - now) < 1e-6) return "";
-  return `<div class="mini-after" aria-hidden="true">${t("before.mini", { from: man(b.a.profit), to: man(now) })}</div>`;
-}
-
 function bottleneckText(r) {
   const h = r.district.hold;
   return commas(h.bottlenecks.map((b) => b.kind === "stage" ? t("bottleneck.stage", { row: rowName(b.id), days: days(b.days) })
@@ -66,7 +58,7 @@ const rowButton = (state, kind, id, label) => `<button type="button" class="row-
 export function comparisonTable(state) {
   const cols = [state.cur, state.base].filter(Boolean);
   const hasBase = Boolean(state.base);
-  const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>
+  const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t(state.base ? "col.a" : "col.only")}</th>
     ${hasBase ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${hasBase ? `<th>${t("col.diff")}<br><small>${t("table.diffNote")}</small></th>` : ""}</tr>`;
   const prev = state.before; // 直前の入力で変わる前の値（なければ null）
   const errorText = (c) => c.result ? null : (c.errors.length ? c.errors : [{ id: "planMissing", values: {} }]).map((e) => message(e, (path) => fieldLabel(path, c.saved))).join(" ");
@@ -105,7 +97,7 @@ export function comparisonTable(state) {
   return `<section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">${t("table.title")}</h2>
     <div class="table-scroll"><table class="cmp even"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     ${notesBlock(state)}
-  </section>${miniAfter(state)}`;
+  </section>`;
 }
 
 export function notesBlock(state) {
@@ -240,12 +232,11 @@ function districtDifferences(state) {
 }
 const businessDifferences = (state) => (state.cur.refs.businessId === state.base.refs.businessId ? [] : pairFacts(businessFacts(state.cur), businessFacts(state.base)));
 
-// 作業班以外の違い。比べるために替えたもの（「○○に替えた場合」の施業地や経営体）は、わざと違えているので出さない。
+// 作業班以外の違い。
 export function differentConditions(state) {
   if (!state.cur?.result || !state.base?.result) return [];
-  const replaced = state.saved.selection.partner?.kind;
   return [["district", districtDifferences], ["business", businessDifferences], ["method", methodFacts]]
-    .filter(([target]) => target !== replaced).map(([target, get]) => ({ target, items: get(state) })).filter(({ items }) => items.length);
+    .map(([target, get]) => ({ target, items: get(state) })).filter(({ items }) => items.length);
 }
 
 export function changedConditions(state) {
@@ -280,7 +271,7 @@ export function changedConditions(state) {
   if (changed.sales.length && avg(a) !== null && avg(b) !== null && Math.abs(avg(a) - avg(b)) > 1e-9) changed.sales.push([t("changes.averagePrice"), perM3(avg(a)), perM3(avg(b))]);
   for (const [g, list] of Object.entries(changed)) {
     if (!list.length) continue;
-    const target = (section) => (g === "crew" ? "#crew" : g === "system" ? "#crew/method" : g === "business" ? `#business/${section}` : `#district/${g === "district" ? "conditions" : g}`);
+    const target = (section) => (g === "crew" ? "#crew/open" : g === "system" ? "#scenario/method" : g === "business" ? `#business/${section}` : `#district/${g === "district" ? "conditions" : g}`);
     items.push(`<tr class="group"><th colspan="3">${groups[g]}</th></tr>`);
     // x はシナリオB、y はシナリオA の値。列はシナリオA、シナリオB の順
     for (const [k, x, y, section] of list) items.push(`<tr><th><a href="${target(section)}">${esc(k)}</a></th><td>${esc(y)}</td><td>${esc(x)}</td></tr>`);
@@ -386,7 +377,7 @@ export function costBreakdown(state) {
   const columns = 1 + cols.length + (both && byStage ? 1 : 0);
   const body = lines.map(([label, get, wait, kind, id]) => row(rowButton(state, kind, id, label), get)
     + (wait && cols.some((d) => wait(d) >= 0.5) ? row(t("cost.waiting"), wait, "part", (text) => t("cost.subValue", { value: text })) : "") + detailRow(state, kind, id, columns)).join("");
-  const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${both && byStage ? `<th>${t("cost.col.diff")}</th>` : ""}</tr>`;
+  const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t(state.base ? "col.a" : "col.only")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${both && byStage ? `<th>${t("cost.col.diff")}</th>` : ""}</tr>`;
   const views = `<span class="seg cost-views" role="group" aria-label="${t("cost.viewLabel")}"><button type="button" data-action="cost-view" data-view="stage" aria-pressed="${byStage}">${t("cost.byStage")}</button>
       <button type="button" data-action="cost-view" data-view="category" aria-pressed="${!byStage}">${t("cost.byCategory")}</button></span>`;
   const totals = cols.map((d) => man(d.costs.total));
@@ -484,7 +475,7 @@ export function annualPanel(state) {
   const each = (fn) => cols.map((c, i) => fn(c.result.annual, c, i));
   const secured = cols.some((c) => c.result.annual.salesVolume !== null);
   const target = cols.some((c) => c.input.business.targetProfit > 0);
-  const head = `<thead><tr><th></th><th><span class="swatch sw-cur"></span>${t("col.a")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th><th>${t("col.diff")}</th>` : ""}</tr></thead>`;
+  const head = `<thead><tr><th></th><th><span class="swatch sw-cur"></span>${t(both ? "col.a" : "col.only")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th><th>${t("col.diff")}</th>` : ""}</tr></thead>`;
   const row = (label, get, render, { op = "", cls = "", goodUp = null, key = null, sub = null } = {}) => {
     const values = each(get);
     const cells = values.map((v, i) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? v : render(v)}${sub && typeof v === "number" ? `<small class="sub-value">${sub(v, cols[i])}</small>` : ""}${key && typeof v === "number" ? beforeNote(prev[i]?.[key], v, render) : ""}</td>`).join("");

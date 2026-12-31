@@ -27,7 +27,6 @@ export const ja = {
   "plan.numbered": "シナリオ{n}",
   "unnamed": "名称未設定の{kind}",
   "district.ofScenario": "{name}の施業地",
-  "partner.replaced": "{name}に替えた場合",
   "nav.exportAll": "すべてエクスポート",
   "nav.clearAll": "すべてクリア",
   "confirm.clearAll": "自分で作ったシナリオ・施業地・作業班・経営体をすべて消して、最初の状態に戻します。ページを閉じるまでは「元に戻す」で戻せます。",
@@ -61,7 +60,7 @@ export const ja = {
   "error.processMissing": "造材の担当者と機械を割り当ててください。",
   "error.directNeedsGrapple": "木寄せ（直取り）はグラップル1台と担当者1人以上です。",
   "error.winchMachines": "木寄せにウインチと担当者を割り当ててください。",
-  "error.soloWinchInput": "ウインチ1人の日生産性と出典を、「作業班」の「作業方法」に入れてください。",
+  "error.soloWinchInput": "ウインチ1人の日生産性と出典を、「シナリオ」の「作業方法」に入れてください。",
   "error.winchMissing": "ウインチで寄せる材積があります。木寄せに担当者を割り当ててください。",
   "error.directMissing": "手造材の分の直取りがあります。木寄せ（直取り）に担当者を割り当ててください。",
   "error.carryNeedsForwarder": "集材にフォワーダ1台と担当者を割り当ててください。",
@@ -95,7 +94,7 @@ export const ja = {
   "export.includes": "{names}を含みます。",
   "export.allDone": "すべてエクスポートしました。",
   "import.calcVersionDiffers": "計算の版がエクスポートした時と違うため、結果が違うことがあります。",
-  "import.noBusiness": "このファイルには経営体が入っていないので、開いていたシナリオの経営体で計算しています。",
+  "import.noBusiness": "このファイルには経営体が入っていないので、表示中のシナリオの経営体で計算しています。",
 
   // 数と単位、区切り（text.js）
   "unit.manYen": "{v}万円",
@@ -108,7 +107,7 @@ export const ja = {
   // 工程ごとの式と出典（sources.js）。{名前} は係数の値
   "source.fell.aliases": "伐倒 チェーンソー 伐木",
   "source.fell.formula": "正味 {a} × 胸高直径^{b} ＋ 定数 秒/本（定数：スギ 下方 {sugiDown}・上方 {sugiUp}、ヒノキ 下方 {hinokiDown}・上方 {hinokiUp}）。伐倒その他 {other}% を足し、作業従事率 {workShare}% を掛けて {hours} 時間/日",
-  "source.fell.condition": "胸高直径 {min}〜{max} cm で観測。伐倒方向は「作業班」の「作業方法」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）",
+  "source.fell.condition": "胸高直径 {min}〜{max} cm で観測。伐倒方向は「シナリオ」の「作業方法」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）",
   "source.fell.reason": "樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる",
   "source.fell.limit": "観測範囲を外れた直径は延ばして使い、注意を出す",
   "source.direct.aliases": "木寄せ 直取り グラップル",
@@ -118,7 +117,7 @@ export const ja = {
   "source.direct.limit": "地形・林分による差は、「経営体」の「生産性」の調整係数か実測値で合わせる",
   "source.winch.aliases": "木寄せ ウインチ 取付ウインチ",
   "source.winch.formula": "2人以上：グラップルとウインチ併用区の平均から {pair} m³/時。1人：佐久2の立木 {solo} m³/時 × 利用の割合（A＋B＋C）",
-  "source.winch.condition": "ウインチの材積割合（「作業班」の「作業方法」）の分だけ",
+  "source.winch.condition": "ウインチの材積割合（「シナリオ」の「作業方法」）の分だけ",
   "source.winch.reason": "人数で式を分けた観測値",
   "source.winch.limit": "1人の値は観測が少ない。実測値があれば「経営体」の「生産性」に入れる",
   "source.process.aliases": "造材 プロセッサ 手造材 玉切り",
@@ -277,7 +276,8 @@ export const ja = {
 
   // 班（inputs.js）
   "crew.title": "作業班",
-  "crew.summary": "{type}・{n}人",
+  "crew.summary": "{type}・{people}",
+  "crew.roadPeople": "＋作業道開設{n}人",
   "crew.type": "テンプレート",
   "crew.cell": "{row}：作業者{worker}",
   "crew.addWorker": "作業者を足す",
@@ -422,15 +422,11 @@ export const ja = {
   "bottleneck.worker": "作業者{worker}（{rows}、{days}）",
   "bottleneck.machine": "{machine}（{rows}、{days}）",
 
-  // 比べるシナリオ・変更前の値（answers.js）
-  "compare.title": "比べるシナリオ",
-  "compare.base": "シナリオB",
+  // 表示中のシナリオ・変更前の値（answers.js）
+  "compare.title": "表示中のシナリオ",
   // 表の列の見出しや凡例など狭いところの呼び方（シナリオを縮める）
-  "col.a": "A", "col.b": "B",
-  "compare.chooseBase": "比べる相手を選ぶ（なし）",
-  "compare.swap": "シナリオAとシナリオBを入れ替える",
+  "col.a": "A", "col.b": "B", "col.only": "結果",
   "before.value": "変更前 {v}",
-  "before.mini": "シナリオAの利益 {to}（変更前 {from}）",
 
   // 比較表・利益の差の内訳（answers.js）
   "table.title": "比較表",
@@ -652,7 +648,6 @@ export const ja = {
   "fig.value": "{name}：{value}",
   "fig.stages": "工程ごとの日数",
   "fig.workerDays": "作業者ごとの日数",
-  "compare.swapMark": "⇄",
   "fig.summary": "主な結果",
   "fig.versus": "／B {v}",
   "fig.diff": "A − B：{v}",
@@ -677,12 +672,17 @@ export const ja = {
   "fig.stageRunning": "修理・燃料・消耗品（費目の行に含む）",
   "fig.stageWait": "待ちの分",
   "fig.stageCost": "工程の費用の合計",
-  "fig.baseDiff": "シナリオBで違う値",
+  "fig.baseDiff": "シナリオ{name}で違う値",
 
-  // シナリオ・施業地・作業班・経営体の一覧と、比べる相手、知らせ（lists.js・main.js）
+  // シナリオ・施業地・作業班・経営体の一覧と、表示中のシナリオ、帯、知らせ（lists.js・main.js）
   "object.scenario": "シナリオ", "object.district": "施業地", "object.crew": "作業班", "object.business": "経営体",
   "nav.objects": "左に出すもの",
   "nav.back": "← 戻る",
+  "compare.mark": "比べる（2つまで）", "compare.show": "{name}の結果を出す",
+  "nav.backTo": "← {name}", "nav.toResult": "結果 ›",
+  "list.using": "使用中", "list.usingBy": "{sides}で使用中",
+  "list.makeScenario": "この{kind}でシナリオを作る", "list.makeFrom": "{base}をもとに、この{kind}でシナリオを作る",
+  "list.made": "{name}を作り、{base}と並べました。",
   "list.name": "名前",
   "list.used": "{n}つのシナリオで使用",
   "list.example": "例",
@@ -695,17 +695,15 @@ export const ja = {
   "list.import": "インポート",
   "list.label": "{kind}の一覧",
   "list.remove": "削除", "list.removeOf": "{name}を削除",
-  "list.chooseOf": "{name}を使う",
+  "list.chooseOf": "{name}に選び替え",
   "list.usedBy": "使っているシナリオ：{names}",
   "list.removeUsers": "{n}つのシナリオも一緒に削除",
   "list.removed": "{name}を削除しました。",
   "list.removedWith": "{name}と、使っていた{n}つのシナリオを削除しました。",
   "list.new": "新しい{kind}",
   "compare.times": " × ",
-  "partner.group.scenario": "シナリオ", "partner.group.crew": "作業班を替える", "partner.group.district": "施業地を替える", "partner.group.business": "経営体を替える",
-  "notice.shared": "{name}を使うほかの{n}つのシナリオも変わりました。",
-  "notice.split": "このシナリオだけにする",
-  "notice.splitB": "シナリオBだけにする",
+  "notice.shared": "{name}を使う{n}つのシナリオが変わりました。",
+  "notice.split": "{name}だけにする",
   "notice.close": "閉じる",
   "history.undo": "元に戻す", "history.redo": "やり直す",
   "history.undoOf": "元に戻す：{label}", "history.redoOf": "やり直す：{label}",
@@ -724,7 +722,7 @@ export const ja = {
   "fig.stageRow": "上の行の額（人件費・償却費）",
   "annual.heading": "{district}のような山を、{crew}の班で1年続けたとき",
   "annual.scope": "単価などは経営体の値を使う。",
-  "system.titleOf": "{district}での作業方法",
+  "system.titleOf": "{district} × {crew}の作業方法",
 
   // 経営体の機械（inputs.js）
   "machines.used": "使用", "machines.changed": "変更あり",

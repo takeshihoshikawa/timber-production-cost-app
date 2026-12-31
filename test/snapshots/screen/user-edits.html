@@ -1,28 +1,27 @@
 <!-- navigation -->
-<div class="objects-bar"><div class="wrap"><nav class="objects" aria-label="左に出すもの"><a href="#scenario" aria-current="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M5 7.2v3.6h14V7.2M12 7.2V15"/><rect x="7.5" y="15" width="9" height="6" rx="1.5"/></svg><span>シナリオ</span></a><span class="divider" aria-hidden="true"></span><a href="#district" aria-current="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9 7l4 7 3-5 6 11z"/></svg><span>施業地</span></a><a href="#crew" aria-current="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><path d="M2 20v-5a4 4 0 0 1 7-2.6"/><path d="M11 16v-5h5l3 5"/><rect x="10" y="16" width="12" height="4" rx="2"/></svg><span>作業班</span></a><a href="#business" aria-current="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l9-2v18M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/></svg><span>経営体</span></a></nav>
+<div class="objects-bar"><div class="wrap"><nav class="objects" aria-label="左に出すもの"><a href="#scenario/open" aria-current="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><path d="M5 7.2v3.6h14V7.2M12 7.2V15"/><rect x="7.5" y="15" width="9" height="6" rx="1.5"/></svg><span>シナリオ</span></a><span class="divider" aria-hidden="true"></span><a href="#district/open" aria-current="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9 7l4 7 3-5 6 11z"/></svg><span>施業地</span></a><a href="#crew" aria-current="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><path d="M2 20v-5a4 4 0 0 1 7-2.6"/><path d="M11 16v-5h5l3 5"/><rect x="10" y="16" width="12" height="4" rx="2"/></svg><span>作業班</span></a><a href="#business/open" aria-current="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l9-2v18M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1"/></svg><span>経営体</span></a></nav>
     <div class="history"><button type="button" data-action="undo" disabled>元に戻す</button><button type="button" data-action="redo" disabled>やり直す</button></div></div></div>
 
 <!-- collection -->
 <section class="panel collection" aria-label="作業班の一覧">
-    <ul class="object-list"><li aria-current="true"><button type="button" class="pick" data-action="choose" data-kind="crew" data-id="c-p-user"><span>車両系・機械造材（2）</span><small>4人・併用（プロセッサ 0.25型＋チェーンソー）・フォワーダ 6 t</small></button>
+    
+    <ul class="object-list"><li aria-current="true"><button type="button" class="pick" data-action="open-object" data-kind="crew" data-id="c-p-user"><span>車両系・機械造材（2） <em>Aで使用中</em></span><small>4人・併用（プロセッサ 0.25型＋チェーンソー）・フォワーダ 6 t</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="crew" data-id="c-p-user" title="複製" aria-label="車両系・機械造材（2）を複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><button type="button" class="icon" data-action="export-object" data-kind="crew" data-id="c-p-user" title="エクスポート" aria-label="車両系・機械造材（2）をエクスポート" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button type="button" class="icon" data-action="remove-object" data-kind="crew" data-id="c-p-user" title="削除" aria-label="車両系・機械造材（2）を削除" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></span>
-    </li><li ><button type="button" class="pick" data-action="choose" data-kind="crew" data-id="example-mechanical"><span>車両系・機械造材 <em>例</em></span><small>5人・プロセッサ 0.25型・フォワーダ 4 t</small></button>
+    </li><li ><button type="button" class="pick" data-action="open-object" data-kind="crew" data-id="example-mechanical"><span>車両系・機械造材 <em>例</em> <em>Bで使用中</em></span><small>4人＋作業道開設1人・プロセッサ 0.25型・フォワーダ 4 t</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="crew" data-id="example-mechanical" title="複製" aria-label="車両系・機械造材を複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span>
-    </li><li ><button type="button" class="pick" data-action="choose" data-kind="crew" data-id="example-manual"><span>車両系・手造材 <em>例</em></span><small>6人・チェーンソー（手造材）・フォワーダ 4 t</small></button>
+    </li><li ><button type="button" class="pick" data-action="open-object" data-kind="crew" data-id="example-manual"><span>車両系・手造材 <em>例</em></span><small>5人＋作業道開設1人・チェーンソー（手造材）・フォワーダ 4 t</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="crew" data-id="example-manual" title="複製" aria-label="車両系・手造材を複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span>
-    </li><li ><button type="button" class="pick" data-action="choose" data-kind="crew" data-id="example-manualOneFeller"><span>車両系・手造材（伐倒1人） <em>例</em></span><small>5人・チェーンソー（手造材）・フォワーダ 4 t</small></button>
+    </li><li ><button type="button" class="pick" data-action="open-object" data-kind="crew" data-id="example-manualOneFeller"><span>車両系・手造材（伐倒1人） <em>例</em></span><small>4人＋作業道開設1人・チェーンソー（手造材）・フォワーダ 4 t</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="crew" data-id="example-manualOneFeller" title="複製" aria-label="車両系・手造材（伐倒1人）を複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span>
-    </li><li ><button type="button" class="pick" data-action="choose" data-kind="crew" data-id="example-tower"><span>架線系・タワーヤーダ <em>例</em></span><small>7人・タワーヤーダ・プロセッサ 0.45型</small></button>
+    </li><li ><button type="button" class="pick" data-action="open-object" data-kind="crew" data-id="example-tower"><span>架線系・タワーヤーダ <em>例</em></span><small>6人＋作業道開設1人・タワーヤーダ・プロセッサ 0.45型</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="crew" data-id="example-tower" title="複製" aria-label="架線系・タワーヤーダを複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span>
-    </li><li ><button type="button" class="pick" data-action="choose" data-kind="crew" data-id="example-swing"><span>架線系・スイングヤーダ <em>例</em></span><small>6人・スイングヤーダ・プロセッサ 0.45型</small></button>
+    </li><li ><button type="button" class="pick" data-action="open-object" data-kind="crew" data-id="example-swing"><span>架線系・スイングヤーダ <em>例</em></span><small>5人＋作業道開設1人・スイングヤーダ・プロセッサ 0.45型</small></button>
     <span class="row-actions"><button type="button" class="icon" data-action="duplicate-object" data-kind="crew" data-id="example-swing" title="複製" aria-label="架線系・スイングヤーダを複製" ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></span>
     </li></ul>
     <div class="new-items"><button type="button" data-action="create-object" data-kind="crew">新しい作業班</button><label class="file-open">インポート<input type="file" accept=".json,application/json" data-action="import"></label></div></section>
 
 <!-- singleHead -->
-<section class="panel single-head"><div class="object-now"><label for="object-name">名前</label>
-      <input id="object-name" data-action="rename" value="車両系・機械造材（2）"></div>
-    <p class="note">1つのシナリオで使用</p></section>
+<section class="panel single-head"><div class="object-now"><label for="object-name">名前</label><input id="object-name" data-action="rename" value="車両系・機械造材（2）"></div><p class="note">1つのシナリオで使用</p><button type="button" data-action="make-scenario" data-kind="crew" data-id="c-p-user" data-base="s-example-mechanical">シナリオ1をもとに、この作業班でシナリオを作る</button></section>
 
 <!-- districtInput -->
 
@@ -135,13 +134,12 @@
       aria-label="追加の椪積：作業者3" ></td><td class="c"><input type="checkbox" data-action="toggle-worker" data-row="stack" data-worker="D"
       aria-label="追加の椪積：作業者4" ></td><td></td></tr></tbody></table></div>
     <p class="note">保有 6人のうち 4人。</p>
-    
     <p class="note">テンプレート（車両系・機械造材）から：作業道開設 5 → 4、伐倒 1・2 → 1・4、木寄せ（直取り） 0人 → 1人、木寄せ（直取り）の機械 なし → グラップル、木寄せ 3 → 2、造材 1人 → 2人、造材の機械 プロセッサ 0.25型 → プロセッサ 0.25型・チェーンソー3、集材 4 → 3、集材の機械 フォワーダ 4 t → フォワーダ 6 t、追加の椪積 0人 → 1人、追加の椪積の機械 なし → グラップル</p>
     
   </details>
 
 <!-- systemInput -->
-<details class="panel crew-detail" open data-open="detail" id="crew-method"><summary>急な施業地での作業方法</summary>
+<details class="panel crew-detail" open data-open="detail" id="scenario-method"><summary>急な施業地 × 車両系・機械造材（2）の作業方法</summary>
     <div class="fields">
         <label>伐倒方向</label><div><select data-path="w:direction" aria-label="伐倒方向"><option value="standard" >指定しない（上方 42%・下方 58%）</option><option value="downhill" >下方</option><option value="uphill" >上方</option><option value="mixed" selected>混在（上方の割合）</option></select></div>
         <label>上方伐倒の割合</label><div><span class="inline"><input type="number" inputmode="decimal" data-path="w:uphillShare" value="30"
@@ -313,12 +311,16 @@
       <p class="note"><a href="#sources/business">値と出典</a></p>
     </details>
 
-<!-- compareHead -->
-<section class="panel order-compare compare-bar" aria-label="比べるシナリオ">
-    <div class="compare-now"><span class="swatch sw-cur"></span><strong>A</strong> <b>機械造材＋作業道</b> <small>急な施業地 × 車両系・機械造材（2） × 名称未設定の経営体</small></div>
-    <div class="compare-with"><label for="base-select"><span class="swatch sw-base"></span>B</label>
-    <select id="base-select" data-action="select-partner" aria-label="シナリオB" class=""><option value="">比べる相手を選ぶ（なし）</option><optgroup label="シナリオ"><option value="scenario:s-example-mechanical" selected>シナリオ1</option><option value="scenario:example" >例のシナリオ</option></optgroup><optgroup label="作業班を替える"><option value="crew:example-mechanical" >車両系・機械造材に替えた場合</option><option value="crew:example-manual" >車両系・手造材に替えた場合</option><option value="crew:example-manualOneFeller" >車両系・手造材（伐倒1人）に替えた場合</option><option value="crew:example-tower" >架線系・タワーヤーダに替えた場合</option><option value="crew:example-swing" >架線系・スイングヤーダに替えた場合</option></optgroup><optgroup label="施業地を替える"><option value="district:example" >例の施業地に替えた場合</option></optgroup><optgroup label="経営体を替える"><option value="business:example" >例の経営体に替えた場合</option></optgroup></select>
-    <button type="button" data-action="swap" title="シナリオAとシナリオBを入れ替える" aria-label="シナリオAとシナリオBを入れ替える" >⇄</button></div></section>
+<!-- shownHead -->
+<section class="panel order-compare shown-head" aria-label="表示中のシナリオ"><div><b class="side"><span class="swatch sw-cur"></span>A</b>
+    <button type="button" class="link" data-action="open-object" data-kind="scenario" data-id="p-user">機械造材＋作業道</button> <small>急な施業地 × 車両系・機械造材（2） × 名称未設定の経営体</small></div><div><b class="side"><span class="swatch sw-base"></span>B</b>
+    <button type="button" class="link" data-action="open-object" data-kind="scenario" data-id="s-example-mechanical">シナリオ1</button> <small>例の施業地 × 車両系・機械造材 × 名称未設定の経営体</small></div></section>
+
+<!-- resultBand -->
+<a class="band" href="#crew/result"><span>利益</span><span>A 684.9万円</span><span>B 761.2万円</span><b>結果 ›</b></a>
+
+<!-- backLink -->
+
 
 <!-- comparisonTable -->
 <section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">比較表</h2>
@@ -329,7 +331,7 @@
 
 <!-- changedConditions -->
 <section class="panel order-changes"><h2>変えた条件</h2>
-    <div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">施業地の条件</th></tr><tr><th><a href="#district/conditions">伐採する立木材積</a></th><td>1,200 m³</td><td>1,000 m³</td></tr><tr><th><a href="#district/conditions">胸高直径・樹高</a></th><td>40.0 cm・24.0 m</td><td>25.0 cm・21.0 m</td></tr><tr><th><a href="#district/conditions">平均搬出距離</a></th><td>350 m</td><td>200 m</td></tr><tr><th><a href="#district/conditions">作業道開設延長</a></th><td>120 m</td><td>0 m</td></tr><tr><th><a href="#district/conditions">作業道の地山傾斜</a></th><td>20度</td><td>15度</td></tr><tr><th><a href="#district/conditions">施業面積</a></th><td>販売材積から計算</td><td>10.0 ha</td></tr><tr><th><a href="#district/conditions">施業区分</a></th><td>列状間伐</td><td>定性間伐</td></tr><tr><th><a href="#district/conditions">林齢</a></th><td>6齢級</td><td>10齢級</td></tr><tr class="group"><th colspan="3">作業班</th></tr><tr><th><a href="#crew">作業者2の担当</a></th><td>木寄せ・造材・追加の椪積</td><td>伐倒</td></tr><tr><th><a href="#crew">作業者3の担当</a></th><td>木寄せ（直取り）・造材・集材</td><td>木寄せ・造材</td></tr><tr><th><a href="#crew">作業者4の担当</a></th><td>作業道開設・伐倒</td><td>集材</td></tr><tr><th><a href="#crew">作業者5の担当</a></th><td>なし</td><td>作業道開設</td></tr><tr><th><a href="#crew">木寄せ（直取り）の機械</a></th><td>グラップル</td><td>なし</td></tr><tr><th><a href="#crew">造材の機械</a></th><td>プロセッサ 0.25型・チェーンソー3</td><td>プロセッサ 0.25型</td></tr><tr><th><a href="#crew">集材の機械</a></th><td>フォワーダ 6 t</td><td>フォワーダ 4 t</td></tr><tr><th><a href="#crew">追加の椪積の機械</a></th><td>グラップル</td><td>なし</td></tr><tr class="group"><th colspan="3">作業方法</th></tr><tr><th><a href="#crew/method">伐倒方向</a></th><td>混在</td><td>指定しない（上方 42%・下方 58%）（空欄）</td></tr><tr><th><a href="#crew/method">上方伐倒の割合</a></th><td>30%</td><td>—</td></tr><tr><th><a href="#crew/method">ウインチの材積割合</a></th><td>20.0%</td><td>10.0%（空欄）</td></tr><tr><th><a href="#crew/method">ウインチ1人の日生産性</a></th><td>12.0 m³/日</td><td>計算値</td></tr><tr class="group"><th colspan="3">生産物</th></tr><tr><th><a href="#district/sales">ヒノキの割合</a></th><td>25%</td><td>30%</td></tr><tr><th><a href="#district/sales">スギの A／B／C（残りは林地残材）</a></th><td>35:30:20</td><td>40:30:20</td></tr><tr><th><a href="#district/sales">スギ・A材の単価</a></th><td>16,000 円/m³</td><td>経営体の値（15,000）</td></tr><tr><th><a href="#district/sales">平均単価</a></th><td>13,045 円/m³</td><td>12,954 円/m³</td></tr><tr class="group"><th colspan="3">補助金の条件</th></tr><tr><th><a href="#district/subsidy">衛星通信あり</a></th><td>あり</td><td>なし</td></tr><tr class="group"><th colspan="3">所有者返却金</th></tr><tr><th><a href="#district/ownerPayment">所有者返却金</a></th><td>1,500 円/m³</td><td>1,000 円/m³</td></tr></tbody></table></div></section>
+    <div class="table-scroll"><table class="changes"><thead><tr><th>違う条件</th><th>A</th><th>B</th></tr></thead><tbody><tr class="group"><th colspan="3">施業地の条件</th></tr><tr><th><a href="#district/conditions">伐採する立木材積</a></th><td>1,200 m³</td><td>1,000 m³</td></tr><tr><th><a href="#district/conditions">胸高直径・樹高</a></th><td>40.0 cm・24.0 m</td><td>25.0 cm・21.0 m</td></tr><tr><th><a href="#district/conditions">平均搬出距離</a></th><td>350 m</td><td>200 m</td></tr><tr><th><a href="#district/conditions">作業道開設延長</a></th><td>120 m</td><td>0 m</td></tr><tr><th><a href="#district/conditions">作業道の地山傾斜</a></th><td>20度</td><td>15度</td></tr><tr><th><a href="#district/conditions">施業面積</a></th><td>販売材積から計算</td><td>10.0 ha</td></tr><tr><th><a href="#district/conditions">施業区分</a></th><td>列状間伐</td><td>定性間伐</td></tr><tr><th><a href="#district/conditions">林齢</a></th><td>6齢級</td><td>10齢級</td></tr><tr class="group"><th colspan="3">作業班</th></tr><tr><th><a href="#crew/open">作業者2の担当</a></th><td>木寄せ・造材・追加の椪積</td><td>伐倒</td></tr><tr><th><a href="#crew/open">作業者3の担当</a></th><td>木寄せ（直取り）・造材・集材</td><td>木寄せ・造材</td></tr><tr><th><a href="#crew/open">作業者4の担当</a></th><td>作業道開設・伐倒</td><td>集材</td></tr><tr><th><a href="#crew/open">作業者5の担当</a></th><td>なし</td><td>作業道開設</td></tr><tr><th><a href="#crew/open">木寄せ（直取り）の機械</a></th><td>グラップル</td><td>なし</td></tr><tr><th><a href="#crew/open">造材の機械</a></th><td>プロセッサ 0.25型・チェーンソー3</td><td>プロセッサ 0.25型</td></tr><tr><th><a href="#crew/open">集材の機械</a></th><td>フォワーダ 6 t</td><td>フォワーダ 4 t</td></tr><tr><th><a href="#crew/open">追加の椪積の機械</a></th><td>グラップル</td><td>なし</td></tr><tr class="group"><th colspan="3">作業方法</th></tr><tr><th><a href="#scenario/method">伐倒方向</a></th><td>混在</td><td>指定しない（上方 42%・下方 58%）（空欄）</td></tr><tr><th><a href="#scenario/method">上方伐倒の割合</a></th><td>30%</td><td>—</td></tr><tr><th><a href="#scenario/method">ウインチの材積割合</a></th><td>20.0%</td><td>10.0%（空欄）</td></tr><tr><th><a href="#scenario/method">ウインチ1人の日生産性</a></th><td>12.0 m³/日</td><td>計算値</td></tr><tr class="group"><th colspan="3">生産物</th></tr><tr><th><a href="#district/sales">ヒノキの割合</a></th><td>25%</td><td>30%</td></tr><tr><th><a href="#district/sales">スギの A／B／C（残りは林地残材）</a></th><td>35:30:20</td><td>40:30:20</td></tr><tr><th><a href="#district/sales">スギ・A材の単価</a></th><td>16,000 円/m³</td><td>経営体の値（15,000）</td></tr><tr><th><a href="#district/sales">平均単価</a></th><td>13,045 円/m³</td><td>12,954 円/m³</td></tr><tr class="group"><th colspan="3">補助金の条件</th></tr><tr><th><a href="#district/subsidy">衛星通信あり</a></th><td>あり</td><td>なし</td></tr><tr class="group"><th colspan="3">所有者返却金</th></tr><tr><th><a href="#district/ownerPayment">所有者返却金</a></th><td>1,500 円/m³</td><td>1,000 円/m³</td></tr></tbody></table></div></section>
 
 <!-- stageFigure -->
 <section class="panel order-fig"><h2>工程ごとの日数</h2><div class="gantt"><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="fell"><span class="label">伐倒</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur " style="width:27.38209608651544%"></span><span class="bar base " style="width:51.60619090738583%"></span></span><span class="days"><strong>10.0</strong><br>18.9</span></button><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="direct"><span class="label">木寄せ（直取り）</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur " style="width:8.898630485497511%"></span></span><span class="days"><strong>3.3</strong><br>0.0</span></button><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="winch"><span class="label">木寄せ</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur  bn" style="width:45.75052405595046%" title="ボトルネック（A）"></span><span class="bar base " style="width:7.848777501449729%"></span></span><span class="days"><strong>16.8</strong><br>2.9</span></button><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="process"><span class="label">造材</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur " style="width:23.749126573415893%"></span><span class="bar base  bn" style="width:59.129123193117486%" title="ボトルネック（B）"></span></span><span class="days"><strong>8.7</strong><br>21.6</span></button><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="carry"><span class="label">集材</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur " style="width:36.00023178237948%"></span><span class="bar base " style="width:24.55078679714078%"></span></span><span class="days"><strong>13.2</strong><br>9.0</span></button><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="stack"><span class="label">追加の椪積</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur " style="width:30.50034937063364%"></span></span><span class="days"><strong>11.2</strong><br>0.0</span></button><div class="sep">拘束に含めない</div><button type="button" class="grow" data-action="fig-detail" data-kind="stage" data-id="road"><span class="label">作業道開設</span><span class="track"><span class="vline cur" style="left:100%"></span><span class="vline base" style="left:66.97790069456721%"></span><span class="bar cur " style="width:13.110597938421625%"></span></span><span class="days"><strong>4.8</strong><br>0.0</span></button></div></section>
@@ -402,7 +404,7 @@
 
 <!-- sourcesPage -->
 <div class="panel sources-page">
-    <div class="panel-head"><h2>値と出典</h2><a href="#crew">← 戻る</a></div>
+    <div class="panel-head"><h2>値と出典</h2><a class="back-to" href="#scenario">← 戻る</a></div>
     <p class="note">計算の版 2026-12-31。係数のデータから表を作るので、計算と同じ値。</p>
     <label class="search">値を探す <input type="search" data-action="search-sources" value="" placeholder="例：木材価格、人件費、フォワーダ"></label>
     <h3>工程ごと</h3>
@@ -411,11 +413,11 @@
       <h3>伐倒</h3>
       <dl><dt>式</dt><dd>正味 1.12 × 胸高直径^1.25 ＋ 定数 秒/本（定数：スギ 下方 69.5・上方 132.6、ヒノキ 下方 106.5・上方 228.2）。伐倒その他 38.8% を足し、作業従事率 66.8% を掛けて 6 時間/日</dd>
         <dt>出典</dt><dd><a href="#ref-nomura2015chainsaw">野村久子（2015）</a>、<a href="#ref-takano2021kaibatsu">髙野毅ほか（2021）</a>、<a href="#ref-mhlw-chainsaw2015">厚生労働省「チェーンソーによる伐木等作業の安全に関するガイドライン」（平成27年12月7日 基発1207第3号）</a></dd>
-        <dt>適用条件</dt><dd>胸高直径 10〜35 cm で観測。伐倒方向は「作業班」の「作業方法」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）</dd>
+        <dt>適用条件</dt><dd>胸高直径 10〜35 cm で観測。伐倒方向は「シナリオ」の「作業方法」で選ぶ（指定しなければ、下方向の左右105度まで（210度）を下方、残り150度を上方とみなす）</dd>
         <dt>選んだ理由</dt><dd>樹種と伐倒方向を分けた式で、胸高直径から1本あたりの時間を出せる</dd>
         <dt>限界</dt><dd>観測範囲を外れた直径は延ばして使い、注意を出す</dd>
         <dt>今のシナリオの値</dt><dd>スギ 108.6・ヒノキ 80.4 m³/日・10.0 日</dd></dl>
-      <p class="note">変更：<a href="#crew/method">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-direct" data-search="木寄せ（直取り） 木寄せ 直取り グラップル">
+      <p class="note">変更：<a href="#scenario/method">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-direct" data-search="木寄せ（直取り） 木寄せ 直取り グラップル">
       <h3>木寄せ（直取り）</h3>
       <dl><dt>式</dt><dd>立木 13.63 m³/時 × 6 時間 × 利用の割合（A＋B＋C）</dd>
         <dt>出典</dt><dd><a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
@@ -423,15 +425,15 @@
         <dt>選んだ理由</dt><dd>グラップルで伐倒位置から掴む作業の観測値</dd>
         <dt>限界</dt><dd>地形・林分による差は、「経営体」の「生産性」の調整係数か実測値で合わせる</dd>
         <dt>今のシナリオの値</dt><dd>68.5 m³/日・3.3 日</dd></dl>
-      <p class="note">変更：<a href="#crew/method">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
+      <p class="note">変更：<a href="#scenario/method">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-winch" data-search="木寄せ 木寄せ ウインチ 取付ウインチ">
       <h3>木寄せ</h3>
       <dl><dt>式</dt><dd>2人以上：グラップルとウインチ併用区の平均から 5.81 m³/時。1人：佐久2の立木 5.8 m³/時 × 利用の割合（A＋B＋C）</dd>
         <dt>出典</dt><dd><a href="#ref-narazaki2009biomass">楢﨑康二ほか（2009）</a>、<a href="#ref-miyazaki2011sagyokotei">宮崎隆幸ほか（2011）</a></dd>
-        <dt>適用条件</dt><dd>ウインチの材積割合（「作業班」の「作業方法」）の分だけ</dd>
+        <dt>適用条件</dt><dd>ウインチの材積割合（「シナリオ」の「作業方法」）の分だけ</dd>
         <dt>選んだ理由</dt><dd>人数で式を分けた観測値</dd>
         <dt>限界</dt><dd>1人の値は観測が少ない。実測値があれば「経営体」の「生産性」に入れる</dd>
         <dt>今のシナリオの値</dt><dd>12.0 m³/日・16.8 日</dd></dl>
-      <p class="note">変更：<a href="#crew/method">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
+      <p class="note">変更：<a href="#scenario/method">作業班の詳細</a>・<a href="#business/productivity">生産性</a></p></article><article class="source" id="sources-process" data-search="造材 造材 プロセッサ 手造材 玉切り">
       <h3>造材</h3>
       <dl><dt>式</dt><dd>プロセッサ 0.25型：72.97 × 立木材積/本 ＋ 197.38 秒/本。0.45型：96.6 ＋ 72.97 ×（立木材積/本 − 0.5）＋ 78 秒/本。手造材：29.994 × 造材積^0.4796 m³/人日</dd>
         <dt>出典</dt><dd><a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-watai2012romitsudo">渡井純・近藤恵市（2012）</a>、<a href="#ref-shiraishi2009kanbatsu">白石立ほか（2009）</a>、<a href="#ref-sasaki2011sagyokotei">佐々木智恵・水田展洋（2011）</a></dd>
@@ -463,7 +465,7 @@
         <dt>選んだ理由</dt><dd>設計基準の式</dd>
         <dt>限界</dt><dd>索線の配置は現地で変わる</dd>
         </dl>
-      <p class="note">変更：<a href="#crew/method">作業班の詳細</a></p></article><article class="source" id="sources-stack" data-search="追加の椪積 椪積 はい積">
+      <p class="note">変更：<a href="#scenario/method">作業班の詳細</a></p></article><article class="source" id="sources-stack" data-search="追加の椪積 椪積 はい積">
       <h3>追加の椪積</h3>
       <dl><dt>式</dt><dd>15 m³/時</dd>
         <dt>出典</dt><dd><a href="#ref-shizuoka2025sekkeikijun">静岡県（2025）</a></dd>

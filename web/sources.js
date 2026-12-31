@@ -92,7 +92,7 @@ function stageItems(state, refs, only) {
         <dt>${t("sources.reason")}</dt><dd>${esc(text("reason"))}</dd>
         ${limit ? `<dt>${t("sources.limit")}</dt><dd>${esc(limit)}</dd>` : ""}
         ${r ? `<dt>${t("sources.current")}</dt><dd>${id === "setup" ? t("sources.lines", { n: r.geometry.lines }) : `${value} ${unit}`}${t("list.dot")}${days(r.days)}</dd>` : ""}</dl>
-      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#crew/method">${t("sources.system")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
+      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#scenario/method">${t("sources.system")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
   }).join("");
 }
 
@@ -144,7 +144,7 @@ export function sourcesPage(state) {
   const refs = state.refs ?? {};
   const all = state.open.allSources;
   return `<div class="panel sources-page">
-    <div class="panel-head"><h2>${t("sources.title")}</h2><a href="#${esc(state.kind ?? "district")}">${t("nav.back")}</a></div>
+    <div class="panel-head"><h2>${t("sources.title")}</h2><a class="back-to" href="${esc(state.back ?? "#scenario")}">${t("nav.back")}</a></div>
     <p class="note">${t("sources.lead", { version: esc(calcVersion) })}</p>
     <label class="search">${t("sources.search")} <input type="search" data-action="search-sources" value="${esc(state.query ?? "")}" placeholder="${esc(t("sources.searchExample"))}"></label>
     <h3>${t("sources.stages")}</h3>

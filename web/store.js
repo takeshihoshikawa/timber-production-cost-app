@@ -3,7 +3,7 @@
 
 import { calcVersion, checkSaved, crewTypes, dropsRoad, exampleSaved, formatName, upgradeBusiness, upgradeSaved } from "../src/model/index.js";
 import { computeRefs } from "./compute.js";
-import { copyName, find, isExample, kinds, listKey, listOf, newName, normalize, openScenario, pairKey, refKey, uniqueName } from "./objects.js";
+import { copyName, find, isExample, kinds, listKey, listOf, newName, normalize, pairKey, refKey, refsOf, uniqueName } from "./objects.js";
 import { t } from "./text.js";
 
 const version = 5;
@@ -20,7 +20,7 @@ export function loadsOld(storage = globalThis.localStorage) {
 export function blankSaved() {
   return {
     format: formatName, version, calcVersion, districts: [], crews: [], businesses: [], scenarios: [], methods: {},
-    selection: { scenarioId: "example", partner: null },
+    selection: { scenarioIds: ["example"] },
   };
 }
 
@@ -68,7 +68,7 @@ export function fromV4(v4) {
   };
   const a = opened(v4.selection?.planId) ?? "example";
   const b = v4.selection?.baseId ? opened(v4.selection.baseId) : null;
-  saved.selection = { scenarioId: a, partner: b ? { kind: "scenario", id: b } : null };
+  saved.selection = { scenarioIds: [...new Set([a, b].filter(Boolean))] };
   // 前の版では施業地の名前を画面に出さず、「例の施業地（2）」のように自動で付けていた。1つのシナリオだけが使うものは、その名前で付け直す。
   // 2つ以上が使うものに片方の名前を付けると、もう片方では別の施業地に見えるので「名称未設定」にする
   // さらに前の版（v3）では「例の団地（2）」だった
@@ -84,6 +84,21 @@ export function fromV4(v4) {
   return normalize(saved);
 }
 
+// 公開していない途中の版は、開いているシナリオと比べる相手を持っていた。1つだけ替えた相手は、本物のシナリオにする。
+function upgradeSelection(saved) {
+  const { scenarioId, partner } = saved.selection ?? {};
+  if (typeof scenarioId !== "string") return;
+  const ids = [scenarioId];
+  const base = find(saved, "scenario", scenarioId);
+  if (partner?.kind === "scenario") ids.push(partner.id);
+  else if (partner && base && refKey[partner.kind]) {
+    const id = `s-${partner.id}`;
+    saved.scenarios.push({ ...structuredClone(base), id, name: newName("scenario", listOf(saved, "scenario").map((s) => s.name)), [refKey[partner.kind]]: partner.id });
+    ids.push(id);
+  }
+  saved.selection = { scenarioIds: ids };
+}
+
 // 作業道の開設延長を ha あたりに直せず、値を落としたか（知らせるため）
 const roadDropped = (original) => [original?.business, ...(original?.businesses ?? []).map((b) => b?.values)].some(dropsRoad);
 
@@ -92,6 +107,7 @@ function toV5(original) {
   if (original?.format !== formatName) return { errors: [{ id: "notSavedData", values: {} }] };
   if (original.version === version) {
     const saved = { ...blankSaved(), ...structuredClone(original) };
+    upgradeSelection(saved);
     if (Array.isArray(saved.businesses)) saved.businesses = saved.businesses.map((b) => (isObject(b?.values) ? { ...b, values: upgradeBusiness(b.values) } : b));
     return { saved, errors: [] };
   }
@@ -128,7 +144,7 @@ function isIntact(saved) {
       const [d, c, ...rest] = key.split("|");
       return isObject(field) && !rest.length && find(saved, "district", d) && find(saved, "crew", c) && !(isExample(d) && isExample(c));
     })
-    && isObject(saved.selection) && (!saved.selection.partner || ["scenario", ...kinds].includes(saved.selection.partner.kind)) && isPlain(saved);
+    && Array.isArray(saved.selection?.scenarioIds) && saved.selection.scenarioIds.length <= 2 && isPlain(saved);
 }
 
 // 引き継ぐときに、作業道の開設延長を落とすか
@@ -168,7 +184,7 @@ export function exportFile(saved, target = null) {
   const x = structuredClone(find(saved, kind, id));
   file[listKey[kind]].push(x);
   if (kind !== "scenario") return file;
-  file.selection.scenarioId = id;
+  file.selection.scenarioIds = [id];
   for (const k of includedIn(saved, target)) file[listKey[k.kind]].push(structuredClone(k.item));
   const key = pairKey(x.districtId, x.crewId);
   if (saved.methods[key]) file.methods[key] = structuredClone(saved.methods[key]);
@@ -202,7 +218,7 @@ function addFile(saved, original) {
   if (!isIntact(file)) throw new Error("broken file");
   for (const s of file.scenarios) computeRefs(file, s); // 計算で例外になる中身なら、ここで止める
   const noBusiness = !hasBusiness(original);
-  const currentBusiness = openScenario(saved).businessId;
+  const currentBusiness = refsOf(saved).businessId;
   const stamp = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const ids = {};
   const mapped = (kind, id) => (isExample(id) ? id : ids[kind]?.[id]);
@@ -225,10 +241,8 @@ function addFile(saved, original) {
     const [d, c] = key.split("|");
     saved.methods[pairKey(mapped("district", d), mapped("crew", c))] = structuredClone(field);
   }
-  // シナリオの無いファイル（施業地だけなど）は一覧に加えるだけで、開いているシナリオを変えない
-  const { scenarioId, partner } = file.selection;
-  const partnerId = partner && mapped(partner.kind, partner.id);
-  if (file.scenarios.length) saved.selection = { scenarioId: mapped("scenario", scenarioId) ?? "example", partner: partnerId ? { kind: partner.kind, id: partnerId } : null };
+  // シナリオの無いファイル（施業地だけなど）は一覧に加えるだけで、表示中のシナリオを変えない
+  if (file.scenarios.length) saved.selection = { scenarioIds: file.selection.scenarioIds.map((id) => mapped("scenario", id)).filter(Boolean) };
   normalize(saved);
   return { errors: [], roadDropped: !noBusiness && roadDropped(original), calcVersionDiffers: original.calcVersion !== calcVersion, noBusiness: noBusiness && file.scenarios.length > 0,
     counts: { scenario: file.scenarios.length, district: file.districts.length, crew: file.crews.length, business: noBusiness ? 0 : file.businesses.length } };

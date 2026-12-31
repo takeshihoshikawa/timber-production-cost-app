@@ -2,7 +2,7 @@
 // 項目の並びは固定し、比べる内容が変わっても図の位置を変えない。差は A − B。
 
 import { defaultMachines, rowOrder } from "../src/model/index.js";
-import { differentConditions, miniAfter, notesBlock, stageFigure, workerFigure } from "./answers.js";
+import { differentConditions, notesBlock, stageFigure, workerFigure } from "./answers.js";
 import { costBasis } from "./basis.js";
 import { assetName, dots, esc, fmt, man, rowName, signed, speciesName, t, tenThousand } from "./text.js";
 
@@ -80,7 +80,7 @@ export function moneyFigure(state) {
 
 // 初めに開くのは図なので、式の範囲外などの注意と、狭い画面の下に出す利益の変化は、比較表だけでなくここにも出す。
 export function figuresView(state) {
-  return `<div class="figs">${moneyFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div>${notesBlock(state)}</div>${miniAfter(state)}`;
+  return `<div class="figs">${moneyFigure(state)}<div class="fig-days">${stageFigure(state)}${workerFigure(state)}</div>${notesBlock(state)}</div>`;
 }
 
 // ---- 内訳 ----
@@ -107,7 +107,7 @@ const table = (head, rows) => `<div class="table-scroll"><table class="cmp even"
 // goodUp を渡すと、A に有利な差を緑、不利な差を赤にする（収入は多いほど、支出は少ないほど有利）。
 function compareRows(state, lines, { goodUp = null } = {}) {
   const [a, b] = pair(state);
-  const head = ["", t("col.a"), ...(b ? [t("col.b"), t("col.diff")] : [])];
+  const head = ["", t(b ? "col.a" : "col.only"), ...(b ? [t("col.b"), t("col.diff")] : [])];
   const rows = lines.map(([label, get, render = tenThousand, diff = true]) => {
     const x = get(a);
     const y = b ? get(b) : null;
@@ -182,7 +182,7 @@ const inSales = { sales: "sales", owner: "ownerPayment", delivery: "delivery" };
 
 // 計算の過程。A と B を並べる。売上・補助金・所有者返却金には、過程の文が無い。
 function basisFold(state, id) {
-  const cols = pair(state).filter(Boolean).map((r, i) => part(t(i ? "col.b" : "col.a"), costBasis(r, id)));
+  const cols = pair(state).filter(Boolean).map((r, i, all) => part(t(i ? "col.b" : all.length > 1 ? "col.a" : "col.only"), costBasis(r, id)));
   if (!costBasis(result(state.cur), id)) return "";
   return `<details class="basis" ${state.open.basis ? "open" : ""} data-open="basis"><summary>${t("fig.basis")}</summary>${grid(...cols)}</details>`;
 }

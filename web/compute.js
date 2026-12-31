@@ -30,7 +30,7 @@ export function computeRefs(saved, refs) {
 
 export const compute = (saved, side = "a") => computeRefs(saved, refsOf(saved, side));
 
-// 変更前の値として比較表と1年間の結果に添える値。a は開いているシナリオ、b は比べる相手。
+// 変更前の値として比較表と1年間の結果に添える値。a と b は表示中のシナリオ。
 export function snapshot(saved) {
   const of = (c) => ({
     profit: c?.result?.district.money.profit ?? null,
