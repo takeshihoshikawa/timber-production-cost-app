@@ -3,7 +3,7 @@
 
 import { annualPanel, changedConditions, comparisonTable, costBreakdown } from "./answers.js";
 import { computeRefs } from "./compute.js";
-import { figuresView, resultHead, viewTabs } from "./figures.js";
+import { conditionBanner, figuresView, summaryBar } from "./figures.js";
 import { partNames } from "./lists.js";
 import { find } from "./objects.js";
 import { esc, t } from "./text.js";
@@ -16,7 +16,7 @@ export function compareState(state) {
   return { ...state, compare: true, cur: cols[0] ?? null, base: cols[1] ?? null, before: null };
 }
 
-// 選ぶ欄と、シナリオを開くリンクは別の部品にする。欄を触っただけで画面が移らないようにするため。
+// 下の図の左右の分割と対応して見えないように、A と B は上下に並べる。
 // 両方に同じシナリオを選べる。左右を入れ替える途中で止めないため
 function picker(state, i) {
   const { saved } = state;
@@ -25,8 +25,7 @@ function picker(state, i) {
   const choices = saved.scenarios.map((s) => `<option value="${esc(s.id)}" ${s === now ? "selected" : ""}>${esc(s.name)}</option>`).join("");
   return `<div><label for="compare-${sides[i]}"><span class="swatch ${i ? "sw-base" : "sw-cur"}"></span><b>${side}</b></label>
     <select id="compare-${sides[i]}" data-action="choose-compare" data-side="${i}" aria-label="${t("compare.choose", { side })}" ${saved.scenarios.length ? "" : "disabled"}>${now ? "" : `<option value="" selected disabled>${t("compare.blank")}</option>`}${choices}</select>
-    ${now ? `<small>${esc(partNames(saved, now))}</small>
-    <button type="button" class="link" data-action="open-object" data-kind="scenario" data-id="${esc(now.id)}">${esc(t("compare.open", { name: now.name }))}</button>` : ""}</div>`;
+    ${now ? `<small>${esc(partNames(saved, now))}</small>` : ""}</div>`;
 }
 
 export function comparePage(original) {
@@ -34,8 +33,11 @@ export function comparePage(original) {
   const head = `<section class="panel compare-pick" aria-label="${t("object.compare")}">${sides.map((_, i) => picker(state, i)).join("")}</section>`;
   if (!state.cur) return `${head}<section class="panel"><p class="note no-result">${t(state.saved.scenarios.length ? "compare.none" : "compare.noScenario")}</p></section>`;
   // 計算できないときは、理由を比較表で出す
-  const failed = [state.cur, state.base].some((c) => c && !c.result);
-  if (failed) return [head, viewTabs(state), comparisonTable(state), ...(state.view === "tables" ? [changedConditions(state)] : [])].join("");
-  const body = state.view === "tables" ? [comparisonTable(state), costBreakdown(state), changedConditions(state)] : [figuresView(state)];
-  return [head, resultHead(state), viewTabs(state), ...body, annualPanel(state)].join("");
+  if ([state.cur, state.base].some((c) => c && !c.result)) return [head, comparisonTable(state), changedConditions(state)].join("");
+  const now = state.compareTab ?? "site";
+  const tabs = `<nav class="tabs">${["site", "year"].map((id) => `<button type="button" data-action="compare-tab" data-view="${id}" aria-pressed="${now === id}">${t(`compare.tab.${id}`)}</button>`).join("")}</nav>`;
+  // 図と数値までタブにすると2段になるので、数値は図の下に畳む
+  const site = () => `${summaryBar(state)}${figuresView(state)}<details class="compare-tables" ${state.open.tables ? "open" : ""} data-open="tables"><summary>${t("fig.tab.tables")}</summary>
+    ${comparisonTable(state)}${costBreakdown(state)}${changedConditions(state)}</details>`;
+  return [head, conditionBanner(state), tabs, now === "year" ? annualPanel(state) : site()].join("");
 }

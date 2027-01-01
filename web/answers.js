@@ -28,12 +28,8 @@ const m3 = (v) => t("unit.m3Value", { v: fmt(v) });
 const perM3 = (v) => t("unit.yenPerM3Value", { v: fmt(v) });
 const perYear = (v) => t("unit.m3PerYearValue", { v: fmt(v) });
 
-// 結果から入力欄へのリンク。比較の画面では、どちらのシナリオの欄を開くかが要るので、A と B に分ける（main.js が、そのシナリオを試算にしてから開く）。
-export function inputLink(state, href, text) {
-  if (!state.compare) return `<a href="${href}">${text}</a>`;
-  const cols = [state.cur, state.base].filter(Boolean);
-  return cols.map((c, i) => `<a href="${href}" data-scenario="${esc(c.refs.id)}">${cols.length > 1 ? t("compare.linkOf", { text, side: t(i ? "col.b" : "col.a") }) : text}</a>`).join(" ");
-}
+// 結果から入力欄へのリンク。比較の画面では値を直さず、どちらのシナリオの欄かも決まらないので出さない。
+export const inputLink = (state, href, text) => (state.compare ? "" : `<a href="${href}">${text}</a>`);
 
 // 別の欄は置かず、結果の値の下に、直前の操作で変わる前の値を小さく添える。
 export const beforeNote = (prev, now, render) => (prev === null || prev === undefined || now === null || now === undefined || Math.abs(prev - now) < 1e-6
@@ -547,16 +543,15 @@ export function annualPanel(state) {
       ? t("annual.roadOver", { volume: perYear(x.road.limitVolume), area: area(x.road.limitVolume, c) }) : "";
   });
   const notes = (...keys) => `<ul class="note plain">${keys.filter(Boolean).map((key) => `<li>${t(key)}</li>`).join("")}</ul>`;
-  // 固定費には会社全体の一般管理費が入るので、主語は経営体。班の数は、保有する人数と台数を指定しないときは1班になる
-  const titles = cols.map((c) => esc(t("annual.titleOf", { business: c.business.name })));
-  const sites = cols.map((c) => esc(t("annual.heading", { district: c.district.name, crew: c.crew.name,
-    size: c.result.annual.shortages.length ? peopleText(c.plan) : t("annual.crewSize", { people: peopleText(c.plan), teams: fmt(c.result.annual.teams) }) })));
-  const heading = state.compare
-    ? `<h2>${t("annual.compareTitle")}</h2><ul class="annual-of">${sites.map((x, i) => `<li>${both ? t("annual.of", { name: t(i ? "col.b" : "col.a"), text: `${titles[i]}${t("list.slash")}${x}` }) : `${titles[i]}${t("list.slash")}${x}`}</li>`).join("")}</ul>`
-    : `<h2>${titles[0]}</h2><p class="annual-of">${sites[0]}</p>`;
-  return `<section class="panel annual">${heading}<p class="note">${t("annual.scope")}</p>
+  // 固定費には会社全体の一般管理費が入るので、主語は経営体。班の数は、保有する人数と台数を指定しないときは1班になる。
+  // 比較の画面では、何の組み合わせかは上の選ぶ欄に出ているので、仮定だけを書く
+  const { district, crew, business, plan, result: { annual } } = cols[0];
+  const size = annual.shortages.length ? peopleText(plan) : t("annual.crewSize", { people: peopleText(plan), teams: fmt(annual.teams) });
+  const heading = state.compare ? `<p class="note">${t("annual.assumption")}</p>`
+    : `<h2>${esc(t("annual.titleOf", { business: business.name }))}</h2><p class="annual-of">${esc(t("annual.heading", { district: district.name, crew: crew.name, size }))}</p><p class="note">${t("annual.scope")}</p>`;
+  return `<section class="panel annual">${heading}
     ${volumeChart(cols)}
-    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul><p class="note">${inputLink(state, "#business/terms", t("link.business"))}</p>` : ""}
+    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul>${state.compare ? "" : `<p class="note">${inputLink(state, "#business/terms", t("link.business"))}</p>`}` : ""}
     ${table([
       row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
       ...(target ? [row(t("annual.required"), (x, c) => (c.input.business.targetProfit > 0 ? x.required?.volume ?? null : null), perYear, { goodUp: false, key: "required", sub: area })] : []),
@@ -564,7 +559,7 @@ export function annualPanel(state) {
       row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true, key: "capacityProfit" }),
       ...(!secured ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true, key: "securedProfit" })]),
     ])}
-    ${!secured ? `<p class="note">${inputLink(state, "#business/terms", t("annual.yearNoSecured"))}</p>` : ""}
+    ${!secured && !state.compare ? `<p class="note">${inputLink(state, "#business/terms", t("annual.yearNoSecured"))}</p>` : ""}
     <details class="more" ${state.open.annualYear ? "open" : ""} data-open="annualYear"><summary>${t("annual.yearTitle")}</summary>
       ${!secured ? "" : `<h3>${t("annual.year.secured")}</h3>${table(yearRows((x) => x.year.secured, blocked))}`}
       <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}

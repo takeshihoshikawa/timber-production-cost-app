@@ -27,7 +27,7 @@ const state = {
   // 左の欄は種類で切り替えるので、中の欄は初めから開いておく
   upgraded: loaded.fromV3, saved: loaded.saved, open: { conditions: true, method: true, crew: true, sales: true }, costView: "stage", before: null,
   // route：選んだ画面（4つの種類、compare、sources）。kind：最後に選んだ種類。page：狭い画面で出す所（list 一覧、open 中身、result 結果）。
-  route: "scenario", kind: "scenario", page: "list", view: "figures", detail: null, removing: null, openMachine: null,
+  route: "scenario", kind: "scenario", page: "list", view: "figures", compareTab: "site", detail: null, removing: null, openMachine: null,
   newOpen: false, // 新規のメニュー
   isOpen: { scenario: false, district: false, crew: false, business: false }, // 種類ごとに、一覧の下に中身を出すか
   lastScenario: null, // 最後に開いたシナリオ。試算と3つが同じものが2つ以上あるときに使う
@@ -351,15 +351,15 @@ function putScroll({ left, right }) {
   answersScroll.set(right);
 }
 function rememberView() {
-  const { route, page, view, detail, costView, saved } = state;
+  const { route, page, view, compareTab, detail, costView, saved } = state;
   const scenario = route === "scenario" && page === "open" ? state.scenario?.id ?? null : null;
-  history.replaceState({ trial: { ...saved.trial }, scenario, view, detail, costView, scroll: scrollNow() }, "");
+  history.replaceState({ trial: { ...saved.trial }, scenario, view, compareTab, detail, costView, scroll: scrollNow() }, "");
 }
 
 // 戻った先の試算に合わせる。値は今のもので計算する。使っていたものが消えていれば、試算は今のままにして false を返す。
 // 空だった枠は、今のものを使い続ける（何も無かったときまで戻っても、作ったものの結果が消えないように）。
-function restoreView({ trial, scenario, view, detail, costView }) {
-  Object.assign(state, { view, detail, costView, before: null, removing: null });
+function restoreView({ trial, scenario, view, compareTab, detail, costView }) {
+  Object.assign(state, { view, compareTab, detail, costView, before: null, removing: null });
   const { saved } = state;
   if (scenario) {
     if (!find(saved, "scenario", scenario)) return false;
@@ -466,6 +466,14 @@ function showView(view) {
   render();
 }
 
+// 数値の表を出す。比較の画面では、図の下に畳んである所を開く
+function showTables() {
+  if (state.route !== "compare") return showView("tables");
+  state.compareTab = "site";
+  state.open.tables = true;
+  return render();
+}
+
 function importText(text) {
   let parsed;
   try { parsed = JSON.parse(text); } catch { parsed = null; }
@@ -554,7 +562,7 @@ app.addEventListener("click", (e) => {
   if (e.target.closest('a[href="#changes"]')) {
     e.preventDefault();
     state.open.changes = true;
-    showView("tables");
+    showTables();
     app.querySelector(".order-changes")?.scrollIntoView({ block: "center" });
     return undefined;
   }
@@ -640,11 +648,12 @@ app.addEventListener("click", (e) => {
       state.detail = { kind, id };
       // 売上・補助金・所有者返却金は比較表に、ほかは費用の内訳に行がある
       if (!["sales", "subsidy", "owner"].includes(id)) { state.costView = kind === "stage" ? "stage" : "category"; state.open.cost = true; }
-      showView("tables");
+      showTables();
       const row = app.querySelector(`.answers [data-action="detail"][data-kind="${kind}"][data-id="${id}"]`);
       row?.closest("tr").scrollIntoView({ block: "start" });
       return row?.focus({ preventScroll: true });
     }
+    case "compare-tab": state.compareTab = view; return render();
     case "cost-view": return keepPlace(el, () => { state.costView = view; });
     case "open-machine": state.openMachine = state.openMachine === id ? null : id; return render();
     case "close-upgraded": state.upgraded = false; return render();

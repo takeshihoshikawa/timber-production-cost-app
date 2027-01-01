@@ -131,8 +131,8 @@ function costDetail(state, id) {
   const assets = [...new Set(all.flatMap((r) => Object.keys(machineDays(r))))].sort(assetOrder);
   // 機械の名前は、その機械の費用の行へのリンクにする
   const machineLink = (m) => {
-    const href = `#business/machine-${m.split(":")[0]}`;
-    return state.base ? `${assetName(m)} ${inputLink(state, href, t("link.short"))}` : inputLink(state, href, assetName(m));
+    const name = assetName(m);
+    return inputLink(state, `#business/machine-${m.split(":")[0]}`, name) || name;
   };
   const perAsset = (rate, waiting) => money(assets.map((m) => [machineLink(m), (r) => {
     const d = machineDays(r)[m];

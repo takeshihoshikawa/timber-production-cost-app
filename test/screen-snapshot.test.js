@@ -318,7 +318,9 @@ test("比較の画面は選んだ欄のまま並べ、片方だけならその1�
   const page = (compare, scenarios = saved.scenarios) => comparePage({ ...stateOf(savedWith({})), saved: { ...saved, compare, scenarios }, view: "figures" });
   const profit = (html) => html.match(/<strong>([^<]*)</)[1];
   assert.deepEqual([profit(page([first, second])), profit(page([second, first]))], ["703.1万円", "627.1万円"]);
-  assert.match(page([second, first]), /A − B：−76\.0万円[\s\S]*A − B：＋3\.1 日[\s\S]*経営体の1年間の比較/);
+  assert.match(page([second, first]), /A − B：−76\.0万円[\s\S]*A − B：＋3\.1 日/);
+  const year = comparePage({ ...stateOf(savedWith({})), saved, compareTab: "year" });
+  assert.ok(year.includes("損益分岐点") && !year.includes("A − B：") && !page(saved.compare).includes("損益分岐点"), "この施業と1年間はタブで分ける");
   assert.match(page([first, first]), /A − B：±0/);
   const one = page([null, second]);
   assert.ok(one.includes("627.1万円") && !one.includes("A − B") && one.includes("シナリオを選ぶ"));
@@ -326,13 +328,15 @@ test("比較の画面は選んだ欄のまま並べ、片方だけならその1�
   assert.match(page([null, null], []), /シナリオを作ると、ここで比べられます。/);
 });
 
-test("比較の画面から入力欄へのリンクは、どちらのシナリオの欄かを持つ", () => {
+test("比較の画面から入力欄へのリンクは、変えた条件の値だけに置き、どちらのシナリオの欄かを持つ", () => {
   const saved = savedWith({});
   const id = compareWith(saved, "business");
   edit(saved, "business", id, (b) => { b.values.salary = 5000000; });
   const state = stateOf(saved, { open: allOpen, detail: { kind: "cost", id: "labor" }, view: "tables" });
   const targets = (html) => [...html.matchAll(/href="#(?:district|crew|business)[^"]*"( data-scenario="([^"]*)")?/g)].map((m) => m[2]);
-  for (const html of [answers.changedConditions(state), detail(state), answers.annualPanel(state)]) assert.deepEqual([...new Set(targets(html))], saved.compare);
+  assert.deepEqual([...new Set(targets(answers.changedConditions(state)))], saved.compare);
+  for (const id of ["labor", "depreciation", "sales"]) assert.deepEqual(targets(detail({ ...state, detail: { kind: "cost", id } })), [], id);
+  assert.deepEqual(targets(answers.annualPanel(state)), []);
   const single = stateOf(savedWith({}), { detail: { kind: "cost", id: "labor" } });
   assert.deepEqual([...new Set(targets(detail(single)))], [undefined]);
 });

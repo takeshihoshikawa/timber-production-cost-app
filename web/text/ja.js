@@ -596,7 +596,6 @@ export const ja = {
   "annual.partsTitle": "損益分岐点の求め方",
   "link.sales": "→生産物で変更する",
   "link.business": "→経営体の設定で変更する",
-  "link.short": "→変更",
   "subsidy.receive": "受ける",
   "subsidy.needAge": "林齢が空欄なので 0 円。林齢は「施業地」で入れる。",
   "business.scope": "樹種・材種の比率と単価、所有者返却金、木材運搬費は、施業地に入れた値があればそちらを使う。ただし「1年間」の計算には、いつもここの値を使う。",
@@ -696,9 +695,9 @@ export const ja = {
   "history.undoDone": "元に戻しました：{label}", "history.redoDone": "やり直しました：{label}",
 
   // 比較の画面（compare.js）
-  "compare.choose": "{side}に載せるシナリオ", "compare.blank": "シナリオを選ぶ", "compare.open": "{name}を開く",
+  "compare.choose": "{side}に載せるシナリオ", "compare.blank": "シナリオを選ぶ",
+  "compare.tab.site": "この施業", "compare.tab.year": "1年間",
   "compare.none": "シナリオを選ぶと、ここに結果が出ます。", "compare.noScenario": "シナリオを作ると、ここで比べられます。",
-  "compare.linkOf": "{text}（{side}）",
 
   // 前の版からの引き継ぎで知らせること（main.js）
   "upgrade.split": "作業方法が違うシナリオがあったので、施業地を{names}に分けました。",
@@ -713,7 +712,7 @@ export const ja = {
   "changes.blankValue": "{v}（空欄）",
   "yes": "あり", "no": "なし",
   "fig.stageRow": "上の行の額（人件費・償却費）",
-  "annual.titleOf": "{business}の1年間", "annual.compareTitle": "経営体の1年間の比較",
+  "annual.titleOf": "{business}の1年間", "annual.assumption": "同じような山を1年続けたとき",
   "annual.heading": "{district}のような山を、すべて{crew}の班（{size}）で続けたとき",
   "annual.crewSize": "{people}、{teams}班",
   "annual.scope": "単価などは経営体の値を使う。",

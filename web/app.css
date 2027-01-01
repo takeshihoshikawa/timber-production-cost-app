@@ -65,6 +65,7 @@ small, .muted { color: var(--muted); font-size: .84rem; }
   .layout { display: flex; flex-direction: column; align-items: stretch; gap: .8rem; }
   .col { display: contents; }
   .order-input > * { order: 1; } .order-compare { order: 2; } .order-summary, .order-diff { order: 3; } .order-tabs { order: 4; } .figs, .order-fig, .order-table, .annual { order: 5; }
+  .figs > .order-fig { order: 0; }
   .order-cost { order: 7; } .order-changes { order: 8; } .order-annual { order: 9; }
 }
 .panel { background: white; border: 1px solid var(--border); border-radius: .65rem; padding: .9rem 1rem; min-width: 0; }
@@ -496,10 +497,16 @@ main.wrap { padding-top: 1rem; }
 
 /* ---- 比較の画面 ---- */
 .compare-page { display: flex; flex-direction: column; gap: .8rem; padding-bottom: 3rem; }
-.compare-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.2rem; }
-.compare-pick > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .2rem .6rem; align-content: start; }
-.compare-pick select { width: 100%; font-weight: 700; }
-.compare-pick small, .compare-pick .link { grid-column: 2; overflow-wrap: anywhere; }
+.compare-pick { display: grid; gap: .4rem; }
+.compare-pick > div { display: flex; align-items: center; gap: .2rem .8rem; flex-wrap: wrap; }
+.compare-pick label { flex: none; width: 2.3rem; white-space: nowrap; }
+.compare-pick select { width: 16rem; max-width: calc(100% - 3.5rem); font-weight: 700; }
+.compare-pick small { overflow-wrap: anywhere; }
+/* 狭い画面の並べ替え（.order-…）は、左右の欄を1列に並べる画面のもの */
+.compare-page * { order: 0; }
+.compare-page > .banner { margin: 0; }
+.compare-tables > summary { cursor: pointer; font-weight: 700; min-height: var(--control); padding: .5rem 0; }
+.compare-tables > .panel { margin-bottom: .8rem; }
 
 /* ---- 結果の見出しと、狭い画面の行き来 ---- */
 .shown-head { display: grid; gap: .15rem; }
