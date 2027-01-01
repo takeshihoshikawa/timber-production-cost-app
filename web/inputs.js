@@ -1,10 +1,10 @@
-// 左の入力：施業地・作業班・経営体と、シナリオの作業方法。state.cur は、開いているものを使う組み合わせの計算。
-// 入力欄は data-path で保存データの場所を指す（d: 施業地、c: 作業班、m: 作業班の機械、w: 作業方法、b: 経営体、a: 生産性の補正）。
+// 左の入力：施業地・作業班・経営体。シナリオには値の入力欄がない。state.cur は、試算の組み合わせの計算。
+// 入力欄は data-path で保存データの場所を指す（d: 施業地、m: 作業班の機械、b: 経営体、a: 生産性の補正）。
 // 値は、組み合わせごとに作った計算用のデータ（state.cur.saved）から読む。
 // 入れていない欄は、使う値（経営体の値・初期値）をグレーの字（placeholder）で出す。
 // 文は文言の表（web/text/ja.js）の district.*・crew.*・sales.*・subsidy.*・system.*・business.* に置く。
 
-import { coefficients,
+import { cableDefaults, coefficients,
   defaultBusiness, defaultMachines, grades, measuredKeys, planWorkers, processChoice, readAdjustments, rowOrder, species, subsidyMethods, systemOf, systemRows, unitProductivity, unitRows,
 } from "../src/model/index.js";
 import {
@@ -80,56 +80,19 @@ export function districtInput(state) {
       </div>
     </details>`;
 
-  return `${conditions}${baseConditions(state)}${salesInput(state)}${baseSales(state)}${subsidyInput(state)}${perM3Input(state, "ownerPayment")}${perM3Input(state, "delivery")}`;
+  return `${conditions}${methodInput(state)}${salesInput(state)}${subsidyInput(state)}${perM3Input(state, "ownerPayment")}${perM3Input(state, "delivery")}`;
 }
-
-// 2つ並べているもう片方で値が違うところは、欄の下に出す（state.otherSide はもう片方の側）。
-const baseBlock = (state, items) => (items.length ? `<div class="panel base-diff"><h2><span class="swatch ${state.otherSide === "a" ? "sw-cur" : "sw-base"}"></span>${t("fig.baseDiff", { name: t(`col.${state.otherSide ?? "b"}`) })}</h2><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "");
 
 // 補助の単価は齢級で決まるので、違いは齢級で書く
 export const ageText = (subsidy) => (subsidy.age ? t("subsidy.ageValue", { age: subsidy.age }) : t("changes.noAge"));
 
-function baseConditions(state) {
-  const a = state.cur.input?.district;
-  const b = state.base?.input?.district;
-  if (!a || !b) return "";
-  const area = (d) => (d.area === null ? t("changes.areaBlank") : t("unit.haValue", { v: fmt(d.area, 1) }));
-  const items = a.area === b.area ? [] : [t("fig.value", { name: t("district.area"), value: area(b) })];
-  items.push(...[["standingTotal", "m³"], ["dbh", "cm"], ["height", "m"], ["distance", "m"], ["haulDistance", "km"], ["roadLength", "m"]]
-    .map(([key, unit]) => [key, unit, a[key], b[key]])
-    .filter(([, , x, y]) => x !== y).map(([key, unit, , y]) => t("fig.value", { name: t(`district.${key}`), value: `${fmt(y, 1)} ${unit}` })));
-  if (a.subsidy.roadSlope !== b.subsidy.roadSlope) items.push(t("fig.value", { name: t("subsidy.roadSlope"), value: `${fmt(b.subsidy.roadSlope)}${t("unit.degrees")}` }));
-  const daily = (d) => (d.roadDaily === null ? t("district.roadDailyBlank") : `${fmt(d.roadDaily, 1)} ${t("unit.mPerDay")}`);
-  if (a.roadDaily !== b.roadDaily) items.push(t("fig.value", { name: t("district.roadDaily"), value: daily(b) }));
-  if (a.subsidy.thinning !== b.subsidy.thinning) items.push(t("fig.value", { name: t("subsidy.method"), value: t(`subsidyMethod.${b.subsidy.thinning}`) }));
-  if (a.subsidy.age !== b.subsidy.age) items.push(t("fig.value", { name: t("subsidy.standAge"), value: ageText(b.subsidy) }));
-  return baseBlock(state, items);
-}
-
-function baseSales(state) {
-  const a = state.cur.input?.district;
-  const b = state.base?.input?.district;
-  if (!a || !b) return "";
-  const shares = (d) => ({ sugi: d.sugiShare - d.otherShare, hinoki: 100 - d.sugiShare, other: d.otherShare });
-  const shareItems = species.filter((s) => Math.abs(shares(a)[s] - shares(b)[s]) > 1e-9)
-    .map((s) => t("fig.value", { name: t("business.mixOf", { species: speciesName(s) }), value: t("unit.percentValue", { v: fmt(shares(b)[s]) }) }));
-  const items = species.flatMap((s) => grades.flatMap((g) => [
-    ...(a.species[s].ratios[g] === b.species[s].ratios[g] ? [] : [t("fig.value", { name: t("sales.ratioOf", { species: speciesName(s), g }), value: t("unit.percentValue", { v: fmt(b.species[s].ratios[g] * 100) }) })]),
-    ...(a.species[s].prices[g] === b.species[s].prices[g] ? [] : [t("fig.value", { name: t("sales.priceOf", { species: speciesName(s), g }), value: t("unit.yenPerM3Value", { v: fmt(b.species[s].prices[g]) }) })]),
-  ]));
-  return baseBlock(state, [...shareItems, ...items]);
-}
-
 // 所有者返却金と木材運搬費。生産物の売り方では決まらないので、生産物の表と分けて1つずつ枠にする
 function perM3Input(state, key) {
-  const a = state.cur.input?.district;
-  const b = state.base?.input?.district;
   const name = t(`business.${key}`);
-  const theirs = !a || !b || a[key] === b[key] ? [] : [t("fig.value", { name, value: t("unit.yenPerM3Value", { v: fmt(b[key]) }) })];
   return `<section class="panel" id="district-${key}"><h2>${name}</h2>
-    ${numberInput(`d:${key}`, state.cur.district[key], a?.[key], { unit: t("unit.yenPerM3"), label: name })}
+    ${numberInput(`d:${key}`, state.cur.district[key], state.cur.input?.district[key], { unit: t("unit.yenPerM3"), label: name })}
     <p class="note"><a href="#business/terms">${t("link.business")}</a></p>
-  </section>${baseBlock(state, theirs)}`;
+  </section>`;
 }
 
 const processChoices = ["processor-025", "processor-045", "chainsaw", "mixed-025"];
@@ -302,31 +265,23 @@ function adjustInput(state) {
   return `<table class="adjust"><thead><tr><th>${t("crew.col.stage")}</th><th class="r">${t("adjust.calculated")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
 }
 
-// 作業方法：施業地と作業班の組ごとに持つ条件だけを置く。人と機械の力で決まる値は経営体に置く。
-export function systemInput(state) {
-  const { plan, district } = state.cur;
-  const d = state.cur.input?.district;
-  const f = { ...(d?.field ?? {}) };
-  const raw = district.field ?? {};
-  const isCable = plan.rows.some((r) => r.id === "cable");
-  const fellFields = `
-        ${field(t("system.direction"), select("w:direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
-        ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("w:uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}`;
-  // 前の版で「自分の値」を入れたデータだけ、その欄を残す。新しく入れるときは生産性の補正を使う
-  const oldSolo = f.soloWinch?.source === "input";
-  const winchFields = `
-        ${field(t("system.winchShare"), numberInput("w:winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") }))}
-        ${oldSolo ? field(t("system.soloDaily"), numberInput("w:soloWinch.daily", raw.soloWinch?.daily, "", { unit: t("unit.m3PerDay"), label: t("system.soloDaily") }))
-          + field(t("system.soloEvidence"), `<input data-path="w:soloWinch.evidence" data-type="text" value="${esc(raw.soloWinch?.evidence ?? "")}" aria-label="${t("system.soloEvidence")}">`) : ""}`;
-  const cableFields = `
-        ${field(t("system.cableDistance"), numberInput("w:cableDistance", raw.cableDistance, f.cableDistance, { unit: "m", label: t("system.cableDistanceLabel") }))}
-        ${field(t("system.machineReach"), numberInput("w:machineReach", raw.machineReach, f.machineReach, { unit: "m", label: t("system.machineReach") }))}
-        ${field(t("system.fellReach"), numberInput("w:fellReach", raw.fellReach, f.fellReach, { unit: "m", label: t("system.fellReach") }))}`;
-
-  // 効く欄だけを出す（ウインチの材積割合は車両系、距離は架線系だけに効く）
-  return `<details class="panel crew-detail" ${state.open.detail ? "open" : ""} data-open="detail" id="scenario-method"><summary>${t("system.titleOf", { district: esc(state.cur.district.name), crew: esc(state.cur.crew.name) })}</summary>
-    <div class="fields">${fellFields}${isCable ? cableFields : winchFields}
-    </div></details>`;
+// 作業方法：現場で決まる値。人と機械の力で決まる値は経営体に置く。
+// 車両系と架線系の欄を、試算の班によらず両方出す。隠すと、見えない値が班を替えたときに効いたり、見えない欄の誤りで計算が止まったりする。
+function methodInput(state) {
+  const f = state.cur.input?.district.field ?? {};
+  const raw = state.cur.district.field;
+  const meters = (key, placeholder, note = "") => field(t(`system.${key}`), numberInput(`d:field.${key}`, raw[key], placeholder, { unit: "m", label: t(`system.${key}Label`) }), note);
+  // 空欄の標準値が機種で変わる欄は、1つの数を薄く出せないので、機種ごとに書く
+  const byMachine = (key) => t("system.blankBy", { list: dots(Object.entries(cableDefaults).map(([type, d]) => t("system.blankOf", { machine: machineName(type), v: fmt(d[key]) }))) });
+  const part = (title, fields) => `<h3>${title}</h3><div class="fields">${fields}</div>`;
+  return `<details class="panel method" ${state.open.method ? "open" : ""} data-open="method" id="district-method"><summary>${t("system.title")}</summary>
+    <div class="fields">
+      ${field(t("system.direction"), select("d:field.direction", f.direction, options("directionChoice", ["standard", "downhill", "uphill", "mixed"]), t("system.direction")))}
+      ${f.direction === "mixed" ? field(t("system.uphillShare"), numberInput("d:field.uphillShare", raw.uphillShare, fmt((f.uphillShare ?? coefficients.fell.standardUphillShare) * 100), { unit: "%", label: t("system.uphillShare") })) : ""}
+    </div>
+    ${part(t("crewSystem.vehicle"), field(t("system.winchShare"), numberInput("d:field.winchShare", raw.winchShare, fmt((f.winchShare ?? 0.1) * 100), { unit: "%", label: t("system.winchShare") })))}
+    ${part(t("crewSystem.cable"), meters("cableDistance", "", byMachine("cableDistance")) + meters("machineReach", "", byMachine("machineReach")) + meters("fellReach", f.fellReach))}
+  </details>`;
 }
 
 export function businessInput(state) {

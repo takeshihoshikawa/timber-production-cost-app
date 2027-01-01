@@ -1,10 +1,10 @@
-// 「図の比較」の部品と、「数値」の表の行の下に開く、費目・工程の内訳。
+// 「図」の部品と、「数値」の表の行の下に開く、費目・工程の内訳。
 // 項目の並びは固定し、比べる内容が変わっても図の位置を変えない。差は A − B。
 
 import { defaultMachines, rowOrder } from "../src/model/index.js";
-import { differentConditions, notesBlock, stageFigure, workerFigure } from "./answers.js";
+import { beforeNote, differentConditions, inputLink, notesBlock, stageFigure, workerFigure } from "./answers.js";
 import { costBasis } from "./basis.js";
-import { assetName, dots, esc, fmt, man, rowName, signed, speciesName, t, tenThousand } from "./text.js";
+import { assetName, days, dots, esc, fmt, man, rowName, signed, speciesName, t, tenThousand } from "./text.js";
 
 const result = (c) => c?.result?.district ?? null;
 const pair = (state) => [result(state.cur), result(state.base)];
@@ -15,16 +15,17 @@ const spending = (r) => r.costs.total + r.money.owner;
 export function summaryBar(state) {
   const [a, b] = pair(state);
   if (!a) return "";
-  const card = (label, get, render, goodUp) => {
+  const card = (label, get, render, goodUp, key = null) => {
     const x = get(a);
-    if (!b) return `<div><span>${label}</span><strong>${render(x)}</strong></div>`;
+    if (!b) return `<div><span>${label}</span><strong>${render(x)}</strong>${key ? beforeNote(state.before?.[key], x, render) : ""}</div>`;
     const y = get(b);
     const d = x - y;
     const cls = Math.abs(d) < 1e-9 ? "" : (d > 0) === goodUp ? "pos" : "neg";
     return `<div><span>${label}</span><strong>${render(x)}<small>${t("fig.versus", { v: render(y) })}</small></strong><em class="${cls}">${t("fig.diff", { v: signed(d, render) })}</em></div>`;
   };
   return `<section class="panel summary order-summary" aria-label="${t("fig.summary")}">
-    ${card(t("table.profit"), (r) => r.money.profit, man, true)}
+    ${card(t("table.profit"), (r) => r.money.profit, man, true, "profit")}
+    ${card(t("table.days"), (r) => r.hold.days, days, false, "days")}
     ${card(t("table.income"), (r) => r.money.sales + r.money.subsidy, man, true)}
     ${card(t("table.spending"), spending, man, false)}</section>`;
 }
@@ -43,7 +44,6 @@ const amountOf = (r, id) => (amounts[id] ? amounts[id](r) : r.costs.byCategory[i
 const itemName = (id) => t({ sales: "money.sales", subsidy: "money.subsidy", owner: "money.owner" }[id] ?? `cost.${id}`);
 
 // 施業地などの条件の違いは、班の違いによる差と見分けられないので、結果のすぐ下に出す。わざと変えて比べる人もいるので、注意の色にはしない。
-// そろえるかは人が決める。全部を一度にそろえると、試したい違いまで消えるので、施業地・経営体・作業方法で分ける。
 const shownConditions = 2;
 export function conditionBanner(state) {
   const rows = differentConditions(state);
@@ -51,7 +51,7 @@ export function conditionBanner(state) {
   const list = rows.map(({ target, items }) => {
     const rest = items.length - shownConditions;
     const text = `${items.slice(0, shownConditions).map(([name, a, b]) => t("diff.item", { name, a, b })).join(t("list.slash"))}${rest > 0 ? t("fig.moreConditions", { n: rest }) : ""}`;
-    return `<li><span><b>${t(`diff.${target}`)}</b> ${esc(text)}</span><button type="button" data-action="align" data-id="${target}" aria-label="${esc(t("diff.alignOf", { kind: t(`diff.${target}`) }))}">${t("diff.align")}</button></li>`;
+    return `<li><b>${t(`object.${target}`)}</b> ${esc(text)}</li>`;
   }).join("");
   return `<div class="banner plain order-diff" role="status"><div><strong>${t("diff.title")}</strong> <a href="#changes">${t("fig.toConditions")}</a></div><ul>${list}</ul></div>`;
 }
@@ -130,7 +130,10 @@ function costDetail(state, id) {
     : t("fig.value", { name: itemName(id), value: man(amountOf(a, id)) })}</p>`;
   const assets = [...new Set(all.flatMap((r) => Object.keys(machineDays(r))))].sort(assetOrder);
   // 機械の名前は、その機械の費用の行へのリンクにする
-  const machineLink = (m) => `<a href="#business/machine-${m.split(":")[0]}">${assetName(m)}</a>`;
+  const machineLink = (m) => {
+    const href = `#business/machine-${m.split(":")[0]}`;
+    return state.base ? `${assetName(m)} ${inputLink(state, href, t("link.short"))}` : inputLink(state, href, assetName(m));
+  };
   const perAsset = (rate, waiting) => money(assets.map((m) => [machineLink(m), (r) => {
     const d = machineDays(r)[m];
     return d ? (d.work + (waiting ? d.wait : 0)) * r.rates.machines[m.split(":")[0]][rate] : 0;
@@ -231,8 +234,8 @@ function stageDetail(state, id) {
 // 開いている行なら、内訳の行を返す。同じ費目が2つの表にあっても、行は表ごとに1つだけなので、開くのは1か所になる。
 export function detailRow(state, kind, id, columns) {
   if (state.detail?.kind !== kind || state.detail.id !== id || !result(state.cur)) return "";
-  const links = [kind === "cost" && settingsOf[id] ? `<a href="#business/${settingsOf[id]}">${t("link.business")}</a>` : "",
-    kind === "cost" && inSales[id] ? `<a href="#district/${inSales[id]}">${t("link.sales")}</a>` : ""].filter(Boolean).join(" ");
+  const links = [kind === "cost" && settingsOf[id] ? inputLink(state, `#business/${settingsOf[id]}`, t("link.business")) : "",
+    kind === "cost" && inSales[id] ? inputLink(state, `#district/${inSales[id]}`, t("link.sales")) : ""].filter(Boolean).join(" ");
   return `<tr class="detail-row"><td colspan="${columns}">${kind === "cost" ? costDetail(state, id) : stageDetail(state, id)}
     ${basisFold(state, kind === "cost" ? id : `stage-${id}`)}${links ? `<p class="note">${links}</p>` : ""}</td></tr>`;
 }

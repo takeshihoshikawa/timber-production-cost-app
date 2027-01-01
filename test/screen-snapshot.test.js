@@ -8,13 +8,15 @@ import test from "node:test";
 import { parseBib } from "../scripts/bib.mjs";
 import { exampleSaved, treeVolume } from "../src/model/index.js";
 import * as answers from "../web/answers.js";
-import { compute, computeRefs, refsWith, snapshot } from "../web/compute.js";
+import { comparePage, compareState } from "../web/compare.js";
+import { computeRefs, computeTrial, refsWith, snapshot } from "../web/compute.js";
 import * as figures from "../web/figures.js";
 import * as inputs from "../web/inputs.js";
 import * as sources from "../web/sources.js";
 import * as lists from "../web/lists.js";
-import { align, chooseRef, create, createScenario, edit, editMethod, makeScenario, refKey, refsOf, show } from "../web/objects.js";
-import { blankSaved, fromV4 } from "../web/store.js";
+import { add, addScenario, chooseRef, create, duplicate, edit, matching, open, refKey } from "../web/objects.js";
+import { blankSaved } from "../web/store.js";
+import { fromV4 } from "../web/upgrade.js";
 import { setOtherName } from "../web/text.js";
 import { ja } from "../web/text/ja.js";
 
@@ -29,7 +31,7 @@ const userDistrict = {
     hinoki: { ratios: { A: 30, B: 30 }, prices: null },
   },
   distance: 350, roadLength: 120, ownerPayment: 1500, delivery: null,
-  field: { direction: "mixed", uphillShare: 30, winchShare: 20, soloWinch: { source: "input", daily: 12, evidence: "手元の記録" } },
+  field: { direction: "mixed", uphillShare: 30, winchShare: 20 },
   subsidy: { thinning: "row", age: 6, thinningEligible: true, roadEligible: true, roadSlope: 20, satellite: true, obstacles: true },
 };
 
@@ -73,45 +75,51 @@ function savedWith(changes) {
   const v4 = { calcVersion: "test", business: {}, districts: [], plans: [], adjustments: { k: {} }, selection: { planId: "example-mechanical", baseId: null }, ...structuredClone(changes) };
   const examples = [v4.selection.planId, v4.selection.baseId].map((id) => exampleSaved().plans.find((p) => p.id === id)).filter(Boolean);
   v4.plans.push(...examples.map((p, i) => ({ ...p, name: `シナリオ${i + 1}` })));
-  return fromV4(v4);
+  return fromV4(v4).saved;
 }
 
+// 画面に渡す状態。シナリオを2つ選んでいたら比較の画面、ほかは試算1つの画面
 function stateOf(saved, extra = {}) {
   const state = {
-    saved, open: { crew: true }, costView: "stage", before: null,
-    refs, query: "", route: "scenario", kind: "scenario", page: "list", back: "#scenario", saveOk: true, undo: [], redo: [], notice: null, toast: null, removing: null, openMachine: null,
-    treeVolume: (s, tree) => treeVolume(s, tree), ...extra,
+    saved, open: { crew: true }, costView: "stage", before: null, view: "figures",
+    refs, query: "", route: "scenario", kind: "scenario", page: "list", back: "#scenario", saveOk: true, undo: [], redo: [], toast: null, removing: null, openMachine: null,
+    isOpen: { scenario: true, district: true, crew: true, business: true }, scenario: matching(saved),
+    treeVolume: (s, tree) => treeVolume(s, tree), trial: computeTrial(saved), ...extra,
   };
-  state.cur = compute(state.saved, "a");
-  state.base = compute(state.saved, "b");
-  // 左では、表示中の A が使っているものを開いているとする
-  const a = refsOf(state.saved);
-  state.opened ??= { scenario: a.id, district: a.districtId, crew: a.crewId, business: a.businessId };
-  state.isOpen ??= { scenario: true, district: true, crew: true, business: true };
-  return state;
+  return saved.compare.every(Boolean) ? compareState({ ...state, route: "compare" }) : { ...state, cur: state.trial, base: null };
 }
-// 表示中の A が使うものを書き換える
-const editA = (saved, kind, change) => (kind === "method" ? editMethod(saved, refsOf(saved).id, change) : edit(saved, kind, refsOf(saved)[refKey[kind]], change));
+// 試算が使っているものを書き換える
+const editTrial = (saved, kind, change) => edit(saved, kind, saved.trial[refKey[kind]], change);
+// 試算のシナリオを A に、写して1つを替えたシナリオを B に載せる。返すのは替えたものの id
+function compareWith(saved, kind, template = null) {
+  const first = matching(saved).id;
+  const second = duplicate(saved, "scenario", first);
+  const id = create(saved, kind, template);
+  chooseRef(saved, second, kind, id);
+  saved.compare = [first, second];
+  return id;
+}
 
 const parts = {
-  navigation: lists.navigation, collection: lists.collection, singleHead: lists.singleHead, districtInput: inputs.districtInput, crewInput: inputs.crewInput, systemInput: inputs.systemInput, businessInput: inputs.businessInput,
-  shownHead: lists.shownHead, resultBand: lists.resultBand, backLink: lists.backLink, comparisonTable: answers.comparisonTable,
+  navigation: lists.navigation, collection: lists.collection, singleHead: lists.singleHead, districtInput: inputs.districtInput, crewInput: inputs.crewInput, businessInput: inputs.businessInput,
+  trialHead: lists.trialHead, resultBand: lists.resultBand, backLink: lists.backLink, comparisonTable: answers.comparisonTable,
   changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
   summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, moneyFigure: figures.moneyFigure, conditionBanner: figures.conditionBanner,
   costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel,
   sourcesPage: sources.sourcesPage, notices: lists.notices,
+  comparePage: (state) => (state.compare ? comparePage(state) : ""),
 };
 
 const allOpen = { crew: true, conditions: true, sales: true, subsidy: true, annual: true, assume: true, allSources: true };
 
 const scenarios = {
   default: () => stateOf(savedWith({})),
-  "compare-hand": () => {
-    const saved = savedWith({ selection: { baseId: "example-mechanical", planId: "example-manual" } });
-    // 直前の入力で、シナリオAの利益が 123,456 円上がり、年間の固定費が 50,000 円下がったとする
-    const now = snapshot(saved);
-    const before = { a: { ...now.a, profit: now.a.profit - 123456, fixed: now.a.fixed + 50000 }, b: now.b };
-    return stateOf(saved, { open: allOpen, costView: "category", before });
+  "compare-hand": () => stateOf(savedWith({ selection: { baseId: "example-mechanical", planId: "example-manual" } }), { open: allOpen, costView: "category" }),
+  // 直前の操作で、試算の利益が 123,456 円上がり、日数が1日、年間の固定費が 50,000 円減ったとする
+  before: () => {
+    const saved = savedWith({});
+    const now = snapshot(computeTrial(saved));
+    return stateOf(saved, { open: allOpen, view: "tables", before: { ...now, profit: now.profit - 123456, days: now.days + 1, fixed: now.fixed + 50000 } });
   },
   // 狭い画面（スマホ）：答えの欄は比べるシナリオと比較表のほかは畳み、見出しの横に要約を出す
   phone: () => stateOf(savedWith({ selection: { baseId: "example-mechanical", planId: "example-manual" } }), { narrow: true, open: {} }),
@@ -120,7 +128,7 @@ const scenarios = {
   "user-edits": () => stateOf(savedWith({
     business: richBusiness, districts: [userDistrict], plans: [userPlan], adjustments: { k: { fell: 0.9, forwarder: 1.2 } },
     selection: { baseId: "example-mechanical", planId: "p-user" },
-  }), { open: { ...allOpen, detail: true }, kind: "crew", toast: { text: ja["import.done"].replace("{list}", "シナリオ2つ"), undo: true } }),
+  }), { open: { ...allOpen, method: true }, kind: "crew", toast: { text: ja["import.done"].replace("{list}", "シナリオ2つ"), undo: true } }),
   "user-overhead": () => stateOf(savedWith({
     business: richBusiness, districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" },
   }), { open: { ...allOpen, allSources: false }, route: "sources", kind: "business", openMachine: "processor-025" }),
@@ -162,7 +170,7 @@ for (const [name, make] of Object.entries(scenarios)) {
 
 test("費用の内訳（工程別）には、シナリオBにしかない工程の行も出る", () => {
   const saved = savedWith({ business: { salary: 4000000 } });
-  makeScenario(saved, refsOf(saved).id, "crew", create(saved, "crew", "manual"));
+  compareWith(saved, "crew", "manual");
   const state = stateOf(saved);
   const only = state.base.result.district.rows.map((r) => r.id).filter((id) => !state.cur.result.district.rows.some((r) => r.id === id));
   assert.ok(only.length > 0, "例の手造材には機械造材にない工程がある前提");
@@ -197,19 +205,22 @@ test("内訳の機械ごと・工程ごとの額の合計は、費目の額に�
   }
 });
 
-test("シナリオが無くても、一覧・施業地・経営体・値と出典を出せ、新規のメニューでテンプレートを選べる", () => {
+test("試算に空の枠があっても、一覧・施業地・経営体・値と出典を出せ、作業班が1つも無いときだけシナリオでもテンプレートを選べる", () => {
   const saved = blankSaved();
-  const [district, business] = ["district", "business"].map((kind) => create(saved, kind));
-  const state = (kind, extra) => ({ ...stateOf(savedWith({})), saved, cur: computeRefs(saved, refsWith(saved, { [refKey[kind]]: { district, business }[kind] ?? null })), base: null, kind,
-    opened: { district, business }, isOpen: {}, ...extra });
+  for (const kind of ["district", "business"]) add(saved, kind);
+  const state = (kind, extra) => ({ ...stateOf(saved), cur: computeRefs(saved, refsWith(saved)), kind, ...extra });
   const templates = (kind) => [...lists.collection(state(kind, { newOpen: true })).matchAll(/data-template="(\w*)"/g)].map((m) => m[1]);
-  const five = ["mechanical", "manual", "manualOneFeller", "tower", "swing"];
-  assert.deepEqual([templates("scenario"), templates("crew"), templates("district")], [[...five, ""], ["", ...five], []]);
+  const all = ["", "mechanical", "manual", "manualOneFeller", "tower", "swing"];
+  assert.deepEqual([templates("scenario"), templates("crew"), templates("district")], [all, all, []]);
   assert.ok(!lists.collection(state("crew")).includes("data-template"), "押すまでメニューは出さない");
-  assert.ok(!lists.singleHead(state("district")).includes("make-scenario"));
+  assert.match(lists.noResult(saved), /作業班を作ると、ここに結果が出ます。/);
+  assert.match(lists.trialHead(state("district")), /名称未設定の施業地<.* × 作業班なし × .*名称未設定の経営体</);
   assert.match(inputs.districtInput(state("district")), /value="1000"/);
   assert.ok(!inputs.businessInput(state("business")).includes("<em>使用</em>"), "班が決まらないので、使う機械の印は出さない");
   assert.match(sources.sourcesPage(state("district", { route: "sources" })), /プロセッサ/);
+  create(saved, "crew", "mechanical");
+  assert.deepEqual(templates("scenario"), []);
+  assert.match(lists.noResult(saved), /作業班を選ぶと、ここに結果が出ます。/);
 });
 
 test("どの行にも、複製・エクスポート・削除を置く", () => {
@@ -227,83 +238,129 @@ test("どの行にも、複製・エクスポート・削除を置く", () => {
 
 test("一覧の行に、名前を付けなくても見分けられる中身を添える", () => {
   const saved = savedWith({});
-  editA(saved, "district", (d) => { d.distance = 400; });
+  editTrial(saved, "district", (d) => { d.distance = 400; });
   const line = (kind) => lists.collection(stateOf(saved, { kind })).match(/<small>([^<]*)<\/small>/)[1];
   assert.equal(line("district"), "10.0 ha・1,000 m³・片道 400 m");
   assert.equal(line("crew"), "4人＋作業道開設1人・プロセッサ 0.25型・フォワーダ 4 t");
   assert.match(line("business"), /^給与 361\.0万円・勤務日数/);
-  editA(saved, "business", (b) => { b.values.targetProfit = 3000000; });
+  editTrial(saved, "business", (b) => { b.values.targetProfit = 3000000; });
   assert.equal(line("business"), "目標利益 300.0万円", "経営体は、標準値から変えた値を出す");
 });
 
-test("B で違う値を、施業地の欄の下に添える", () => {
-  const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: "example-mechanical", planId: "p-user" } });
-  const html = inputs.districtInput(stateOf(saved));
-  assert.ok(html.includes("シナリオBで違う値") && html.includes('data-path="d:standingTotal"'));
-});
-
-test("図の比較にも、式の範囲外の注意を出し、狭い画面の下の帯に利益の変化を出す", () => {
+test("図にも、式の範囲外の注意を出す", () => {
   const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" } });
-  const now = snapshot(saved);
-  const state = stateOf(saved, { before: { a: { ...now.a, profit: now.a.profit - 123456 }, b: now.b } });
-  assert.match(figures.figuresView(state), /胸高直径 40 cm は範囲の外/);
-  assert.match(lists.resultBand(state), /変更前/);
+  assert.match(figures.figuresView(stateOf(saved)), /胸高直径 40 cm は範囲の外/);
   assert.doesNotMatch(figures.figuresView(stateOf(savedWith({}))), /class="notes"/);
-  assert.doesNotMatch(lists.resultBand(stateOf(savedWith({}))), /変更前|A /, "変えていないとき、1つだけ表示しているとき");
 });
 
-test("作業班以外の違いは、施業地・経営体・作業方法に分けて出し、そろえると消える", () => {
-  const targets = (saved) => [...figures.conditionBanner(stateOf(saved)).matchAll(/data-action="align" data-id="(\w+)"/g)].map((m) => m[1]);
+test("変更前の値は、図の上の利益と日数、数値の表、1年間の表に出し、比較の画面には出さない", () => {
+  const saved = savedWith({ business: { annualArea: 40 } });
+  const now = snapshot(computeTrial(saved));
+  const before = { ...now, profit: now.profit - 1e5, days: now.days + 1, securedProfit: now.securedProfit - 1e5 };
+  const state = stateOf(saved, { before });
+  const count = (html) => html.match(/変更前/g)?.length ?? 0;
+  assert.deepEqual([figures.summaryBar, answers.comparisonTable, answers.annualPanel].map((part) => count(part(state))), [2, 2, 1]);
+  assert.equal(count(figures.summaryBar(stateOf(saved, { before: now }))), 0, "値が変わらなければ出さない");
+  compareWith(saved, "crew", "manual");
+  assert.equal(count(comparePage(stateOf(saved, { before, view: "tables" }))), 0);
+});
+
+test("狭い画面の下の帯は、3つの名前と、経営体では押した先と同じ1年間の利益を出す", () => {
+  const band = (business, kind) => lists.resultBand(stateOf(savedWith({ business }), { kind })).replace(/<[^>]*>/g, " ");
+  assert.match(band({}, "district"), /シナリオ1の施業地 × 車両系・機械造材 × 名称未設定の経営体.* 利益 .*703\.1万円/);
+  assert.match(band({}, "business"), /生産能力いっぱいのときの利益 .*6,221\.8万円/);
+  assert.match(band({ annualArea: 40 }, "business"), /確保済み事業量のときの利益 .*966\.6万円/);
+  assert.match(band({ annualArea: 200 }, "business"), /確保済み事業量のときの利益 .*こなせない（能力/);
+});
+
+test("1年間の見出しは経営体の名前から始め、仮定と、班の人数と数を書く", () => {
+  const html = (business) => answers.annualPanel(stateOf(savedWith({ business }), { kind: "business" }));
+  assert.match(html({}), /<h2>名称未設定の経営体の1年間<\/h2><p class="annual-of">シナリオ1の施業地のような山を、すべて車両系・機械造材の班（4人＋作業道開設1人、1班）で続けたとき</);
+  const machines = { "processor-025": 2, grapple: 4, winch: 2, "forwarder-4t": 2, backhoe: 1, chainsaw: 6 };
+  assert.match(html({ owned: { workers: 9, machines } }), /、2班）で/);
+  assert.match(html({ owned: { workers: 1, machines } }), /の班（4人＋作業道開設1人）で/, "班を組めないときは、班の数を書かない");
+});
+
+test("作業班以外の違いは、施業地（作業方法を含む）と経営体に分けて出す", () => {
+  const targets = (saved) => [...figures.conditionBanner(stateOf(saved)).matchAll(/<li><b>([^<]*)</g)].map((m) => m[1]);
   assert.deepEqual(targets(savedWith({ selection: { baseId: "example-manual", planId: "example-mechanical" } })), [], "班だけが違うときは出さない");
-  assert.deepEqual(targets(savedWith({})), [], "B が無いときは出さない");
-  const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: "example-mechanical", planId: "p-user" } });
-  assert.deepEqual(targets(saved), ["district", "method"]);
-  chooseRef(saved, refsOf(saved, "b").id, "business", create(saved, "business"));
-  editA(saved, "business", (b) => { b.values.salary = 5000000; });
-  assert.deepEqual(targets(saved), ["district", "business", "method"]);
-  assert.match(figures.conditionBanner(stateOf(saved)), /給与 A 500.0万円、B 361.0万円/);
-  const same = compute(saved, "a").input.district;
-  for (const target of ["district", "business", "method"]) {
-    align(saved, target);
-    assert.ok(!targets(saved).includes(target), target);
-  }
-  assert.deepEqual(targets(saved), []);
-  assert.deepEqual(compute(saved, "a").input.district, same, "A は変わらない");
-});
-
-test("施業地や経営体だけを替えたシナリオと並べると、違いとして出し、変えた条件の表にも出す", () => {
-  for (const [kind, name] of [["district", "平均搬出距離"], ["business", "給与"]]) {
+  assert.deepEqual(targets(savedWith({})), [], "1つだけのときは出さない");
+  for (const [kind, name] of [["district", "施業地"], ["business", "経営体"]]) {
     const saved = savedWith({ districts: [userDistrict], plans: [userPlan], business: { salary: 5000000 }, selection: { baseId: null, planId: "p-user" } });
-    makeScenario(saved, refsOf(saved).id, kind, create(saved, kind));
+    compareWith(saved, kind);
     const state = stateOf(saved, { open: allOpen });
-    assert.ok(figures.conditionBanner(state).includes(`data-id="${kind}"`), kind);
-    assert.ok(answers.changedConditions(state).includes(name), name);
+    assert.deepEqual(targets(saved), [name]);
+    assert.ok(answers.changedConditions(state).includes({ district: "平均搬出距離", business: "給与" }[kind]), name);
+    assert.equal(answers.changedConditions(state).includes("伐倒方向"), kind === "district");
   }
 });
 
-test("印は2つまで付けられ、最後の1つは外せない。A・B は2つ並べたときだけ付ける", () => {
-  const saved = savedWith({ districts: [userDistrict], plans: [userPlan], selection: { baseId: null, planId: "p-user" } });
-  const marks = () => [...lists.collection(stateOf(saved)).matchAll(/data-action="show" data-id="([^"]*)" (checked)? ?\s*(disabled)?/g)].map((m) => [m[1], Boolean(m[2]), Boolean(m[3])]);
-  const other = createScenario(saved, create(saved, "crew", "mechanical"));
-  show(saved, ["p-user"]);
-  assert.deepEqual(marks(), [["p-user", true, true], [other, false, false]]);
-  assert.ok(!lists.shownHead(stateOf(saved)).includes("sw-cur") && !answers.comparisonTable(stateOf(saved)).includes("</span>A</th>"));
-  const third = makeScenario(saved, refsOf(saved).id, "crew", create(saved, "crew", "tower"));
-  assert.deepEqual(marks(), [["p-user", true, false], [other, false, true], [third, true, false]]);
-  assert.ok(lists.shownHead(stateOf(saved)).includes("sw-base") && answers.comparisonTable(stateOf(saved)).includes("</span>A</th>"));
+test("作業方法の違いは、両方の班に効く項目だけを出し、両方とも空欄なら出さない", () => {
+  const banner = (crew, field) => {
+    const saved = savedWith({});
+    const id = duplicate(saved, "district", saved.trial.districtId);
+    edit(saved, "district", id, (d) => { d.field = field; });
+    open(saved, "scenario", addScenario(saved));
+    open(saved, "crew", create(saved, "crew", crew));
+    saved.compare = [saved.scenarios[0].id, addScenario(saved)];
+    return figures.conditionBanner(stateOf(saved));
+  };
+  assert.match(banner("manual", { winchShare: 30 }), /ウインチの材積割合 A 10\.0%（空欄）、B 30\.0%/);
+  assert.equal(banner("manual", { winchShare: 10, direction: "standard" }), "", "空欄のときの値と同じ");
+  assert.equal(banner("manual", { cableDistance: 100 }), "", "車両系には効かない");
+  assert.equal(banner("tower", { winchShare: 30 }), "", "片方の班にしか効かない");
 });
 
-test("表示中のシナリオが使っているものに印を付け、使っていないシナリオをもとに、シナリオを作るボタンを出す", () => {
-  const saved = savedWith({ business: { salary: 4000000 } });
-  const tags = () => Object.fromEntries(lists.collection(stateOf(saved, { kind: "crew" })).split("<li ").slice(1)
-    .map((x) => [x.match(/data-id="([^"]*)"/)[1], x.match(/<em>([^<]*使用中)<\/em>/)?.[1] ?? ""]).filter(([, tag]) => tag));
-  const { crewId } = refsOf(saved);
-  const [manual, tower] = ["manual", "tower"].map((id) => create(saved, "crew", id));
-  assert.deepEqual(tags(), { [crewId]: "使用中" });
-  makeScenario(saved, refsOf(saved).id, "crew", manual);
-  assert.deepEqual(tags(), { [crewId]: "Aで使用中", [manual]: "Bで使用中" });
-  const buttons = (crew) => [...lists.singleHead(stateOf(saved, { kind: "crew", opened: { crew } })).matchAll(/data-base="[^"]*">([^<]*)</g)].map((m) => m[1]);
-  assert.deepEqual([crewId, tower].map(buttons), [["シナリオ2をもとに、この作業班でシナリオを作る"], ["シナリオ1をもとに、この作業班でシナリオを作る", "シナリオ2をもとに、この作業班でシナリオを作る"]]);
+test("比較の画面は選んだ欄のまま並べ、片方だけならその1つを、空なら何をすればよいかを出す", () => {
+  const saved = savedWith({});
+  compareWith(saved, "crew", "manual");
+  const [first, second] = saved.compare;
+  const page = (compare, scenarios = saved.scenarios) => comparePage({ ...stateOf(savedWith({})), saved: { ...saved, compare, scenarios }, view: "figures" });
+  const profit = (html) => html.match(/<strong>([^<]*)</)[1];
+  assert.deepEqual([profit(page([first, second])), profit(page([second, first]))], ["703.1万円", "627.1万円"]);
+  assert.match(page([second, first]), /A − B：−76\.0万円[\s\S]*A − B：＋3\.1 日[\s\S]*経営体の1年間の比較/);
+  assert.match(page([first, first]), /A − B：±0/);
+  const one = page([null, second]);
+  assert.ok(one.includes("627.1万円") && !one.includes("A − B") && one.includes("シナリオを選ぶ"));
+  assert.match(page([null, null]), /シナリオを選ぶと、ここに結果が出ます。/);
+  assert.match(page([null, null], []), /シナリオを作ると、ここで比べられます。/);
+});
+
+test("比較の画面から入力欄へのリンクは、どちらのシナリオの欄かを持つ", () => {
+  const saved = savedWith({});
+  const id = compareWith(saved, "business");
+  edit(saved, "business", id, (b) => { b.values.salary = 5000000; });
+  const state = stateOf(saved, { open: allOpen, detail: { kind: "cost", id: "labor" }, view: "tables" });
+  const targets = (html) => [...html.matchAll(/href="#(?:district|crew|business)[^"]*"( data-scenario="([^"]*)")?/g)].map((m) => m[2]);
+  for (const html of [answers.changedConditions(state), detail(state), answers.annualPanel(state)]) assert.deepEqual([...new Set(targets(html))], saved.compare);
+  const single = stateOf(savedWith({}), { detail: { kind: "cost", id: "labor" } });
+  assert.deepEqual([...new Set(targets(detail(single)))], [undefined]);
+});
+
+test("一覧の印は、試算が使っているものと、使うシナリオの無いものに付け、中身には使っているシナリオの名前を出す", () => {
+  const saved = savedWith({});
+  const own = saved.trial.crewId;
+  const id = add(saved, "crew", "manual");
+  const tags = (kind) => Object.fromEntries(lists.collection(stateOf(saved, { kind })).split("<li ").slice(1)
+    .map((x) => [x.match(/data-id="([^"]*)"/)[1], [...x.matchAll(/<em>([^<]*)<\/em>/g)].map((m) => m[1])]));
+  assert.deepEqual(tags("crew"), { [own]: [], [id]: ["表示中", "使うシナリオなし"] });
+  assert.deepEqual(Object.values(tags("scenario")), [[]], "試算と3つが同じシナリオがない");
+  const head = () => lists.singleHead(stateOf(saved, { kind: "crew" }));
+  assert.match(head(), /使っているシナリオ：なし/);
+  assert.ok(!lists.trialHead(stateOf(saved)).includes('data-kind="scenario"'));
+  open(saved, "crew", own);
+  duplicate(saved, "scenario", saved.scenarios[0].id);
+  assert.match(head(), /使っているシナリオ：シナリオ1、シナリオ2/);
+  assert.match(lists.trialHead(stateOf(saved)), /data-kind="scenario"[^>]*>シナリオ1</);
+  assert.deepEqual([tags("crew")[own], Object.values(tags("scenario"))], [["表示中"], [["表示中"], []]]);
+});
+
+test("作業方法の欄は、班によらず車両系と架線系の両方を出し、空欄の距離は機種ごとの標準値を書く", () => {
+  for (const planId of ["example-mechanical", "example-tower"]) {
+    const html = inputs.districtInput(stateOf(savedWith({ selection: { planId, baseId: null } })));
+    for (const key of ["direction", "winchShare", "cableDistance", "machineReach", "fellReach"]) assert.ok(html.includes(`data-path="d:field.${key}"`), `${planId} ${key}`);
+    assert.match(html, /タワーヤーダ 250 m・スイングヤーダ 75 m[\s\S]*タワーヤーダ 30 m・スイングヤーダ 10 m/);
+  }
 });
 
 test("衛星通信だけが違っても、違いとして出す", () => {
@@ -332,7 +389,7 @@ test("内訳は表の中で1か所だけに開く", () => {
 
 test("経営体が違うときは、1年間の結果にそれぞれの経営体の値を使う", () => {
   const saved = savedWith({ business: { volumePerHectare: 100, annualArea: 80, roadLengthPerHectare: 12.5, targetProfit: 5e6 } });
-  makeScenario(saved, refsOf(saved).id, "business", create(saved, "business")); // A は引き継いだ経営体、B は標準値のままの経営体
+  compareWith(saved, "business"); // A は引き継いだ経営体、B は標準値のままの経営体
   const state = stateOf(saved);
   const html = answers.annualPanel(state);
   const { breakEven } = state.cur.result.annual;
@@ -355,7 +412,7 @@ test("図の額は費目の内訳の A・B と同じで、収入 − 支出 が�
     [a, b].forEach((v, k) => { totals[k] += number(v) * (["sales", "subsidy"].includes(id) ? 1 : -1); });
   }
   [state.cur, state.base].forEach((c, k) => assert.ok(Math.abs(totals[k] - c.result.district.money.profit / 10000) < 0.6));
-  const [profit, income, spending] = [...figures.summaryBar(state).matchAll(/<strong>([^<]*)</g)].map((m) => number(m[1]));
+  const [profit, , income, spending] = [...figures.summaryBar(state).matchAll(/<strong>([^<]*)</g)].map((m) => number(m[1]));
   assert.ok(Math.abs(income - spending - profit) < 0.11);
 });
 
@@ -427,17 +484,17 @@ test("生産性の補正の欄は、使っていない機械も含めて全部�
   assert.ok(!html({ k: { fell: 0.9 }, measured: { fell: 20 } }).includes('data-path="a:k.fell"'), "実測値があるときは調整係数を出さない");
 });
 
-test("シナリオの班の人数は計算と同じ数え方で、作業道を開設しないときは専任の担当を入れず、その理由をシナリオの中身に出す", () => {
+test("シナリオの班の人数は計算と同じ数え方で、作業道を開設しないときは専任の担当を入れず、その理由を作業班の中身に出す", () => {
   const at = (roadLength) => {
     const district = { ...structuredClone(userDistrict), id: "d-road", roadLength };
-    const plan = { ...compute(savedWith({})).plan, id: "p-road", districtId: "d-road" };
+    const plan = { ...computeTrial(savedWith({})).plan, id: "p-road", districtId: "d-road" };
     return stateOf(savedWith({ districts: [district], plans: [plan], selection: { baseId: null, planId: "p-road" } }));
   };
   for (const length of [0, 100]) {
     const state = at(length);
     assert.ok(inputs.crewInput(state).includes("・4人＋作業道開設1人<"), "班だけを見るときは、施業地によらない人数を出す");
     assert.equal(inputs.crewSize(state.cur), state.cur.result.district.crew.workers.length);
-    assert.equal(lists.singleHead(state).includes("人数に入れない"), length === 0);
+    assert.equal(lists.singleHead({ ...state, kind: "crew" }).includes("人数に入れない"), length === 0);
   }
 });
 
@@ -461,7 +518,7 @@ test("3つ目の樹種の名前の記号は、1回だけエスケープする", 
 test("施業地で作業道を開設して年間の延長が 0 m のとき、または開設が事業量に追いつかないときは知らせる", () => {
   const html = (roadLength, roadLengthPerHectare, annualArea = null) => answers.annualPanel(stateOf(savedWith({
     districts: [{ ...structuredClone(userDistrict), id: "d-road", roadLength }],
-    plans: [{ ...compute(savedWith({})).plan, id: "p-road", districtId: "d-road" }],
+    plans: [{ ...computeTrial(savedWith({})).plan, id: "p-road", districtId: "d-road" }],
     business: { roadLengthPerHectare, annualArea }, selection: { baseId: null, planId: "p-road" } })));
   assert.ok(html(300, 0).includes("年間に入れていない"));
   assert.ok(!html(0, 0).includes("年間に入れていない") && !html(300, 10).includes("追いつくのは"));
@@ -470,22 +527,13 @@ test("施業地で作業道を開設して年間の延長が 0 m のとき、ま
 });
 
 test("ウインチの材積割合が 0% なら、木寄せだけの担当者を班の人数に入れず、その理由を出す", () => {
-  const { plan } = compute(savedWith({}));
+  const { plan } = computeTrial(savedWith({}));
   plan.rows.find((r) => r.id === "winch").workers = ["F"];
   const at = (winchShare) => stateOf(savedWith({ districts: [{ ...structuredClone(userDistrict), id: "d-w", roadLength: 0, field: { winchShare } }],
     plans: [{ ...plan, id: "p-w", districtId: "d-w" }], selection: { baseId: null, planId: "p-w" } }));
   for (const share of [0, 10]) {
     const state = at(share);
     assert.equal(inputs.crewSize(state.cur), state.cur.result.district.crew.workers.length);
-    assert.equal(lists.singleHead(state).includes("ウインチの材積割合が 0%"), share === 0);
+    assert.equal(lists.singleHead({ ...state, kind: "crew" }).includes("ウインチの材積割合が 0%"), share === 0);
   }
-});
-
-test("作業方法は、入れた値が空欄のときの値と同じなら違いに出さない", () => {
-  const saved = savedWith({});
-  editA(saved, "method", (f) => { f.direction = "standard"; f.winchShare = 10; });
-  makeScenario(saved, refsOf(saved).id, "crew", create(saved, "crew", "manual"));
-  assert.equal(figures.conditionBanner(stateOf(saved)), "");
-  editA(saved, "method", (f) => { f.winchShare = 30; });
-  assert.match(figures.conditionBanner(stateOf(saved)), /ウインチの材積割合 A 30\.0%、B 10\.0%（空欄）/);
 });

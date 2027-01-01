@@ -34,7 +34,7 @@ export { rowOrder, unitProductivity, unitRows } from "./estimate.js";
 export { treeVolume } from "./productivity.js";
 export { subsidyMethods } from "./subsidy.js";
 export { adjustmentKeys, checkSaved, dropsRoad, exampleSaved, formatName, formatVersion, inputFromSaved, measuredKeys, readAdjustments, upgradeBusiness, upgradeSaved } from "./input.js";
-export { crewTypes, planFromCrewType } from "./defaults.js";
+export { cableDefaults, crewTypes, planFromCrewType } from "./defaults.js";
 export {
   addWorker, chooseMachine, fitMachines, orderWorkers, planWorkers, processChoice, removeWorker, setSystem, systemOf, systemRows, toggleWorker,
   workerRoles,

@@ -212,11 +212,13 @@ main.wrap { padding-top: 1rem; }
 .cmp.year tr.sum th, .cmp.year tr.sum td { font-weight: 700; border-bottom: 1px solid var(--border); }
 
 /* ---- 図で比べる ---- */
-.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding-block: .5rem; flex: none; }
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; padding-block: .5rem; flex: none; }
 .summary div { display: flex; flex-direction: column; min-width: 0; }
 .summary span { font-size: .78rem; color: var(--muted); }
 .summary strong { font-size: 1.2rem; }
 .summary strong small { margin-left: .3rem; font-weight: 400; }
+.summary .before { margin-left: .3rem; font-size: .78rem; color: var(--muted); }
+.summary br { display: none; }
 .summary em { font-style: normal; font-size: .84rem; font-weight: 700; }
 .tabs { display: flex; gap: .2rem; border-bottom: 2px solid var(--border); flex: none; }
 .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; font-weight: 700; color: var(--muted); }
@@ -245,8 +247,6 @@ main.wrap { padding-top: 1rem; }
 .gantt .grow { grid-column: 1 / -1; display: grid; grid-template-columns: inherit; gap: inherit; align-items: center; border: 0; border-radius: .2rem; background: transparent; padding: 0; min-height: 0; font: inherit; color: inherit; text-align: left; }
 .gantt .grow:hover, .drow:hover { background: var(--blue-light); }
 .gantt .grow .label::after, .drow > :first-child::after { content: "\A0\203A"; color: var(--blue); font-weight: 700; }
-.base-diff ul { margin: 0; padding-left: 1.1rem; font-size: .86rem; }
-.base-diff h2 { font-size: .9rem; }
 /* 行の下に開く内訳。表を横に並べる */
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .6rem 1.6rem; align-items: start; }
 .detail-row .cmp th, .detail-row .cmp td.text { white-space: normal; }
@@ -271,14 +271,12 @@ main.wrap { padding-top: 1rem; }
 
 /* ---- 図を1画面に収める（幅の広い画面） ---- */
 .summary em { margin-left: .4rem; }
-/* 3つの金額を横に並べるので、狭い画面では B の値を下の段に送り、金額の途中で折り返さない */
+/* 狭い画面では2段に分け、B の値を下の段に送り、金額の途中で折り返さない */
 @media (max-width: 599.98px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .summary strong { font-size: 1rem; white-space: nowrap; }
   .summary strong small { display: block; margin-left: 0; font-size: .72rem; }
   .summary em { margin-left: 0; font-size: .72rem; }
-}
-@media (max-width: 599.98px) {
-  /* A・B の印と選ぶ欄を同じ行に置く */
 }
 .fig-days { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
 @media (min-width: 920px) {
@@ -335,10 +333,12 @@ main.wrap { padding-top: 1rem; }
   .summary strong { font-size: 1rem; }
 }
 
-/* ---- 作業班の下の「詳細」：欄の幅に収める ---- */
-.crew-detail .fields { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
-.crew-detail .fields > label { margin-top: .4rem; }
-.crew-detail select, .crew-detail input[data-type="text"] { width: 100%; max-width: 100%; min-width: 0; }
+/* ---- 施業地の「作業方法」：欄の幅に収める ---- */
+.method h3 { margin-top: .8rem; font-size: .9rem; }
+.method .fields { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+.method .fields > label { margin-top: .4rem; }
+.method select { width: 100%; max-width: 100%; min-width: 0; }
+.method .note { margin-top: .1rem; }
 
 /* 左の欄の選択肢は欄の幅に収める */
 /* スマートフォンでは、経営体の長い名前の欄を2段にして画面の幅に収める */
@@ -463,11 +463,7 @@ main.wrap { padding-top: 1rem; }
 .new-menu button:hover { background: var(--blue-light); }
 .new-wrap .new-menu > * + * { border-top: 1px solid var(--border); border-radius: 0; }
 .new-items { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .6rem; font-size: .86rem; }
-.right-seg { align-self: start; }
 .banner.plain ul { list-style: none; margin: .15rem 0 0; padding: 0; }
-.banner.plain li { display: flex; align-items: center; justify-content: space-between; gap: .2rem .6rem; flex-wrap: wrap; }
-.banner.plain li > span { flex: 1 1 16rem; min-width: 0; }
-.banner.plain button { font-size: .8rem; padding: .15rem .5rem; color: var(--blue); }
 /* 操作を止めない知らせ。重ねると入力欄や読んでいる表が隠れるので、画面の下に場所を取る。
    幅の広い画面では左右の欄がその分だけ縮む。ページ全体が動く画面では下に張り付き、一番下まで送れば重ならない */
 .notices { display: grid; gap: .4rem; position: sticky; bottom: 0; z-index: 20; }
@@ -479,7 +475,7 @@ main.wrap { padding-top: 1rem; }
 .notice button:hover { background: rgb(255 255 255 / .16); }
 @media (min-width: 920px) { .notices { flex: none; width: min(100%, 1280px); box-sizing: border-box; margin-inline: auto; } .notice { justify-self: end; max-width: 100%; box-sizing: border-box; } }
 /* 下に張り付く帯の上に出す */
-#app:has(> .band) .notices { bottom: 3.4rem; }
+#app:has(> .band) .notices { bottom: 5.4rem; }
 @media (max-width: 599.98px) {
   .objects-bar > .wrap { width: 100%; padding-inline: .3rem; }
   .objects { width: 100%; justify-content: space-between; gap: 0; }
@@ -498,12 +494,14 @@ main.wrap { padding-top: 1rem; }
 @media (min-width: 920px) { .cmp tr { scroll-margin-top: 9rem; } }
 @media (max-width: 919.98px) { .cmp tr { scroll-margin-top: 5rem; } }
 
-/* ---- 表示中のシナリオと、狭い画面の行き来 ---- */
-.mark-head { margin: 0 0 .3rem; font-size: .84rem; color: var(--muted); }
-.mark { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; width: 2.2rem; min-height: 2.75rem; cursor: pointer; }
-.mark:has(:disabled) { cursor: default; }
-.mark input { width: 1.2rem; height: 1.2rem; }
-.side { display: inline-flex; align-items: center; gap: .25rem; margin-right: .35rem; }
+/* ---- 比較の画面 ---- */
+.compare-page { display: flex; flex-direction: column; gap: .8rem; padding-bottom: 3rem; }
+.compare-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1.2rem; }
+.compare-pick > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .2rem .6rem; align-content: start; }
+.compare-pick select { width: 100%; font-weight: 700; }
+.compare-pick small, .compare-pick .link { grid-column: 2; overflow-wrap: anywhere; }
+
+/* ---- 結果の見出しと、狭い画面の行き来 ---- */
 .shown-head { display: grid; gap: .15rem; }
 .shown-head > div { line-height: 1.4; }
 .link { border: 0; background: transparent; padding: 0; min-height: 0; color: var(--blue); font-weight: 700; text-decoration: underline; text-align: left; }
@@ -511,7 +509,8 @@ main.wrap { padding-top: 1rem; }
 .back { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
 /* 中身が短い画面でも、帯は一番下に置く */
 @media (max-width: 919.98px) { #app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; } #app > .layout { flex: 1 0 auto; } }
-@media (max-width: 599.98px) { .object-list .pick { flex-basis: 6rem; padding-inline: .5rem; } .mark { width: 1.8rem; } .object-list li { gap: .1rem; } }
+@media (max-width: 599.98px) { .object-list .pick { flex-basis: 6rem; padding-inline: .5rem; } .object-list li { gap: .1rem; } }
 .band { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: .2rem .9rem; flex-wrap: wrap; min-height: 3.2rem; padding: .3rem 1rem; box-sizing: border-box; background: #132846; color: white; font-weight: 700; text-decoration: none; }
 .band small { color: #c5d3e8; font-weight: 400; }
+.band .band-names { flex: 1 1 100%; line-height: 1.3; }
 .band b { margin-left: auto; }

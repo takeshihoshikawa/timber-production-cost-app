@@ -92,7 +92,7 @@ function stageItems(state, refs, only) {
         <dt>${t("sources.reason")}</dt><dd>${esc(text("reason"))}</dd>
         ${limit ? `<dt>${t("sources.limit")}</dt><dd>${esc(limit)}</dd>` : ""}
         ${r ? `<dt>${t("sources.current")}</dt><dd>${id === "setup" ? t("sources.lines", { n: r.geometry.lines }) : `${value} ${unit}`}${t("list.dot")}${days(r.days)}</dd>` : ""}</dl>
-      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#scenario/method">${t("sources.system")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
+      <p class="note">${t("sources.changeAt")}${dots([...(inDetail.includes(id) ? [`<a href="#district/method">${t("system.title")}</a>`] : []), ...(id === "setup" ? [] : [`<a href="#business/productivity">${t("adjust.title")}</a>`])])}</p></article>`;
   }).join("");
 }
 

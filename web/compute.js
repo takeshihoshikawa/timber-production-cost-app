@@ -1,20 +1,20 @@
 // 画面から計算を呼ぶところ。計算（src/model/）は画面と保存先に依存しない。
 
 import { calculate, formatName, formatVersion, inputFromSaved } from "../src/model/index.js";
-import { find, initialValues, pairKey, refsOf } from "./objects.js";
+import { emptySlots, find, initialValues } from "./objects.js";
 
-// まだ無いもの（id が null）の代わりに使う初めの中身。シナリオが無くても、空欄に入る値や式の値を出すため。
-const initialRefs = { id: "initial", name: null, districtId: null, crewId: null, businessId: null };
+// まだ無いもの（id が null）の代わりに、初めの中身を使う。試算に空の枠があっても、空欄に入る値や式の値を出すため。
 const item = (saved, kind, id) => (id === null ? { id: "initial", name: "", ...initialValues(kind, "mechanical") } : find(saved, kind, id));
-// 表示中の A の組み合わせのうち、changes のものだけを替えた組み合わせ
-export const refsWith = (saved, changes = {}) => ({ ...(refsOf(saved) ?? initialRefs), ...changes });
+// 試算の組み合わせのうち、changes のものだけを替えた組み合わせ
+export const refsWith = (saved, changes = {}) => ({ id: "trial", name: null, ...saved.trial, ...changes });
 
-// 計算は、施業地が作業方法を持ち、経営体が1つの形（v4）で受け取る。組み合わせごとにその形を作って渡す。
+// 計算は、経営体が1つで、シナリオが作業班の割り当てを持つ形（v4）で受け取る。組み合わせごとにその形を作って渡す。
 export function computeRefs(saved, refs) {
   if (!refs) return null;
   const crew = item(saved, "crew", refs.crewId);
   const business = item(saved, "business", refs.businessId);
-  const district = { ...item(saved, "district", refs.districtId), field: saved.methods[pairKey(refs.districtId, refs.crewId)] ?? {} };
+  const own = item(saved, "district", refs.districtId);
+  const district = { ...own, field: own.field ?? {} };
   const { workers, rows, lastMachines } = crew;
   const plan = { id: refs.id, name: refs.name, districtId: district.id, workers, rows, ...(lastMachines ? { lastMachines } : {}) };
   const model = { format: formatName, version: formatVersion, business: business.values, adjustments: business.adjustments, districts: [district], plans: [plan] };
@@ -26,17 +26,21 @@ export function computeRefs(saved, refs) {
     filled: [...filled, ...result.filled], result: result.district ? result : null };
 }
 
-export const compute = (saved, side = "a") => computeRefs(saved, refsOf(saved, side));
+// 試算の結果。空の枠があれば null
+export const computeTrial = (saved) => (emptySlots(saved).length ? null : computeRefs(saved, refsWith(saved)));
 
-// 変更前の値として比較表と1年間の結果に添える値。a と b は表示中のシナリオ。
-export function snapshot(saved) {
-  const of = (c) => ({
-    profit: c?.result?.district.money.profit ?? null,
-    breakEven: c?.result?.annual.breakEven?.volume ?? null,
-    required: c?.result?.annual.required?.volume ?? null,
-    capacity: c?.result?.annual.capacity ?? null,
-    fixed: c?.result?.annual.fixed.total ?? null,
-    margin: c?.result?.annual.margin?.total ?? null,
-  });
-  return { a: of(compute(saved, "a")), b: of(compute(saved, "b")) };
+// 変更前の値として、結果に添える値。
+export function snapshot(c) {
+  const { district, annual } = c?.result ?? {};
+  return {
+    profit: district?.money.profit ?? null,
+    days: district?.hold.days ?? null,
+    breakEven: annual?.breakEven?.volume ?? null,
+    required: annual?.required?.volume ?? null,
+    capacity: annual?.capacity ?? null,
+    fixed: annual?.fixed.total ?? null,
+    margin: annual?.margin?.total ?? null,
+    capacityProfit: annual?.year.capacity?.profit ?? null,
+    securedProfit: annual?.year.secured?.profit ?? null,
+  };
 }

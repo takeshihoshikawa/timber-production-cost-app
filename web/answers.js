@@ -1,12 +1,11 @@
-// 右の答え。部品ごとに独立した関数にし、並びに依存させない（画面の並びを変えるとき、部品の置き場所を替えるだけで済むように）。
+// 右の答えと、比較の画面の中身。部品ごとに独立した関数にし、並びに依存させない（画面の並びを変えるとき、部品の置き場所を替えるだけで済むように）。
 // 丸めは表示にだけ掛け、差は丸める前の値から求める。
-// 2つのシナリオは シナリオA（state.cur）・シナリオB（state.base）と呼び、どの欄も シナリオA → シナリオB の順に並べる。差は A − B。
+// 右の答えは試算の結果（state.cur）1つ。比較の画面（state.compare）では、シナリオA（state.cur）・シナリオB（state.base）の順に並べる。差は A − B。
 
 import { adjustmentKeys, defaultMachines, grades, measuredKeys, rowOrder, species, systemOf, workerRoles } from "../src/model/index.js";
 import { computeRefs } from "./compute.js";
 import { detailRow } from "./figures.js";
-import { ageText, crewSize, fieldLabel, shortageText } from "./inputs.js";
-import { sharedMethods } from "./objects.js";
+import { ageText, crewSize, fieldLabel, peopleText, shortageText } from "./inputs.js";
 import {
   assetName, commas, days, dots, esc, fmt, machineName, man, managementLabel, message, rowName, signed, speciesName, t, tenThousand, workerNo, yen,
 } from "./text.js";
@@ -29,8 +28,15 @@ const m3 = (v) => t("unit.m3Value", { v: fmt(v) });
 const perM3 = (v) => t("unit.yenPerM3Value", { v: fmt(v) });
 const perYear = (v) => t("unit.m3PerYearValue", { v: fmt(v) });
 
-// 別の欄は置かず、比較表と1年間の結果の値の下に、直前の入力で変わる前の値を小さく添える。
-const beforeNote = (prev, now, render) => (prev === null || prev === undefined || now === null || now === undefined || Math.abs(prev - now) < 1e-6
+// 結果から入力欄へのリンク。比較の画面では、どちらのシナリオの欄を開くかが要るので、A と B に分ける（main.js が、そのシナリオを試算にしてから開く）。
+export function inputLink(state, href, text) {
+  if (!state.compare) return `<a href="${href}">${text}</a>`;
+  const cols = [state.cur, state.base].filter(Boolean);
+  return cols.map((c, i) => `<a href="${href}" data-scenario="${esc(c.refs.id)}">${cols.length > 1 ? t("compare.linkOf", { text, side: t(i ? "col.b" : "col.a") }) : text}</a>`).join(" ");
+}
+
+// 別の欄は置かず、結果の値の下に、直前の操作で変わる前の値を小さく添える。
+export const beforeNote = (prev, now, render) => (prev === null || prev === undefined || now === null || now === undefined || Math.abs(prev - now) < 1e-6
   ? "" : `<br><small class="before">${t("before.value", { v: render(prev) })}</small>`);
 
 function bottleneckText(r) {
@@ -56,25 +62,23 @@ function bottleneckPair(r) {
 const rowButton = (state, kind, id, label) => `<button type="button" class="row-open" data-action="detail" data-kind="${kind}" data-id="${id}" aria-expanded="${state.detail?.kind === kind && state.detail.id === id}">${label}</button>`;
 
 export function comparisonTable(state) {
+  const title = t(state.compare ? "table.title" : "table.titleOne");
   const cols = [state.cur, state.base].filter(Boolean);
   const hasBase = Boolean(state.base);
   const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t(state.base ? "col.a" : "col.only")}</th>
     ${hasBase ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${hasBase ? `<th>${t("col.diff")}<br><small>${t("table.diffNote")}</small></th>` : ""}</tr>`;
-  const prev = state.before; // 直前の入力で変わる前の値（なければ null）
+  const prev = state.before; // 直前の操作で変わる前の値（なければ null。比較の画面では出さない）
   const errorText = (c) => c.result ? null : (c.errors.length ? c.errors : [{ id: "planMissing", values: {} }]).map((e) => message(e, (path) => fieldLabel(path, c.saved))).join(" ");
   if (cols.some((c) => !c.result)) {
     const cells = cols.map((c) => c.result ? `<td>${t("table.calculated")}</td>` : `<td class="stopped" role="alert">${esc(errorText(c))}</td>`).join("");
-    return `<section class="panel order-table"><h2>${t("table.title")}</h2><div class="table-scroll"><table class="cmp"><thead>${head}</thead>
+    return `<section class="panel order-table"><h2>${title}</h2><div class="table-scroll"><table class="cmp"><thead>${head}</thead>
       <tbody><tr><th>${t("table.calculation")}</th>${cells}${hasBase ? "<td></td>" : ""}</tr></tbody></table></div></section>`;
   }
   const v = (c, pick) => pick(c.result);
   const line = (label, pick, render, { op = "", goodUp = true, diff = true, cls = "", key = null, detail = null } = {}) => {
     const values = cols.map((c) => v(c, pick));
-    const before = key && prev ? [prev.a[key], prev.b[key]] : [];
-    const cells = values.map((x, i) => `<td>${x === null || x === undefined ? "—" : render(x)}${beforeNote(before[i], x, render)}</td>`).join("");
-    const prevDiff = before.length === 2 && before[0] !== null && before[1] !== null ? before[0] - before[1] : null;
-    const nowDiff = values[0] === null || values[1] === null || values[1] === undefined ? null : values[0] - values[1];
-    const d = hasBase && diff ? diffCell(values[1], values[0], render, goodUp).replace("</td>", `${beforeNote(prevDiff, nowDiff, (x) => signed(x, render))}</td>`) : hasBase ? "<td></td>" : "";
+    const cells = values.map((x) => `<td>${x === null || x === undefined ? "—" : render(x)}${key ? beforeNote(prev?.[key], x, render) : ""}</td>`).join("");
+    const d = hasBase && diff ? diffCell(values[1], values[0], render, goodUp) : hasBase ? "<td></td>" : "";
     return `<tr class="${cls}"><th scope="row"><span class="op">${op}</span>${detail ? rowButton(state, "cost", detail, label) : label}</th>${cells}${d}</tr>${detail ? detailRow(state, "cost", detail, hasBase ? 4 : 2) : ""}`;
   };
   const money = (c) => c.district.money;
@@ -84,7 +88,7 @@ export function comparisonTable(state) {
   const bnRow = `<tr><th scope="row">${t("table.bottleneck")}</th>${bn.map((x) => `<td class="wrap">${esc(x)}</td>`).join("")}${hasBase ? `<td>${bn[0] === bn[1] ? t("table.same") : t("table.changed")}</td>` : ""}</tr>`;
   const subsidyZero = cols.every((c) => (c.result.district.subsidy.amount ?? 0) === 0);
   const rows = [
-    line(t("table.holding"), (r) => r.district.hold.days, (x) => days(x), { goodUp: false }),
+    line(t("table.holding"), (r) => r.district.hold.days, (x) => days(x), { goodUp: false, key: "days" }),
     shortRow, bnRow,
     line(t("table.salesVolume"), (r) => r.district.volumes.salesVolume, m3),
     line(t("money.sales"), (r) => money(r).sales, man, { op: t("op.plus"), detail: "sales" }),
@@ -94,7 +98,7 @@ export function comparisonTable(state) {
     line(t("table.profit"), (r) => money(r).profit, man, { op: t("op.equals"), cls: "profit", key: "profit" }),
     line(t("table.costPerM3"), (r) => money(r).costPerM3, (x) => yen(x), { goodUp: false }),
   ].join("");
-  return `<section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">${t("table.title")}</h2>
+  return `<section class="panel order-table" aria-labelledby="table-h"><h2 id="table-h">${title}</h2>
     <div class="table-scroll"><table class="cmp even"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
     ${notesBlock(state)}
   </section>`;
@@ -197,10 +201,16 @@ export function businessFacts(c) {
   return facts;
 }
 
-// 作業方法のうち、両方の班に効くもの。どちらも空欄なら、値が違っていても機種の違いなので出さない（そろえようがない）。
+// 作業方法のうち、両方の班に効く項目。片方の班にしか効かない項目は、違っていても差の理由にならない。
+function sharedMethods(crewA, crewB) {
+  const both = (system) => [crewA, crewB].every((c) => systemOf(c) === system);
+  return ["direction", "uphillShare", ...(both("vehicle") ? ["winchShare"] : []), ...(both("cable") ? ["cableDistance", "machineReach", "fellReach"] : [])];
+}
+
+// A と B の作業方法の違い。どちらも空欄なら、値が違っていても班の機種の違いなので出さない。
 function methodFacts(state) {
   const [a, b] = [state.cur, state.base];
-  const raws = [a, b].map((c) => c.district.field ?? {});
+  const raws = [a, b].map((c) => c.district.field);
   const fields = [a, b].map((c) => c.input.district.field);
   const blank = (x) => x === null || x === undefined || x === "";
   const mixed = fields.some((f) => f.direction === "mixed");
@@ -209,18 +219,17 @@ function methodFacts(state) {
     direction: (f) => directionName(f.direction),
     uphillShare: (f) => (f.direction === "mixed" ? t("unit.percentValue", { v: fmt(f.uphillShare * 100) }) : "—"),
     winchShare: (f) => t("unit.percentValue", { v: fmt(f.winchShare * 100, 1) }),
-    soloWinch: (f) => (f.soloWinch?.source === "input" ? `${fmt(f.soloWinch.daily, 1)} ${t("unit.m3PerDay")}` : t("changes.auto")),
     cableDistance: (f) => meters(f.cableDistance), machineReach: (f) => meters(f.machineReach), fellReach: (f) => meters(f.fellReach),
   };
   return sharedMethods(a.crew, b.crew).filter((key) => (key !== "uphillShare" || mixed) && !raws.every((raw) => blank(raw[key])))
     .map((key) => ({ key, values: fields.map(value[key]) })).filter(({ values: [x, y] }) => x !== y)
-    .map(({ key, values }) => [t(`system.${key === "soloWinch" ? "soloDaily" : key}`), ...values.map((text, i) => (
-      blank(raws[i][key]) && !["uphillShare", "soloWinch"].includes(key) ? t("changes.blankValue", { v: text }) : text))]);
+    .map(({ key, values }) => [t(`system.${key}`), ...values.map((text, i) => (
+      blank(raws[i][key]) && key !== "uphillShare" ? t("changes.blankValue", { v: text }) : text)), "system"]);
 }
 
 export const pairFacts = (a, b) => a.map(([name, x, group], i) => [name, x, b[i]?.[1], group]).filter(([, x, y]) => x !== y);
 
-// A と B の施業地・経営体の違い：[項目, A の値, B の値, 区分]。同じ施業地・経営体を使っていれば空。
+// A と B の施業地・経営体の違い：[項目, A の値, B の値, 区分]。同じ施業地・経営体を使っていれば空。作業方法は施業地の値なので、施業地の違いに入れる。
 function districtDifferences(state) {
   const { cur: a, base: b } = state;
   if (a.refs.districtId === b.refs.districtId) return [];
@@ -228,14 +237,14 @@ function districtDifferences(state) {
   const same = a.refs.businessId === b.refs.businessId ? b : computeRefs(state.saved, { ...b.refs, businessId: a.refs.businessId });
   const facts = [a, same].map((c) => Object.fromEntries(districtFacts(c).map(([name, value, group]) => [name, [value, group]])));
   const names = [...new Set(facts.flatMap((f) => Object.keys(f)))];
-  return names.map((name) => [name, facts[0][name]?.[0] ?? "—", facts[1][name]?.[0] ?? "—", (facts[0][name] ?? facts[1][name])[1]]).filter(([, x, y]) => x !== y);
+  return names.map((name) => [name, facts[0][name]?.[0] ?? "—", facts[1][name]?.[0] ?? "—", (facts[0][name] ?? facts[1][name])[1]]).filter(([, x, y]) => x !== y).concat(methodFacts(state));
 }
 const businessDifferences = (state) => (state.cur.refs.businessId === state.base.refs.businessId ? [] : pairFacts(businessFacts(state.cur), businessFacts(state.base)));
 
 // 作業班以外の違い。
 export function differentConditions(state) {
   if (!state.cur?.result || !state.base?.result) return [];
-  return [["district", districtDifferences], ["business", businessDifferences], ["method", methodFacts]]
+  return [["district", districtDifferences], ["business", businessDifferences]]
     .map(([target, get]) => ({ target, items: get(state) })).filter(({ items }) => items.length);
 }
 
@@ -250,7 +259,6 @@ export function changedConditions(state) {
   const ready = [a, b].every((c) => c.input?.district && c.input.business);
   if (ready) {
     for (const [name, x, y, g] of districtDifferences(state)) changed[g].push([name, y, x]);
-    for (const [name, x, y] of methodFacts(state)) changed.system.push([name, y, x]);
     for (const [name, x, y, section] of businessDifferences(state)) changed.business.push([name, y, x, section]);
   }
   const [systemA, systemB] = [a, b].map((c) => t(`crewSystem.${systemOf(c.plan)}`));
@@ -272,10 +280,11 @@ export function changedConditions(state) {
   if (changed.sales.length && avg(a) !== null && avg(b) !== null && Math.abs(avg(a) - avg(b)) > 1e-9) changed.sales.push([t("changes.averagePrice"), perM3(avg(a)), perM3(avg(b))]);
   for (const [g, list] of Object.entries(changed)) {
     if (!list.length) continue;
-    const target = (section) => (g === "crew" ? "#crew/open" : g === "system" ? "#scenario/method" : g === "business" ? `#business/${section}` : `#district/${g === "district" ? "conditions" : g}`);
+    const target = (section) => (g === "crew" ? "#crew/open" : g === "system" ? "#district/method" : g === "business" ? `#business/${section}` : `#district/${g === "district" ? "conditions" : g}`);
     items.push(`<tr class="group"><th colspan="3">${groups[g]}</th></tr>`);
     // x はシナリオB、y はシナリオA の値。列はシナリオA、シナリオB の順
-    for (const [k, x, y, section] of list) items.push(`<tr><th><a href="${target(section)}">${esc(k)}</a></th><td>${esc(y)}</td><td>${esc(x)}</td></tr>`);
+    const link = (c, section, text) => `<td><a href="${target(section)}" data-scenario="${esc(c.refs.id)}">${esc(text)}</a></td>`;
+    for (const [k, x, y, section] of list) items.push(`<tr><th>${esc(k)}</th>${link(b, section, y)}${link(a, section, x)}</tr>`);
   }
   const head = `<thead><tr><th>${t("changes.item")}</th><th>${t("col.a")}</th><th>${t("col.b")}</th></tr></thead>`;
   const table = items.length ? `<div class="table-scroll"><table class="changes">${head}<tbody>${items.join("")}</tbody></table></div>` : "";
@@ -468,10 +477,21 @@ function volumeChart(cols) {
     <div class="axis-name x">${t("annual.axisVolume")}</div></div>`;
 }
 
+// 確保済みの事業量をこなせない理由（こなせるなら null）
+const blocked = (x) => (x.shortages.length ? t("annual.blockedShortage")
+  : x.salesVolume !== null && x.salesVolume > x.capacity + 1e-6 ? t("annual.blocked", { capacity: m3(x.capacity) }) : null);
+
+// 1年間の結果を1つの額で表すとき（狭い画面の下の帯）：確保済みの事業量があればその利益、無ければ生産能力いっぱいの利益
+export function annualProfit(x, before) {
+  const secured = x.salesVolume !== null;
+  return { name: t(secured ? "annual.securedProfit" : "annual.capacityProfit"), blocked: secured ? blocked(x) : null,
+    value: (secured ? x.year.secured : x.year.capacity)?.profit ?? null, before: before?.[secured ? "securedProfit" : "capacityProfit"] ?? null };
+}
+
 export function annualPanel(state) {
   const cols = [state.cur, state.base].filter(Boolean);
   if (!cols.length || cols.some((c) => !c.result)) return "";
-  const prev = [state.before?.a, state.before?.b];
+  const prev = state.before;
   const both = cols.length === 2;
   const each = (fn) => cols.map((c, i) => fn(c.result.annual, c, i));
   const secured = cols.some((c) => c.result.annual.salesVolume !== null);
@@ -479,7 +499,7 @@ export function annualPanel(state) {
   const head = `<thead><tr><th></th><th><span class="swatch sw-cur"></span>${t(both ? "col.a" : "col.only")}</th>${both ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th><th>${t("col.diff")}</th>` : ""}</tr></thead>`;
   const row = (label, get, render, { op = "", cls = "", goodUp = null, key = null, sub = null } = {}) => {
     const values = each(get);
-    const cells = values.map((v, i) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? v : render(v)}${sub && typeof v === "number" ? `<small class="sub-value">${sub(v, cols[i])}</small>` : ""}${key && typeof v === "number" ? beforeNote(prev[i]?.[key], v, render) : ""}</td>`).join("");
+    const cells = values.map((v, i) => `<td>${v === null || v === undefined ? "—" : typeof v === "string" ? v : render(v)}${sub && typeof v === "number" ? `<small class="sub-value">${sub(v, cols[i])}</small>` : ""}${key && typeof v === "number" ? beforeNote(prev?.[key], v, render) : ""}</td>`).join("");
     const numbers = values.every((v) => typeof v === "number");
     const diff = !both ? "" : !numbers ? "<td></td>" : goodUp === null ? `<td>${signed(values[0] - values[1], render)}</td>` : diffCell(values[1], values[0], render, goodUp);
     return `<tr class="${cls}"><th scope="row"><span class="op">${op}</span>${label}</th>${cells}${diff}</tr>`;
@@ -501,8 +521,6 @@ export function annualPanel(state) {
       row(t("annual.yearRate"), of((y) => y.profitRate), pct),
     ];
   };
-  const blocked = (x) => (x.shortages.length ? t("annual.blockedShortage")
-    : x.salesVolume !== null && x.salesVolume > x.capacity + 1e-6 ? t("annual.blocked", { capacity: m3(x.capacity) }) : null);
   const list = (fn) => each(fn).map((text, i) => (text ? `<li>${both ? t("annual.of", { name: t(i ? "col.b" : "col.a"), text }) : text}</li>` : "")).join("");
   const reasons = list((x) => (x.required ? "" : t("table.requiredReason", { reasons: t(`required.${x.requiredReason}`) })));
   // 生産能力いっぱいまで働いても届かないときは、図に点が出ないので、その理由を書く。
@@ -529,20 +547,24 @@ export function annualPanel(state) {
       ? t("annual.roadOver", { volume: perYear(x.road.limitVolume), area: area(x.road.limitVolume, c) }) : "";
   });
   const notes = (...keys) => `<ul class="note plain">${keys.filter(Boolean).map((key) => `<li>${t(key)}</li>`).join("")}</ul>`;
-  const sites = cols.map((c) => esc(t("annual.heading", { district: c.district.name, crew: c.crew.name })));
-  const heading = [...new Set(sites)].length > 1 ? `<ul class="annual-of">${sites.map((x, i) => `<li>${t("annual.of", { name: t(i ? "col.b" : "col.a"), text: x })}</li>`).join("")}</ul>` : `<p class="annual-of">${sites[0]}</p>`;
-  return `<section class="panel annual"><h2>${t("annual.title")}</h2>
-    ${heading}<p class="note">${t("annual.scope")}</p>
+  // 固定費には会社全体の一般管理費が入るので、主語は経営体。班の数は、保有する人数と台数を指定しないときは1班になる
+  const titles = cols.map((c) => esc(t("annual.titleOf", { business: c.business.name })));
+  const sites = cols.map((c) => esc(t("annual.heading", { district: c.district.name, crew: c.crew.name,
+    size: c.result.annual.shortages.length ? peopleText(c.plan) : t("annual.crewSize", { people: peopleText(c.plan), teams: fmt(c.result.annual.teams) }) })));
+  const heading = state.compare
+    ? `<h2>${t("annual.compareTitle")}</h2><ul class="annual-of">${sites.map((x, i) => `<li>${both ? t("annual.of", { name: t(i ? "col.b" : "col.a"), text: `${titles[i]}${t("list.slash")}${x}` }) : `${titles[i]}${t("list.slash")}${x}`}</li>`).join("")}</ul>`
+    : `<h2>${titles[0]}</h2><p class="annual-of">${sites[0]}</p>`;
+  return `<section class="panel annual">${heading}<p class="note">${t("annual.scope")}</p>
     ${volumeChart(cols)}
-    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul><p class="note"><a href="#business/terms">${t("link.business")}</a></p>` : ""}
+    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul><p class="note">${inputLink(state, "#business/terms", t("link.business"))}</p>` : ""}
     ${table([
       row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
       ...(target ? [row(t("annual.required"), (x, c) => (c.input.business.targetProfit > 0 ? x.required?.volume ?? null : null), perYear, { goodUp: false, key: "required", sub: area })] : []),
       row(t("annual.capacityRow"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity", sub: area }),
-      row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true }),
-      ...(!secured ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true })]),
+      row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true, key: "capacityProfit" }),
+      ...(!secured ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true, key: "securedProfit" })]),
     ])}
-    ${!secured ? `<p class="note"><a href="#business/terms">${t("annual.yearNoSecured")}</a></p>` : ""}
+    ${!secured ? `<p class="note">${inputLink(state, "#business/terms", t("annual.yearNoSecured"))}</p>` : ""}
     <details class="more" ${state.open.annualYear ? "open" : ""} data-open="annualYear"><summary>${t("annual.yearTitle")}</summary>
       ${!secured ? "" : `<h3>${t("annual.year.secured")}</h3>${table(yearRows((x) => x.year.secured, blocked))}`}
       <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}
