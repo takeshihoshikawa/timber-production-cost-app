@@ -1,3 +1,3 @@
 // 画面の見出しに出す版（公開した日付。同じ日に2度公開するときは .2 を付ける）。
 // 計算の版（src/model/coefficients.js の calcVersion）とは分ける。計算を変えずに計算の版を上げると、前のファイルをインポートしたときに「結果が違うことがある」と誤って知らせる。
-export const appVersion = "2026-12-31";
+export const appVersion = "2027-01-01";
