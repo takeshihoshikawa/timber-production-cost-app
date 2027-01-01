@@ -271,15 +271,30 @@ test("変更前の値は、図の上の利益と日数、数値の表、1年間�
 test("狭い画面の下の帯は、3つの名前と、経営体では押した先と同じ1年間の利益を出す", () => {
   const band = (business, kind) => lists.resultBand(stateOf(savedWith({ business }), { kind })).replace(/<[^>]*>/g, " ");
   assert.match(band({}, "district"), /シナリオ1の施業地 × 車両系・機械造材 × 名称未設定の経営体.* 利益 .*703\.1万円/);
-  assert.match(band({}, "business"), /生産能力いっぱいのときの利益 .*6,221\.8万円/);
-  assert.match(band({ annualArea: 40 }, "business"), /確保済み事業量のときの利益 .*966\.6万円/);
-  assert.match(band({ annualArea: 200 }, "business"), /確保済み事業量のときの利益 .*こなせない（能力/);
+  assert.match(band({}, "business"), /最大利益 .*6,221\.8万円/);
+  assert.match(band({ annualArea: 40 }, "business"), /見込利益 .*966\.6万円/);
+  assert.match(band({ annualArea: 200 }, "business"), /見込利益 .*こなせない（能力/);
 });
 
 test("経営体の結果には、いつも同じ説明文を置かない", () => {
   const html = annualPanel(stateOf(savedWith({}), { kind: "business" }));
   assert.doesNotMatch(html, /class="note/, "知らせることが無ければ、文は出ない");
   assert.match(html, /平均単価（経営体の値）/, "施業地に入れた単価を使わないことは、項目の名前で示す");
+});
+
+test("経営体の内訳は、主な結果と同じ順と名前で並べ、働くほど利益が減るときは最大利益を出さない", () => {
+  const state = (business) => stateOf(savedWith({ business }), { kind: "business" });
+  const titles = (html) => [...html.matchAll(/<h2>([^<]*)</g)].map((m) => m[1]);
+  const names = ["損益分岐点", "年間の生産能力", "最大利益", "見込利益"];
+  const full = state({ annualArea: 40 });
+  assert.deepEqual(titles(answers.annualTables(full)), names);
+  assert.deepEqual([...answers.annualFigure(full).matchAll(/<\/span>([^<]*)<\/th>/g)].map((m) => m[1]).filter((x) => names.includes(x)), names);
+  assert.deepEqual(titles(answers.annualTables(state({}))), names.slice(0, 3));
+  const losing = state({ salesExpense: 50000 });
+  assert.ok(losing.cur.result.annual.margin.total < 0);
+  assert.match(answers.annualFigure(losing), /最大利益<\/th><td>—</);
+  assert.ok(!titles(answers.annualTables(losing)).includes("最大利益"));
+  assert.match(lists.resultBand(losing), /最大利益<\/span><span>—</);
 });
 
 test("作業班以外の違いは、施業地（作業方法を含む）と経営体に分けて出す", () => {
@@ -439,7 +454,7 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   const html = annualPanel(stateOf(savedWith({ selection, business: { annualArea: between / 80 } })));
   assert.equal(html.match(/こなせない（能力/g)?.length, 2, "能力の小さい側だけ、上の表と内訳の表に出す");
   assert.equal(html.match(/<line /g).length, 2, "A と B の線");
-  const profit = html.match(/<tr class="profit">.*?<\/tr>/)[0];
+  const profit = html.slice(html.indexOf("<h2>見込利益")).match(/<tr class="profit">.*?<\/tr>/)[0];
   assert.equal(profit.includes("こなせない"), true);
   const over = annualPanel(stateOf(savedWith({ selection, business: { annualArea: Math.max(x, y) * 2 / 80 } })));
   assert.equal(over.match(/こなせない（能力/g).length, 4);

@@ -477,14 +477,17 @@ function volumeChart(cols) {
 const blocked = (x) => (x.shortages.length ? t("annual.blockedShortage")
   : x.salesVolume !== null && x.salesVolume > x.capacity + 1e-6 ? t("annual.blocked", { capacity: m3(x.capacity) }) : null);
 
-// 1年間の結果を1つの額で表すとき（狭い画面の下の帯）：確保済みの事業量があればその利益、無ければ生産能力いっぱいの利益
+// 生産能力いっぱいまで働いた1年。限界利益が 0 以下だと、働くほど利益が減って最大にならないので null
+const bestYear = (x) => (x.margin?.total > 0 ? x.year.capacity : null);
+
+// 1年間の結果を1つの額で表すとき（狭い画面の下の帯）：確保済みの事業量があれば見込利益、無ければ最大利益
 export function annualProfit(x, before) {
   const secured = x.salesVolume !== null;
   return { name: t(secured ? "annual.securedProfit" : "annual.capacityProfit"), blocked: secured ? blocked(x) : null,
-    value: (secured ? x.year.secured : x.year.capacity)?.profit ?? null, before: before?.[secured ? "securedProfit" : "capacityProfit"] ?? null };
+    value: (secured ? x.year.secured : bestYear(x))?.profit ?? null, before: before?.[secured ? "securedProfit" : "capacityProfit"] ?? null };
 }
 
-// figure は図と主な結果、tables はその内訳（画面の「図」と「数値」）
+// figure は図と主な結果、tables はその内訳（画面の「図」と「数値」）。内訳は、主な結果の行と同じ順と名前で並べる
 function annualParts(state) {
   const cols = [state.cur, state.base].filter(Boolean);
   if (!cols.length || cols.some((c) => !c.result)) return { figure: "", tables: "" };
@@ -551,12 +554,10 @@ function annualParts(state) {
       row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
       ...(target ? [row(t("annual.required"), (x, c) => (c.input.business.targetProfit > 0 ? x.required?.volume ?? null : null), perYear, { goodUp: false, key: "required", sub: area })] : []),
       row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity", sub: area }),
-      row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true, key: "capacityProfit" }),
+      row(t("annual.capacityProfit"), (x) => bestYear(x)?.profit ?? null, man, { goodUp: true, key: "capacityProfit" }),
       ...(!secured ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true, key: "securedProfit" })]),
     ])}`);
   const tables = [
-    panel(t("annual.yearTitle"), `${!secured ? "" : `<h3>${t("annual.year.secured")}</h3>${table(yearRows((x) => x.year.secured, blocked))}`}
-      <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}`),
     panel(t("annual.breakEven"), table([
       row(t("annual.fixed"), (x) => x.fixed.total, man, { cls: "sum", goodUp: false, key: "fixed" }),
       row(t("annual.part.labor"), (x) => x.fixed.labor, man, { cls: "part" }),
@@ -580,6 +581,8 @@ function annualParts(state) {
       row(t("annual.capacity"), (x) => x.capacity, perYear, { op: t("op.equals"), cls: "profit", goodUp: true }),
     ])}
     ${idle ? `<ul class="note">${idle}</ul>` : ""}`),
+    ...(cols.some((c) => bestYear(c.result.annual)) ? [panel(t("annual.capacityProfit"), table(yearRows(bestYear)))] : []),
+    ...(secured ? [panel(t("annual.securedProfit"), table(yearRows((x) => x.year.secured, blocked)))] : []),
     ...(cols.some((c) => c.result.annual.overheadRecovery) ? [panel(t("annual.overheadTitle"), table([
       row(t("annual.overheadRecovered"), (x) => x.overheadRecovery?.recovered ?? null, man),
       row(t("annual.overheadTotal"), (x) => x.overheadRecovery?.management ?? null, man, { op: t("op.minus") }),

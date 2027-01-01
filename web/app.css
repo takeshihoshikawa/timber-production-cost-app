@@ -349,7 +349,6 @@ main.wrap { padding-top: 1rem; }
 .order-input .fields > div { min-width: 0; }
 .order-input .fields select { max-width: 100%; min-width: 0; }
 
-.annual h3 { margin-top: .8rem; font-size: .92rem; }
 .annual .table-scroll { margin-top: .8rem; }
 .even tr.part th, .even tr.part td { font-size: .82rem; color: var(--muted); }
 .even tr.part th { padding-left: 1rem; font-weight: 400; }

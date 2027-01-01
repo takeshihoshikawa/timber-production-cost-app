@@ -40,7 +40,7 @@ export function snapshot(c) {
     capacity: annual?.capacity ?? null,
     fixed: annual?.fixed.total ?? null,
     margin: annual?.margin?.total ?? null,
-    capacityProfit: annual?.year.capacity?.profit ?? null,
+    capacityProfit: annual?.margin?.total > 0 ? annual.year.capacity?.profit ?? null : null,
     securedProfit: annual?.year.secured?.profit ?? null,
   };
 }
