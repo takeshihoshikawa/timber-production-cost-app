@@ -105,7 +105,7 @@ const parts = {
   trialHead: lists.trialHead, resultBand: lists.resultBand, backLink: lists.backLink, comparisonTable: answers.comparisonTable,
   changedConditions: answers.changedConditions, stageFigure: answers.stageFigure, workerFigure: answers.workerFigure,
   summaryBar: figures.summaryBar, viewTabs: figures.viewTabs, moneyFigure: figures.moneyFigure, conditionBanner: figures.conditionBanner,
-  costBreakdown: answers.costBreakdown, annualPanel: answers.annualPanel,
+  costBreakdown: answers.costBreakdown, annualPanel: annualPanel,
   sourcesPage: sources.sourcesPage, notices: lists.notices,
   comparePage: (state) => (state.compare ? comparePage(state) : ""),
 };
@@ -143,6 +143,9 @@ const scenarios = {
     selection: { baseId: "example-mechanical", planId: "example-manual" },
   }), { open: allOpen }),
 };
+
+// 経営体の結果の全部（図と数値）
+function annualPanel(state) { return answers.annualFigure(state) + answers.annualTables(state); }
 
 // 開いている内訳の行
 const detail = (state) => figures.detailRow(state, state.detail.kind, state.detail.id, 4);
@@ -205,7 +208,7 @@ test("内訳の機械ごと・工程ごとの額の合計は、費目の額に�
   }
 });
 
-test("試算に空の枠があっても、一覧・施業地・経営体・値と出典を出せ、作業班が1つも無いときだけシナリオでもテンプレートを選べる", () => {
+test("試算に空の枠があっても、一覧・施業地・経営体・根拠を出せ、作業班が1つも無いときだけシナリオでもテンプレートを選べる", () => {
   const saved = blankSaved();
   for (const kind of ["district", "business"]) add(saved, kind);
   const state = (kind, extra) => ({ ...stateOf(saved), cur: computeRefs(saved, refsWith(saved)), kind, ...extra });
@@ -259,7 +262,7 @@ test("変更前の値は、図の上の利益と日数、数値の表、1年間�
   const before = { ...now, profit: now.profit - 1e5, days: now.days + 1, securedProfit: now.securedProfit - 1e5 };
   const state = stateOf(saved, { before });
   const count = (html) => html.match(/変更前/g)?.length ?? 0;
-  assert.deepEqual([figures.summaryBar, answers.comparisonTable, answers.annualPanel].map((part) => count(part(state))), [2, 2, 1]);
+  assert.deepEqual([figures.summaryBar, answers.comparisonTable, annualPanel].map((part) => count(part(state))), [2, 2, 1]);
   assert.equal(count(figures.summaryBar(stateOf(saved, { before: now }))), 0, "値が変わらなければ出さない");
   compareWith(saved, "crew", "manual");
   assert.equal(count(comparePage(stateOf(saved, { before, view: "tables" }))), 0);
@@ -273,9 +276,8 @@ test("狭い画面の下の帯は、3つの名前と、経営体では押した�
   assert.match(band({ annualArea: 200 }, "business"), /確保済み事業量のときの利益 .*こなせない（能力/);
 });
 
-test("1年間の見出しは経営体の名前から始め、仮定を添える。いつも同じ説明文は置かない", () => {
-  const html = answers.annualPanel(stateOf(savedWith({}), { kind: "business" }));
-  assert.match(html, /<h2>名称未設定の経営体の1年間（同じような山を続けたとき）<\/h2>/);
+test("経営体の結果には、いつも同じ説明文を置かない", () => {
+  const html = annualPanel(stateOf(savedWith({}), { kind: "business" }));
   assert.doesNotMatch(html, /class="note/, "知らせることが無ければ、文は出ない");
   assert.match(html, /平均単価（経営体の値）/, "施業地に入れた単価を使わないことは、項目の名前で示す");
 });
@@ -335,7 +337,7 @@ test("比較の画面から入力欄へのリンクは、変えた条件の値�
   const targets = (html) => [...html.matchAll(/href="#(?:district|crew|business)[^"]*"( data-scenario="([^"]*)")?/g)].map((m) => m[2]);
   assert.deepEqual([...new Set(targets(answers.changedConditions(state)))], saved.compare);
   for (const id of ["labor", "depreciation", "sales"]) assert.deepEqual(targets(detail({ ...state, detail: { kind: "cost", id } })), [], id);
-  assert.deepEqual(targets(answers.annualPanel(state)), []);
+  assert.deepEqual(targets(annualPanel(state)), []);
   const single = stateOf(savedWith({}), { detail: { kind: "cost", id: "labor" } });
   assert.deepEqual([...new Set(targets(detail(single)))], [undefined]);
 });
@@ -394,7 +396,7 @@ test("経営体が違うときは、1年間の結果にそれぞれの経営体�
   const saved = savedWith({ business: { volumePerHectare: 100, annualArea: 80, roadLengthPerHectare: 12.5, targetProfit: 5e6 } });
   compareWith(saved, "business"); // A は引き継いだ経営体、B は標準値のままの経営体
   const state = stateOf(saved);
-  const html = answers.annualPanel(state);
+  const html = annualPanel(state);
   const { breakEven } = state.cur.result.annual;
   assert.ok(html.includes(`<small class="sub-value">${(breakEven.volume / 100).toFixed(1)} ha</small>`), "面積は A の経営体の ha あたり販売材積で直す");
   for (const text of ["こなせない（能力", "目標利益に必要な事業量", "作業道の補助"]) assert.ok(html.includes(text), text);
@@ -434,16 +436,16 @@ test("事業量と利益は A と B を並べ、確保済みの事業量が能�
   const { cur, base } = stateOf(savedWith({ selection }));
   const [x, y] = [cur, base].map((c) => c.result.annual.capacity);
   const between = (x + y) / 2;
-  const html = answers.annualPanel(stateOf(savedWith({ selection, business: { annualArea: between / 80 } })));
+  const html = annualPanel(stateOf(savedWith({ selection, business: { annualArea: between / 80 } })));
   assert.equal(html.match(/こなせない（能力/g)?.length, 2, "能力の小さい側だけ、上の表と内訳の表に出す");
   assert.equal(html.match(/<line /g).length, 2, "A と B の線");
   const profit = html.match(/<tr class="profit">.*?<\/tr>/)[0];
   assert.equal(profit.includes("こなせない"), true);
-  const over = answers.annualPanel(stateOf(savedWith({ selection, business: { annualArea: Math.max(x, y) * 2 / 80 } })));
+  const over = annualPanel(stateOf(savedWith({ selection, business: { annualArea: Math.max(x, y) * 2 / 80 } })));
   assert.equal(over.match(/こなせない（能力/g).length, 4);
   assert.ok(!html.includes("data-path") && inputs.businessInput(stateOf(savedWith({}))).includes('data-path="b:annualArea"'));
   assert.match(inputs.businessInput(stateOf(savedWith({ business: { targetProfit: 5e6 } }))), /data-path="b:targetProfit" value="500" data-scale="10000"/, "目標利益は万円で入れ、円で保存する");
-  const high = answers.annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
+  const high = annualPanel(stateOf(savedWith({ selection, business: { targetProfit: 1e9 } })));
   assert.equal(high.match(/目標利益に届かない/g).length, 2);
   assert.match(high, /class="pt start"[^>]*>目標利益</, "届かないときは点がないので、線の左端に出す");
   assert.equal(high.match(/class="pt foot[^>]*>損益分岐点</g).length, 1, "損益分岐点は目標利益によらず、文字は1つだけ出す");
@@ -518,7 +520,7 @@ test("3つ目の樹種の名前の記号は、1回だけエスケープする", 
 });
 
 test("施業地で作業道を開設して年間の延長が 0 m のとき、または開設が事業量に追いつかないときは知らせる", () => {
-  const html = (roadLength, roadLengthPerHectare, annualArea = null) => answers.annualPanel(stateOf(savedWith({
+  const html = (roadLength, roadLengthPerHectare, annualArea = null) => annualPanel(stateOf(savedWith({
     districts: [{ ...structuredClone(userDistrict), id: "d-road", roadLength }],
     plans: [{ ...computeTrial(savedWith({})).plan, id: "p-road", districtId: "d-road" }],
     business: { roadLengthPerHectare, annualArea }, selection: { baseId: null, planId: "p-road" } })));

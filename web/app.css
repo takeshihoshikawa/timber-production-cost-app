@@ -349,7 +349,7 @@ main.wrap { padding-top: 1rem; }
 .order-input .fields > div { min-width: 0; }
 .order-input .fields select { max-width: 100%; min-width: 0; }
 
-.annual h3 { margin-top: 1rem; }
+.annual h3 { margin-top: .8rem; font-size: .92rem; }
 .annual .table-scroll { margin-top: .8rem; }
 .even tr.part th, .even tr.part td { font-size: .82rem; color: var(--muted); }
 .even tr.part th { padding-left: 1rem; font-weight: 400; }
@@ -358,7 +358,6 @@ main.wrap { padding-top: 1rem; }
 .cmp.even th:first-child { width: 37%; white-space: normal; }
 .cmp.even td, .cmp.even .err { white-space: normal; padding-left: .2rem; padding-right: .2rem; }
 .annual ul.err { margin: .6rem 0 0; }
-.annual details.more > summary { cursor: pointer; font-weight: 700; padding: .6rem 0; }
 
 /* 生産物：樹種を横に並べた表 */
 .species-table th, .species-table td { padding: .2rem .25rem; }

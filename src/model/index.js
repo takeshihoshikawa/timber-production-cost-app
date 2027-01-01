@@ -27,7 +27,7 @@ export function calculateSaved(saved, planId) {
 }
 
 export { calcVersion };
-// 画面が使う定数と、値と出典の画面に出す係数・標準値（画面はこのファイルだけを読む）。
+// 画面が使う定数と、根拠の画面に出す係数・標準値（画面はこのファイルだけを読む）。
 export { coefficients, pendingSources, standardHours } from "./coefficients.js";
 export { defaultBusiness, defaultDistrictConditions, defaultMachines, grades, species } from "./defaults.js";
 export { rowOrder, unitProductivity, unitRows } from "./estimate.js";

@@ -1,4 +1,4 @@
-// 文献の一覧：docs/refs.bib から、値と出典で使う短い書誌と長い書誌を作る。
+// 文献の一覧：docs/refs.bib から、根拠で使う短い書誌と長い書誌を作る。
 export function parseBib(text) {
   const out = {};
   for (const m of text.matchAll(/@\w+\{([^,\s]+),([\s\S]*?)\n\}/g)) {

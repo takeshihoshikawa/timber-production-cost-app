@@ -13,7 +13,7 @@ const countyMachine = (purchasePrice, repairRate, ratedHours, fuelPerHour, extra
   fuelLitersPerDay: null, fuelPrice: null, fuelPerDay: fuelPerHour * standardHours, wearPerM3: 0,
   source: county, priceSource: county, priceConfidence: null, ...extra,
 });
-// 高性能林業機械の購入価格は、設計基準の価格が古いので作者が置いた案（確かさ low・mid・high を値と出典に出す）。
+// 高性能林業機械の購入価格は、設計基準の価格が古いので作者が置いた案（確かさ low・mid・high を根拠に出す）。
 // 購入補助は高性能林業機械だけ購入価格の 50%（作者の仮定）。修理費率・耐用時間・燃料は設計基準のまま。
 const highPerformance = (purchasePrice, priceConfidence) => ({
   purchasePrice, purchaseSubsidy: purchasePrice * 0.5, priceSource: "author2026kikaikakaku", priceConfidence,

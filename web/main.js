@@ -2,7 +2,7 @@
 // 左で開くのはいつも試算（saved.trial）が使っているもので、右にはその結果を出す。左右がずれないように、左で開いたものの id は別に持たない。
 
 import { addWorker, chooseMachine, orderWorkers, removeWorker, setSystem, toggleWorker, treeVolume } from "../src/model/index.js";
-import { annualPanel, comparisonTable, costBreakdown } from "./answers.js";
+import { annualFigure, annualTables, comparisonTable, costBreakdown } from "./answers.js";
 import { comparePage } from "./compare.js";
 import { computeRefs, computeTrial, refsWith, snapshot } from "./compute.js";
 import { figuresView, resultHead, viewTabs } from "./figures.js";
@@ -218,8 +218,9 @@ function answersColumn() {
   if (!state.trial) return `${head}<section class="panel">${noResult(state.saved)}</section>`;
   // 計算できないときは、理由を比較表で出す
   if (!state.trial.result) return head + comparisonTable(right);
-  if (state.kind === "business") return head + annualPanel(right);
-  const body = state.view === "tables" ? [comparisonTable(right), costBreakdown(right)] : [figuresView(right)];
+  const isTables = state.view === "tables";
+  if (state.kind === "business") return [head, viewTabs(right), isTables ? annualTables(right) : annualFigure(right)].join("");
+  const body = isTables ? [comparisonTable(right), costBreakdown(right)] : [figuresView(right)];
   return [head, resultHead(right), viewTabs(right), ...body].join("");
 }
 
@@ -399,7 +400,7 @@ function openObject(kind, id) {
   return goTo(hash, () => show(kind, id));
 }
 
-// scroll：ブラウザの「戻る」と、値と出典から戻るときの位置
+// scroll：ブラウザの「戻る」と、根拠から戻るときの位置
 function go(scroll = null) {
   const { route, section } = readHash();
   const from = state.route;

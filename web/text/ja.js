@@ -4,8 +4,8 @@ export const ja = {
   "app.title": "木材生産の経費と事業量",
   "app.saved": "このブラウザに保存済み",
   "app.saveFailed": "このブラウザには保存できません。閉じると消えるので、「すべてエクスポート」でファイルに残してください。",
-  "nav.sources": "値と出典",
-  "nav.menu": "メニュー（すべてエクスポート・すべてクリア・値と出典）",
+  "nav.sources": "根拠",
+  "nav.menu": "メニュー（すべてエクスポート・すべてクリア・根拠）",
 
   "row.road": "作業道開設", "row.fell": "伐倒", "row.direct": "木寄せ（直取り）", "row.winch": "木寄せ",
   "row.cable": "架線集材", "row.setup": "架設・撤去", "row.process": "造材", "row.carry": "集材", "row.stack": "追加の椪積",
@@ -148,14 +148,14 @@ export const ja = {
   "source.road.reason": "情報化施工の技術体系にある長野の通常施工の観測から採った暫定値",
   "source.road.limit": "班の拘束日数に含めない",
 
-  // 値と出典の画面（sources.js）
+  // 根拠の画面（sources.js）
   "unit.mPerDay": "m/日",
   "unit.mPerHa": "m/ha",
   "unit.haPerYear": "ha/年",
   "unit.yenPerM": "円/m",
   "unit.m3PerDay": "m³/日",
   "unit.persons": "{n}人",
-  "sources.title": "値と出典",
+  "sources.title": "根拠",
   "sources.lead": "計算の版 {version}",
   "sources.search": "値を探す",
   "sources.searchExample": "例：木材価格、人件費、フォワーダ",
@@ -319,7 +319,7 @@ export const ja = {
   "system.processMachine": "造材の機械",
   "system.carryMachine": "集材の機械",
   "system.cableMachine": "架線集材の機械",
-  "system.formulaLink": "式と出典",
+  "system.formulaLink": "根拠",
   "system.direction": "伐倒方向",
   "directionChoice.standard": "指定しない（上方 42%・下方 58%）",
   "directionChoice.downhill": "下方",
@@ -504,10 +504,8 @@ export const ja = {
 
   // 事業量と利益（answers.js）
   "annual.breakEven": "損益分岐点",
-  "annual.breakEvenRow": "損益分岐点（利益が 0 になる事業量）",
   "annual.capacity": "年間の生産能力",
   "annual.required": "目標利益に必要な事業量",
-  "annual.capacityRow": "年間の生産能力（1年にこなせる事業量）",
   "annual.fixed": "年間の固定費",
   "annual.machineCount": "{machine} {n}台",
   "annual.shortages": "足りない人・機械：{list}",
@@ -527,7 +525,6 @@ export const ja = {
   "annual.securedRest": "事業量",
   "annual.roadNotSet": "→「ha あたり作業道開設延長」が 0 m なので、作業道開設の費用と補助は年間に入れていない",
   "annual.roadOver": "作業道の開設が追いつくのは {volume}（{area}）まで",
-  "annual.capacityTitle": "年間の生産能力の求め方",
   "annual.workDays": "年間の勤務日数",
   "annual.holdDays": "班の拘束日数（この施業地1か所）",
   "annual.siteVolume": "この施業地の販売材積",
@@ -542,10 +539,10 @@ export const ja = {
   "annual.axisVolume": "事業量（m³/年）",
   "annual.capacityProfit": "生産能力いっぱいのときの利益",
   "annual.securedProfit": "確保済み事業量のときの利益",
-  "annual.yearTitle": "収入と支出の内訳",
+  "annual.yearTitle": "収入と支出",
   "annual.belowBreakEven": "生産能力いっぱいまで働いても、損益分岐点に届かない",
   "annual.unreachable": "生産能力いっぱいまで働いても、目標利益に届かない",
-  "annual.overheadTitle": "この率で、年間の一般管理費を回収できるか",
+  "annual.overheadTitle": "一般管理費の回収",
 
   // シナリオの複製（store.js）
   "copy.name": "{name}（{n}）",
@@ -575,7 +572,6 @@ export const ja = {
   "fig.managementPerDay": "1人日あたりの一般管理費（円）",
   "fig.stagePersonDays": "延べ人日",
   "fig.perPerson": "1人あたり（m³/人日）", "fig.perPersonRoad": "1人あたり（m/人日）",
-  "annual.partsTitle": "損益分岐点の求め方",
   "link.sales": "→生産物で変更する",
   "link.business": "→経営体の設定で変更する",
   "subsidy.receive": "受ける",
@@ -690,7 +686,7 @@ export const ja = {
   "changes.blankValue": "{v}（空欄）",
   "yes": "あり", "no": "なし",
   "fig.stageRow": "上の行の額（人件費・償却費）",
-  "annual.titleOf": "{business}の1年間（同じような山を続けたとき）", "annual.title": "1年間（同じような山を続けたとき）",
+"annual.title": "事業量と利益",
 
   // 経営体の機械（inputs.js）
   "machines.used": "使用", "machines.changed": "変更あり",

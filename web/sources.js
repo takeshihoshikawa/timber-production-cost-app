@@ -1,5 +1,5 @@
-// 値と出典。
-// 値と出典は係数のデータ（src/model/coefficients.js）と標準値から作り、計算仕様と食い違わないようにする。
+// 根拠。
+// 根拠は係数のデータ（src/model/coefficients.js）と標準値から作り、計算仕様と食い違わないようにする。
 // 文献は docs/refs.bib から作る refs.json（build のときに作る）と、refs.bib に無い資料（pendingSources）。
 // 文は文言の表（web/text/ja.js）の source.* と sources.* に置き、式の数はここで係数から渡す。
 

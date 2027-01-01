@@ -484,9 +484,10 @@ export function annualProfit(x, before) {
     value: (secured ? x.year.secured : x.year.capacity)?.profit ?? null, before: before?.[secured ? "securedProfit" : "capacityProfit"] ?? null };
 }
 
-export function annualPanel(state) {
+// figure は図と主な結果、tables はその内訳（画面の「図」と「数値」）
+function annualParts(state) {
   const cols = [state.cur, state.base].filter(Boolean);
-  if (!cols.length || cols.some((c) => !c.result)) return "";
+  if (!cols.length || cols.some((c) => !c.result)) return { figure: "", tables: "" };
   const prev = state.before;
   const both = cols.length === 2;
   const each = (fn) => cols.map((c, i) => fn(c.result.annual, c, i));
@@ -542,24 +543,21 @@ export function annualPanel(state) {
     return !x.shortages.length && Math.max(x.salesVolume ?? 0, x.capacity) > x.road.limitVolume + 1e-6
       ? t("annual.roadOver", { volume: perYear(x.road.limitVolume), area: area(x.road.limitVolume, c) }) : "";
   });
-  // 固定費には会社全体の一般管理費が入るので、主語は経営体。施業地や班を替えると値が動くので、仮定も見出しに入れる
-  const title = state.compare ? t("annual.title") : esc(t("annual.titleOf", { business: cols[0].business.name }));
-  return `<section class="panel annual"><h2>${title}</h2>
+  const panel = (title, body) => `<section class="panel annual"><h2>${title}</h2>${body}</section>`;
+  const figure = panel(t("annual.title"), `
     ${volumeChart(cols)}
     ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul>` : ""}
     ${table([
-      row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
+      row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
       ...(target ? [row(t("annual.required"), (x, c) => (c.input.business.targetProfit > 0 ? x.required?.volume ?? null : null), perYear, { goodUp: false, key: "required", sub: area })] : []),
-      row(t("annual.capacityRow"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity", sub: area }),
+      row(t("annual.capacity"), (x) => x.capacity, perYear, { goodUp: true, key: "capacity", sub: area }),
       row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true, key: "capacityProfit" }),
       ...(!secured ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true, key: "securedProfit" })]),
-    ])}
-    <details class="more" ${state.open.annualYear ? "open" : ""} data-open="annualYear"><summary>${t("annual.yearTitle")}</summary>
-      ${!secured ? "" : `<h3>${t("annual.year.secured")}</h3>${table(yearRows((x) => x.year.secured, blocked))}`}
-      <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}
-    </details></section>
-    <section class="panel annual"><h2>${t("annual.partsTitle")}</h2>
-    ${table([
+    ])}`);
+  const tables = [
+    panel(t("annual.yearTitle"), `${!secured ? "" : `<h3>${t("annual.year.secured")}</h3>${table(yearRows((x) => x.year.secured, blocked))}`}
+      <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}`),
+    panel(t("annual.breakEven"), table([
       row(t("annual.fixed"), (x) => x.fixed.total, man, { cls: "sum", goodUp: false, key: "fixed" }),
       row(t("annual.part.labor"), (x) => x.fixed.labor, man, { cls: "part" }),
       row(t("annual.part.depreciation"), (x) => x.fixed.depreciation, man, { cls: "part" }),
@@ -573,21 +571,22 @@ export function annualPanel(state) {
       row(t("annual.part.transport"), margin((m) => m.transport), yen1, { cls: "part", op: t("op.minus") }),
       ...(usesRoad ? [row(t("annual.part.road"), margin((m) => m.roadRunning), yen1, { cls: "part", op: t("op.minus") })] : []),
       row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { op: t("op.equals"), cls: "profit", goodUp: false }),
-    ])}
-    </section>
-    <section class="panel annual"><h2>${t("annual.capacityTitle")}</h2>
-    ${table([
+    ])),
+    panel(t("annual.capacity"), `${table([
       row(t("annual.workDays"), (x, c) => c.input.business.workDays, days),
       row(t("annual.holdDays"), (x, c) => c.result.district.hold.days, days, { op: t("op.divide"), goodUp: false }),
       row(t("annual.siteVolume"), (x, c) => c.result.district.volumes.salesVolume, m3, { op: t("op.times") }),
       ...(cols.some((c) => c.result.annual.owned.mode === "entered") ? [row(t("annual.teamCount"), (x) => x.teams, (v) => t("unit.teams", { v: fmt(v) }), { op: t("op.times"), goodUp: true })] : []),
       row(t("annual.capacity"), (x) => x.capacity, perYear, { op: t("op.equals"), cls: "profit", goodUp: true }),
     ])}
-    ${idle ? `<ul class="note">${idle}</ul>` : ""}</section>
-    ${cols.some((c) => c.result.annual.overheadRecovery) ? `<section class="panel annual"><h2>${t("annual.overheadTitle")}</h2>
-    ${table([
+    ${idle ? `<ul class="note">${idle}</ul>` : ""}`),
+    ...(cols.some((c) => c.result.annual.overheadRecovery) ? [panel(t("annual.overheadTitle"), table([
       row(t("annual.overheadRecovered"), (x) => x.overheadRecovery?.recovered ?? null, man),
       row(t("annual.overheadTotal"), (x) => x.overheadRecovery?.management ?? null, man, { op: t("op.minus") }),
       row(t("annual.overheadDiff"), (x) => x.overheadRecovery?.difference ?? null, man, { op: t("op.equals"), cls: "profit", goodUp: true }),
-    ])}</section>` : ""}`;
+    ]))] : []),
+  ].join("");
+  return { figure, tables };
 }
+export const annualFigure = (state) => annualParts(state).figure;
+export const annualTables = (state) => annualParts(state).tables;

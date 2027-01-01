@@ -1,7 +1,7 @@
 // 比較の画面：シナリオを2つまで載せておく場所。ここでは値を直さない。
 // 選んだ欄のまま左を A、右を B とし、差は A − B。中身の部品は、試算1つの結果と同じものに2つ渡す。
 
-import { annualPanel, changedConditions, comparisonTable, costBreakdown } from "./answers.js";
+import { annualFigure, annualTables, changedConditions, comparisonTable, costBreakdown } from "./answers.js";
 import { computeRefs } from "./compute.js";
 import { conditionBanner, figuresView, summaryBar } from "./figures.js";
 import { partNames } from "./lists.js";
@@ -37,7 +37,8 @@ export function comparePage(original) {
   const now = state.compareTab ?? "site";
   const tabs = `<nav class="tabs">${["site", "year"].map((id) => `<button type="button" data-action="compare-tab" data-view="${id}" aria-pressed="${now === id}">${t(`compare.tab.${id}`)}</button>`).join("")}</nav>`;
   // 図と数値までタブにすると2段になるので、数値は図の下に畳む
-  const site = () => `${summaryBar(state)}${figuresView(state)}<details class="compare-tables" ${state.open.tables ? "open" : ""} data-open="tables"><summary>${t("fig.tab.tables")}</summary>
-    ${comparisonTable(state)}${costBreakdown(state)}${changedConditions(state)}</details>`;
-  return [head, conditionBanner(state), tabs, now === "year" ? annualPanel(state) : site()].join("");
+  const [figure, tables] = now === "year" ? [annualFigure(state), annualTables(state)]
+    : [summaryBar(state) + figuresView(state), comparisonTable(state) + costBreakdown(state) + changedConditions(state)];
+  return `${head}${conditionBanner(state)}${tabs}${figure}<details class="compare-tables" ${state.open.tables ? "open" : ""} data-open="tables"><summary>${t("fig.tab.tables")}</summary>
+    ${tables}</details>`;
 }
