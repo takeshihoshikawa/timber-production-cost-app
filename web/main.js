@@ -354,13 +354,16 @@ function putScroll({ left, right }) {
 function rememberView() {
   const { route, page, view, compareTab, detail, costView, saved } = state;
   const scenario = route === "scenario" && page === "open" ? state.scenario?.id ?? null : null;
-  history.replaceState({ trial: { ...saved.trial }, scenario, view, compareTab, detail, costView, scroll: scrollNow() }, "");
+  history.replaceState({ trial: { ...saved.trial }, scenario, view, detail, costView, scroll: scrollNow(),
+    ...(route === "compare" ? { compareTab } : {}) }, "");
 }
 
 // 戻った先の試算に合わせる。値は今のもので計算する。使っていたものが消えていれば、試算は今のままにして false を返す。
 // 空だった枠は、今のものを使い続ける（何も無かったときまで戻っても、作ったものの結果が消えないように）。
 function restoreView({ trial, scenario, view, compareTab, detail, costView }) {
-  Object.assign(state, { view, compareTab, detail, costView, before: null, removing: null });
+  Object.assign(state, { view, detail, costView, before: null, removing: null });
+  // 比較のタブは、比較の画面に戻ったときだけ戻す。ほかの画面に戻っただけで、次に開く比較のタブが変わらないように
+  if (compareTab) state.compareTab = compareTab;
   const { saved } = state;
   if (scenario) {
     if (!find(saved, "scenario", scenario)) return false;
