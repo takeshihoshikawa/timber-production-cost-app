@@ -57,8 +57,7 @@ export function districtInput(state) {
   const oldAge = d?.subsidy?.age ? d.subsidy.age * 5 : "";
   const treeVolume = d && res && res.rows.length && cur.result ? fmt(state.treeVolume("sugi", d), 3) : "—";
   const trees = `<div class="fields">
-      ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }),
-          district.area === null || district.area === undefined ? t("district.areaBlank", { volume: fmt(cur.input?.business.volumePerHectare) }) : "")}
+      ${field(t("district.area"), numberInput("d:area", district.area, res ? fmt(res.area, 1) : "", { unit: "ha", label: t("district.area") }))}
       ${field(t("subsidy.standAge"), numberInput("d:subsidy.standAge", district.subsidy?.standAge, oldAge, { unit: t("unit.years"), label: t("subsidy.standAge"), step: 1, min: 1 }))}
       ${field(t("district.standingTotal"), numberInput("d:standingTotal", district.standingTotal, "0", { unit: "m³", label: t("district.standingTotal"), width: "5.4rem" }))}
       ${field(t("district.dbh"), numberInput("d:dbh", district.dbh, d?.dbh, { unit: "cm", label: t("district.dbh"), width: "4.4rem" }))}
@@ -91,7 +90,6 @@ function perM3Input(state, key) {
   const name = t(`business.${key}`);
   return `<section class="panel" id="district-${key}"><h2>${name}</h2>
     ${numberInput(`d:${key}`, state.cur.district[key], state.cur.input?.district[key], { unit: t("unit.yenPerM3"), label: name })}
-    <p class="note"><a href="#business/terms">${t("link.business")}</a></p>
   </section>`;
 }
 
@@ -109,10 +107,10 @@ export function peopleText(plan) {
   const road = new Set((plan.rows.find((r) => r.id === "road")?.workers ?? []).filter((w) => !timber.has(w)));
   return `${t("unit.persons", { n: timber.size })}${road.size ? t("crew.roadPeople", { n: road.size }) : ""}`;
 }
-// 組み合わせによって人数に入らない担当者（作業道の開設延長やウインチの材積割合が 0 のとき）
+// ウインチの材積割合が 0% で、人数に入らない担当者。作業道開設だけの担当は、人数を分けて書いてあるので知らせない
 export function idleNotes(c) {
   const active = activeWorkers(c);
-  return idleRows(c).map((id) => {
+  return idleRows(c).filter((id) => id === "winch").map((id) => {
     const idle = (c.plan.rows.find((r) => r.id === id)?.workers ?? []).filter((w) => !active.has(w)).map(workerNo);
     return idle.length ? `<p class="note">${t(`crew.idle.${id}`, { workers: esc(dots(idle)) })}</p>` : "";
   }).join("");
@@ -143,8 +141,6 @@ export function crewInput(state) {
   }).join("");
   const system = systemOf(plan);
   const res = state.cur.result;
-  const owned = res?.district.owned;
-  const size = crewSize(state.cur);
   const counts = rows.map((id) => [id, byId[id]?.workers.length ?? 0]).filter(([, n]) => n > 0);
   const sharedWorkers = workers.filter((w) => plan.rows.filter((r) => r.id !== "road" && r.workers.includes(w)).length > 1).length;
   const shortages = res?.annual.shortages ?? [];
@@ -153,7 +149,6 @@ export function crewInput(state) {
     <summary>${t("crew.title")} <small>${t("crew.summary", { system: t(`crewSystem.${system}`), people: peopleText(plan) })}</small></summary>
     <div class="seg" role="group" aria-label="${t("crew.system")}">${["vehicle", "cable"].map((id) => `<button type="button" data-action="crew-system" data-view="${id}" aria-pressed="${system === id}">${t(`crewSystem.${id}`)}</button>`).join("")}</div>
     <div class="table-scroll"><table class="crew"><thead><tr><th>${t("crew.col.stage")}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
-    ${owned?.mode === "entered" ? `<p class="note">${t("crew.ownedCount", { owned: fmt(owned.workers), crew: size })}</p>` : ""}
     ${shortages.length ? `<p class="err">${commas(shortages.map(shortageText))}</p>` : ""}
   </details>`;
 }
@@ -203,7 +198,6 @@ function salesInput(state) {
     <summary>${t("sales.title")} <small>${t("sales.average", { price: avg === null ? "—" : t("unit.yenPerM3Value", { v: fmt(avg) }) })}</small></summary>
     ${speciesTable(state.cur.saved.business.otherName, rows)}
     ${partial.length ? `<p class="note">${t("sales.partial", { species: esc(dots(partial.map(speciesName))) })}</p>` : ""}
-    <p class="note">${t("sales.note")} <a href="#business/sales">${t("link.business")}</a></p>
   </details>`;
 }
 
@@ -212,8 +206,6 @@ function subsidyInput(state) {
   const s = { ...(state.cur.input?.district.subsidy ?? {}), ...(district.subsidy ?? {}) };
   const sub = state.cur.result?.district.subsidy;
   const head = !sub || sub.amount === 0 ? t("subsidy.none") : t("subsidy.amount", { amount: man(sub.amount) });
-  const rateValue = state.cur.input?.business.subsidyRate;
-  const rate = rateValue === null || rateValue === undefined ? t("subsidy.unset") : `${fmt(rateValue * 100)}%`;
   const roadSlope = state.cur.input?.district.subsidy.roadSlope;
   // 車両系の定性間伐は齢級で単価の列が決まるので、林齢が無いと補助を計算できない
   const noAge = s.thinningEligible && sub && !sub.thinningReady && state.cur.input.district.subsidy.age === null;
@@ -225,7 +217,6 @@ function subsidyInput(state) {
       ${field(t("subsidy.road"), check("d:subsidy.roadEligible", s.roadEligible, t("subsidy.receive"))
         + (s.roadEligible && roadSlope < 15 ? check("d:subsidy.obstacles", s.obstacles, t("subsidy.obstaclesCheck")) : ""))}
     </div>
-    <p class="note">${t("subsidy.ratesNote", { rate })} <a href="#business/terms">${t("link.business")}</a></p>
   </details>`;
 }
 
@@ -260,8 +251,7 @@ function adjustInput(state) {
   const forwarder = `<div class="fields">
       ${field(t("business.forwarder.condition"), select("b:forwarder.condition", f.condition ?? defaultBusiness.forwarder.condition, options("forwarderConditionChoice", ["nagano", "mie"]), t("business.forwarder.condition")))}
       ${types.map((type) => { const label = t("business.forwarder.loadOf", { machine: machineName(type) }); return field(label, numberInput(`b:forwarder.loads.${type}`, f.loads?.[type], loadStandard(type), { unit: t("unit.m3PerTrip"), label })); }).join("")}
-    </div>
-    <p class="note">${t("business.forwarder.note", { share: fmt(c.payloadShare * 100), density: c.density.toFixed(2) })}</p>`;
+    </div>`;
   return `<table class="adjust"><thead><tr><th>${t("crew.col.stage")}</th><th class="r">${t("adjust.calculated")}</th><th>${t("adjust.k")}</th><th>${t("adjust.measured")}</th></tr></thead><tbody>${rows}</tbody></table>${forwarder}`;
 }
 
@@ -291,6 +281,8 @@ export function businessInput(state) {
   const rt = state.cur.result?.district.rates;
   const types = Object.keys(defaultMachines);
   const mgmt = b.management;
+  // 入れた値から決まる値。入力欄と並べ、文にはしない
+  const auto = (key, value) => field(t(`business.${key}`), `<span class="auto">${value}</span>`);
   const g = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`) }));
   const g1000 = (key, unit, value) => field(t(`business.${key}`), numberInput(`b:${key}`, get(raw, key), value, { unit, label: t(`business.${key}`), scale: 1000 }));
   // 目標利益は結果の利益と見比べるので、結果と同じ万円で入れる。
@@ -304,34 +296,30 @@ export function businessInput(state) {
   ])];
   const unset = (value) => (value === null ? t("subsidy.unset") : fmt(value * 100));
 
-  return `<p class="note business-scope">${t("business.scope")}</p>
-    <details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
+  return `<details class="panel" ${(state.open["b-people"] ?? !state.narrow) ? "open" : ""} data-open="b-people" id="business-people"><summary>${t("business.people")}</summary>
       <div class="fields">
         ${g1000("salary", t("unit.thousandYenPerPersonYear"), b.salary)}
         ${g1000("benefits", t("unit.thousandYenPerPersonYear"), Math.round(b.benefits))}
         ${g("workDays", t("unit.daysPerYear"), b.workDays)}
+        ${auto("laborPerDay", rt ? t("unit.yen", { v: fmt(rt.labor) }) : "—")}
       </div>
-      <p class="note">${t("business.peopleNote", { labor: rt ? fmt(rt.labor) : "—", salary: sen(b.salary), benefits: sen(b.benefits), workDays: fmt(b.workDays) })}
-        <a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     <details class="panel" ${(state.open["b-overhead"] ?? !state.narrow) ? "open" : ""} data-open="b-overhead" id="business-overhead"><summary>${t("business.overhead")}</summary>
       <div class="fields">
         ${mgmt.map((item, i) => field(managementLabel(item, i), numberInput(`b:management.${i}.amount`, raw.management?.[i]?.amount, item.amount, { unit: t("unit.thousandYenPerYear"), label: managementLabel(item, i), scale: 1000 }))).join("")}
+        ${auto("managementTotal", sen(b.managementTotal))}
         ${field(t("business.overheadMethod"), select("b:overhead.method", b.overhead.method, options("overheadMethod", ["daily", "rate"]), t("business.overheadMethod")))}
         ${b.overhead.method === "rate" ? field(t("business.overheadRate"), numberInput("b:overhead.rate", raw.overhead?.rate, "", { unit: "%", label: t("business.overheadRate") })) : ""}
       </div>
-      <p class="note">${t(b.overhead.method === "rate" ? "business.overheadNoteRate" : "business.overheadNote", { total: sen(b.managementTotal), workDays: fmt(b.workDays) })}</p>
     </details>
     <details class="panel" ${(state.open["b-machines"] ?? !state.narrow) ? "open" : ""} data-open="b-machines" id="business-machines"><summary>${t("business.machines")}</summary>
       ${machinesInput(state, types, b, rt)}
-      <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>
     <details class="panel" ${(state.open["b-productivity"] ?? !state.narrow) ? "open" : ""} data-open="b-productivity" id="business-productivity"><summary>${t("adjust.title")}</summary>
       ${adjustInput(state)}
     </details>
-    <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")}</summary>
+    <details class="panel" ${(state.open["b-sales"] ?? !state.narrow) ? "open" : ""} data-open="b-sales" id="business-sales"><summary>${t("sales.title")} <small>${t("sales.average", { price: t("unit.yenPerM3Value", { v: fmt(b.averagePrice) }) })}</small></summary>
       ${speciesTable(raw.otherName, productRows)}
-      <p class="note">${t("business.salesNote", { price: fmt(b.averagePrice) })}</p>
     </details>
     <details class="panel" ${(state.open["b-terms"] ?? !state.narrow) ? "open" : ""} data-open="b-terms" id="business-terms"><summary>${t("business.terms")}</summary>
       <div class="fields">
@@ -341,12 +329,11 @@ export function businessInput(state) {
         ${g("subsidyRate", "%", unset(b.subsidyRate))}
         ${g("volumePerHectare", t("unit.m3PerHa"), b.volumePerHectare)}
         ${g("annualArea", t("unit.haPerYear"), "")}
-        ${field(t("business.salesVolume"), `<span class="auto">${b.salesVolume === null ? "—" : `${fmt(b.salesVolume)} ${t("unit.m3PerYear")}`}</span>`)}
+        ${auto("salesVolume", b.salesVolume === null ? "—" : `${fmt(b.salesVolume)} ${t("unit.m3PerYear")}`)}
         ${g("roadLengthPerHectare", t("unit.mPerHa"), b.roadLengthPerHectare)}
         ${b.roadLengthPerHectare > 0 ? field(t("business.roadSubsidyPerMeter"), numberInput("b:roadSubsidyPerMeter", raw.roadSubsidyPerMeter, Math.round(b.roadSubsidyPerMeter), { unit: t("unit.yenPerM"), label: t("business.roadSubsidyPerMeter") })) : ""}
         ${targetProfit}
       </div>
-      <p class="note"><a href="#sources/business">${t("sources.title")}</a></p>
     </details>`;
 }
 

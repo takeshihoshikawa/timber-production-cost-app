@@ -62,7 +62,7 @@ export function comparisonTable(state) {
   const cols = [state.cur, state.base].filter(Boolean);
   const hasBase = Boolean(state.base);
   const head = `<tr><th></th><th><span class="swatch sw-cur"></span>${t(state.base ? "col.a" : "col.only")}</th>
-    ${hasBase ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${hasBase ? `<th>${t("col.diff")}<br><small>${t("table.diffNote")}</small></th>` : ""}</tr>`;
+    ${hasBase ? `<th><span class="swatch sw-base"></span>${t("col.b")}</th>` : ""}${hasBase ? `<th>${t("col.diff")}</th>` : ""}</tr>`;
   const prev = state.before; // 直前の操作で変わる前の値（なければ null。比較の画面では出さない）
   const errorText = (c) => c.result ? null : (c.errors.length ? c.errors : [{ id: "planMissing", values: {} }]).map((e) => message(e, (path) => fieldLabel(path, c.saved))).join(" ");
   if (cols.some((c) => !c.result)) {
@@ -542,16 +542,11 @@ export function annualPanel(state) {
     return !x.shortages.length && Math.max(x.salesVolume ?? 0, x.capacity) > x.road.limitVolume + 1e-6
       ? t("annual.roadOver", { volume: perYear(x.road.limitVolume), area: area(x.road.limitVolume, c) }) : "";
   });
-  const notes = (...keys) => `<ul class="note plain">${keys.filter(Boolean).map((key) => `<li>${t(key)}</li>`).join("")}</ul>`;
-  // 固定費には会社全体の一般管理費が入るので、主語は経営体。班の数は、保有する人数と台数を指定しないときは1班になる。
-  // 比較の画面では、何の組み合わせかは上の選ぶ欄に出ているので、仮定だけを書く
-  const { district, crew, business, plan, result: { annual } } = cols[0];
-  const size = annual.shortages.length ? peopleText(plan) : t("annual.crewSize", { people: peopleText(plan), teams: fmt(annual.teams) });
-  const heading = state.compare ? `<p class="note">${t("annual.assumption")}</p>`
-    : `<h2>${esc(t("annual.titleOf", { business: business.name }))}</h2><p class="annual-of">${esc(t("annual.heading", { district: district.name, crew: crew.name, size }))}</p><p class="note">${t("annual.scope")}</p>`;
-  return `<section class="panel annual">${heading}
+  // 固定費には会社全体の一般管理費が入るので、主語は経営体。施業地や班を替えると値が動くので、仮定も見出しに入れる
+  const title = state.compare ? t("annual.title") : esc(t("annual.titleOf", { business: cols[0].business.name }));
+  return `<section class="panel annual"><h2>${title}</h2>
     ${volumeChart(cols)}
-    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul>${state.compare ? "" : `<p class="note">${inputLink(state, "#business/terms", t("link.business"))}</p>`}` : ""}
+    ${reasons ? `<ul class="note">${reasons}</ul>` : ""}${unreachable ? `<ul class="note">${unreachable}</ul>` : ""}${shortages ? `<ul class="err">${shortages}</ul>` : ""}${roadNote ? `<ul class="note plain road-note">${roadNote}</ul>` : ""}
     ${table([
       row(t("annual.breakEvenRow"), (x) => x.breakEven?.volume ?? null, perYear, { goodUp: false, key: "breakEven", sub: area }),
       ...(target ? [row(t("annual.required"), (x, c) => (c.input.business.targetProfit > 0 ? x.required?.volume ?? null : null), perYear, { goodUp: false, key: "required", sub: area })] : []),
@@ -559,7 +554,6 @@ export function annualPanel(state) {
       row(t("annual.capacityProfit"), (x) => x.year.capacity?.profit ?? null, man, { goodUp: true, key: "capacityProfit" }),
       ...(!secured ? [] : [row(t("annual.securedProfit"), (x) => (blocked(x) ? `<span class="err">${blocked(x)}</span>` : x.year.secured?.profit ?? null), man, { goodUp: true, key: "securedProfit" })]),
     ])}
-    ${!secured && !state.compare ? `<p class="note">${inputLink(state, "#business/terms", t("annual.yearNoSecured"))}</p>` : ""}
     <details class="more" ${state.open.annualYear ? "open" : ""} data-open="annualYear"><summary>${t("annual.yearTitle")}</summary>
       ${!secured ? "" : `<h3>${t("annual.year.secured")}</h3>${table(yearRows((x) => x.year.secured, blocked))}`}
       <h3>${t("annual.year.capacity")}</h3>${table(yearRows((x) => x.year.capacity))}
@@ -574,13 +568,13 @@ export function annualPanel(state) {
       row(t("annual.part.price"), margin((m) => m.averagePrice), yen1, { cls: "part" }),
       row(t("annual.part.subsidy"), margin((m) => m.subsidy), yen1, { cls: "part", op: t("op.plus") }),
       ...(usesRoad ? [row(t("annual.roadSubsidy"), margin((m) => m.roadSubsidy), yen1, { cls: "part", op: t("op.plus") })] : []),
-      row(t("annual.yearOwner"), margin((m) => m.owner + m.delivery + m.salesExpense), yen1, { cls: "part", op: t("op.minus") }),
+      row(t("annual.part.owner"), margin((m) => m.owner + m.delivery + m.salesExpense), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.part.variable"), margin((m) => m.variable), yen1, { cls: "part", op: t("op.minus") }),
       row(t("annual.part.transport"), margin((m) => m.transport), yen1, { cls: "part", op: t("op.minus") }),
       ...(usesRoad ? [row(t("annual.part.road"), margin((m) => m.roadRunning), yen1, { cls: "part", op: t("op.minus") })] : []),
       row(t("annual.breakEven"), (x) => x.breakEven?.volume ?? null, perYear, { op: t("op.equals"), cls: "profit", goodUp: false }),
     ])}
-    ${notes("annual.note.fixed", "annual.note.margin", target ? "annual.note.required" : null, "annual.note.price", "annual.note.transport", usesRoad ? "annual.note.road" : null)}</section>
+    </section>
     <section class="panel annual"><h2>${t("annual.capacityTitle")}</h2>
     ${table([
       row(t("annual.workDays"), (x, c) => c.input.business.workDays, days),
@@ -589,7 +583,7 @@ export function annualPanel(state) {
       ...(cols.some((c) => c.result.annual.owned.mode === "entered") ? [row(t("annual.teamCount"), (x) => x.teams, (v) => t("unit.teams", { v: fmt(v) }), { op: t("op.times"), goodUp: true })] : []),
       row(t("annual.capacity"), (x) => x.capacity, perYear, { op: t("op.equals"), cls: "profit", goodUp: true }),
     ])}
-    ${notes("annual.note.sites", "annual.note.hold")}${idle ? `<ul class="note">${idle}</ul>` : ""}</section>
+    ${idle ? `<ul class="note">${idle}</ul>` : ""}</section>
     ${cols.some((c) => c.result.annual.overheadRecovery) ? `<section class="panel annual"><h2>${t("annual.overheadTitle")}</h2>
     ${table([
       row(t("annual.overheadRecovered"), (x) => x.overheadRecovery?.recovered ?? null, man),

@@ -273,12 +273,11 @@ test("狭い画面の下の帯は、3つの名前と、経営体では押した�
   assert.match(band({ annualArea: 200 }, "business"), /確保済み事業量のときの利益 .*こなせない（能力/);
 });
 
-test("1年間の見出しは経営体の名前から始め、仮定と、班の人数と数を書く", () => {
-  const html = (business) => answers.annualPanel(stateOf(savedWith({ business }), { kind: "business" }));
-  assert.match(html({}), /<h2>名称未設定の経営体の1年間<\/h2><p class="annual-of">シナリオ1の施業地のような山を、すべて車両系・機械造材の班（4人＋作業道開設1人、1班）で続けたとき</);
-  const machines = { "processor-025": 2, grapple: 4, winch: 2, "forwarder-4t": 2, backhoe: 1, chainsaw: 6 };
-  assert.match(html({ owned: { workers: 9, machines } }), /、2班）で/);
-  assert.match(html({ owned: { workers: 1, machines } }), /の班（4人＋作業道開設1人）で/, "班を組めないときは、班の数を書かない");
+test("1年間の見出しは経営体の名前から始め、仮定を添える。いつも同じ説明文は置かない", () => {
+  const html = answers.annualPanel(stateOf(savedWith({}), { kind: "business" }));
+  assert.match(html, /<h2>名称未設定の経営体の1年間（同じような山を続けたとき）<\/h2>/);
+  assert.doesNotMatch(html, /class="note/, "知らせることが無ければ、文は出ない");
+  assert.match(html, /平均単価（経営体の値）/, "施業地に入れた単価を使わないことは、項目の名前で示す");
 });
 
 test("作業班以外の違いは、施業地（作業方法を含む）と経営体に分けて出す", () => {
@@ -488,7 +487,7 @@ test("生産性の補正の欄は、使っていない機械も含めて全部�
   assert.ok(!html({ k: { fell: 0.9 }, measured: { fell: 20 } }).includes('data-path="a:k.fell"'), "実測値があるときは調整係数を出さない");
 });
 
-test("シナリオの班の人数は計算と同じ数え方で、作業道を開設しないときは専任の担当を入れず、その理由を作業班の中身に出す", () => {
+test("シナリオの班の人数は計算と同じ数え方で、作業道を開設しないときは専任の担当を入れない", () => {
   const at = (roadLength) => {
     const district = { ...structuredClone(userDistrict), id: "d-road", roadLength };
     const plan = { ...computeTrial(savedWith({})).plan, id: "p-road", districtId: "d-road" };
@@ -498,7 +497,6 @@ test("シナリオの班の人数は計算と同じ数え方で、作業道を�
     const state = at(length);
     assert.ok(inputs.crewInput(state).includes("・4人＋作業道開設1人<"), "班だけを見るときは、施業地によらない人数を出す");
     assert.equal(inputs.crewSize(state.cur), state.cur.result.district.crew.workers.length);
-    assert.equal(lists.singleHead({ ...state, kind: "crew" }).includes("人数に入れない"), length === 0);
   }
 });
 

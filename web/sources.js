@@ -132,7 +132,7 @@ function businessItems(refs) {
     <td>${esc(value)}</td><td>${ids.length ? refList(ids, refs) : t("sources.author")}</td><td><a href="${href}">${t("sources.change")}</a></td></tr>`).join("");
 }
 
-const assumptionKeys = ["hours", "daily", "holding", "road", "capacity", "running", "stemVolume"];
+const assumptionKeys = ["hours", "daily", "holding", "road", "capacity", "annual", "annualRoad", "running", "stemVolume"];
 
 function bibliography(refs) {
   const known = Object.entries(refs).map(([id, r]) => `<li id="ref-${esc(id)}">${esc(r.full)}${r.url ? ` <a href="${esc(r.url)}" rel="noopener">${esc(r.url)}</a>` : ""}</li>`);

@@ -190,7 +190,6 @@ main.wrap { padding-top: 1rem; }
 .adjust small { white-space: nowrap; }
 .adjust td.r { white-space: nowrap; }
 .adjust th small { display: block; white-space: normal; font-weight: 400; color: var(--muted); }
-.business-scope { grid-column: 1 / -1; margin: 0; }
 .trees input[type="number"] { width: 5rem; }
 .sources { display: grid; gap: .8rem; margin-top: .6rem; }
 .source { border: 1px solid var(--border); border-radius: .5rem; padding: .7rem .9rem; }
@@ -490,7 +489,6 @@ main.wrap { padding-top: 1rem; }
 .row-open[aria-expanded="true"]::before { content: "\25BE\A0"; }
 .cmp .detail-row > td, .machines-table .machine-detail > td { white-space: normal; text-align: left; background: #f7f9fc; padding: .6rem .7rem; }
 .detail-row .cmp th, .detail-row .cmp thead th:first-child, .detail-row .cmp td { background: #f7f9fc; }
-.annual-of { margin: 0; padding: 0; list-style: none; font-weight: 700; }
 /* 上に残る結果の見出しに隠れないように、移った行の上を空ける */
 @media (min-width: 920px) { .cmp tr { scroll-margin-top: 9rem; } }
 @media (max-width: 919.98px) { .cmp tr { scroll-margin-top: 5rem; } }

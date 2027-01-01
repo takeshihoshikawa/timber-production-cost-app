@@ -42,7 +42,7 @@ export function costBasis(c, id) {
   if (id === "fuel") return `<ul><li>${t("cost.basis.fuel", { fuel: man(k.running.fuel) })}</li></ul>`;
   if (id === "transport") return `<ul><li>${t("cost.basis.haul", { distance: fmt(k.haul.distance) })}</li>
     ${k.haul.items.map(({ asset, amount }) => `<li>${t("cost.basis.haulMachine", { machine: assetName(asset), amount: man(amount) })}</li>`).join("")}</ul>`;
-  if (id === "overhead") return `<ul><li>${k.overhead.method === "daily" ? t("cost.basis.overheadDaily", { management: yen(rt.management), personDays: fmt(k.personDays, 1) }) : t("cost.basis.overheadRate")}</li>
+  if (id === "overhead") return `<ul><li>${k.overhead.method === "daily" ? `${t("cost.basis.overheadDaily", { management: yen(rt.management), personDays: fmt(k.personDays, 1) })}</li><li>${t("cost.basis.managementPerDay")}` : t("cost.basis.overheadRate")}</li>
     <li>${overheadShare(k.overhead.rate)}</li></ul>`;
   if (id === "delivery") return `<ul><li>${t("cost.basis.delivery", { volume: fmt(c.volumes.salesVolume) })}</li></ul>`;
   if (id === "salesExpense") return `<ul><li>${t("cost.basis.salesExpense", { volume: fmt(c.volumes.salesVolume) })}</li></ul>`;

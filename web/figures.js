@@ -74,8 +74,7 @@ export function moneyFigure(state) {
     return `<button type="button" class="drow" data-action="fig-detail" data-kind="cost" data-id="${id}"><span>${itemName(id)}</span>
       <span class="dtrack" style="--zero:${zero}%">${bars}</span><span class="amt">${amounts}</span></button>`;
   }).join("");
-  return `<section class="panel order-fig"><h2>${t("fig.money")}</h2>${rows}
-    <p class="note">${t("fig.moneyNote")}</p></section>`;
+  return `<section class="panel order-fig"><h2>${t("fig.money")}</h2>${rows}</section>`;
 }
 
 // 初めに開くのは図なので、式の範囲外などの注意と、狭い画面の下に出す利益の変化は、比較表だけでなくここにも出す。
@@ -144,7 +143,7 @@ function costDetail(state, id) {
   }, (v) => fmt(v, 1)]));
   if (id === "depreciation") {
     const waits = money(assets.map((m) => [assetName(m), (r) => (machineDays(r)[m]?.wait ?? 0) * r.rates.machines[m.split(":")[0]].daily]));
-    return `${total}${grid(part(t("fig.byMachine"), perAsset("daily", true)), part(t("fig.waitOfWhich"), waits), part(t("fig.machineDays"), dayRows))}<p class="note">${t("fig.depreciationNote")}</p>`;
+    return `${total}${grid(part(t("fig.byMachine"), perAsset("daily", true)), part(t("fig.waitOfWhich"), waits), part(t("fig.machineDays"), dayRows))}`;
   }
   if (id === "fuel") return `${total}${grid(part(t("fig.byMachine"), perAsset("fuelPerDay", false)))}`;
   if (id === "repairWear") return `${total}${grid(part(t("fig.repairByMachine"), perAsset("repairPerDay", false)),
@@ -155,14 +154,12 @@ function costDetail(state, id) {
     const by = (key, ids) => money(ids.map((s) => [rowName(s), (r) => r.costs.rows.find((x) => x.id === s)?.[key] ?? 0]));
     const size = b ? t("fig.crewSizeBoth", { a: a.crew.workers.length, b: b.crew.workers.length }) : t("fig.crewSizeOne", { n: a.crew.workers.length });
     return `${total}<p>${size}</p>
-      ${grid(part(t("fig.laborWork"), by("labor", stages)), part(t("fig.laborWait"), by("waitingLabor", stages.filter((s) => s !== "road"))))}
-      <p class="note">${t("fig.laborWaitNote")}</p>`;
+      ${grid(part(t("fig.laborWork"), by("labor", stages)), part(t("fig.laborWait"), by("waitingLabor", stages.filter((s) => s !== "road"))))}`;
   }
   if (id === "overhead") {
     const rate = all.some((r) => r.costs.overhead.method === "rate");
     return `${total}${rate ? grid(compareRows(state, [[t("fig.direct"), (r) => r.costs.direct, man], [t("business.overheadRate"), (r) => (r.costs.overhead.rate ?? 0) * 100, (v) => t("unit.percent", { v: fmt(v, 1) })]]))
-      : `${grid(compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)], [t("fig.managementPerDay"), (r) => r.rates.management, (v) => fmt(v)]]))}
-      <p class="note">${t("fig.managementNote")}</p>`}`;
+      : `${grid(compareRows(state, [[t("fig.personDays"), (r) => r.costs.personDays, (v) => fmt(v, 1)], [t("fig.managementPerDay"), (r) => r.rates.management, (v) => fmt(v)]]))}`}`;
   }
   if (id === "transport") {
     const amount = (r, m) => r.costs.haul.items.find((x) => x.asset === m)?.amount ?? 0;
@@ -228,7 +225,7 @@ function stageDetail(state, id) {
     [t("changes.treeSize.label"), (r) => size(r === result(state.cur) ? tree : treeB)],
     [t("district.col.treeVolume"), (r) => state.treeVolume("sugi", r === result(state.cur) ? tree : treeB), (v) => fmt(v, 3)],
   ]));
-  return `${grid(days1, costs, trees)}<p class="note">${t("fig.perPersonNote")} <a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
+  return `${grid(days1, costs, trees)}<p class="note"><a href="#sources/${id}">${t("system.formulaLink")}</a></p>`;
 }
 
 // 開いている行なら、内訳の行を返す。同じ費目が2つの表にあっても、行は表ごとに1つだけなので、開くのは1か所になる。
